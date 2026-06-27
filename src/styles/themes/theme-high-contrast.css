@@ -1,0 +1,661 @@
+/* ============================================================
+   Theme: High Contrast (高对比度)
+   Style D — Pure black/white contrast, strong outlines, reduced imagery
+   Fonts: system sans for maximum legibility
+   ============================================================ */
+
+[data-theme="high-contrast"] {
+  color-scheme: dark;
+  --font-primary: "Arial", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Consolas", "Courier New", monospace;
+  --font-heading: "Arial", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-ui: "Arial", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--font-primary);
+
+  --color-primary: #ffff00;
+  --color-primary-hover: #fff36a;
+  --color-primary-press: #e5d200;
+  --color-primary-soft: rgba(255, 255, 0, 0.14);
+
+  --color-secondary: #00ffff;
+  --color-secondary-hover: #7ffcff;
+  --color-secondary-press: #00d8d8;
+  --color-secondary-soft: rgba(0, 255, 255, 0.14);
+
+  --color-accent: #ffffff;
+  --color-accent-hover: #f5f5f5;
+  --color-accent-soft: rgba(255, 255, 255, 0.12);
+
+  --color-brand: #ffff00;
+  --color-brand-hover: #fff36a;
+  --color-brand-press: #e5d200;
+  --color-brand-soft: rgba(255, 255, 0, 0.18);
+
+  --color-danger: #ff6b6b;
+  --color-danger-hover: #ff8c8c;
+  --color-danger-soft: rgba(255, 107, 107, 0.18);
+  --color-warning: #ffff00;
+  --color-warning-hover: #fff36a;
+  --color-warning-soft: rgba(255, 255, 0, 0.18);
+  --color-success: #00ff7f;
+  --color-success-hover: #66ffad;
+  --color-success-soft: rgba(0, 255, 127, 0.18);
+  --color-info: #00ffff;
+  --color-info-soft: rgba(0, 255, 255, 0.18);
+
+  --color-bg: #000000;
+  --color-bg-elevated: #000000;
+  --color-surface: #000000;
+  --color-surface-strong: #050505;
+  --color-surface-tint: #0a0a0a;
+  --color-surface-mute: #0d0d0d;
+  --color-surface-overlay: rgba(0, 0, 0, 0.98);
+
+  --color-text: #ffffff;
+  --color-text-secondary: #ffffff;
+  --color-text-tertiary: #f0f0f0;
+  --color-text-disabled: #bdbdbd;
+  --color-text-inverse: #000000;
+  --color-text-link: #00ffff;
+  --color-text-link-hover: #7ffcff;
+
+  --color-line: rgba(255, 255, 255, 0.85);
+  --color-line-strong: rgba(255, 255, 255, 1);
+  --color-line-focus: rgba(255, 255, 0, 0.95);
+  --color-line-hover: rgba(255, 255, 0, 0.9);
+
+  --color-agent-teacher: #ffff00;
+  --color-agent-assistant: #00ffff;
+  --color-agent-student: #ffffff;
+  --color-agent-teacher-soft: rgba(255, 255, 0, 0.18);
+  --color-agent-assistant-soft: rgba(0, 255, 255, 0.18);
+  --color-agent-student-soft: rgba(255, 255, 255, 0.12);
+
+  --gradient-hero-start: transparent;
+  --gradient-hero-end: transparent;
+  --gradient-hero-end-alt: transparent;
+  --gradient-card-shine: none;
+  --gradient-primary-btn: linear-gradient(180deg, #ffff00 0%, #e5d200 100%);
+  --gradient-secondary-btn: linear-gradient(180deg, #000000 0%, #000000 100%);
+  --gradient-surface: none;
+  --gradient-header: none;
+
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-card: none;
+  --shadow-md: none;
+  --shadow-soft: none;
+  --shadow-float: none;
+  --shadow-glow: none;
+  --shadow-inset: none;
+  --shadow-card-interactive: none;
+
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-full: 9999px;
+
+  --journey-accent: #00ff7f;
+  --journey-accent-soft: rgba(0, 255, 127, 0.18);
+  --journey-accent-hover: #66ffad;
+  --visualizer-accent: #ffff00;
+  --visualizer-accent-soft: rgba(255, 255, 0, 0.18);
+
+  --pptx-accent: #ffff00;
+  --pptx-accent-soft: rgba(255, 255, 0, 0.18);
+  --pptx-accent-hover: #fff36a;
+
+  --agent-accent: #ffff00;
+  --chat-bubble-bg: rgba(255, 255, 255, 0.08);
+  --skeleton-from: #111111;
+  --skeleton-to: #222222;
+  --overlay-bg: rgba(0, 0, 0, 0.98);
+  --overlay-border: rgba(255, 255, 255, 0.85);
+
+  --scrollbar-track: #000000;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.85);
+  --scrollbar-thumb-hover: rgba(255, 255, 0, 1);
+
+  --badge-bg: rgba(255, 255, 255, 0.08);
+  --badge-color: #ffffff;
+  --tag-bg: rgba(255, 255, 255, 0.08);
+  --tag-color: #ffffff;
+
+  --input-bg: #000000;
+  --input-border: rgba(255, 255, 255, 0.85);
+  --input-border-focus: rgba(255, 255, 0, 0.95);
+  --input-shadow-focus: none;
+
+  --motion-base: 120ms;
+  --motion-spring: linear;
+  --motion-ease-out: linear;
+}
+
+[data-theme="high-contrast"] body {
+  background: #000000;
+  color: var(--color-text);
+  font-family: var(--font-primary);
+  --settings-page-bg:
+    linear-gradient(180deg, #000000 0%, #000000 100%);
+}
+
+[data-theme="high-contrast"] ::selection {
+  background: #ffff00;
+  color: #000000;
+}
+
+[data-theme="high-contrast"] * {
+  text-shadow: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-theme="high-contrast"] a {
+  color: #00ffff;
+  text-decoration: underline;
+}
+
+[data-theme="high-contrast"] button,
+[data-theme="high-contrast"] input,
+[data-theme="high-contrast"] textarea,
+[data-theme="high-contrast"] select {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme="high-contrast"] .primary-action,
+[data-theme="high-contrast"] .sample-btn--primary,
+[data-theme="high-contrast"] .cr-chip--active,
+[data-theme="high-contrast"] .auth-form__submit,
+[data-theme="high-contrast"] .toolbar-chip--active,
+[data-theme="high-contrast"] .theme-card--active {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  border-color: #ffff00 !important;
+}
+
+[data-theme="high-contrast"] .auth-form__submit:hover:not(:disabled),
+[data-theme="high-contrast"] .auth-form__submit:focus-visible,
+[data-theme="high-contrast"] .cr-chip--active:hover,
+[data-theme="high-contrast"] .cr-chip--active:focus-visible {
+  background: #fff36a !important;
+  color: #000000 !important;
+  border-color: #fff36a !important;
+}
+
+[data-theme="high-contrast"] .toolbar-chip--active,
+[data-theme="high-contrast"] .toolbar-chip--active *,
+[data-theme="high-contrast"] .toolbar-chip--active .toolbar-chip__label,
+[data-theme="high-contrast"] .toolbar-chip--active .toolbar-chip__select,
+[data-theme="high-contrast"] .cr-chip--active,
+[data-theme="high-contrast"] .cr-chip--active *,
+[data-theme="high-contrast"] .theme-card--active,
+[data-theme="high-contrast"] .theme-card--active * {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* Classroom support controls need explicit contrast because local panel styles
+   override the generic high-contrast button and textarea treatment. */
+[data-theme="high-contrast"] .classroom-page--runtime .cr-script-chip {
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+}
+
+[data-theme="high-contrast"] .classroom-page--runtime .cr-script-chip:hover,
+[data-theme="high-contrast"] .classroom-page--runtime .cr-script-chip:focus-visible {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #ffff00 !important;
+}
+
+[data-theme="high-contrast"] .classroom-page--runtime .cr-script-chip--active,
+[data-theme="high-contrast"] .classroom-page--runtime .cr-script-chip--active:hover,
+[data-theme="high-contrast"] .classroom-page--runtime .cr-script-chip--active:focus-visible {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #ffff00 !important;
+}
+
+[data-theme="high-contrast"] .classroom-page--runtime .cr-input {
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffff00 !important;
+  border: 2px solid #ffffff !important;
+}
+
+[data-theme="high-contrast"] .classroom-page--runtime .cr-input::placeholder,
+[data-theme="high-contrast"] .classroom-page--runtime .cr-input::-webkit-input-placeholder,
+[data-theme="high-contrast"] .classroom-page--runtime .cr-input::-moz-placeholder {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+  opacity: 1 !important;
+}
+
+/* Toolbar labels and classroom video hints need explicit contrast because
+   foundation styles set muted text on top of black high-contrast surfaces. */
+[data-theme="high-contrast"] .toolbar-chip:not(.toolbar-chip--active),
+[data-theme="high-contrast"] .toolbar-chip--account,
+[data-theme="high-contrast"] .toolbar-chip--auth-action,
+[data-theme="high-contrast"] .toolbar-chip--nav {
+  background: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme="high-contrast"] .toolbar-chip:not(.toolbar-chip--active) :is(.toolbar-chip__label, .toolbar-chip__account-text),
+[data-theme="high-contrast"] .toolbar-chip--account :is(.toolbar-chip__label, .toolbar-chip__account-text),
+[data-theme="high-contrast"] .toolbar-chip--auth-action .toolbar-chip__label,
+[data-theme="high-contrast"] .toolbar-chip--nav .toolbar-chip__label {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+[data-theme="high-contrast"] .classroom-page--runtime .cr-video-panel__pending {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+[data-theme="high-contrast"] .toolbar-chip--active .toolbar-chip__theme-dot {
+  border-color: #000000 !important;
+}
+
+[data-theme="high-contrast"] .theme-card__check {
+  background: #000000 !important;
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+  border: 2px solid #ffff00 !important;
+}
+
+[data-theme="high-contrast"] .auth-form__spinner {
+  border-color: rgba(0, 0, 0, 0.24) !important;
+  border-top-color: #000000 !important;
+}
+
+[data-theme="high-contrast"] .cr-panel-toggle--collapsed {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  border-color: #ffff00 !important;
+  outline: 2px solid #ffffff !important;
+  outline-offset: 2px !important;
+  animation: none !important;
+}
+
+[data-theme="high-contrast"] .toolbar-chip--accent,
+[data-theme="high-contrast"] .page-logo-wrap,
+[data-theme="high-contrast"] .site-logo--on-dark,
+[data-theme="high-contrast"] .brand-mark {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme="high-contrast"] .preview-status-drawer::before,
+[data-theme="high-contrast"] .preview-status-drawer__scroll::after {
+  background: #000000 !important;
+}
+
+[data-theme="high-contrast"] .preview-status-drawer__grab {
+  background: #ffffff !important;
+}
+
+[data-theme="high-contrast"] .preview-status-drawer__live-pill,
+[data-theme="high-contrast"] .preview-journey__active-kicker,
+[data-theme="high-contrast"] .preview-journey__live-pill,
+[data-theme="high-contrast"] .preview-stage-rail__item--active {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  border-color: #ffff00 !important;
+  box-shadow: none !important;
+}
+
+[data-theme="high-contrast"] .preview-status-drawer__live-pill *,
+[data-theme="high-contrast"] .preview-journey__active-kicker *,
+[data-theme="high-contrast"] .preview-journey__live-pill *,
+[data-theme="high-contrast"] .preview-stage-rail__item--active *,
+[data-theme="high-contrast"] .preview-stage-rail__item--active .preview-stage-rail__copy span,
+[data-theme="high-contrast"] .preview-stage-rail__item--active .preview-stage-rail__copy p,
+[data-theme="high-contrast"] .preview-stage-rail__item--active .preview-stage-rail__copy strong {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+[data-theme="high-contrast"] .preview-stage-rail__item--done {
+  background: rgba(0, 255, 127, 0.14) !important;
+  color: #ffffff !important;
+  border-color: #00ff7f !important;
+}
+
+[data-theme="high-contrast"] .preview-stage-rail__item--done .preview-stage-rail__dot,
+[data-theme="high-contrast"] .preview-stage-rail__item--done .preview-stage-rail__copy strong {
+  background: #00ff7f !important;
+  color: #ffffff !important;
+}
+
+[data-theme="high-contrast"] .preview-stage-rail__item--active .preview-stage-rail__dot {
+  background: #000000 !important;
+}
+
+[data-theme="high-contrast"] button:hover,
+[data-theme="high-contrast"] button:focus-visible,
+[data-theme="high-contrast"] input:focus-visible,
+[data-theme="high-contrast"] textarea:focus-visible,
+[data-theme="high-contrast"] select:focus-visible,
+[data-theme="high-contrast"] .hoverHint:focus-visible {
+  outline: 3px solid #ffff00 !important;
+  outline-offset: 2px !important;
+}
+
+[data-theme="high-contrast"] .ambient,
+[data-theme="high-contrast"] .veil,
+[data-theme="high-contrast"] .theme-hero-gallery,
+[data-theme="high-contrast"] .page-media-strip,
+[data-theme="high-contrast"] .gen-process-grid,
+[data-theme="high-contrast"] .gen-hero__media,
+[data-theme="high-contrast"] .home-slideshow {
+  display: none !important;
+}
+
+[data-theme="high-contrast"] .visualThumb,
+[data-theme="high-contrast"] .cr-lesson-visual-card__media img {
+  display: none !important;
+}
+
+[data-theme="high-contrast"] .floating-toolbar,
+[data-theme="high-contrast"] .settings-preview-card,
+[data-theme="high-contrast"] .theme-card,
+[data-theme="high-contrast"] .sidebar,
+[data-theme="high-contrast"] .surfaceHeroCard,
+[data-theme="high-contrast"] .settingsCard,
+[data-theme="high-contrast"] .routeCard,
+[data-theme="high-contrast"] .railItem,
+[data-theme="high-contrast"] .resourceItem,
+[data-theme="high-contrast"] .timelineItem,
+[data-theme="high-contrast"] .optionButton,
+[data-theme="high-contrast"] .inlineAnswerCard,
+[data-theme="high-contrast"] .menuButton,
+[data-theme="high-contrast"] .video-lab-panel,
+[data-theme="high-contrast"] .preview-status-drawer,
+[data-theme="high-contrast"] .preview-status-drawer__head,
+[data-theme="high-contrast"] .preview-signal-chip,
+[data-theme="high-contrast"] .page-media-card,
+[data-theme="high-contrast"] .gen-hero,
+[data-theme="high-contrast"] .gen-panel,
+[data-theme="high-contrast"] .gen-stage-detail,
+[data-theme="high-contrast"] .gen-pipeline-track,
+[data-theme="high-contrast"] .gen-pipeline-node,
+[data-theme="high-contrast"] .cr-topbar,
+[data-theme="high-contrast"] .cr-chip,
+[data-theme="high-contrast"] .cr-avatar-chip,
+[data-theme="high-contrast"] .cr-panel-toggle,
+[data-theme="high-contrast"] .cr-lesson-visual-card,
+[data-theme="high-contrast"] .cr-ppt-slide,
+[data-theme="high-contrast"] .cr-ppt-slide--zoom,
+[data-theme="high-contrast"] .cr-visual-lightbox__dialog,
+[data-theme="high-contrast"] .pptx-page-slide,
+[data-theme="high-contrast"] .pptx-thumbnail,
+[data-theme="high-contrast"] .visualItem,
+[data-theme="high-contrast"] .visualCard {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme="high-contrast"] .cr-shell--focus,
+[data-theme="high-contrast"] .cr-shell--focus .cr-topbar,
+[data-theme="high-contrast"] .cr-shell--focus .cr-nav,
+[data-theme="high-contrast"] .cr-shell--focus .cr-chat,
+[data-theme="high-contrast"] .cr-shell--focus .cr-ctrl,
+[data-theme="high-contrast"] .cr-ctrl,
+[data-theme="high-contrast"] .cr-ctrl--support,
+[data-theme="high-contrast"] .cr-ctrl--draggable {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme="high-contrast"] .cr-ctrl__section,
+[data-theme="high-contrast"] .cr-ctrl__section-head,
+[data-theme="high-contrast"] .cr-ctrl__roster,
+[data-theme="high-contrast"] .cr-action-list {
+  background: transparent !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
+}
+
+[data-theme="high-contrast"] .cr-action-list-toggle {
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 2px solid rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme="high-contrast"] .cr-action-list-toggle:hover,
+[data-theme="high-contrast"] .cr-action-list-toggle:focus-visible {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #ffff00 !important;
+}
+
+[data-theme="high-contrast"] .theme-card--active {
+  border-color: #ffff00 !important;
+  outline: 2px solid #ffff00 !important;
+  outline-offset: 2px !important;
+}
+
+[data-theme="high-contrast"] .cr-ctrl__section-title,
+[data-theme="high-contrast"] .cr-status,
+[data-theme="high-contrast"] .cr-status p,
+[data-theme="high-contrast"] p.cr-status {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+[data-theme="high-contrast"] .cr-status--error,
+[data-theme="high-contrast"] .cr-status--error p,
+[data-theme="high-contrast"] p.cr-status--error {
+  color: #ff6b6b !important;
+  -webkit-text-fill-color: #ff6b6b !important;
+}
+
+[data-theme="high-contrast"] .cr-action-item {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: none !important;
+}
+
+[data-theme="high-contrast"] .cr-action-item > div,
+[data-theme="high-contrast"] .cr-action-item strong,
+[data-theme="high-contrast"] .cr-action-item p {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: none !important;
+}
+
+[data-theme="high-contrast"] .cr-action-item__num {
+  background: #000000 !important;
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+  border: 1px solid #ffff00 !important;
+}
+
+[data-theme="high-contrast"] .cr-chip--active,
+[data-theme="high-contrast"] .cr-panel-toggle--collapsed {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  border-color: #ffff00 !important;
+}
+
+[data-theme="high-contrast"] .cr-chip--active *,
+[data-theme="high-contrast"] .cr-panel-toggle--collapsed * {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+[data-theme="high-contrast"] .cr-action-item--active {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  border-color: #ffff00 !important;
+  outline: 2px solid #ffffff !important;
+  outline-offset: 2px !important;
+}
+
+[data-theme="high-contrast"] .cr-action-item--active > div,
+[data-theme="high-contrast"] .cr-action-item--active strong,
+[data-theme="high-contrast"] .cr-action-item--active p {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+[data-theme="high-contrast"] .cr-action-item--active .cr-action-item__num {
+  background: #000000 !important;
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+  border-color: #000000 !important;
+}
+
+[data-theme="high-contrast"] .cr-action-item--done {
+  background: rgba(0, 255, 127, 0.14) !important;
+  color: #ffffff !important;
+  border-color: #00ff7f !important;
+}
+
+[data-theme="high-contrast"] .cr-action-item--done > div,
+[data-theme="high-contrast"] .cr-action-item--done strong,
+[data-theme="high-contrast"] .cr-action-item--done p {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+[data-theme="high-contrast"] .cr-action-item--done .cr-action-item__num {
+  background: #000000 !important;
+  color: #00ff7f !important;
+  -webkit-text-fill-color: #00ff7f !important;
+  border-color: #00ff7f !important;
+}
+
+[data-theme="high-contrast"] .gen-hero {
+  min-height: 168px;
+}
+
+[data-theme="high-contrast"] .gen-hero__overlay,
+[data-theme="high-contrast"] .page-media-card__caption,
+[data-theme="high-contrast"] .gen-process-card__caption,
+[data-theme="high-contrast"] .cr-ppt-lightbox-controls,
+[data-theme="high-contrast"] .hoverHint::after,
+[data-theme="high-contrast"] .sidebarSuggestionList {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme="high-contrast"] .hoverHint::before {
+  border-color: transparent transparent rgba(255, 255, 255, 0.9) transparent !important;
+}
+
+[data-theme="high-contrast"] .toolbar-chip__theme-dot {
+  border: 1px solid #ffffff;
+}
+
+[data-theme="high-contrast"] .cr-lesson-visual-card__media {
+  min-height: 0;
+  background: #000000;
+}
+
+[data-theme="high-contrast"] .cr-lesson-visual-card__trigger {
+  position: relative;
+  display: flex;
+  min-height: 132px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  cursor: pointer;
+}
+
+[data-theme="high-contrast"] .cr-lesson-visual-card__trigger::after,
+[data-theme="high-contrast"] .cr-lesson-visual-card__hover-hint {
+  display: none !important;
+}
+
+[data-theme="high-contrast"] .cr-lesson-visual-card__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  color: #ffffff;
+}
+
+[data-theme="high-contrast"] .cr-lesson-visual-card__title {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+[data-theme="high-contrast"] .cr-lesson-visual-card__action {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #ffff00;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+[data-theme="high-contrast"] .brandLogo,
+[data-theme="high-contrast"] .sidebarBrand img,
+[data-theme="high-contrast"] .page-logo-wrap img {
+  opacity: 1;
+}
+
+[data-theme="high-contrast"] .eyebrow,
+[data-theme="high-contrast"] .sectionKicker,
+[data-theme="high-contrast"] .cr-eyebrow,
+[data-theme="high-contrast"] .gen-hero__eyebrow,
+[data-theme="high-contrast"] .gen-stage-detail__meta,
+[data-theme="high-contrast"] .theme-card__name-zh,
+[data-theme="high-contrast"] .theme-card__desc,
+[data-theme="high-contrast"] .routeDetail,
+[data-theme="high-contrast"] .sidebarIntro,
+[data-theme="high-contrast"] .helperText,
+[data-theme="high-contrast"] .visualIntro,
+[data-theme="high-contrast"] .visualNote,
+[data-theme="high-contrast"] .cr-playback-status,
+[data-theme="high-contrast"] .cr-canvas__summary,
+[data-theme="high-contrast"] .sample-text p,
+[data-theme="high-contrast"] .settings-header-left p {
+  color: #ffffff !important;
+}
+
+[data-theme="high-contrast"] .cr-ppt-slide__header h3,
+[data-theme="high-contrast"] .cr-ppt-slide__bullets li,
+[data-theme="high-contrast"] .cr-ppt-slide__footer p,
+[data-theme="high-contrast"] .pptx-page-slide h3,
+[data-theme="high-contrast"] .pptx-page-slide li,
+[data-theme="high-contrast"] .pptx-page-slide footer p {
+  color: #ffffff !important;
+}
+
+[data-theme="high-contrast"] .cr-playback-dot {
+  background: #ffffff !important;
+}
+
+[data-theme="high-contrast"] .cr-playback-dot--playing {
+  background: #00ff7f !important;
+}
+
+[data-theme="high-contrast"] .toolbar-chip__select {
+  background: #000000 !important;
+  color: #ffffff !important;
+}

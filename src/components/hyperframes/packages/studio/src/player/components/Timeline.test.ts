@@ -1,0 +1,153 @@
+import { describe, it, expect } from "vitest";
+import {
+  generateTicks,
+  getTimelinePlayheadLeft,
+  getTimelineScrollLeftForZoomTransition,
+  shouldAutoScrollTimeline,
+} from "./Timeline";
+import { formatTime } from "../lib/time";
+
+describe("generateTicks", () => {
+  it("returns empty arrays for duration <= 0", () => {
+    expect(generateTicks(0)).toEqual({ major: [], minor: [] });
+    expect(generateTicks(-5)).toEqual({ major: [], minor: [] });
+  });
+
+  it("generates ticks for a short duration (3 seconds)", () => {
+    const { major } = generateTicks(3);
+    expect(major.length).toBeGreaterThan(0);
+    expect(major[0]).toBe(0);
+    expect(major).toContain(0);
+    expect(major).toContain(1);
+    expect(major).toContain(2);
+    expect(major).toContain(3);
+  });
+
+  it("generates ticks for a medium duration (10 seconds)", () => {
+    const { major, minor } = generateTicks(10);
+    expect(major).toContain(0);
+    expect(major).toContain(2);
+    expect(major).toContain(4);
+    expect(major).toContain(6);
+    expect(major).toContain(8);
+    expect(major).toContain(10);
+    expect(minor).toContain(1);
+    expect(minor).toContain(3);
+    expect(minor).toContain(5);
+  });
+
+  it("generates ticks for a long duration (120 seconds)", () => {
+    const { major, minor } = generateTicks(120);
+    expect(major).toContain(0);
+    expect(major).toContain(30);
+    expect(major).toContain(60);
+    expect(major).toContain(90);
+    expect(major).toContain(120);
+    expect(minor).toContain(15);
+    expect(minor).toContain(45);
+  });
+
+  it("generates ticks for a very long duration (500 seconds)", () => {
+    const { major } = generateTicks(500);
+    expect(major).toContain(0);
+    expect(major).toContain(60);
+    expect(major).toContain(120);
+  });
+
+  it("major and minor ticks do not overlap", () => {
+    const { major, minor } = generateTicks(30);
+    for (const t of minor) {
+      expect(major).not.toContain(t);
+    }
+  });
+
+  it("all tick values are non-negative", () => {
+    const { major, minor } = generateTicks(60);
+    for (const t of [...major, ...minor]) {
+      expect(t).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it("major ticks always start at 0", () => {
+    for (const d of [1, 5, 10, 30, 60, 120, 300]) {
+      const { major } = generateTicks(d);
+      expect(major[0]).toBe(0);
+    }
+  });
+});
+
+describe("formatTime", () => {
+  it("formats 0 seconds as 0:00", () => {
+    expect(formatTime(0)).toBe("0:00");
+  });
+
+  it("formats seconds below a minute", () => {
+    expect(formatTime(5)).toBe("0:05");
+    expect(formatTime(30)).toBe("0:30");
+    expect(formatTime(59)).toBe("0:59");
+  });
+
+  it("formats exactly one minute", () => {
+    expect(formatTime(60)).toBe("1:00");
+  });
+
+  it("formats minutes and seconds", () => {
+    expect(formatTime(90)).toBe("1:30");
+    expect(formatTime(125)).toBe("2:05");
+  });
+
+  it("floors fractional seconds", () => {
+    expect(formatTime(5.7)).toBe("0:05");
+    expect(formatTime(59.9)).toBe("0:59");
+    expect(formatTime(90.5)).toBe("1:30");
+  });
+
+  it("handles large values", () => {
+    expect(formatTime(600)).toBe("10:00");
+    expect(formatTime(3661)).toBe("61:01");
+  });
+
+  it("zero-pads seconds to two digits", () => {
+    expect(formatTime(1)).toBe("0:01");
+    expect(formatTime(9)).toBe("0:09");
+    expect(formatTime(61)).toBe("1:01");
+  });
+});
+
+describe("shouldAutoScrollTimeline", () => {
+  it("never auto-scrolls in fit mode", () => {
+    expect(shouldAutoScrollTimeline("fit", 1200, 800)).toBe(false);
+  });
+
+  it("does not auto-scroll when there is no horizontal overflow", () => {
+    expect(shouldAutoScrollTimeline("manual", 800, 800)).toBe(false);
+    expect(shouldAutoScrollTimeline("manual", 800.5, 800)).toBe(false);
+  });
+
+  it("auto-scrolls in manual mode when horizontal overflow exists", () => {
+    expect(shouldAutoScrollTimeline("manual", 1200, 800)).toBe(true);
+  });
+});
+
+describe("getTimelineScrollLeftForZoomTransition", () => {
+  it("resets horizontal scroll when switching from manual zoom back to fit", () => {
+    expect(getTimelineScrollLeftForZoomTransition("manual", "fit", 480)).toBe(0);
+  });
+
+  it("preserves the current scroll offset for other zoom transitions", () => {
+    expect(getTimelineScrollLeftForZoomTransition("fit", "fit", 480)).toBe(480);
+    expect(getTimelineScrollLeftForZoomTransition("fit", "manual", 480)).toBe(480);
+    expect(getTimelineScrollLeftForZoomTransition("manual", "manual", 480)).toBe(480);
+  });
+});
+
+describe("getTimelinePlayheadLeft", () => {
+  it("converts time to a pixel offset from the gutter", () => {
+    expect(getTimelinePlayheadLeft(4, 20)).toBe(112);
+  });
+
+  it("guards invalid input", () => {
+    expect(getTimelinePlayheadLeft(Number.NaN, 20)).toBe(32);
+    expect(getTimelinePlayheadLeft(4, Number.NaN)).toBe(32);
+  });
+});

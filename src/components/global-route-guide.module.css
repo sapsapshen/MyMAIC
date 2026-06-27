@@ -1,0 +1,123 @@
+.shell {
+  width: var(--chrome-shell-width, min(1540px, calc(100vw - 40px)));
+  margin: calc(var(--global-header-sticky-offset, 18px) + var(--chrome-stack-gap, clamp(8px, 1vw, 12px))) auto 0;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 96%, #fffaf1 4%);
+  box-shadow:
+    var(--editorial-shadow),
+    inset 0 0 0 1px color-mix(in srgb, white 58%, transparent 42%),
+    0 0 0 1px var(--editorial-rule, color-mix(in srgb, var(--line) 88%, transparent));
+  overflow: hidden;
+}
+
+.board {
+  position: relative;
+  box-sizing: border-box;
+  padding: 9px 14px;
+  border: 1px solid var(--editorial-rule, color-mix(in srgb, var(--line) 88%, transparent));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 96%, #fffaf1 4%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.74),
+    0 1px 0 rgba(84, 66, 44, 0.06);
+  overflow: hidden;
+}
+
+.rails {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 2px 1px;
+  scrollbar-width: none;
+}
+
+.rails::-webkit-scrollbar {
+  display: none;
+}
+
+.rails::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 50%;
+  height: 1px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 76%, transparent);
+  transform: translateY(-50%);
+}
+
+.rail {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(80px, 1fr));
+  gap: 0;
+  align-items: center;
+  width: 100%;
+  min-width: 640px;
+}
+
+.node {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  justify-self: center;
+  min-width: 0;
+  width: clamp(68px, 5vw, 82px);
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--line) 78%, transparent 22%);
+  background: color-mix(in srgb, var(--surface) 96%, #fffaf1 4%);
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.node:hover,
+.node:focus-visible {
+  transform: translateY(-1px);
+  border-color: var(--editorial-rule-strong, color-mix(in srgb, var(--brand) 38%, var(--line) 62%));
+  color: var(--text);
+  outline: none;
+}
+
+.nodeActive {
+  border-color: color-mix(in srgb, var(--text) 78%, var(--brand) 22%);
+  background: color-mix(in srgb, var(--text) 86%, var(--brand) 14%);
+  color: #fffaf2;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+}
+
+@media (max-width: 760px) {
+  .shell {
+    width: var(--chrome-shell-width, min(1540px, calc(100vw - 24px)));
+  }
+
+  .board {
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+
+  .rail {
+    grid-template-columns: repeat(8, 80px);
+  }
+
+  .node {
+    min-height: 28px;
+    width: 68px;
+  }
+}

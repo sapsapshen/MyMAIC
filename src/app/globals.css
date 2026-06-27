@@ -1,0 +1,57 @@
+@import './styles/00-foundation.css';
+@import './styles/10-page-experiences.css';
+@import './styles/11-onboarding-highlight.css';
+@import './styles/20-classroom-shell-layout.css';
+@import './styles/30-classroom-shell-responsive.css';
+@import './styles/40-classroom-shell-panels.css';
+@import './styles/50-neotech-rebuild.css';
+@import './styles/60-agent-activity.css';
+@import './styles/70-panel-text-unify.css';
+
+.skip-link {
+	position: fixed;
+	top: 12px;
+	left: 12px;
+	z-index: 200;
+	padding: 10px 14px;
+	border-radius: 999px;
+	background: #0f172a;
+	color: #f8fafc;
+	font-size: 13px;
+	font-weight: 500;
+	opacity: 0;
+	pointer-events: none;
+	transform: translateY(-6px);
+	transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.skip-link:focus {
+	opacity: 1;
+	pointer-events: auto;
+	transform: translateY(0);
+}
+
+.global-site-logo {
+	position: fixed;
+	top: 18px;
+	left: 20px;
+	z-index: 50;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	text-decoration: none;
+}
+
+.global-site-logo__img {
+	display: block;
+	width: 28px;
+	height: 28px;
+	border-radius: 7px;
+}
+
+/* Remove inner border from composer textarea so only the outer card border shows */
+.composer-textarea,
+.composer-textarea:focus {
+	border: none;
+	background: transparent;
+}

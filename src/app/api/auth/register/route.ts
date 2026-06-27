@@ -1,0 +1,53 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createRequestId, jsonError, parseJsonBody } from '@/lib/server/api-utils';
+import { mapZodIssues, registerBodySchema, type RegisterBody } from '@/lib/server/api-route-schemas';
+import { buildAuthSessionView } from '@/lib/server/auth/auth-view';
+import { hashPassword } from '@/lib/server/auth/password';
+import { attachSessionCookie, createSession, registerAccount } from '@/lib/server/auth/session';
+
+export async function POST(request: NextRequest) {
+  const startMs = Date.now();
+  const requestId = createRequestId();
+  const logContext = { request, routeKey: 'auth-register', startMs } as const;
+  const body = await parseJsonBody<RegisterBody>(request);
+  const parsed = registerBodySchema.safeParse(body ?? {});
+
+  if (!parsed.success) {
+    return jsonError(
+      requestId,
+      'Invalid registration payload.',
+      400,
+      'AUTH_REGISTER_INVALID_PAYLOAD',
+      { issues: mapZodIssues(parsed.error.issues) },
+      logContext,
+    );
+  }
+
+  try {
+    const userId = await registerAccount({
+      email: parsed.data.email,
+      passwordHash: hashPassword(parsed.data.password),
+      displayName: parsed.data.displayName,
+      language: parsed.data.language,
+    });
+    const claims = await createSession(userId);
+    const session = await buildAuthSessionView(claims);
+    const response = NextResponse.json({ requestId, session }, { status: 201 });
+    await attachSessionCookie(response, claims);
+    return response;
+  } catch (error) {
+    const pgError = error as { code?: string };
+    if (pgError.code === '23505') {
+      return jsonError(requestId, 'An account with this email already exists.', 409, 'AUTH_EMAIL_EXISTS', undefined, logContext);
+    }
+
+    return jsonError(
+      requestId,
+      error instanceof Error ? error.message : 'Failed to create account.',
+      500,
+      'AUTH_REGISTER_FAILED',
+      undefined,
+      logContext,
+    );
+  }
+}

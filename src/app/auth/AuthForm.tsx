@@ -1,0 +1,304 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import './auth.css';
+
+const AUTH_LABELS = {
+  'zh-CN': {
+    signIn: '登录',
+    signUp: '注册',
+    eyebrow: '账号访问',
+    title: '进入 MyMAIC 教学工作台',
+    subtitle: '使用统一账号继续管理课堂、订阅与生成资产。',
+    email: '邮箱地址',
+    password: '密码（至少 8 位）',
+    displayName: '显示名称（可选）',
+    signInButton: '登录并继续',
+    signUpButton: '创建账号并继续',
+    successTitle: '登录成功',
+    successSubtitle: '正在进入工作台',
+    successButton: '正在进入',
+    continueTo: '登录后将进入',
+    openPricing: '查看订阅方案',
+    openHome: '返回首页',
+    destinationWorkspace: '工作台',
+    destinationPricing: '订阅页',
+    destinationSettings: '设置页',
+    destinationClassroom: '课堂页',
+    destinationHome: '首页',
+    loginError: '邮箱或密码错误，请重试。',
+    registerError: '创建账号失败，请检查输入后重试。',
+  },
+  'en-US': {
+    signIn: 'Sign in',
+    signUp: 'Create account',
+    eyebrow: 'Account Access',
+    title: 'Enter MyMAIC',
+    subtitle: 'Use one account to manage classrooms, subscriptions, and generated assets.',
+    email: 'Email address',
+    password: 'Password (8+ characters)',
+    displayName: 'Display name (optional)',
+    signInButton: 'Sign in and continue',
+    signUpButton: 'Create account and continue',
+    successTitle: 'Signed in',
+    successSubtitle: 'Opening your workspace',
+    successButton: 'Opening',
+    continueTo: 'Continue to',
+    openPricing: 'Review plans',
+    openHome: 'Back to home',
+    destinationWorkspace: 'workspace',
+    destinationPricing: 'pricing',
+    destinationSettings: 'settings',
+    destinationClassroom: 'classroom',
+    destinationHome: 'home',
+    loginError: 'Incorrect email or password. Please try again.',
+    registerError: 'Could not create your account. Check your details and try again.',
+  },
+  'es-ES': {
+    signIn: 'Iniciar sesion',
+    signUp: 'Crear cuenta',
+    eyebrow: 'Acceso a cuenta',
+    title: 'Entra al espacio MyMAIC',
+    subtitle: 'Usa una sola cuenta para gestionar aulas, suscripciones y activos generados.',
+    email: 'Correo electronico',
+    password: 'Contrasena (8+ caracteres)',
+    displayName: 'Nombre visible (opcional)',
+    signInButton: 'Entrar y continuar',
+    signUpButton: 'Crear cuenta y continuar',
+    successTitle: 'Sesion iniciada',
+    successSubtitle: 'Abriendo tu espacio',
+    successButton: 'Abriendo',
+    continueTo: 'Despues entraras a',
+    openPricing: 'Ver planes',
+    openHome: 'Volver al inicio',
+    destinationWorkspace: 'espacio',
+    destinationPricing: 'precios',
+    destinationSettings: 'ajustes',
+    destinationClassroom: 'aula',
+    destinationHome: 'inicio',
+    loginError: 'Correo o contrasena incorrectos. Intenta otra vez.',
+    registerError: 'No se pudo crear la cuenta. Revisa los datos e intenta de nuevo.',
+  },
+};
+
+type AuthMode = 'signin' | 'signup';
+
+export function AuthForm() {
+  const searchParams = useSearchParams();
+  const redirect = searchParams.get('redirect') ?? '/pricing';
+  const redirectTarget = redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/pricing';
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [lang, setLang] = useState<'zh-CN' | 'en-US' | 'es-ES'>('en-US');
+  const [mode, setMode] = useState<AuthMode>('signin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [authSucceeded, setAuthSucceeded] = useState(false);
+
+  useEffect(() => {
+    const stored = localStorage.getItem('mymaic:ui-language');
+    if (stored === 'zh-CN' || stored === 'en-US' || stored === 'es-ES') {
+      setLang(stored);
+    }
+
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
+
+  const labels = AUTH_LABELS[lang] ?? AUTH_LABELS['en-US'];
+  const canSubmit = useMemo(() => email.trim().length > 0 && password.trim().length >= 8, [email, password]);
+  const destinationLabel = useMemo(() => {
+    if (redirectTarget.startsWith('/pricing')) return labels.destinationPricing;
+    if (redirectTarget.startsWith('/settings')) return labels.destinationSettings;
+    if (redirectTarget.startsWith('/classroom/')) return labels.destinationClassroom;
+    if (redirectTarget.startsWith('/mentor') || redirectTarget.startsWith('/tutor')) return labels.destinationWorkspace;
+    if (redirectTarget === '/') return labels.destinationHome;
+    return labels.destinationWorkspace;
+  }, [labels, redirectTarget]);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!canSubmit || authSucceeded) return;
+    setLoading(true);
+    setErrorMessage('');
+    let shouldKeepLoading = false;
+
+    try {
+      const endpoint = mode === 'signin' ? '/api/auth/login' : '/api/auth/register';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+          displayName: displayName.trim() || undefined,
+          language: lang,
+        }),
+      });
+      const payload = await res.json().catch(() => null) as { error?: string } | null;
+
+      if (res.ok) {
+        shouldKeepLoading = true;
+        setAuthSucceeded(true);
+        redirectTimerRef.current = setTimeout(() => {
+          window.location.replace(redirectTarget);
+        }, 360);
+      } else {
+        setErrorMessage(payload?.error || (mode === 'signin' ? labels.loginError : labels.registerError));
+      }
+    } catch {
+      setErrorMessage(mode === 'signin' ? labels.loginError : labels.registerError);
+    } finally {
+      if (!shouldKeepLoading) {
+        setLoading(false);
+      }
+    }
+  }
+
+  return (
+    <div className="auth-page">
+      <div className={`auth-card${authSucceeded ? ' auth-card--success' : ''}`}>
+        <div className="auth-card__icon">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect width="40" height="40" rx="12" fill="var(--color-brand)" opacity="0.12" />
+            <path
+              d="M20 10a5 5 0 0 1 5 5v3h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2v-3a5 5 0 0 1 5-5h2m0 2h-2a3 3 0 0 0-3 3v3h10v-3a3 3 0 0 0-3-3h-2m0 11v2m-3-2h6"
+              stroke="var(--color-brand)"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
+        <p className="auth-card__eyebrow">{labels.eyebrow}</p>
+        <h1 className="auth-card__title">{labels.title}</h1>
+        <p className="auth-card__subtitle">{labels.subtitle}</p>
+        <div className="auth-card__context" aria-live="polite">
+          <span className="auth-card__context-label">{labels.continueTo}</span>
+          <strong className="auth-card__context-value">{destinationLabel}</strong>
+        </div>
+
+        <div className="auth-tabs" role="tablist" aria-label={`${labels.signIn} / ${labels.signUp}`}>
+          <button
+            type="button"
+            className={`auth-tab ${mode === 'signin' ? 'auth-tab--active' : ''}`}
+            disabled={loading || authSucceeded}
+            onClick={() => {
+              setMode('signin');
+              setErrorMessage('');
+            }}
+          >
+            {labels.signIn}
+          </button>
+          <button
+            type="button"
+            className={`auth-tab ${mode === 'signup' ? 'auth-tab--active' : ''}`}
+            disabled={loading || authSucceeded}
+            onClick={() => {
+              setMode('signup');
+              setErrorMessage('');
+            }}
+          >
+            {labels.signUp}
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="auth-form">
+          <div className="auth-form__field">
+            <input
+              id="auth-email"
+              data-guide-focus="auth-email"
+              type="email"
+              className={`auth-form__input${errorMessage ? ' auth-form__input--has-error' : ''}`}
+              placeholder={labels.email}
+              aria-label={labels.email}
+              aria-invalid={Boolean(errorMessage)}
+              aria-describedby={errorMessage ? 'auth-form-error' : undefined}
+              value={email}
+              disabled={authSucceeded}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (errorMessage) setErrorMessage('');
+              }}
+              autoFocus
+              autoComplete="email"
+            />
+          </div>
+
+          {mode === 'signup' ? (
+            <div className="auth-form__field">
+              <input
+                type="text"
+                className="auth-form__input"
+                placeholder={labels.displayName}
+                aria-label={labels.displayName}
+                value={displayName}
+                disabled={authSucceeded}
+                onChange={(e) => setDisplayName(e.target.value)}
+                autoComplete="name"
+              />
+            </div>
+          ) : null}
+
+          <div className="auth-form__field">
+            <input
+              type="password"
+              className={`auth-form__input${errorMessage ? ' auth-form__input--has-error' : ''}`}
+              placeholder={labels.password}
+              aria-label={labels.password}
+              aria-invalid={Boolean(errorMessage)}
+              aria-describedby={errorMessage ? 'auth-form-error' : undefined}
+              value={password}
+              disabled={authSucceeded}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (errorMessage) setErrorMessage('');
+              }}
+              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+            />
+          </div>
+
+          {errorMessage && (
+            <p id="auth-form-error" className="auth-form__error-msg" role="alert">
+              {errorMessage}
+            </p>
+          )}
+          <button
+            type="submit"
+            className="auth-form__submit"
+            disabled={loading || authSucceeded || !canSubmit}
+          >
+            {authSucceeded ? labels.successButton : loading ? <span className="auth-form__spinner" aria-hidden="true" /> : mode === 'signin' ? labels.signInButton : labels.signUpButton}
+          </button>
+        </form>
+
+        {authSucceeded ? (
+          <div className="auth-success" role="status" aria-live="polite">
+            <span className="auth-success__mark" aria-hidden="true">✓</span>
+            <div>
+              <strong>{labels.successTitle}</strong>
+              <span>{labels.successSubtitle}</span>
+            </div>
+          </div>
+        ) : null}
+
+        {!authSucceeded ? (
+          <div className="auth-card__links" aria-label="auth shortcuts">
+            <a href="/" className="auth-card__link">
+              {labels.openHome}
+            </a>
+            <a href="/pricing" className="auth-card__link">
+              {labels.openPricing}
+            </a>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
