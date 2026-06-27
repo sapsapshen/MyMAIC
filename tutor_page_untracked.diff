@@ -1,0 +1,1186 @@
+diff --git a/src/app/tutor/page.tsx b/src/app/tutor/page.tsx
+warning: in the working copy of 'src/app/tutor/page.tsx', LF will be replaced by CRLF the next time Git touches it
+new file mode 100644
+index 0000000..38202b6
+--- /dev/null
++++ b/src/app/tutor/page.tsx
+@@ -0,0 +1,1184 @@
++'use client';
++
++import Image from 'next/image';
++import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
++import { useSearchParams } from 'next/navigation';
++
++interface TutorMessage {
++  id: string;
++  role: 'user' | 'tutor' | 'system';
++  text: string;
++  timestamp: number;
++}
++
++interface TutorSession {
++  sessionId: string;
++  learnerId: string;
++  linkedClassroomId?: string;
++  createdAt: number;
++  updatedAt: number;
++  messages: TutorMessage[];
++  activeCapabilities: string[];
++}
++
++interface ReviewQuizPreview {
++  concept: string;
++  questions: Array<{
++    id: string;
++    question: string;
++  }>;
++}
++
++type PendingAction = 'bootstrap' | 'create' | 'send' | 'quiz' | null;
++
++const CAPABILITY_OPTIONS = [
++  { value: 'post-class-qna', label: '璇惧悗绛旂枒' },
++  { value: 'weakness-diagnosis', label: '钖勫急鐐硅瘖鏂? },
++  { value: 'review-quiz', label: '澶嶄範娴嬮獙' },
++  { value: 'deep-research', label: '娣卞害鐮旂┒' },
++] as const;
++
++type CapabilityOptionValue = (typeof CAPABILITY_OPTIONS)[number]['value'];
++
++const DISPLAY_SERIF_STYLE = {
++  fontFamily: '"Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif',
++} as const;
++
++const CAPABILITY_META: Record<
++  CapabilityOptionValue,
++  {
++    eyebrow: string;
++    summary: string;
++    detail: string;
++    chip: string;
++    card: string;
++    accent: string;
++    outline: string;
++    surface: string;
++    wash: string;
++    heroTitle: string;
++    heroDetail: string;
++    promptPlaceholder: string;
++  }
++> = {
++  'post-class-qna': {
++    eyebrow: 'Conversation lane',
++    summary: '鎶婅鍫傞噷鐨勭枒闂€佹湳璇拰姝ラ閲嶆柊璁查€忋€?,
++    detail: '閫傚悎璇惧悗杩介棶銆佹湳璇В閲娿€佷妇渚嬮噸鏋勪笌閫愭鎷嗚В銆?,
++    chip: 'bg-[#e9dcc6] text-[#6f5138]',
++    card: 'border-[#cfab84] bg-[#fff8ef]',
++    accent: '#7b573e',
++    outline: '#cfab84',
++    surface: '#fff8ef',
++    wash: 'linear-gradient(135deg, rgba(250,242,229,0.96), rgba(255,255,255,0.82))',
++    heroTitle: 'Turn post-class confusion into clear next steps.',
++    heroDetail: '鍍忓弬鑰冨浘閭ｆ牱淇濇寔杞婚噺鍏ュ彛锛屼絾鎶?MyMAIC 鐨勮鍫傜粦瀹氥€佽繛缁拷闂笌涓婁笅鏂囪蹇嗘斁杩涘悓涓€寮犲涔犳銆?,
++    promptPlaceholder: '渚嬪锛氭妸鍒氭墠璇惧爞閲岄偅閬撲緥棰樺啀鎱竴鐐硅涓€閬嶃€?,
++  },
++  'weakness-diagnosis': {
++    eyebrow: 'Diagnostic lane',
++    summary: '鍩轰簬璇惧爞涓婁笅鏂囪瘑鍒杽寮辩偣涓庡崱椤垮師鍥犮€?,
++    detail: '绐佸嚭鏄撻敊姒傚康銆佽鐭ユ柇灞傚拰鍚庣画澶嶄範椤哄簭銆?,
++    chip: 'bg-[#e4ead8] text-[#506247]',
++    card: 'border-[#aabd9b] bg-[#f7fbf3]',
++    accent: '#536448',
++    outline: '#aabd9b',
++    surface: '#f7fbf3',
++    wash: 'linear-gradient(135deg, rgba(242,248,236,0.98), rgba(255,255,255,0.84))',
++    heroTitle: 'See where the learner is actually getting stuck.',
++    heroDetail: '涓嶆槸娉涙硾鑰岃皥鐨勫缓璁紝鑰屾槸閽堝璇惧爞涓婁笅鏂囨壘鍑烘柇灞傘€佽鍖哄拰涓嬩竴姝ヨˉ鏁戣矾寰勩€?,
++    promptPlaceholder: '渚嬪锛氭牴鎹繖鑺傝鍐呭鍒ゆ柇鎴戞渶鍙兘鍗″湪鍝笁涓蹇典笂銆?,
++  },
++  'review-quiz': {
++    eyebrow: 'Quiz lane',
++    summary: '蹇€熺敓鎴愬涔犳祴楠岋紝楠岃瘉鏄惁鐪熸鎺屾彙銆?,
++    detail: '淇濈暀鑷姩娴嬮鑳藉姏锛岃璇惧爞缁撴潫鍚庨┈涓婇棴鐜€?,
++    chip: 'bg-[#efe1d1] text-[#835335]',
++    card: 'border-[#d3b089] bg-[#fffaf4]',
++    accent: '#8a5937',
++    outline: '#d3b089',
++    surface: '#fffaf4',
++    wash: 'linear-gradient(135deg, rgba(255,247,238,0.98), rgba(255,255,255,0.82))',
++    heroTitle: 'Convert recall into a quick verification loop.',
++    heroDetail: '鎶娾€滄垜濂藉儚鎳備簡鈥濆彉鎴愬彲楠岃瘉鐨勫皬娴嬮棴鐜紝閫傚悎璇惧悗鍑犲垎閽熷揩閫熺‘璁ゆ帉鎻＄▼搴︺€?,
++    promptPlaceholder: '渚嬪锛氭牴鎹繖鑺傝鐢熸垚 5 閬撶敱娴呭埌娣辩殑澶嶄範棰樸€?,
++  },
++  'deep-research': {
++    eyebrow: 'Research lane',
++    summary: '鎶?TutorBot 鍗囩骇鎴愬浠ｇ悊瀛︿範鐮旂┒鍙般€?,
++    detail: '閫傚悎娣辨寲璧勬枡銆佹墿灞曠煡璇嗛潰鍜屽舰鎴愮郴缁熺瓟妗堛€?,
++    chip: 'bg-[#e2e7ef] text-[#46556b]',
++    card: 'border-[#acb8ca] bg-[#f8fbff]',
++    accent: '#4b596f',
++    outline: '#acb8ca',
++    surface: '#f8fbff',
++    wash: 'linear-gradient(135deg, rgba(244,247,252,0.98), rgba(255,255,255,0.84))',
++    heroTitle: 'Expand one classroom question into a structured inquiry.',
++    heroDetail: '淇濈暀鍙傝€冨浘鐨勯潤鎬佺暀鐧斤紝鍚屾椂绐佸嚭 MyMAIC 鐨勬繁鎸栬祫鏂欍€佺煡璇嗗簱 grounding 涓庣爺绌跺瀷鍥炵瓟銆?,
++    promptPlaceholder: '渚嬪锛氬洿缁曡繖涓富棰樻媶鎴愬嚑涓瓙闂锛屽苟缁欏嚭绯荤粺姊崇悊銆?,
++  },
++};
++
++const RAIL_ITEMS = [
++  { label: 'Chat', note: 'Flexible conversation with live tutor', active: true },
++  { label: 'TutorBot', note: 'Classroom-linked tutoring workspace', active: true },
++  { label: 'Co-Writer', note: 'Draft polishing inside classroom context', active: false },
++  { label: 'Guided Learning', note: 'Stepwise remediation and pacing', active: false },
++  { label: 'Knowledge', note: 'Attached sources and retrieval context', active: false },
++  { label: 'Memory', note: 'Learner continuity across sessions', active: false },
++] as const;
++
++const PLATFORM_SURFACES = [
++  {
++    title: 'Classroom-grounded guidance',
++    body: 'Tutor 鍥炲浼樺厛鍒╃敤璇惧爞涓婁笅鏂囥€佺煡璇嗗簱涓庡涔犺建杩癸紝鑰屼笉鏄绔嬪璇濄€?,
++  },
++  {
++    title: 'Learner memory continuity',
++    body: '鍚屼竴涓涔犺€呯殑鍘嗗彶杈呭浼氳瘽鍙互鍥炴敹澶嶇敤锛屽舰鎴愯繛缁鐭ユ敮鎸併€?,
++  },
++  {
++    title: 'Agentic study modes',
++    body: '绛旂枒銆佽瘖鏂€佹祴楠屻€佺爺绌跺叡鐢ㄤ竴涓?Tutor 宸ヤ綔鍙帮紝鑰屼笉鏄垎瑁傛垚澶氫釜宸ュ叿宀涖€?,
++  },
++] as const;
++
++const SHOWCASE_LIBRARY = [
++  {
++    key: 'post-class-qna',
++    title: 'Conversation Desk',
++    note: '璇惧悗杩介棶涓庨€愭璁茶В',
++    src: '/images/tutor/tutor-chat.jpg',
++    alt: 'Warm tutoring desk scene for post-class question answering',
++  },
++  {
++    key: 'weakness-diagnosis',
++    title: 'Diagnostic Papers',
++    note: '璇嗗埆鏂眰涓庢槗閿欑偣',
++    src: '/images/tutor/tutor-diagnosis.jpg',
++    alt: 'Subtle analysis papers scene for weakness diagnosis',
++  },
++  {
++    key: 'review-quiz',
++    title: 'Quiz Materials',
++    note: '蹇€熼獙璇佹帉鎻＄▼搴?,
++    src: '/images/tutor/tutor-quiz.jpg',
++    alt: 'Quiet study cards and quiz materials for review quiz mode',
++  },
++  {
++    key: 'deep-research',
++    title: 'Research Board',
++    note: '寤跺睍璧勬枡涓庣郴缁熸⒊鐞?,
++    src: '/images/tutor/tutor-research.jpg',
++    alt: 'Editorial research desk scene for deep research mode',
++  },
++  {
++    key: 'memory',
++    title: 'Learning Memory',
++    note: '浼氳瘽杩炵画鎬т笌闀挎湡杞ㄨ抗',
++    src: '/images/tutor/tutor-memory.jpg',
++    alt: 'Subtle notebooks and journal scene for learning memory continuity',
++  },
++] as const;
++
++function formatSessionTime(timestamp?: number) {
++  if (!timestamp) return '鍒氬垰';
++
++  return new Intl.DateTimeFormat('zh-CN', {
++    month: 'short',
++    day: 'numeric',
++    hour: '2-digit',
++    minute: '2-digit',
++  }).format(timestamp);
++}
++
++function TutorPageContent() {
++  const searchParams = useSearchParams();
++  const [learnerId, setLearnerId] = useState<string>('');
++  const [resolvedLearnerId, setResolvedLearnerId] = useState<string>('');
++  const [linkedClassroomId, setLinkedClassroomId] = useState<string>('');
++  const [sessions, setSessions] = useState<TutorSession[]>([]);
++  const [session, setSession] = useState<TutorSession | null>(null);
++  const [input, setInput] = useState('');
++  const [pendingAction, setPendingAction] = useState<PendingAction>(null);
++  const [error, setError] = useState<string | null>(null);
++  const [capability, setCapability] = useState<string>('post-class-qna');
++  const [quizPreview, setQuizPreview] = useState<ReviewQuizPreview | null>(null);
++  const messagesEndRef = useRef<HTMLDivElement>(null);
++  const syncedSessionIdRef = useRef<string | null>(null);
++  const previousSessionIdRef = useRef<string | null>(null);
++  const consumedQuerySessionIdRef = useRef<string | null>(null);
++  const openSessionRequestIdRef = useRef(0);
++  const loadSessionsRequestIdRef = useRef(0);
++  const activeSessionRef = useRef<TutorSession | null>(null);
++
++  const normalizedLearnerId = learnerId.trim();
++  const isBusy = pendingAction !== null;
++  const normalizedCapability = (
++    CAPABILITY_OPTIONS.some((option) => option.value === capability)
++      ? capability
++      : 'post-class-qna'
++  ) as CapabilityOptionValue;
++  const selectedCapabilityMeta = CAPABILITY_META[normalizedCapability];
++  const selectedCapabilityLabel = CAPABILITY_OPTIONS.find((option) => option.value === normalizedCapability)?.label || '璇惧悗绛旂枒';
++  const selectedAtlasCard = SHOWCASE_LIBRARY.find((item) => item.key === normalizedCapability);
++  const activeSessionMessage = session?.messages[session.messages.length - 1]?.text || '杩樻病鏈夋秷鎭褰?;
++
++  const scrollToBottom = () => {
++    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
++  };
++
++  const applyCapabilitySelection = useCallback((nextCapability: CapabilityOptionValue) => {
++    setCapability(nextCapability);
++    setSession((current) => {
++      if (!current) return current;
++
++      return {
++        ...current,
++        activeCapabilities: [
++          nextCapability,
++          ...current.activeCapabilities.filter((item) => item !== nextCapability),
++        ],
++      };
++    });
++  }, []);
++
++  useEffect(() => {
++    scrollToBottom();
++  }, [session?.messages]);
++
++  useEffect(() => {
++    activeSessionRef.current = session;
++  }, [session]);
++
++  useEffect(() => {
++    const currentSessionId = session?.sessionId ?? null;
++
++    if (previousSessionIdRef.current !== currentSessionId) {
++      setInput('');
++      setQuizPreview(null);
++      previousSessionIdRef.current = currentSessionId;
++    }
++  }, [session?.sessionId]);
++
++  useEffect(() => {
++    const querySessionId = searchParams.get('sessionId')?.trim() || '';
++    const queryLearnerId = searchParams.get('learnerId')?.trim() || '';
++    const queryLinkedClassroomId = searchParams.get('linkedClassroomId')?.trim()
++      || searchParams.get('classroomId')?.trim()
++      || '';
++    const queryCapability = searchParams.get('capability')?.trim() || '';
++    const savedLearnerId = localStorage.getItem('tutor-learner-id')?.trim() || '';
++    const initialLearnerId = queryLearnerId || queryLinkedClassroomId || (querySessionId ? '' : savedLearnerId);
++
++    setLinkedClassroomId(queryLinkedClassroomId);
++
++    if (initialLearnerId) {
++      setLearnerId(initialLearnerId);
++      setResolvedLearnerId(initialLearnerId);
++    }
++
++    if (CAPABILITY_OPTIONS.some((option) => option.value === queryCapability)) {
++      setCapability(queryCapability);
++    }
++  }, [searchParams]);
++
++  useEffect(() => {
++    if (!session) {
++      syncedSessionIdRef.current = null;
++      return;
++    }
++
++    if (!session.activeCapabilities?.length) return;
++    if (syncedSessionIdRef.current === session.sessionId) return;
++
++    setCapability(session.activeCapabilities[0]);
++    syncedSessionIdRef.current = session.sessionId;
++  }, [session]);
++
++  const loadSessionById = useCallback(async (sessionId: string) => {
++    const res = await fetch(`/api/tutor?sessionId=${encodeURIComponent(sessionId)}`);
++    const data = await res.json();
++    if (!res.ok) {
++      throw new Error(data.error || 'Failed to load session');
++    }
++    return data.data.session as TutorSession;
++  }, []);
++
++  const syncSessionContext = useCallback((nextSession: TutorSession) => {
++    localStorage.setItem('tutor-learner-id', nextSession.learnerId);
++    setLearnerId(nextSession.learnerId);
++    setResolvedLearnerId(nextSession.learnerId);
++    setLinkedClassroomId(nextSession.linkedClassroomId || '');
++  }, []);
++
++  const loadSessions = useCallback(async (nextLearnerId: string) => {
++    const requestId = loadSessionsRequestIdRef.current + 1;
++    loadSessionsRequestIdRef.current = requestId;
++    const trimmedLearnerId = nextLearnerId.trim();
++    if (!trimmedLearnerId) {
++      setSessions([]);
++      setSession(null);
++      return;
++    }
++
++    const querySessionId = searchParams.get('sessionId')?.trim() || '';
++    const queryLearnerId = searchParams.get('learnerId')?.trim() || '';
++    const linkedSessionId = consumedQuerySessionIdRef.current === querySessionId ? '' : querySessionId;
++    const shouldAutoCreateLinkedSession = Boolean(
++      linkedClassroomId
++      && (queryLearnerId === trimmedLearnerId || (!queryLearnerId && trimmedLearnerId === linkedClassroomId)),
++    );
++
++    setPendingAction('bootstrap');
++
++    setError(null);
++    try {
++      const res = await fetch(`/api/tutor?learnerId=${encodeURIComponent(trimmedLearnerId)}`);
++      const data = await res.json();
++      if (loadSessionsRequestIdRef.current !== requestId) return;
++      if (!res.ok) {
++        throw new Error(data.error || 'Failed to load sessions');
++      }
++
++      const nextSessions = (data.data.sessions || []) as TutorSession[];
++      setSessions(nextSessions);
++
++      if (linkedSessionId) {
++        const matchedById = nextSessions.find((item) => item.sessionId === linkedSessionId);
++        if (matchedById) {
++          consumedQuerySessionIdRef.current = linkedSessionId;
++          syncSessionContext(matchedById);
++          setSession(matchedById);
++          return;
++        }
++
++        const loadedSession = await loadSessionById(linkedSessionId);
++        if (loadSessionsRequestIdRef.current !== requestId) return;
++        consumedQuerySessionIdRef.current = linkedSessionId;
++        syncSessionContext(loadedSession);
++        setSession(loadedSession);
++        setSessions((prev) => {
++          const rest = prev.filter((item) => item.sessionId !== loadedSession.sessionId);
++          return [loadedSession, ...rest];
++        });
++        return;
++      }
++
++      if (linkedClassroomId) {
++        const currentSession = activeSessionRef.current;
++        const currentClassroomSession = currentSession
++          && currentSession.learnerId === trimmedLearnerId
++          && currentSession.linkedClassroomId === linkedClassroomId
++          ? nextSessions.find((item) => item.sessionId === currentSession.sessionId) || currentSession
++          : null;
++
++        if (currentClassroomSession) {
++          syncSessionContext(currentClassroomSession);
++          setSession(currentClassroomSession);
++          return;
++        }
++
++        const matchedByClassroom = nextSessions.find((item) => item.linkedClassroomId === linkedClassroomId);
++        if (matchedByClassroom) {
++          syncSessionContext(matchedByClassroom);
++          setSession(matchedByClassroom);
++          return;
++        }
++
++        if (!shouldAutoCreateLinkedSession) {
++          setSession((current) => (current?.learnerId === trimmedLearnerId ? current : null));
++          return;
++        }
++
++        const createRes = await fetch('/api/tutor', {
++          method: 'POST',
++          headers: { 'Content-Type': 'application/json' },
++          body: JSON.stringify({
++            action: 'create-session',
++            learnerId: trimmedLearnerId,
++            linkedClassroomId,
++            knowledgeBaseId: linkedClassroomId,
++            initialCapabilities: [normalizedCapability],
++          }),
++        });
++        const createData = await createRes.json();
++        if (loadSessionsRequestIdRef.current !== requestId) return;
++        if (!createRes.ok) {
++          throw new Error(createData.error || 'Failed to create session');
++        }
++
++        const createdSession = createData.data.session as TutorSession;
++        syncSessionContext(createdSession);
++        setSession(createdSession);
++        setSessions((prev) => [createdSession, ...prev.filter((item) => item.sessionId !== createdSession.sessionId)]);
++        return;
++      }
++
++      setSession((current) => {
++        if (!current || current.learnerId !== trimmedLearnerId) {
++          return null;
++        }
++
++        return nextSessions.find((item) => item.sessionId === current.sessionId) || current;
++      });
++    } catch (err) {
++      if (loadSessionsRequestIdRef.current !== requestId) return;
++      setError(err instanceof Error ? err.message : 'Unknown error');
++    } finally {
++      if (loadSessionsRequestIdRef.current !== requestId) return;
++      setPendingAction(null);
++    }
++  }, [linkedClassroomId, loadSessionById, normalizedCapability, searchParams, syncSessionContext]);
++
++  useEffect(() => {
++    if (!resolvedLearnerId) return;
++    void loadSessions(resolvedLearnerId);
++  }, [loadSessions, resolvedLearnerId]);
++
++  const handleSetLearnerId = () => {
++    if (!normalizedLearnerId) return;
++    localStorage.setItem('tutor-learner-id', normalizedLearnerId);
++    if (resolvedLearnerId === normalizedLearnerId) {
++      void loadSessions(normalizedLearnerId);
++      return;
++    }
++
++    setResolvedLearnerId(normalizedLearnerId);
++  };
++
++  const createSession = useCallback(async () => {
++    if (!normalizedLearnerId) return;
++    localStorage.setItem('tutor-learner-id', normalizedLearnerId);
++    setPendingAction('create');
++    setError(null);
++    setQuizPreview(null);
++    try {
++      const res = await fetch('/api/tutor', {
++        method: 'POST',
++        headers: { 'Content-Type': 'application/json' },
++        body: JSON.stringify({
++          action: 'create-session',
++          learnerId: normalizedLearnerId,
++          linkedClassroomId: linkedClassroomId || undefined,
++          knowledgeBaseId: linkedClassroomId || undefined,
++          initialCapabilities: [capability],
++        }),
++      });
++      const data = await res.json();
++      if (!res.ok) throw new Error(data.error || 'Failed to create session');
++      const nextSession = data.data.session as TutorSession;
++      setSession(nextSession);
++      setResolvedLearnerId(normalizedLearnerId);
++      setSessions((prev) => [nextSession, ...prev.filter((item) => item.sessionId !== nextSession.sessionId)]);
++    } catch (err) {
++      setError(err instanceof Error ? err.message : 'Unknown error');
++    } finally {
++      setPendingAction(null);
++    }
++  }, [capability, linkedClassroomId, normalizedLearnerId]);
++
++  const openSession = useCallback(async (sessionId: string) => {
++    const requestId = openSessionRequestIdRef.current + 1;
++    openSessionRequestIdRef.current = requestId;
++    setPendingAction('bootstrap');
++    setError(null);
++    try {
++      const nextSession = await loadSessionById(sessionId);
++      if (openSessionRequestIdRef.current !== requestId) return;
++
++      const querySessionId = searchParams.get('sessionId')?.trim() || '';
++      if (querySessionId && querySessionId === sessionId) {
++        consumedQuerySessionIdRef.current = querySessionId;
++      }
++
++      syncSessionContext(nextSession);
++      setSession(nextSession);
++      setSessions((prev) => {
++        const rest = prev.filter((item) => item.sessionId !== nextSession.sessionId);
++        return [nextSession, ...rest];
++      });
++    } catch (err) {
++      if (openSessionRequestIdRef.current !== requestId) return;
++      setError(err instanceof Error ? err.message : 'Unknown error');
++    } finally {
++      if (openSessionRequestIdRef.current !== requestId) return;
++      setPendingAction(null);
++    }
++  }, [loadSessionById, searchParams, syncSessionContext]);
++
++  useEffect(() => {
++    const querySessionId = searchParams.get('sessionId')?.trim() || '';
++    const queryLearnerId = searchParams.get('learnerId')?.trim() || '';
++    const queryLinkedClassroomId = searchParams.get('linkedClassroomId')?.trim()
++      || searchParams.get('classroomId')?.trim()
++      || '';
++
++    if (!querySessionId) return;
++    if (queryLearnerId || queryLinkedClassroomId) return;
++    if (session?.sessionId === querySessionId) {
++      consumedQuerySessionIdRef.current = querySessionId;
++      return;
++    }
++    if (consumedQuerySessionIdRef.current === querySessionId) return;
++
++    void openSession(querySessionId);
++  }, [openSession, searchParams, session?.sessionId]);
++
++  const sendMessage = useCallback(async () => {
++    if (!session || !input.trim()) return;
++    setPendingAction('send');
++    setError(null);
++    setQuizPreview(null);
++    const nextInput = input.trim();
++
++    const userMessage: TutorMessage = {
++      id: `temp-${Date.now()}`,
++      role: 'user',
++      text: nextInput,
++      timestamp: Date.now(),
++    };
++    setSession((prev) =>
++      prev ? { ...prev, messages: [...prev.messages, userMessage] } : prev,
++    );
++    setInput('');
++
++    try {
++      const res = await fetch('/api/tutor', {
++        method: 'POST',
++        headers: { 'Content-Type': 'application/json' },
++        body: JSON.stringify({
++          action: 'send-message',
++          sessionId: session.sessionId,
++          message: nextInput,
++          capability,
++        }),
++      });
++      const data = await res.json();
++      if (!res.ok) throw new Error(data.error || 'Failed to get reply');
++
++      const replyText = typeof data.data?.reply === 'string' ? data.data.reply.trim() : '';
++      const tutorReply = replyText
++        ? {
++            id: `temp-reply-${Date.now()}`,
++            role: 'tutor' as const,
++            text: replyText,
++            timestamp: Date.now(),
++          }
++        : null;
++
++      if (tutorReply) {
++        setSession((prev) => (
++          prev?.sessionId === session.sessionId
++            ? { ...prev, messages: [...prev.messages, tutorReply], updatedAt: tutorReply.timestamp }
++            : prev
++        ));
++        setSessions((prev) => prev.map((item) => (
++          item.sessionId === session.sessionId
++            ? { ...item, messages: [...item.messages, tutorReply], updatedAt: tutorReply.timestamp }
++            : item
++        )));
++      }
++
++      try {
++        const canonicalSession = await loadSessionById(session.sessionId);
++        setSession((prev) => (
++          prev?.sessionId === canonicalSession.sessionId ? canonicalSession : prev
++        ));
++        setSessions((prev) => {
++          const rest = prev.filter((item) => item.sessionId !== canonicalSession.sessionId);
++          return [canonicalSession, ...rest];
++        });
++      } catch {
++        setError(
++          tutorReply
++            ? '娑堟伅宸插彂閫併€傚綋鍓嶆樉绀虹殑鏄复鏃跺洖澶嶏紱濡傛灉绋嶅悗鍒锋柊澶辫触锛屽彲閲嶆柊鎵撳紑璇ヤ細璇濆悓姝ュ畬鏁磋褰曘€?
++            : '娑堟伅宸插彂閫侊紝浣嗗埛鏂版渶鏂颁細璇濆唴瀹瑰け璐ャ€傚彲绋嶅悗閲嶆柊鎵撳紑璇ヤ細璇濇煡鐪嬪畬鏁村洖澶嶃€?,
++        );
++      }
++    } catch (err) {
++      setSession((prev) =>
++        prev
++          ? {
++              ...prev,
++              messages: prev.messages.filter((message) => message.id !== userMessage.id),
++            }
++          : prev,
++      );
++      setInput(nextInput);
++      setError(err instanceof Error ? err.message : 'Unknown error');
++    } finally {
++      setPendingAction(null);
++    }
++  }, [capability, input, loadSessionById, session]);
++
++  const generateQuiz = useCallback(async () => {
++    if (!normalizedLearnerId) return;
++    setPendingAction('quiz');
++    setError(null);
++    try {
++      const res = await fetch('/api/tutor', {
++        method: 'POST',
++        headers: { 'Content-Type': 'application/json' },
++        body: JSON.stringify({
++          action: 'generate-quiz',
++          learnerId: normalizedLearnerId,
++          questionCount: 5,
++        }),
++      });
++      const data = await res.json();
++      if (!res.ok) throw new Error(data.error || 'Failed to generate quiz');
++      setQuizPreview({
++        concept: data.data.quiz.concept,
++        questions: data.data.quiz.questions.map((question: { id: string; question?: string; prompt?: string }) => ({
++          id: question.id,
++          question: question.question || question.prompt || '鏈懡鍚嶉鐩?,
++        })),
++      });
++    } catch (err) {
++      setError(err instanceof Error ? err.message : 'Unknown error');
++    } finally {
++      setPendingAction(null);
++    }
++  }, [normalizedLearnerId]);
++
++  return (
++    <div className="min-h-screen bg-[#f6efe4] text-[#2f2923]">
++      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.92),_transparent_40%),linear-gradient(180deg,_rgba(214,189,153,0.16),_transparent_34%)]" />
++
++      <div className="relative mx-auto max-w-[1580px] px-4 py-5 lg:px-6">
++        <div className="grid gap-4 xl:grid-cols-[248px_minmax(0,1fr)]">
++          <aside className="self-start rounded-[30px] border border-[#dcc9ae] bg-[#f4ecdf]/94 p-4 shadow-[0_20px_60px_rgba(101,72,41,0.08)] xl:sticky xl:top-5">
++            <div className="flex items-start justify-between gap-3 border-b border-[#dfd2bf] pb-4">
++              <div>
++                <p className="text-[11px] uppercase tracking-[0.32em] text-[#8b7355]">MyMAIC</p>
++                <h2 className="mt-2 text-lg font-semibold text-[#2f2923]">Tutor Desk</h2>
++                <p className="mt-1 text-xs leading-5 text-[#7b6a57]">淇濇寔鍗曚竴宸ヤ綔娴佸叆鍙ｏ紝鎶婃敞鎰忓姏鐣欑粰褰撳墠瀛︿範鍔ㄤ綔銆?/p>
++              </div>
++              <button
++                type="button"
++                onClick={() => {
++                  setSession(null);
++                  setQuizPreview(null);
++                  setError(null);
++                }}
++                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#d9c5a8] bg-white/85 text-lg text-[#6b523a] transition hover:bg-white"
++                aria-label="Reset tutor workspace"
++              >
++                +
++              </button>
++            </div>
++
++            <div className="mt-4 space-y-2">
++              {RAIL_ITEMS.map((item) => (
++                <div
++                  key={item.label}
++                  className={`rounded-[22px] border px-3 py-3 transition ${
++                    item.active
++                      ? 'border-[#cda77e] bg-[#fff9f2] shadow-[0_10px_24px_rgba(101,72,41,0.08)]'
++                      : 'border-transparent bg-white/50'
++                  }`}
++                >
++                  <div className="flex items-center justify-between gap-3">
++                    <span className="text-sm font-medium text-[#342b24]">{item.label}</span>
++                    {item.active ? <span className="h-2 w-2 rounded-full" style={{ backgroundColor: selectedCapabilityMeta.accent }} /> : null}
++                  </div>
++                  <p className="mt-1 text-xs leading-5 text-[#84715f]">{item.note}</p>
++                </div>
++              ))}
++            </div>
++
++            <div className="mt-4 rounded-[26px] border bg-white/78 px-4 py-4" style={{ borderColor: selectedCapabilityMeta.outline }}>
++              <div className="flex items-center justify-between gap-3">
++                <div>
++                  <p className="text-[11px] uppercase tracking-[0.28em] text-[#8a7458]">Active lane</p>
++                  <p className="mt-2 text-base font-semibold text-[#342b24]">{selectedCapabilityLabel}</p>
++                </div>
++                <span className={`rounded-full px-2 py-1 text-[11px] ${selectedCapabilityMeta.chip}`}>Focused</span>
++              </div>
++              <p className="mt-3 text-sm leading-6 text-[#5e4d3c]">{selectedCapabilityMeta.detail}</p>
++              {selectedAtlasCard ? (
++                <p className="mt-2 text-xs leading-5" style={{ color: selectedCapabilityMeta.accent }}>
++                  {selectedAtlasCard.title} 路 {selectedAtlasCard.note}
++                </p>
++              ) : null}
++            </div>
++
++            <div className="mt-4 rounded-[24px] border border-[#dbc8ad] bg-white/75 px-4 py-4 text-sm text-[#5b4938]">
++              <div className="flex items-center justify-between gap-3">
++                <span className="font-medium text-[#342b24]">Workspace status</span>
++                <span className="rounded-full bg-[#efe1cf] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[#866246]">Live</span>
++              </div>
++              <div className="mt-3 space-y-2 text-xs leading-5 text-[#7b6855]">
++                <p>瀛︿範鑰咃細{resolvedLearnerId || '灏氭湭璁剧疆'}</p>
++                <p>璇惧爞锛歿linkedClassroomId || '鏈粦瀹氳鍫備笂涓嬫枃'}</p>
++                <p>浼氳瘽鏁帮細{sessions.length}</p>
++              </div>
++            </div>
++          </aside>
++
++          <main className="min-w-0 space-y-4">
++            {!session ? (
++              <section
++                className="rounded-[36px] border px-6 py-7 shadow-[0_28px_70px_rgba(88,62,35,0.08)] lg:px-8 lg:py-8"
++                style={{
++                  borderColor: selectedCapabilityMeta.outline,
++                  backgroundColor: '#fbf7f0',
++                  backgroundImage: selectedCapabilityMeta.wash,
++                }}
++              >
++                <div className="mx-auto max-w-3xl text-center">
++                  <p className="text-[11px] uppercase tracking-[0.4em] text-[#947457]">Deep Tutor for MyMAIC</p>
++                  <h1 className="mt-4 text-3xl leading-tight text-[#342b24] sm:text-4xl lg:text-5xl" style={DISPLAY_SERIF_STYLE}>
++                    What would you like to work through next?
++                  </h1>
++                  <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#7e6b58] sm:text-base">
++                    杩欓噷涓嶆槸娉涜亰澶╁叆鍙ｏ紝鑰屾槸闈㈠悜璇惧爞涓婁笅鏂囩殑瀛︿範宸ヤ綔鍖恒€傞〉闈㈢粨鏋勫帇缂╁埌鏈€灏戯紝鍙繚鐣欐ā寮忛€夋嫨銆佷細璇濆缓绔嬪拰褰撳墠浠诲姟涓変釜鏍稿績鍔ㄤ綔銆?+                  </p>
++                </div>
++
++                <div className="mt-8 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
++                  {CAPABILITY_OPTIONS.map((option) => {
++                    const meta = CAPABILITY_META[option.value];
++                    const isSelected = normalizedCapability === option.value;
++
++                    return (
++                      <button
++                        key={option.value}
++                        type="button"
++                        onClick={() => setCapability(option.value)}
++                        aria-pressed={isSelected}
++                        className={`rounded-[26px] border px-4 py-4 text-left transition ${
++                          isSelected
++                            ? `${meta.card} shadow-[0_16px_30px_rgba(88,62,35,0.08)]`
++                            : 'border-[#e9dece] bg-white/78 hover:border-[#d6bea1] hover:bg-white'
++                        }`}
++                      >
++                        <div className="flex items-center justify-between gap-3">
++                          <div>
++                            <p className="text-[11px] uppercase tracking-[0.24em] text-[#947457]">{meta.eyebrow}</p>
++                            <h2 className="mt-2 text-base font-semibold text-[#332a23]">{option.label}</h2>
++                          </div>
++                          <span className={`rounded-full px-2 py-1 text-[11px] ${meta.chip}`}>{isSelected ? 'Selected' : 'Mode'}</span>
++                        </div>
++                        <p className="mt-3 text-sm leading-6 text-[#5f5040]">{meta.summary}</p>
++                      </button>
++                    );
++                  })}
++                </div>
++
++                <div className="mt-6 grid gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
++                  <section className="rounded-[30px] border bg-white/88 p-5 shadow-[0_20px_60px_rgba(88,62,35,0.08)]" style={{ borderColor: selectedCapabilityMeta.outline }}>
++                    <div className="flex flex-col gap-5 border-b border-[#ece0d0] pb-5 lg:flex-row lg:items-end lg:justify-between">
++                      <div className="max-w-2xl">
++                        <p className="text-[11px] uppercase tracking-[0.32em] text-[#947457]">Workspace setup</p>
++                        <h2 className="mt-3 text-[30px] leading-tight text-[#342b24]" style={DISPLAY_SERIF_STYLE}>{selectedCapabilityMeta.heroTitle}</h2>
++                        <p className="mt-3 text-sm leading-7 text-[#776452]">{selectedCapabilityMeta.heroDetail}</p>
++                      </div>
++                      <div className="rounded-full px-4 py-2 text-xs" style={{ backgroundColor: selectedCapabilityMeta.surface, color: selectedCapabilityMeta.accent }}>
++                        {linkedClassroomId ? `Linked classroom 路 ${linkedClassroomId}` : 'Standalone tutor workspace'}
++                      </div>
++                    </div>
++
++                    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px]">
++                      <div className="space-y-2">
++                        <label htmlFor="tutor-learner-id" className="block text-xs uppercase tracking-[0.22em] text-[#8e7657]">Learner ID</label>
++                        <input
++                          id="tutor-learner-id"
++                          type="text"
++                          value={learnerId}
++                          onChange={(e) => setLearnerId(e.target.value)}
++                          placeholder="杈撳叆瀛︿範鑰呮爣璇嗭紝鎴栫洿鎺ヤ娇鐢?classroomId"
++                          className="w-full rounded-[22px] border border-[#d7c2a3] bg-[#fffdfa] px-4 py-3 text-sm text-[#382f27] outline-none transition placeholder:text-[#9a8878] focus:border-[#b98c63] focus:ring-2 focus:ring-[#e6d3bc]"
++                        />
++                        <button
++                          type="button"
++                          onClick={handleSetLearnerId}
++                          className="text-xs font-medium text-[#8b5f40] underline-offset-4 transition hover:text-[#6e472c] hover:underline"
++                        >
++                          淇濆瓨骞跺姞杞藉凡鏈変細璇?+                        </button>
++                      </div>
++
++                      <div className="rounded-[24px] border border-[#eadcca] bg-[#faf6f0] px-4 py-4">
++                        <p className="text-[11px] uppercase tracking-[0.22em] text-[#977a59]">Selected lane</p>
++                        <p className="mt-3 text-sm font-semibold text-[#3a3028]">{selectedCapabilityLabel}</p>
++                        <p className="mt-2 text-xs leading-5 text-[#85715d]">{selectedCapabilityMeta.summary}</p>
++                      </div>
++                    </div>
++
++                    <div className="mt-5 flex flex-col gap-3 sm:flex-row">
++                      <button
++                        type="button"
++                        onClick={createSession}
++                        disabled={!normalizedLearnerId || isBusy}
++                        className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-[#3f342a] px-5 py-3 text-sm font-medium text-[#fff8ef] transition hover:bg-[#2f261f] disabled:cursor-not-allowed disabled:opacity-50"
++                      >
++                        {pendingAction === 'create' ? '姝ｅ湪鍒涘缓浼氳瘽...' : '杩涘叆 TutorBot 宸ヤ綔鍙?}
++                      </button>
++                      <button
++                        type="button"
++                        onClick={generateQuiz}
++                        disabled={!normalizedLearnerId || isBusy}
++                        className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#d2b08b] bg-[#fffaf4] px-5 py-3 text-sm font-medium text-[#754f32] transition hover:bg-[#fff4e7] disabled:cursor-not-allowed disabled:opacity-50"
++                      >
++                        {pendingAction === 'quiz' ? '姝ｅ湪鐢熸垚娴嬮獙...' : '蹇€熸祴楠?}
++                      </button>
++                    </div>
++
++                    <div className="mt-5 grid gap-3 md:grid-cols-[minmax(0,1fr)_220px]">
++                      <div className="rounded-[26px] border border-[#e7d7c3] bg-[#fffdf9] px-5 py-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
++                        <p className="text-[11px] uppercase tracking-[0.28em] text-[#947457]">Prompt cue</p>
++                        <p className="mt-3 text-lg leading-tight text-[#352d25]" style={DISPLAY_SERIF_STYLE}>Begin from the same desk, not a different tool.</p>
++                        <p className="mt-2 text-sm leading-7 text-[#7a6857]">{selectedCapabilityMeta.promptPlaceholder}</p>
++                      </div>
++                      <div className="rounded-[26px] border border-[#e7d7c3] bg-[#f9f4ec] px-4 py-4">
++                        <p className="text-[11px] uppercase tracking-[0.22em] text-[#947457]">Ready state</p>
++                        <p className="mt-3 text-sm font-semibold text-[#352d25]">{resolvedLearnerId ? `Ready for ${resolvedLearnerId}` : 'Set learner to continue'}</p>
++                        <p className="mt-2 text-xs leading-5 text-[#7a6857]">瀹屾垚瀛︿範鑰呰缃悗锛岄〉闈細浼樺厛鎭㈠鍘嗗彶浼氳瘽鎴栬繘鍏ュ綋鍓嶈鍫備笂涓嬫枃銆?/p>
++                      </div>
++                    </div>
++                  </section>
++
++                  <aside className="space-y-4">
++                    <div className="rounded-[28px] border border-[#dbc6a8] bg-white/80 p-4 shadow-[0_20px_60px_rgba(88,62,35,0.08)]">
++                      <p className="text-[11px] uppercase tracking-[0.28em] text-[#947457]">Mode reading</p>
++                      <p className="mt-3 text-lg text-[#342b24]" style={DISPLAY_SERIF_STYLE}>{selectedCapabilityLabel}</p>
++                      <p className="mt-2 text-sm leading-6 text-[#74614f]">{selectedCapabilityMeta.detail}</p>
++                    </div>
++
++                    <div className="rounded-[28px] border border-[#dbc6a8] bg-white/80 p-4 shadow-[0_20px_60px_rgba(88,62,35,0.08)]">
++                      <p className="text-[11px] uppercase tracking-[0.28em] text-[#947457]">Workflow</p>
++                      <div className="mt-3 space-y-2 text-sm leading-6 text-[#74614f]">
++                        <p>鍏堥€夋ā寮忥紝鍐嶈缃涔犺€咃紝鐒跺悗杩涘叆浼氳瘽銆?/p>
++                        <p>濡傛灉瀛樺湪璇惧爞 ID锛屼細鑷姩浼樺厛缁戝畾鍚屼竴璇惧爞涓婁笅鏂囥€?/p>
++                        <p>鍥剧墖鍙繚鐣欎负浣庡崰姣斿弬鑰冪嚎绱紝涓嶅啀骞叉壈涓诲伐浣滃尯銆?/p>
++                      </div>
++                    </div>
++
++                    {error ? (
++                      <div role="alert" aria-live="assertive" className="rounded-[24px] border border-[#e6b5a9] bg-[#fff0ed] px-4 py-4 text-sm text-[#a44634]">{error}</div>
++                    ) : null}
++                  </aside>
++                </div>
++              </section>
++            ) : (
++              <>
++                <section
++                  className="rounded-[34px] border px-6 py-5 shadow-[0_24px_70px_rgba(88,62,35,0.08)] lg:px-7"
++                  style={{
++                    borderColor: selectedCapabilityMeta.outline,
++                    backgroundColor: '#fbf7f0',
++                    backgroundImage: selectedCapabilityMeta.wash,
++                  }}
++                >
++                  <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
++                    <div className="max-w-3xl">
++                      <p className="text-[11px] uppercase tracking-[0.36em] text-[#947457]">Live Tutor Session</p>
++                      <h1 className="mt-3 text-3xl text-[#342b24] sm:text-4xl" style={DISPLAY_SERIF_STYLE}>Stay inside the same study desk</h1>
++                      <p className="mt-3 text-sm leading-7 text-[#7c6957]">
++                        褰撳墠澶勪簬 {selectedCapabilityLabel} 妯″紡銆備細璇濋〉寤剁画鍏ュ彛鐨勭暀鐧藉拰灞傜骇锛屼絾閲嶇偣鍒囨崲鍒板綋鍓嶅璇濄€佽鍫備笂涓嬫枃浠ュ強浣犳鍦ㄥ彂閫佺殑闂銆?+                      </p>
++                    </div>
++
++                    <div className="flex flex-wrap gap-2">
++                      {CAPABILITY_OPTIONS.map((option) => {
++                        const meta = CAPABILITY_META[option.value];
++                        const isSelected = normalizedCapability === option.value;
++
++                        return (
++                          <button
++                            key={option.value}
++                            type="button"
++                            onClick={() => applyCapabilitySelection(option.value)}
++                            aria-pressed={isSelected}
++                            className={`rounded-full border px-4 py-2 text-xs font-medium transition ${
++                              isSelected
++                                ? `${meta.card} text-[#3a3027]`
++                                : 'border-[#e5d9ca] bg-white/75 text-[#7a6757] hover:border-[#ccb08d] hover:text-[#5b4737]'
++                            }`}
++                          >
++                            {option.label}
++                          </button>
++                        );
++                      })}
++                    </div>
++                  </div>
++                </section>
++
++                {error ? (
++                  <div role="alert" aria-live="assertive" className="rounded-[24px] border border-[#e6b5a9] bg-[#fff0ed] px-4 py-4 text-sm text-[#a44634]">{error}</div>
++                ) : null}
++
++                <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
++                  <section className="flex min-h-[700px] flex-col overflow-hidden rounded-[32px] border bg-white/92 shadow-[0_24px_70px_rgba(88,62,35,0.08)]" style={{ borderColor: selectedCapabilityMeta.outline }}>
++                    <div className="border-b border-[#efe2ce] px-5 py-5">
++                      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
++                        <div>
++                          <p className="text-[11px] uppercase tracking-[0.28em] text-[#927356]">Session trace</p>
++                          <h2 className="mt-3 text-2xl text-[#342b24]" style={DISPLAY_SERIF_STYLE}>{selectedCapabilityMeta.heroTitle}</h2>
++                          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-[#6c5a49]">
++                            <span className="rounded-full bg-[#f3eadf] px-3 py-1 font-mono text-[12px] text-[#705946]">{session.sessionId.slice(0, 16)}...</span>
++                            <span>瀛︿範鑰?{session.learnerId}</span>
++                            <span className="text-[#b09678]">鈥?/span>
++                            <span>{formatSessionTime(session.updatedAt || session.createdAt)}</span>
++                          </div>
++                        </div>
++                        <div className="rounded-full px-4 py-2 text-xs" style={{ backgroundColor: selectedCapabilityMeta.surface, color: selectedCapabilityMeta.accent }}>
++                          {session.linkedClassroomId ? `Classroom 路 ${session.linkedClassroomId}` : 'Standalone tutoring'}
++                        </div>
++                      </div>
++                    </div>
++
++                    <div
++                      className="flex-1 overflow-y-auto bg-[linear-gradient(180deg,rgba(252,249,244,0.95),rgba(248,241,231,0.8))] px-5 py-5"
++                      role="log"
++                      aria-live="polite"
++                      aria-relevant="additions text"
++                      aria-busy={pendingAction === 'send'}
++                    >
++                      <div className="mx-auto max-w-3xl space-y-4">
++                        {session.messages.length === 0 ? (
++                          <div className="rounded-[26px] border border-dashed border-[#dbc6a8] bg-white/70 px-6 py-10 text-center text-sm leading-7 text-[#7a6755]">
++                            浼氳瘽宸茬粡寤虹珛銆傜幇鍦ㄤ綘鍙互缁х画杩介棶璇惧爞鍐呭銆佽姹傝瘖鏂杽寮辩偣锛屾垨鍒囨崲鍒版洿鍚堥€傜殑 Tutor 妯″紡銆?+                          </div>
++                        ) : null}
++
++                        {session.messages.map((msg) => {
++                          const isUser = msg.role === 'user';
++                          const isSystem = msg.role === 'system';
++
++                          return (
++                            <div key={msg.id} className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
++                              <div
++                                className={`max-w-[88%] rounded-[26px] px-4 py-4 text-sm leading-7 shadow-[0_12px_30px_rgba(88,62,35,0.06)] ${
++                                  isUser
++                                    ? 'rounded-br-md border border-[#4d4033] bg-[#3b3027] text-[#fff8ee]'
++                                    : isSystem
++                                      ? 'border border-[#e4d6c5] bg-[#f5efe6] text-[#7c6a59]'
++                                      : 'rounded-bl-md border border-[#e6d9c8] bg-[#fffdfa] text-[#3c3128]'
++                                }`}
++                              >
++                                <div className="mb-2 text-[11px] uppercase tracking-[0.24em] opacity-70">
++                                  {isUser ? 'Learner' : isSystem ? 'System' : 'TutorBot'}
++                                </div>
++                                <div>{msg.text}</div>
++                              </div>
++                            </div>
++                          );
++                        })}
++
++                        {pendingAction === 'send' ? (
++                          <div className="flex justify-start">
++                            <div className="max-w-[72%] rounded-[24px] rounded-bl-md border border-[#e4d8ca] bg-[#f6efe6] px-4 py-3 text-sm text-[#7d6854] shadow-[0_12px_30px_rgba(88,62,35,0.06)]">
++                              TutorBot 姝ｅ湪缁撳悎褰撳墠妯″紡涓庤鍫備笂涓嬫枃缁勭粐鍥炵瓟...
++                            </div>
++                          </div>
++                        ) : null}
++
++                        <div ref={messagesEndRef} />
++                      </div>
++                    </div>
++
++                    <div className="border-t border-[#efe2ce] bg-[#fcf8f1] px-5 py-5">
++                      <div className="mx-auto max-w-3xl space-y-3">
++                        <div className="rounded-[30px] border bg-white px-4 py-4 shadow-[0_14px_36px_rgba(88,62,35,0.06)]" style={{ borderColor: selectedCapabilityMeta.outline }}>
++                          <label htmlFor="tutor-message-input" className="block text-[11px] uppercase tracking-[0.24em] text-[#95765a]">Prompt to TutorBot</label>
++                          <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end">
++                            <div className="min-w-0 flex-1">
++                              <textarea
++                                id="tutor-message-input"
++                                value={input}
++                                onChange={(e) => setInput(e.target.value)}
++                                onKeyDown={(e) => {
++                                  if (e.nativeEvent.isComposing) {
++                                    return;
++                                  }
++
++                                  if (e.key === 'Enter' && !e.shiftKey) {
++                                    e.preventDefault();
++                                    void sendMessage();
++                                  }
++                                }}
++                                placeholder={selectedCapabilityMeta.promptPlaceholder}
++                                disabled={isBusy}
++                                rows={3}
++                                className="w-full resize-none border-0 bg-transparent px-0 py-0 text-sm leading-7 text-[#352d26] outline-none placeholder:text-[#9a8878] disabled:opacity-50"
++                              />
++                            </div>
++                            <button
++                              type="button"
++                              onClick={sendMessage}
++                              disabled={!input.trim() || isBusy}
++                              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#3f342a] px-5 py-3 text-sm font-medium text-[#fff7ec] transition hover:bg-[#2f261f] disabled:cursor-not-allowed disabled:opacity-50"
++                            >
++                              {pendingAction === 'send' ? '鍙戦€佷腑...' : '鍙戦€佸埌 TutorBot'}
++                            </button>
++                          </div>
++                        </div>
++                        <p className="text-xs leading-5 text-[#85715d]">鎸?Enter 鍙戦€侊紝Shift+Enter 鎹㈣銆傚綋鍓嶆ā寮忎細褰卞搷 TutorBot 鐨勫洖绛旈鏍煎拰澶勭悊娣卞害銆?/p>
++                      </div>
++                    </div>
++                  </section>
++
++                  <aside className="space-y-4">
++                    <div className="rounded-[28px] border border-[#dbc6a8] bg-white/80 p-4 shadow-[0_20px_60px_rgba(88,62,35,0.08)]">
++                      <div className="flex items-center justify-between gap-3">
++                        <h3 className="text-sm font-semibold text-[#342b24]">Session actions</h3>
++                        <button
++                          type="button"
++                          onClick={() => setSession(null)}
++                          className="text-xs text-[#8b5f40] underline-offset-4 transition hover:underline"
++                        >
++                          杩斿洖鍒楄〃
++                        </button>
++                      </div>
++                      <div className="mt-3 space-y-2 text-xs leading-5 text-[#7c6957]">
++                        <p>娲昏穬鑳藉姏锛歿session.activeCapabilities.join(' 路 ') || normalizedCapability}</p>
++                        <p>浼氳瘽鍒涘缓浜庯細{formatSessionTime(session.createdAt)}</p>
++                        <p>鏈€杩戞洿鏂帮細{formatSessionTime(session.updatedAt)}</p>
++                      </div>
++                    </div>
++
++                    <div className="rounded-[28px] border border-[#dbc6a8] bg-white/80 p-4 shadow-[0_20px_60px_rgba(88,62,35,0.08)]">
++                      <p className="text-[11px] uppercase tracking-[0.28em] text-[#947457]">Recent exchange</p>
++                      <p className="mt-3 text-lg text-[#342b24]" style={DISPLAY_SERIF_STYLE}>{selectedCapabilityLabel}</p>
++                      <p className="mt-2 max-h-32 overflow-hidden text-sm leading-6 text-[#7a6857]">{activeSessionMessage}</p>
++                    </div>
++
++                    <div className="rounded-[28px] border border-[#dbc6a8] bg-white/80 p-4 shadow-[0_20px_60px_rgba(88,62,35,0.08)]">
++                      <p className="text-[11px] uppercase tracking-[0.28em] text-[#947457]">Context</p>
++                      <div className="mt-3 space-y-2 text-xs leading-5 text-[#7c6957]">
++                        <p>璇惧爞缁戝畾锛歿session.linkedClassroomId || '鏈粦瀹?}</p>
++                        <p>娑堟伅鎬绘暟锛歿session.messages.length}</p>
++                        <p>褰撳墠鐣岄潰鍙繚鐣欏璇濄€佹ā寮忓垏鎹㈠拰浼氳瘽淇℃伅涓夌被鏍稿績鍐呭銆?/p>
++                      </div>
++                    </div>
++                  </aside>
++                </div>
++              </>
++            )}
++
++            <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
++              <section className="rounded-[28px] border border-[#dbc6a8] bg-white/82 p-4 shadow-[0_20px_60px_rgba(88,62,35,0.08)]">
++                <div className="flex items-start justify-between gap-3">
++                  <div>
++                    <p className="text-[11px] uppercase tracking-[0.32em] text-[#947457]">MyMAIC continuity</p>
++                    <h2 className="mt-3 text-2xl text-[#342b24]" style={DISPLAY_SERIF_STYLE}>A tutor surface with classroom memory</h2>
++                  </div>
++                  <span className="rounded-full bg-[#f1e6d7] px-2 py-1 text-[11px] text-[#89654b]">Focused</span>
++                </div>
++                <p className="mt-3 max-w-3xl text-sm leading-7 text-[#7b6856]">
++                  閲嶆柊鏀舵暃鍚庣殑椤甸潰鎶婁富瑙嗚璁╃粰瀛︿範鍔ㄤ綔鏈韩銆傚浘鐗囥€佸欢灞曡鏄庡拰骞冲彴鍗栫偣閮介€€鍒拌緟鍔╁眰锛屽彧鍦ㄩ渶瑕佹椂鎻愪緵鏂瑰悜鎰熷拰涓婁笅鏂囨彁绀恒€?+                </p>
++                <div className="mt-4 grid gap-3 md:grid-cols-3">
++                  {PLATFORM_SURFACES.map((surface) => (
++                    <div key={surface.title} className="rounded-[20px] border border-[#ebdfd1] bg-white/72 px-4 py-3">
++                      <div className="text-sm font-medium text-[#352c24]">{surface.title}</div>
++                      <p className="mt-1 text-xs leading-5 text-[#7d6b59]">{surface.body}</p>
++                    </div>
++                  ))}
++                </div>
++              </section>
++
++              <aside className="space-y-4">
++                {quizPreview ? (
++                  <section className="rounded-[28px] border border-[#d8b692] bg-[#fff8f0] p-4 shadow-[0_20px_60px_rgba(88,62,35,0.08)]">
++                    <div className="flex items-center justify-between gap-3">
++                      <h3 className="text-sm font-semibold text-[#68452d]">Quick quiz ready</h3>
++                      <span className="rounded-full bg-[#f2dfc8] px-2 py-1 text-[11px] text-[#8a5f3d]">{quizPreview.questions.length} 棰?/span>
++                    </div>
++                    <p className="mt-2 text-sm font-medium text-[#4d3728]">{quizPreview.concept}</p>
++                    <ul className="mt-3 space-y-2 text-xs leading-5 text-[#7d6249]">
++                      {quizPreview.questions.slice(0, 3).map((question, index) => (
++                        <li key={question.id}>{index + 1}. {question.question}</li>
++                      ))}
++                    </ul>
++                    {quizPreview.questions.length > 3 ? (
++                      <p className="mt-3 text-xs text-[#966746]">杩樻湁 {quizPreview.questions.length - 3} 棰橈紝鍙垏鎹㈠埌鈥滃涔犳祴楠屸€濇ā寮忕户缁€?/p>
++                    ) : null}
++                  </section>
++                ) : null}
++
++                {pendingAction === 'bootstrap' ? (
++                  <div className="rounded-[24px] border border-[#dbc6a8] bg-[#f8f1e8] px-4 py-4 text-sm text-[#7e6953]">姝ｅ湪鏁寸悊 Tutor 宸ヤ綔鍙扮姸鎬?..</div>
++                ) : null}
++              </aside>
++            </section>
++
++            <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
++              <section className="rounded-[28px] border border-[#dbc6a8] bg-white/80 p-4 shadow-[0_20px_60px_rgba(88,62,35,0.08)]">
++              <div className="flex items-center justify-between gap-3">
++                <h3 className="text-sm font-semibold text-[#342b24]">Recent sessions</h3>
++                <span className="rounded-full bg-[#f1e6d7] px-2 py-1 text-[11px] text-[#89654b]">{sessions.length}</span>
++              </div>
++
++              <div className="mt-3 space-y-2.5">
++                {sessions.length > 0 ? (
++                  sessions.map((item) => (
++                    <button
++                      key={item.sessionId}
++                      type="button"
++                      disabled={isBusy}
++                      onClick={() => { void openSession(item.sessionId); }}
++                      className="w-full rounded-[22px] border border-[#eee1d2] bg-[#fcfaf7] px-4 py-3 text-left transition hover:border-[#cdaa82] hover:bg-white disabled:cursor-not-allowed disabled:opacity-55"
++                    >
++                      <div className="flex items-start justify-between gap-3">
++                        <div className="min-w-0">
++                          <div className="truncate text-sm font-medium text-[#372d25]">{item.linkedClassroomId || item.sessionId}</div>
++                          <div className="mt-1 truncate text-xs text-[#887463]">{item.messages[item.messages.length - 1]?.text || '杩樻病鏈夋秷鎭褰?}</div>
++                        </div>
++                        <span className="shrink-0 text-[11px] text-[#a08a76]">{formatSessionTime(item.updatedAt || item.createdAt)}</span>
++                      </div>
++                    </button>
++                  ))
++                ) : resolvedLearnerId && pendingAction !== 'bootstrap' ? (
++                  <div className="rounded-[22px] bg-[#f6f0e7] px-4 py-4 text-sm leading-6 text-[#7f6d5b]">杩欎釜瀛︿範鑰呭綋鍓嶈繕娌℃湁宸蹭繚瀛樼殑 Tutor 浼氳瘽銆?/div>
++                ) : (
++                  <div className="rounded-[22px] bg-[#f6f0e7] px-4 py-4 text-sm leading-6 text-[#7f6d5b]">鍏堣缃涔犺€?ID锛屽彸渚у氨浼氭樉绀哄彲鎭㈠鐨勪細璇濊建杩广€?/div>
++                )}
++              </div>
++
++              </section>
++
++              <section className="rounded-[28px] border border-[#dbc6a8] bg-[#fbf7f0] p-4 shadow-[0_20px_60px_rgba(88,62,35,0.08)]">
++                <div className="flex items-center justify-between gap-3">
++                  <h3 className="text-sm font-semibold text-[#342b24]">Visual cues</h3>
++                  <span className="rounded-full bg-[#f1e6d7] px-2 py-1 text-[11px] text-[#89654b]">5</span>
++                </div>
++                <p className="mt-2 text-xs leading-5 text-[#7c6957]">鍥剧墖缂╀负杈呭姪缂╃暐绾跨储锛岀敤鏉ユ彁绀哄綋鍓嶅涔犺澧冿紝涓嶅啀鎵挎媴涓昏瑙嗚鍙欎簨銆?/p>
++                <div className="mt-4 space-y-2.5">
++                {SHOWCASE_LIBRARY.map((item) => (
++                  <div key={item.key} className="flex items-center gap-3 rounded-[18px] border border-[#e8dccd] bg-white/76 px-3 py-3">
++                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[14px]">
++                      <Image
++                        src={item.src}
++                        alt=""
++                        fill
++                        className="object-cover opacity-80"
++                        sizes="56px"
++                      />
++                    </div>
++                    <div className="min-w-0">
++                      <div className="text-sm font-medium text-[#352c24]">{item.title}</div>
++                      <p className="mt-1 text-xs leading-5 text-[#7d6b59]">{item.note}</p>
++                    </div>
++                  </div>
++                ))}
++                </div>
++              </section>
++            </section>
++          </main>
++        </div>
++      </div>
++    </div>
++  );
++}
++
++export default function TutorPage() {
++  return (
++    <Suspense fallback={<div className="min-h-screen bg-[#f7f1e8]" />}>
++      <TutorPageContent />
++    </Suspense>
++  );
++}

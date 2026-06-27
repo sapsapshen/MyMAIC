@@ -1,0 +1,17 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "review-dev-3004",
+			"type": "shell",
+			"command": "./node_modules/.bin/next",
+			"args": [
+				"dev",
+				"--webpack",
+				"-p",
+				"3004"
+			],
+			"isBackground": true
+		}
+	]
+}

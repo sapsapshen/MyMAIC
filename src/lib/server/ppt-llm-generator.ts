@@ -1,0 +1,460 @@
+import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import type { CourseDraft } from '@/lib/types';
+
+interface LlmSlideDraft {
+  title: string;
+  objective: string;
+  keyPoints: string[];
+  speakerNotes: string;
+  visualDirection: string;
+}
+
+interface LlmChapterDraft {
+  title: string;
+  summary: string;
+  slides: LlmSlideDraft[];
+}
+
+interface LlmDeckDraft {
+  title: string;
+  subtitle: string;
+  audience: string;
+  designTone: string;
+  chapters: LlmChapterDraft[];
+  recap: {
+    title: string;
+    bullets: string[];
+    callToAction: string;
+  };
+}
+
+export interface StructuredDeckSlide {
+  kind: 'cover' | 'chapter' | 'content' | 'recap';
+  chapterTitle?: string;
+  title: string;
+  bullets: string[];
+  narration: string;
+  visualDirection?: string;
+}
+
+export interface StructuredDeckDocument {
+  title: string;
+  language: 'zh-CN' | 'en-US' | 'es-ES';
+  subtitle: string;
+  audience: string;
+  designTone: string;
+  slides: StructuredDeckSlide[];
+}
+
+function clipText(value: string, maxLen: number) {
+  const text = String(value || '').trim();
+  if (text.length <= maxLen) return text;
+  return `${text.slice(0, maxLen - 1).trimEnd()}...`;
+}
+
+function normalizeSpeakerNotes(value: string, language: 'zh-CN' | 'en-US' | 'es-ES') {
+  const text = String(value || '')
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!text) return '';
+
+  const rawSentences = text
+    .split(/[。！？；.!?;]+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  const uniqueSentences: string[] = [];
+  const seen = new Set<string>();
+
+  for (const sentence of rawSentences) {
+    const normalized = sentence.replace(/[\s，,。.!?;；:：、“”"'‘’·-]+/g, '').toLowerCase();
+    if (!normalized || seen.has(normalized)) {
+      continue;
+    }
+    seen.add(normalized);
+    uniqueSentences.push(sentence);
+  }
+
+  const trimmedSentences = uniqueSentences.slice(0, 3).map((sentence) => {
+    const maxSentenceLen = language === 'zh-CN' ? 38 : 90;
+    return clipText(sentence, maxSentenceLen);
+  });
+
+  const joiner = language === 'zh-CN' ? '。' : '. ';
+  const punctuated = trimmedSentences.join(joiner).trim();
+  if (!punctuated) return '';
+
+  const withTerminal = /[。！？.!?]$/.test(punctuated)
+    ? punctuated
+    : `${punctuated}${language === 'zh-CN' ? '。' : '.'}`;
+
+  return clipText(withTerminal, language === 'zh-CN' ? 120 : 260);
+}
+
+function normalizeBulletList(values: unknown[], fallback: string, maxCount = 6) {
+  const normalized = values
+    .map((item) => clipText(String(item || ''), 120))
+    .filter(Boolean)
+    .slice(0, maxCount);
+  return normalized.length > 0 ? normalized : [fallback];
+}
+
+function normalizeSlide(slide: LlmSlideDraft, language: 'zh-CN' | 'en-US' | 'es-ES'): LlmSlideDraft {
+  const fallbackObjective = language === 'zh-CN'
+    ? '理解本页关键概念'
+    : language === 'es-ES'
+      ? 'Comprender la idea clave de esta diapositiva'
+      : 'Understand the key idea of this slide';
+  const fallbackNote = language === 'zh-CN'
+    ? '按标题和要点简要讲解，语气平缓。'
+    : language === 'es-ES'
+      ? 'Presenta esta diapositiva de forma breve, con un ritmo calmado.'
+      : 'Present this slide briefly with a calm, steady pace.';
+  return {
+    title: clipText(slide?.title || '', 80)
+      || (language === 'zh-CN' ? '未命名页面' : language === 'es-ES' ? 'Diapositiva sin titulo' : 'Untitled Slide'),
+    objective: clipText(slide?.objective || '', 120) || fallbackObjective,
+    keyPoints: normalizeBulletList(Array.isArray(slide?.keyPoints) ? slide.keyPoints : [], fallbackObjective, 6),
+    speakerNotes: normalizeSpeakerNotes(slide?.speakerNotes || '', language) || fallbackNote,
+    visualDirection: clipText(slide?.visualDirection || '', 120),
+  };
+}
+
+function normalizeDeckDraft(raw: LlmDeckDraft, language: 'zh-CN' | 'en-US' | 'es-ES', fallbackTitle: string): LlmDeckDraft {
+  const fallbackChapterTitle = language === 'zh-CN' ? '章节' : language === 'es-ES' ? 'Capitulo' : 'Chapter';
+  const fallbackChapterSummary = language === 'zh-CN'
+    ? '本章核心内容导学。'
+    : language === 'es-ES'
+      ? 'Guia central de este capitulo.'
+      : 'Core chapter guidance.';
+
+  const chapters = Array.isArray(raw?.chapters)
+    ? raw.chapters
+      .map((chapter, idx) => {
+        const slides = Array.isArray(chapter?.slides)
+          ? chapter.slides.map((slide) => normalizeSlide(slide, language)).filter(Boolean)
+          : [];
+
+        if (slides.length === 0) return null;
+
+        return {
+          title: clipText(chapter?.title || '', 80) || `${fallbackChapterTitle} ${idx + 1}`,
+          summary: clipText(chapter?.summary || '', 200) || fallbackChapterSummary,
+          slides,
+        };
+      })
+      .filter((chapter): chapter is LlmChapterDraft => Boolean(chapter))
+    : [];
+
+  const recapBullets = normalizeBulletList(
+    Array.isArray(raw?.recap?.bullets) ? raw.recap.bullets : [],
+    language === 'zh-CN' ? '完成本课重点复盘' : language === 'es-ES' ? 'Completar el repaso de los puntos clave' : 'Complete key lesson recap',
+    6,
+  );
+
+  return {
+    title: clipText(raw?.title || '', 100) || fallbackTitle,
+    subtitle: clipText(raw?.subtitle || '', 120)
+      || (language === 'zh-CN' ? '章节化课程讲解' : language === 'es-ES' ? 'Recorrido de clase por capitulos' : 'Chapter-based lesson walkthrough'),
+    audience: clipText(raw?.audience || '', 100) || (language === 'zh-CN' ? '学习者' : language === 'es-ES' ? 'Estudiantes' : 'Learners'),
+    designTone: clipText(raw?.designTone || '', 120)
+      || (language === 'zh-CN' ? '专业、现代、清晰' : language === 'es-ES' ? 'Profesional, moderno y claro' : 'Professional, modern, clear'),
+    chapters,
+    recap: {
+      title: clipText(raw?.recap?.title || '', 80)
+        || (language === 'zh-CN' ? '课程总结与行动建议' : language === 'es-ES' ? 'Resumen y plan de accion' : 'Recap and action plan'),
+      bullets: recapBullets,
+      callToAction: clipText(raw?.recap?.callToAction || '', 180)
+        || (language === 'zh-CN'
+          ? '请完成课后练习并准备下一章节。'
+          : language === 'es-ES'
+            ? 'Completa las tareas de seguimiento y preparate para el siguiente modulo.'
+            : 'Complete the follow-up tasks and prepare for the next module.'),
+    },
+  };
+}
+
+function ensureMinimumSlides(doc: StructuredDeckDocument, minSlides = 10): StructuredDeckDocument {
+  if (doc.slides.length >= minSlides) return doc;
+
+  const fillers: StructuredDeckSlide[] = [];
+  const contentSlides = doc.slides.filter((slide) => slide.kind === 'content');
+  const language = doc.language;
+
+  for (let i = doc.slides.length; i < minSlides; i += 1) {
+    const source = contentSlides[i % Math.max(1, contentSlides.length)];
+    fillers.push({
+      kind: 'content',
+      chapterTitle: source?.chapterTitle,
+      title: source?.title
+        ? `${source.title}${language === 'zh-CN' ? '（深化）' : language === 'es-ES' ? ' (Profundizacion)' : ' (Deep Dive)'}`
+        : (language === 'zh-CN' ? `内容拓展 ${i + 1}` : language === 'es-ES' ? `Profundizacion ${i + 1}` : `Content Deep Dive ${i + 1}`),
+      bullets: source?.bullets?.length
+        ? source.bullets.slice(0, 4)
+        : [language === 'zh-CN' ? '补充关键概念与案例。' : language === 'es-ES' ? 'Refuerza conceptos clave y ejemplos.' : 'Add key concept reinforcement and examples.'],
+      narration: source?.narration
+        ? `${source.narration} ${language === 'zh-CN' ? '本页用于深化理解。' : language === 'es-ES' ? 'Esta diapositiva profundiza la comprension.' : 'This slide deepens understanding.'}`
+        : (language === 'zh-CN' ? '本页用于深化理解与迁移应用。' : language === 'es-ES' ? 'Esta diapositiva profundiza la comprension y la transferencia.' : 'This slide deepens understanding and transfer.'),
+      visualDirection: source?.visualDirection,
+    });
+  }
+
+  return {
+    ...doc,
+    slides: [...doc.slides, ...fillers],
+  };
+}
+
+function buildStructuredDeckDocument(raw: LlmDeckDraft, language: 'zh-CN' | 'en-US' | 'es-ES'): StructuredDeckDocument {
+  const slides: StructuredDeckSlide[] = [];
+
+  slides.push({
+    kind: 'cover',
+    title: raw.title,
+    bullets: [raw.subtitle, `${language === 'zh-CN' ? '适用对象' : language === 'es-ES' ? 'Audiencia' : 'Audience'}: ${raw.audience}`],
+    narration:
+      language === 'zh-CN'
+        ? `欢迎来到《${raw.title}》。本课将按章节展开，帮助你系统掌握核心知识并完成实践应用。`
+          : language === 'es-ES'
+            ? `Bienvenido a ${raw.title}. Esta clase se organiza por capitulos para ayudarte a dominar los conceptos clave paso a paso.`
+        : `Welcome to ${raw.title}. This lesson is organized by chapters to build practical mastery step by step.`,
+    visualDirection: raw.designTone,
+  });
+
+  raw.chapters.forEach((chapter, chapterIndex) => {
+    slides.push({
+      kind: 'chapter',
+      chapterTitle: chapter.title,
+      title: language === 'zh-CN'
+        ? `第${chapterIndex + 1}章：${chapter.title}`
+        : language === 'es-ES'
+          ? `Capitulo ${chapterIndex + 1}: ${chapter.title}`
+          : `Chapter ${chapterIndex + 1}: ${chapter.title}`,
+      bullets: [chapter.summary],
+      narration:
+        language === 'zh-CN'
+          ? `现在进入第${chapterIndex + 1}章：${chapter.title}。${chapter.summary}`
+          : language === 'es-ES'
+            ? `Ahora entramos al capitulo ${chapterIndex + 1}: ${chapter.title}. ${chapter.summary}`
+          : `Now entering chapter ${chapterIndex + 1}: ${chapter.title}. ${chapter.summary}`,
+      visualDirection: raw.designTone,
+    });
+
+    chapter.slides.forEach((slide) => {
+      slides.push({
+        kind: 'content',
+        chapterTitle: chapter.title,
+        title: slide.title,
+        bullets: [slide.objective, ...slide.keyPoints].slice(0, 6),
+        narration: slide.speakerNotes,
+        visualDirection: slide.visualDirection || raw.designTone,
+      });
+    });
+  });
+
+  slides.push({
+    kind: 'recap',
+    title: raw.recap.title,
+    bullets: [...raw.recap.bullets.slice(0, 5), raw.recap.callToAction],
+    narration:
+      language === 'zh-CN'
+        ? `课程总结：${raw.recap.bullets.join('；')}。行动建议：${raw.recap.callToAction}`
+        : language === 'es-ES'
+          ? `Resumen: ${raw.recap.bullets.join('; ')}. Accion: ${raw.recap.callToAction}`
+        : `Recap: ${raw.recap.bullets.join('; ')}. Action: ${raw.recap.callToAction}`,
+    visualDirection: raw.designTone,
+  });
+
+  return {
+    title: raw.title,
+    subtitle: raw.subtitle,
+    audience: raw.audience,
+    designTone: raw.designTone,
+    language,
+    slides,
+  };
+}
+
+function buildLlmPrompt(draft: CourseDraft, classroomTitle: string) {
+  const isZh = draft.language === 'zh-CN';
+  const isEs = draft.language === 'es-ES';
+  const system = isZh
+    ? [
+        '你是顶级教学设计师与演示文稿专家。',
+        '请生成结构化 JSON，用于专业级课程 PPTX。',
+        '必须章节化分组，至少 10 页，内容具体、可讲授、视觉指导明确。',
+        '严禁返回 markdown、解释文字，只返回 JSON。',
+      ].join(' ')
+    : isEs
+      ? [
+          'Eres un disenador instruccional y arquitecto de presentaciones de clase mundial.',
+          'Genera JSON estrictamente estructurado para un PPTX de aula profesional y rico en contenido.',
+          'Debe estar agrupado por capitulos con al menos 10 diapositivas, contenido concreto y ensenable, y direccion visual clara.',
+          'Devuelve solo JSON, sin markdown ni explicaciones.',
+        ].join(' ')
+      : [
+        'You are a world-class instructional designer and presentation architect.',
+        'Generate strictly structured JSON for a professional, content-rich classroom PPTX.',
+        'Must be chapter-grouped with at least 10 slides, concrete teachable content, and clear visual direction.',
+        'Return JSON only, no markdown and no explanation.',
+      ].join(' ');
+
+  const user = isZh
+    ? `
+课程标题：${classroomTitle}
+授课语言：${draft.language}
+用户需求：${draft.requirement}
+
+请输出 JSON，结构如下：
+{
+  "title": "课程名称",
+  "subtitle": "副标题",
+  "audience": "受众",
+  "designTone": "视觉风格说明",
+  "chapters": [
+    {
+      "title": "章节标题",
+      "summary": "章节导语",
+      "slides": [
+        {
+          "title": "页面标题",
+          "objective": "本页学习目标",
+          "keyPoints": ["要点1", "要点2", "要点3"],
+          "speakerNotes": "旁白脚本，1-3句短句",
+          "visualDirection": "画面设计建议"
+        }
+      ]
+    }
+  ],
+  "recap": {
+    "title": "总结页标题",
+    "bullets": ["总结点1", "总结点2", "总结点3"],
+    "callToAction": "行动建议"
+  }
+}
+
+硬性要求：
+1) chapters 至少 3 个；
+2) 每章 slides 至少 2 页；
+3) 全部 content slides 总计不少于 8 页；
+4) 内容必须专业具体，不要空泛口号；
+5) keyPoints 每页 3-5 条；
+6) speakerNotes 必须可直接口播，使用 1-3 句短句，避免重复，不要复述标题和要点，控制在简洁表达；
+7) speakerNotes 语气要平缓自然，适合稳定语速播报，不要使用夸张语气、口号式表达或连续排比；
+8) visualDirection 给出具体画面构图/图表建议。
+`
+    : isEs
+      ? `
+Titulo del curso: ${classroomTitle}
+Idioma: ${draft.language}
+Requisito del usuario: ${draft.requirement}
+
+Devuelve JSON con esta estructura:
+{
+  "title": "Titulo del curso",
+  "subtitle": "Subtitulo",
+  "audience": "Audiencia",
+  "designTone": "Direccion de diseno",
+  "chapters": [
+    {
+      "title": "Titulo del capitulo",
+      "summary": "Introduccion del capitulo",
+      "slides": [
+        {
+          "title": "Titulo de la diapositiva",
+          "objective": "Objetivo de aprendizaje",
+          "keyPoints": ["Punto 1", "Punto 2", "Punto 3"],
+          "speakerNotes": "Guion de narracion, 1-3 frases breves",
+          "visualDirection": "Guia concreta de composicion visual"
+        }
+      ]
+    }
+  ],
+  "recap": {
+    "title": "Titulo del resumen",
+    "bullets": ["Punto de resumen 1", "Punto de resumen 2", "Punto de resumen 3"],
+    "callToAction": "Accion sugerida"
+  }
+}
+
+Restricciones obligatorias:
+1) al menos 3 capitulos;
+2) al menos 2 diapositivas por capitulo;
+3) al menos 8 diapositivas de contenido en total;
+4) el contenido debe ser concreto y profesional, sin slogans vacios;
+5) 3-5 key points por diapositiva;
+6) speakerNotes debe poder narrarse directamente, con 1-3 frases breves y sin repeticiones ni reformulaciones innecesarias del titulo o los puntos clave;
+7) speakerNotes debe sonar sereno y natural, apto para una locucion de ritmo calmado, sin tono exagerado ni frases grandilocuentes;
+8) visualDirection debe incluir composicion concreta y/o sugerencias de graficos.
+`
+      : `
+Course title: ${classroomTitle}
+Language: ${draft.language}
+User requirement: ${draft.requirement}
+
+Return JSON in this shape:
+{
+  "title": "Course title",
+  "subtitle": "Subtitle",
+  "audience": "Audience",
+  "designTone": "Design direction",
+  "chapters": [
+    {
+      "title": "Chapter title",
+      "summary": "Chapter intro",
+      "slides": [
+        {
+          "title": "Slide title",
+          "objective": "Learning objective",
+          "keyPoints": ["Point 1", "Point 2", "Point 3"],
+          "speakerNotes": "Narration script, 1-3 short sentences",
+          "visualDirection": "Specific visual composition guidance"
+        }
+      ]
+    }
+  ],
+  "recap": {
+    "title": "Recap title",
+    "bullets": ["Recap point 1", "Recap point 2", "Recap point 3"],
+    "callToAction": "Action item"
+  }
+}
+
+Hard constraints:
+1) at least 3 chapters;
+2) at least 2 slides per chapter;
+3) at least 8 content slides in total;
+4) content must be concrete and professional, not generic slogans;
+5) 3-5 key points per slide;
+6) speakerNotes must be directly narratable using 1-3 short sentences, with no repetition and no unnecessary restatement of the title or bullets;
+7) speakerNotes should sound calm and natural for a steady speaking pace, avoiding hype, slogans, and over-dense wording;
+8) visualDirection must include concrete composition/chart guidance.
+`;
+
+  return {
+    system,
+    user,
+  };
+}
+
+export async function generateStructuredDeckByLlm(args: {
+  draft: CourseDraft;
+  classroomTitle: string;
+}): Promise<StructuredDeckDocument> {
+  const { system, user } = buildLlmPrompt(args.draft, args.classroomTitle);
+
+  const raw = await callDeepSeekJson<LlmDeckDraft>([
+    { role: 'system', content: system },
+    { role: 'user', content: user },
+  ], {
+    temperature: 0.35,
+    maxTokens: 5000,
+    timeoutMs: 270_000,
+  });
+
+  const normalized = normalizeDeckDraft(raw, args.draft.language, args.classroomTitle);
+  const baseDoc = buildStructuredDeckDocument(normalized, args.draft.language);
+  return ensureMinimumSlides(baseDoc, 10);
+}

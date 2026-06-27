@@ -1,0 +1,267 @@
+import { spawn, spawnSync } from 'node:child_process';
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+
+export interface EdgeTTSRuntimeOptions {
+  voice?: string;
+  voiceZh?: string;
+  voiceEn?: string;
+  voiceEs?: string;
+  timeoutMs?: number;
+  edgeTtsCommand?: string;
+}
+
+interface EdgeTTSConfig {
+  voiceZh: string;
+  voiceEn: string;
+  voiceEs: string;
+  timeoutMs: number;
+  edgeTtsCommand: string;
+}
+
+const DEFAULT_EDGE_TTS_TIMEOUT_MS = 60_000;
+
+function toPositiveInteger(value: unknown, fallback: number) {
+  const parsed = typeof value === 'number' ? value : Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function resolveVoice(value: unknown, fallback: string) {
+  const trimmed = String(value || '').trim();
+  return trimmed || fallback;
+}
+
+function isCommandExecutable(command: string) {
+  const normalized = String(command || '').trim();
+  if (!normalized) return false;
+  const probe = spawnSync(normalized, ['--help'], {
+    stdio: 'ignore',
+    env: process.env,
+    timeout: 5000,
+  });
+  const error = probe.error as NodeJS.ErrnoException | undefined;
+  return error?.code !== 'ENOENT';
+}
+
+export function resolveEdgeTTSConfig(options?: EdgeTTSRuntimeOptions): EdgeTTSConfig {
+  return {
+    voiceZh: resolveVoice(
+      options?.voiceZh ?? options?.voice ?? process.env.EDGE_TTS_VOICE_ZH,
+      'zh-CN-XiaoxiaoNeural',
+    ),
+    voiceEn: resolveVoice(
+      options?.voiceEn ?? process.env.EDGE_TTS_VOICE_EN,
+      'en-US-JennyNeural',
+    ),
+    voiceEs: resolveVoice(
+      options?.voiceEs ?? process.env.EDGE_TTS_VOICE_ES,
+      'es-ES-ElviraNeural',
+    ),
+    timeoutMs: Math.max(
+      5_000,
+      toPositiveInteger(options?.timeoutMs ?? process.env.EDGE_TTS_TIMEOUT_MS, DEFAULT_EDGE_TTS_TIMEOUT_MS),
+    ),
+    edgeTtsCommand: String(
+      options?.edgeTtsCommand || process.env.EDGE_TTS_COMMAND || 'edge-tts',
+    ).trim() || 'edge-tts',
+  };
+}
+
+export function getEdgeTTSRuntimeCapabilities(options?: EdgeTTSRuntimeOptions) {
+  const config = resolveEdgeTTSConfig(options);
+  const commandExists = isCommandExecutable(config.edgeTtsCommand);
+
+  return {
+    enabled: commandExists,
+    commandExists,
+    edgeTtsCommand: config.edgeTtsCommand,
+    voiceZh: config.voiceZh,
+    voiceEn: config.voiceEn,
+    voiceEs: config.voiceEs,
+  };
+}
+
+function resolveVoiceForLanguage(config: EdgeTTSConfig, language: 'zh-CN' | 'en-US' | 'es-ES') {
+  switch (language) {
+    case 'zh-CN':
+      return config.voiceZh;
+    case 'en-US':
+      return config.voiceEn;
+    case 'es-ES':
+      return config.voiceEs;
+    default:
+      return config.voiceEn;
+  }
+}
+
+function buildRateArg(rate: number) {
+  const ratePercent = Math.round((rate - 1) * 100);
+  return ratePercent >= 0 ? `+${ratePercent}%` : `${ratePercent}%`;
+}
+
+function buildVolumeArg(volume: number) {
+  const volumePercent = Math.round((volume - 1) * 100);
+  return volumePercent >= 0 ? `+${volumePercent}%` : `${volumePercent}%`;
+}
+
+export async function synthesizeEdgeSpeechToFile(params: {
+  text: string;
+  outputPath: string;
+  language?: 'zh-CN' | 'en-US' | 'es-ES';
+  rate?: number;
+  volume?: number;
+  options?: EdgeTTSRuntimeOptions;
+}) {
+  const config = resolveEdgeTTSConfig(params.options);
+  const runtime = getEdgeTTSRuntimeCapabilities(params.options);
+
+  if (!runtime.enabled) {
+    throw new Error(
+      `Edge TTS runtime is not ready. edgeTtsCommand=${config.edgeTtsCommand}, commandExists=${runtime.commandExists}`,
+    );
+  }
+
+  const finalText = String(params.text || '').replace(/\s+/g, ' ').trim() || 'Default narration.';
+  const language = params.language || 'zh-CN';
+  const rate = typeof params.rate === 'number' ? Math.min(2, Math.max(0.5, params.rate)) : 1.0;
+  const volume = typeof params.volume === 'number' ? Math.min(1, Math.max(0, params.volume)) : 1.0;
+  const voice = resolveVoiceForLanguage(config, language);
+
+  await fs.mkdir(path.dirname(params.outputPath), { recursive: true });
+
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'edge-tts-'));
+  const textFilePath = path.join(tmpDir, 'input.txt');
+
+  try {
+    await fs.writeFile(textFilePath, finalText, 'utf8');
+
+    const rawOutputPath = path.join(tmpDir, 'raw-output.mp3');
+
+    const args = [
+      '--voice', voice,
+      '--file', textFilePath,
+      '--write-media', rawOutputPath,
+    ];
+
+    if (rate !== 1.0) {
+      args.push('--rate', buildRateArg(rate));
+    }
+    if (volume !== 1.0) {
+      args.push('--volume', buildVolumeArg(volume));
+    }
+
+    await new Promise<void>((resolve, reject) => {
+      const child = spawn(config.edgeTtsCommand, args, {
+        stdio: ['ignore', 'ignore', 'pipe'],
+        env: process.env,
+      });
+
+      let stderr = '';
+      const timeout = setTimeout(() => {
+        child.kill('SIGTERM');
+        reject(new Error(`Edge TTS timed out after ${config.timeoutMs}ms.`));
+      }, config.timeoutMs);
+
+      child.stderr.on('data', (chunk) => {
+        stderr += chunk.toString();
+        if (stderr.length > 12_000) {
+          stderr = stderr.slice(-12_000);
+        }
+      });
+
+      child.on('error', (error) => {
+        clearTimeout(timeout);
+        reject(new Error(`Failed to start Edge TTS process: ${error.message}`));
+      });
+
+      child.on('close', (code) => {
+        clearTimeout(timeout);
+        if (code === 0) {
+          resolve();
+          return;
+        }
+        reject(new Error(`Edge TTS exited with code ${code}. ${stderr.trim()}`));
+      });
+    });
+
+    // Transcode edge-tts MP3 (24kHz MPEG-2 Layer 3) to proper WAV
+    // for reliable Remotion Audio decoding
+    await new Promise<void>((resolve, reject) => {
+      const ffmpegCmd = process.env.FFMPEG_PATH || 'ffmpeg';
+      const child = spawn(ffmpegCmd, [
+        '-y',
+        '-i', rawOutputPath,
+        '-acodec', 'pcm_s16le',
+        '-ar', '48000',
+        '-ac', '1',
+        params.outputPath,
+      ], {
+        stdio: ['ignore', 'ignore', 'pipe'],
+        env: process.env,
+      });
+
+      let stderr = '';
+      const timeout = setTimeout(() => {
+        child.kill('SIGTERM');
+        reject(new Error(`ffmpeg transcode timed out after ${config.timeoutMs}ms.`));
+      }, config.timeoutMs);
+
+      child.stderr.on('data', (chunk) => {
+        stderr += chunk.toString();
+      });
+
+      child.on('error', (error) => {
+        clearTimeout(timeout);
+        reject(new Error(`Failed to start ffmpeg: ${error.message}`));
+      });
+
+      child.on('close', (code) => {
+        clearTimeout(timeout);
+        if (code === 0) {
+          resolve();
+          return;
+        }
+        reject(new Error(`ffmpeg transcode exited with code ${code}. ${stderr.trim()}`));
+      });
+    });
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+}
+
+export async function synthesizeEdgeSpeechBatchToFiles(params: {
+  items: Array<{
+    text: string;
+    outputPath: string;
+    language?: 'zh-CN' | 'en-US' | 'es-ES';
+    rate?: number;
+    volume?: number;
+  }>;
+  options?: EdgeTTSRuntimeOptions;
+  onProgress?: (progress: { completed: number; total: number; outputPath: string }) => void | Promise<void>;
+}) {
+  const items = params.items.filter(
+    (item) => String(item.text || '').trim() && String(item.outputPath || '').trim(),
+  );
+  const total = items.length;
+
+  if (total === 0) {
+    throw new Error('Edge TTS batch requires at least one output item.');
+  }
+
+  let completed = 0;
+  for (const item of items) {
+    await synthesizeEdgeSpeechToFile({
+      text: item.text,
+      outputPath: item.outputPath,
+      language: item.language,
+      rate: item.rate,
+      volume: item.volume,
+      options: params.options,
+    });
+
+    completed += 1;
+    await params.onProgress?.({ completed, total, outputPath: item.outputPath });
+  }
+}

@@ -1,0 +1,46 @@
+version: '3.9'
+
+services:
+  mymaic:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mymaic-app
+    restart: unless-stopped
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+      - APP_URL=${APP_URL:?APP_URL is required}
+      - DATABASE_URL=${DATABASE_URL:?DATABASE_URL must point to your local PostgreSQL instance}
+      - SESSION_SECRET=${SESSION_SECRET:?SESSION_SECRET is required}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - DEEPSEEK_BASE_URL=${DEEPSEEK_BASE_URL:-https://api.deepseek.com/v1}
+      - DEEPSEEK_MODEL=${DEEPSEEK_MODEL:-deepseek-chat}
+      - VIDEO_SEEDANCE_API_KEY=${VIDEO_SEEDANCE_API_KEY:-}
+      - VIDEO_SEEDANCE_BASE_URL=${VIDEO_SEEDANCE_BASE_URL:-}
+      - VIDEO_SEEDANCE_MODEL=${VIDEO_SEEDANCE_MODEL:-}
+      - VIDEO_GENERATION_DEFAULT_DURATION_SEC=${VIDEO_GENERATION_DEFAULT_DURATION_SEC:-32}
+      - ALIYUN_TTS_APPKEY=${ALIYUN_TTS_APPKEY:-}
+      - ALIYUN_AK_ID=${ALIYUN_AK_ID:-}
+      - ALIYUN_AK_SECRET=${ALIYUN_AK_SECRET:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-}
+      - ALLOW_MANAGED_CHECKOUT=${ALLOW_MANAGED_CHECKOUT:-false}
+      - PAYPAL_CLIENT_ID=${PAYPAL_CLIENT_ID:-}
+      - PAYPAL_CLIENT_SECRET=${PAYPAL_CLIENT_SECRET:-}
+      - PAYPAL_ENV=${PAYPAL_ENV:-sandbox}
+      - ALIPAY_APP_ID=${ALIPAY_APP_ID:-}
+      - ALIPAY_PRIVATE_KEY=${ALIPAY_PRIVATE_KEY:-}
+      - ALIPAY_GATEWAY=${ALIPAY_GATEWAY:-https://openapi-sandbox.dl.alipaydev.com/gateway.do}
+      - WECHAT_PAY_APP_ID=${WECHAT_PAY_APP_ID:-}
+      - WECHAT_PAY_MERCHANT_ID=${WECHAT_PAY_MERCHANT_ID:-}
+      - WECHAT_PAY_MERCHANT_SERIAL=${WECHAT_PAY_MERCHANT_SERIAL:-}
+      - WECHAT_PAY_PRIVATE_KEY=${WECHAT_PAY_PRIVATE_KEY:-}
+      - WECHAT_PAY_API_V3_KEY=${WECHAT_PAY_API_V3_KEY:-}
+    volumes:
+      - mymaic-tmp:/app/.tmp
+
+volumes:
+  mymaic-tmp:

@@ -1,0 +1,69 @@
+{
+  "classroomId": "classroom-lcucm8ml",
+  "messages": [
+    {
+      "id": "student-1776659646320",
+      "role": "student",
+      "speaker": "你",
+      "text": "这堂课核心思想是什么",
+      "createdAt": 1776659646320
+    },
+    {
+      "id": "run-agent-teacher-nxnuyf8x-message",
+      "role": "teacher",
+      "speaker": "AI 教师",
+      "text": "这堂课的核心思想是：通过结构化方法掌握提示词工程，提升与AI交互的效果。具体分为三步：1. 识别常见错误提示，如模糊指令或缺乏上下文；2. 学习改写技巧，如添加角色、步骤或约束条件；3. 通过练习巩固，将理论应用于实际场景。这样能帮助你更精准地引导AI输出所需内容。",
+      "createdAt": 1776659660833
+    },
+    {
+      "id": "run-agent-assistant-enqlvdgb-message",
+      "role": "assistant",
+      "speaker": "AI 助教",
+      "text": "这堂课的核心思想是：通过分析错误示例和进行改写练习，系统学习如何设计高效的提示词，从而提升与AI交互的质量。具体来说，我们将分步骤进行：1. 识别常见提示词错误，2. 理解错误原因，3. 实践改写技巧，4. 应用优化后的提示词。这适用于AI产品经理、开发者等，帮助您从实践中掌握关键技能。",
+      "createdAt": 1776659673860
+    },
+    {
+      "id": "run-agent-curious-student-onz8o3n9-message",
+      "role": "student",
+      "speaker": "好奇学生",
+      "text": "老师，我想确认一下：这堂课的核心思想是不是通过分析错误示例，然后练习改写，来提升我们设计提示词的能力？如果是这样，您能先举一个常见的错误示例，并解释为什么它不好吗？这样我就能更好地理解整个工作坊的结构了。",
+      "createdAt": 1776659683954
+    },
+    {
+      "id": "msg-1776679805112-cky7",
+      "role": "student",
+      "speaker": "Learner",
+      "text": "你好",
+      "createdAt": 1776679805112
+    },
+    {
+      "id": "turn-mqksu2z8-student",
+      "role": "student",
+      "speaker": "Learner",
+      "text": "你好",
+      "createdAt": 1776679848770
+    },
+    {
+      "id": "turn-mqksu2z8-agent-teacher",
+      "role": "teacher",
+      "speaker": "AI 教师",
+      "text": "你好！欢迎参加 Prompt Engineering 工作坊。我将分步骤讲解如何设计有效的提示词，包括常见错误示例和改写练习。第一步：理解提示词的基本结构。你准备好开始了吗？",
+      "createdAt": 1776679848770
+    },
+    {
+      "id": "turn-mqksu2z8-agent-assistant",
+      "role": "assistant",
+      "speaker": "AI 助教",
+      "text": "你好！我是AI助教，负责支持Prompt Engineering工作坊。我们将通过错误示例和改写练习，一步步学习如何优化提示词。首先，请告诉我你对提示词工程有什么了解或疑问吗？",
+      "createdAt": 1776679848770
+    },
+    {
+      "id": "turn-mqksu2z8-agent-curious-student",
+      "role": "student",
+      "speaker": "好奇学生",
+      "text": "你好！我是好奇学生，很高兴一起学习 Prompt Engineering。为了开始工作坊，你能先分享一个你见过的常见提示错误示例吗？这样我们可以从实际问题入手。",
+      "createdAt": 1776679848770
+    }
+  ],
+  "updatedAt": 1776679848771
+}

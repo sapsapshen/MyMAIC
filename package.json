@@ -1,0 +1,52 @@
+{
+  "name": "mymaic",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack -p 8881",
+    "db:bootstrap-local": "powershell -ExecutionPolicy Bypass -File scripts/db-bootstrap-local.ps1",
+    "db:start-local": "powershell -ExecutionPolicy Bypass -File scripts/db-start-local.ps1",
+    "db:stop-local": "powershell -ExecutionPolicy Bypass -File scripts/db-stop-local.ps1",
+    "db:migrate": "node --env-file=.env.local scripts/db-migrate.mjs",
+    "build": "next build",
+    "start": "next start -p 8881",
+    "lint": "eslint .",
+    "playwright:install": "node scripts/mentor-playwright.cjs install",
+    "test:mentor": "node scripts/mentor-playwright.cjs test",
+    "test:mentor:headed": "node scripts/mentor-playwright.cjs test --headed"
+  },
+  "dependencies": {
+    "@alicloud/pop-core": "^1.8.0",
+    "@excalidraw/excalidraw": "^0.18.0",
+    "@remotion/bundler": "^4.0.474",
+    "@remotion/cli": "^4.0.474",
+    "@remotion/renderer": "^4.0.474",
+    "@types/qrcode": "^1.5.6",
+    "clsx": "^2.1.1",
+    "jszip": "^3.10.1",
+    "lucide-react": "^0.511.0",
+    "motion": "^12.9.7",
+    "next": "^16.0.1",
+    "pg": "^8.20.0",
+    "pptxgenjs": "^4.0.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "remotion": "^4.0.474",
+    "zod": "^4.3.6",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.1",
+    "@types/node": "^24.6.0",
+    "@types/pg": "^8.20.0",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "eslint": "^9.37.0",
+    "eslint-config-next": "^16.0.1",
+    "tailwindcss": "^4.1.14",
+    "typescript": "^5.9.3"
+  }
+}
