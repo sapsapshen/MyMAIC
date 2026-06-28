@@ -1,15 +1,13 @@
 'use client';
 
-import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
-  BookOpen, Clock, Award, Flame, ChevronRight, Play,
+  BookOpen, Clock, Award, Flame,
   TrendingUp, Target,
 } from 'lucide-react';
 import { PlatformNav } from '@/components/platform-nav';
 import { PlatformFooter } from '@/components/platform-footer';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
-import { MOCK_COURSES } from '@/lib/mock-courses';
 
 type Lang = 'zh-CN' | 'en-US' | 'es-ES';
 
@@ -21,17 +19,10 @@ const DASH_COPY: Record<Lang, Record<string, string>> = {
     learningHours: '学习时长',
     certificates: '证书',
     dayStreak: '连续天数',
-    resume: '继续学习',
-    continueLearning: '继续学习',
-    myCourses: '我的课程',
-    complete: '完成',
-    next: '下一节',
     activity: '学习活动',
     thisWeek: '本周',
     totalThisWeek: '本周总计',
     weeklyGoal: '每周目标',
-    browseAll: '浏览全部',
-    enroll: '报名',
   },
   'en-US': {
     welcome: 'Welcome back, Student!',
@@ -40,17 +31,10 @@ const DASH_COPY: Record<Lang, Record<string, string>> = {
     learningHours: 'Learning Hours',
     certificates: 'Certificates',
     dayStreak: 'Day Streak',
-    resume: 'Resume',
-    continueLearning: 'Continue Learning',
-    myCourses: 'My Courses',
-    complete: 'complete',
-    next: 'Next',
     activity: 'Activity',
     thisWeek: 'This Week',
     totalThisWeek: 'Total this week',
     weeklyGoal: 'Weekly goal',
-    browseAll: 'Browse All',
-    enroll: 'Enroll',
   },
   'es-ES': {
     welcome: '¡Bienvenido de nuevo!',
@@ -59,26 +43,13 @@ const DASH_COPY: Record<Lang, Record<string, string>> = {
     learningHours: 'Horas de Estudio',
     certificates: 'Certificados',
     dayStreak: 'Racha de Días',
-    resume: 'Continuar',
-    continueLearning: 'Continuar Aprendiendo',
-    myCourses: 'Mis Cursos',
-    complete: 'completado',
-    next: 'Siguiente',
     activity: 'Actividad',
     thisWeek: 'Esta Semana',
     totalThisWeek: 'Total esta semana',
     weeklyGoal: 'Meta semanal',
-    browseAll: 'Ver Todos',
-    enroll: 'Inscribirse',
   },
 };
 
-// Mock learning progress data
-const MY_COURSES = [
-  { course: MOCK_COURSES[0], progress: 68, lastLesson: 'Multi-Head Attention', lastAccessed: '2 hours ago' },
-  { course: MOCK_COURSES[3], progress: 42, lastLesson: 'App Router Basics', lastAccessed: '1 day ago' },
-  { course: MOCK_COURSES[1], progress: 15, lastLesson: 'What are Diffusion Models?', lastAccessed: '3 days ago' },
-];
 
 const STATS_DATA = [
   { icon: <BookOpen size={22} />, value: '8', labelKey: 'coursesEnrolled', color: '#e94560', bg: '#fef2f4' },
@@ -191,54 +162,6 @@ export default function DashboardPage() {
               </motion.div>
             ))}
           </motion.div>
-
-          {/* Continue Learning */}
-          <div style={{ marginBottom: '48px' }}>
-            <div className="plat-section__header" style={{ marginBottom: '24px' }}>
-              <div className="plat-section__title-group">
-                <p className="plat-section__eyebrow">{t.resume}</p>
-                <h2 className="plat-section__title" style={{ fontSize: '1.4rem' }}>{t.continueLearning}</h2>
-              </div>
-              <Link href="/courses" className="plat-section__link">
-                {t.myCourses} <ChevronRight size={16} />
-              </Link>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {MY_COURSES.map(({ course, progress, lastLesson, lastAccessed }) => (
-                <Link
-                  key={course.id}
-                  href={`/courses/${course.id}`}
-                  className="plat-dash-progress-card"
-                >
-                  <div className="plat-dash-progress-card__media" />
-                  <div className="plat-dash-progress-card__body">
-                    <h3 className="plat-dash-progress-card__title">{course.title}</h3>
-                    <div className="plat-dash-progress-card__bar">
-                      <div className="plat-dash-progress-card__fill" style={{ width: `${progress}%` }} />
-                    </div>
-                    <div className="plat-dash-progress-card__meta">
-                      <span>{progress}% {t.complete} · {t.next}: {lastLesson}</span>
-                      <span>{lastAccessed}</span>
-                    </div>
-                  </div>
-                  <button style={{
-                    width: '42px',
-                    height: '42px',
-                    borderRadius: 'var(--plat-radius-full)',
-                    background: 'var(--plat-accent)',
-                    color: '#fff',
-                    border: 'none',
-                    display: 'grid',
-                    placeItems: 'center',
-                    cursor: 'pointer',
-                    flexShrink: 0,
-                  }}>
-                    <Play size={18} fill="currentColor" />
-                  </button>
-                </Link>
-              ))}
-            </div>
-          </div>
 
           {/* Weekly Activity */}
           <motion.div
