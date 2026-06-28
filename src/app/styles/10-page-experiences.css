@@ -2389,3 +2389,40 @@ html[lang='en-US'] .settings-header h1 {
     min-height: 44px;
   }
 }
+
+/* Transition pages: neutralize Pro Refresh card chrome from this file. */
+.pptx-preview-page--minimal :is(
+  .pptx-preview-card,
+  .pptx-preview-toolbar,
+  .pptx-minimal-toolbar,
+  .pptx-preview-state,
+  .pptx-generation-focus,
+  .pptx-process-list,
+  .pptx-process-list li,
+  .page-topbar
+),
+.preview-page--pro :is(
+  .preview-shell-header,
+  .gen-workflow-overview,
+  .gen-status-card,
+  .gen-video-console,
+  .gen-video-console__summary
+) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+body.mymaic-redesign-body :is(.preview-page--pro, .pptx-preview-page--minimal) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.pptx-preview-page--minimal,
+.preview-page--pro {
+  background: transparent !important;
+}

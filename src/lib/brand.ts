@@ -2,7 +2,7 @@ export const BRAND = {
   name: 'aristAI',
   tagline: 'Generative Learning Studio',
   assets: {
-    full: '/logo-full.png',
+    full: '/logo-full.webp',
     mark: '/logo-mark.png',
   },
   sizing: {

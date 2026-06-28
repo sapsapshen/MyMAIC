@@ -69,8 +69,10 @@ async function validateSession(request: NextRequest): Promise<SessionClaims | nu
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (pathname === '/' && Array.from(request.nextUrl.searchParams.keys()).length === 0) {
-    return NextResponse.redirect(new URL('/guide', request.url));
+  // Redirect removed /courses to /explore
+  if (pathname === '/courses' || pathname.startsWith('/courses/')) {
+    const target = pathname === '/courses' ? '/explore' : `/explore${pathname.slice('/courses'.length)}`;
+    return NextResponse.redirect(new URL(target, request.url), { status: 301 });
   }
 
   // Allow static assets, API routes, and auth pages through

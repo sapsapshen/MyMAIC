@@ -47,7 +47,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  overflow-y: auto;
+  overflow: visible;
   padding: 26px;
   border: 1px solid var(--color-line);
   border-radius: 34px;
@@ -141,6 +141,7 @@
 }
 
 .sidebarTargetInputRow {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
@@ -227,12 +228,18 @@
   gap: 8px;
   max-height: min(280px, calc(100vh - 220px));
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   padding: 10px;
   border: 1px solid var(--color-line-hover);
   border-radius: 18px;
   background: color-mix(in srgb, var(--color-surface-overlay) 94%, white 6%);
   box-shadow: var(--shadow-card-interactive);
   backdrop-filter: blur(14px);
+}
+
+.sidebarSuggestionList::-webkit-scrollbar {
+  display: none;
 }
 
 .sidebarSuggestionItem {
@@ -282,6 +289,7 @@
   border: 1px solid var(--color-line);
   border-radius: 22px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 92%, white 8%), color-mix(in srgb, var(--color-surface-overlay) 72%, transparent 28%));
+  color: var(--color-text);
   text-align: left;
   cursor: pointer;
   transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
@@ -387,6 +395,34 @@
   font-size: 14px;
   font-weight: 700;
   color: var(--color-text);
+}
+
+:global([data-theme="dark"]) .menuButton,
+:global([data-theme="dark"]) .menuButton * {
+  color: rgba(248, 250, 252, 0.92);
+  -webkit-text-fill-color: rgba(248, 250, 252, 0.92);
+}
+
+:global([data-theme="dark"]) .menuButton {
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.94), rgba(15, 23, 42, 0.92));
+  border-color: rgba(148, 163, 184, 0.34);
+}
+
+:global([data-theme="dark"]) .menuButtonActive {
+  background: linear-gradient(180deg, rgba(59, 130, 246, 0.24), rgba(15, 23, 42, 0.96));
+  border-color: rgba(96, 165, 250, 0.74);
+}
+
+:global([data-theme="classic"]) .menuButton,
+:global([data-theme="classic"]) .menuButton * {
+  color: #332719;
+  -webkit-text-fill-color: #332719;
+}
+
+:global([data-theme="vivid"]) .menuButton,
+:global([data-theme="vivid"]) .menuButton * {
+  color: #2f1e10;
+  -webkit-text-fill-color: #2f1e10;
 }
 
 .resetButton {

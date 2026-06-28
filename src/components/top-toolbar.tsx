@@ -55,6 +55,8 @@ const HEADER_COPY: Record<UiLanguage, {
   home: string;
   pricing: string;
   settings: string;
+  practice: string;
+  myLearning: string;
 }> = {
   'zh-CN': {
     navigation: '主导航',
@@ -67,6 +69,8 @@ const HEADER_COPY: Record<UiLanguage, {
     home: '首页',
     pricing: '定价',
     settings: '设置',
+    practice: '练习',
+    myLearning: '我的学习',
   },
   'en-US': {
     navigation: 'Primary navigation',
@@ -79,6 +83,8 @@ const HEADER_COPY: Record<UiLanguage, {
     home: 'Home',
     pricing: 'Pricing',
     settings: 'Settings',
+    practice: 'Practice',
+    myLearning: 'My Learning',
   },
   'es-ES': {
     navigation: 'Navegacion principal',
@@ -91,8 +97,16 @@ const HEADER_COPY: Record<UiLanguage, {
     home: 'Inicio',
     pricing: 'Precios',
     settings: 'Ajustes',
+    practice: 'Práctica',
+    myLearning: 'Mi Aprendizaje',
   },
 };
+
+const LANG_OPTIONS: Array<{ value: UiLanguage; short: string; full: string }> = [
+  { value: 'zh-CN', short: '中', full: '中文' },
+  { value: 'en-US', short: 'EN', full: 'English' },
+  { value: 'es-ES', short: 'ES', full: 'Español' },
+];
 
 export function TopToolbar({ currentPath, language, onLanguageChange, showThemeControls = true }: TopToolbarProps) {
   const router = useRouter();
@@ -105,18 +119,13 @@ export function TopToolbar({ currentPath, language, onLanguageChange, showThemeC
   const auth = AUTH_LABELS[language] ?? AUTH_LABELS['en-US'];
   const copy = HEADER_COPY[language] ?? HEADER_COPY['en-US'];
 
-  const languageOptions: Array<{ value: UiLanguage; label: string }> = [
-    { value: 'zh-CN', label: '中' },
-    { value: 'en-US', label: 'EN' },
-    { value: 'es-ES', label: 'ES' },
-  ];
+  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
 
   const isWorkspaceActive =
     currentPath === '/mentor'
     || currentPath === '/mentor'
     || currentPath.startsWith('/generation-preview')
-    || currentPath.startsWith('/pptx-preview')
-    || currentPath.startsWith('/video-lab');
+    || currentPath.startsWith('/pptx-preview');
   const isClassroomActive = currentPath.startsWith('/classroom');
 
   const hasPaidAccess = Boolean(session?.user?.entitlements?.length);
@@ -138,17 +147,16 @@ export function TopToolbar({ currentPath, language, onLanguageChange, showThemeC
   }
 
   const navItems = [
-    { href: '/guide', label: copy.guide, active: currentPath.startsWith('/guide'), onClick: undefined as React.MouseEventHandler | undefined },
-    { href: '/?focus=requirement-composer-input', label: copy.home, active: currentPath === '/', onClick: undefined as React.MouseEventHandler | undefined },
+    { href: '/', label: copy.home, active: currentPath === '/', onClick: undefined as React.MouseEventHandler | undefined },
+    { href: '/practice', label: copy.practice, active: currentPath.startsWith('/practice'), onClick: undefined as React.MouseEventHandler | undefined },
+    { href: '/explore', label: copy.explore, active: currentPath.startsWith('/explore'), onClick: undefined },
     {
       href: '/mentor',
-      label: copy.workspace,
+      label: copy.myLearning,
       active: isWorkspaceActive,
       onClick: handleWorkspaceClick,
     },
-    { href: '/explore', label: copy.explore, active: currentPath.startsWith('/explore'), onClick: undefined },
     { href: '/pricing', label: copy.pricing, active: currentPath.startsWith('/pricing'), onClick: undefined },
-    { href: '/settings', label: copy.settings, active: currentPath.startsWith('/settings'), onClick: undefined },
     ...(isClassroomActive
       ? [{ href: currentPath, label: copy.classroom, active: true, onClick: undefined as React.MouseEventHandler | undefined }]
       : []),
@@ -246,18 +254,31 @@ export function TopToolbar({ currentPath, language, onLanguageChange, showThemeC
         </nav>
 
         <div className="global-header__controls">
-          <div className="global-header__language" role="group" aria-label="Language">
-            {languageOptions.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                className={`global-header__lang-btn${language === option.value ? ' global-header__lang-btn--active' : ''}`}
-                onClick={() => onLanguageChange(option.value)}
-                aria-pressed={language === option.value}
-              >
-                {option.label}
-              </button>
-            ))}
+          <div className="global-header__language" role="group" aria-label="Language" style={{ position: 'relative' }}>
+            <button
+              type="button"
+              className="global-header__lang-trigger"
+              onClick={() => setLangDropdownOpen(!langDropdownOpen)}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '6px 10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.8)', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
+            >
+              <span className="global-header__lang-dot" aria-hidden="true" />
+              <span>{LANG_OPTIONS.find(o => o.value === language)?.short ?? 'EN'}</span>
+              <span className="global-header__chevron" aria-hidden="true" />
+            </button>
+            {langDropdownOpen && (
+              <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: '4px', minWidth: '120px', background: 'rgba(26,26,30,0.98)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '4px', zIndex: 200, boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}>
+                {LANG_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => { onLanguageChange(option.value); setLangDropdownOpen(false); }}
+                    style={{ display: 'block', width: '100%', padding: '8px 12px', border: 'none', borderRadius: '6px', background: language === option.value ? 'rgba(201,162,39,0.15)' : 'transparent', color: language === option.value ? '#c9a227' : 'rgba(255,255,255,0.8)', fontSize: '13px', fontWeight: language === option.value ? 700 : 500, cursor: 'pointer', textAlign: 'left' }}
+                  >
+                    {option.full}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {showThemeControls ? (

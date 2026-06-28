@@ -74,7 +74,7 @@ export function GuidedLearningPath({ path, language, onNodeClick, onCheckpointCo
                     isCompleted ? ' glp__dot--completed' : isLocked ? ' glp__dot--locked' : ' glp__dot--available'
                   }${isCurrent ? ' glp__dot--current' : ''}`}
                 >
-                  {isCompleted ? '✓' : index + 1}
+                  {isCompleted ? <span className="glp__dot-check" /> : index + 1}
                 </span>
                 {index < path.nodes.length - 1 ? <span className={`glp__line${isCompleted ? ' glp__line--completed' : ''}`} /> : null}
               </div>
@@ -220,6 +220,14 @@ export function GuidedLearningPath({ path, language, onNodeClick, onCheckpointCo
           background: color-mix(in srgb, var(--journey-accent, var(--brand)) 18%, var(--surface) 82%);
           border-color: color-mix(in srgb, var(--journey-accent, var(--brand)) 42%, var(--line) 58%);
           color: var(--text);
+        }
+
+        .glp__dot-check {
+          width: 11px;
+          height: 7px;
+          border-left: 2px solid currentColor;
+          border-bottom: 2px solid currentColor;
+          transform: translateY(-1px) rotate(-45deg);
         }
 
         .glp__dot--locked {

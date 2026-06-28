@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import './auth.css';
 
@@ -280,7 +281,7 @@ export function AuthForm() {
 
         {authSucceeded ? (
           <div className="auth-success" role="status" aria-live="polite">
-            <span className="auth-success__mark" aria-hidden="true">✓</span>
+            <span className="auth-success__mark" aria-hidden="true" />
             <div>
               <strong>{labels.successTitle}</strong>
               <span>{labels.successSubtitle}</span>
@@ -290,12 +291,12 @@ export function AuthForm() {
 
         {!authSucceeded ? (
           <div className="auth-card__links" aria-label="auth shortcuts">
-            <a href="/" className="auth-card__link">
+            <Link href="/" className="auth-card__link">
               {labels.openHome}
-            </a>
-            <a href="/pricing" className="auth-card__link">
+            </Link>
+            <Link href="/pricing" className="auth-card__link">
               {labels.openPricing}
-            </a>
+            </Link>
           </div>
         ) : null}
       </div>

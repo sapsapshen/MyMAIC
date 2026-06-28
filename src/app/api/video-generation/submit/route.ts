@@ -10,6 +10,7 @@ import {
   normalizeUploadedPptInput,
   normalizeVideoPptInput,
   resolveLocalTtsPreflight,
+  resolveMediaToolchainPreflight,
   SEC_PER_STAGE,
   toNoPptMaterialMessage,
   validatePptSourceReadiness,
@@ -27,6 +28,8 @@ function reportVideo84Debug(
   msg: string,
   data?: Record<string, unknown>,
 ) {
+  // Guard: skip debug I/O in production unless explicitly enabled
+  if (!process.env.DEBUG_VIDEO_84_FAILURE) return;
   let url = 'http://127.0.0.1:7777/event';
   let sessionId = 'video-84-failure';
   try {
@@ -168,6 +171,25 @@ export async function POST(request: NextRequest) {
       { providerId: 'edge-tts', runtime: tts.edgeRuntime },
       logContext,
     );
+  }
+
+  const toolchain = resolveMediaToolchainPreflight();
+  if (!toolchain.ok) {
+    return jsonError(
+      requestId,
+      language === 'zh-CN'
+        ? `媒体工具链不可用：缺少 ${toolchain.missing.join(', ')}。请在服务器上安装（apt-get install ffmpeg）或设置 FFMPEG_PATH/FFPROBE_PATH 环境变量。`
+        : language === 'es-ES'
+          ? `Cadena de herramientas multimedia no disponible: falta ${toolchain.missing.join(', ')}. Instale en el servidor (apt-get install ffmpeg) o configure FFMPEG_PATH/FFPROBE_PATH.`
+          : `Media toolchain unavailable: missing ${toolchain.missing.join(', ')}. Install on the server (apt-get install ffmpeg) or set FFMPEG_PATH/FFPROBE_PATH env vars.`,
+      503,
+      'VIDEO_MEDIA_TOOLCHAIN_MISSING',
+      { missing: toolchain.missing, warnings: toolchain.warnings },
+      logContext,
+    );
+  }
+  for (const w of toolchain.warnings) {
+    console.warn('[video-generation/submit] media toolchain warning:', w);
   }
 
   try {

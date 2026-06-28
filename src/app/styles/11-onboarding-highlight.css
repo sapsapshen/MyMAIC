@@ -42,8 +42,8 @@
   position: fixed;
   inset: 0;
   z-index: 9998;
-  pointer-events: auto;
-  cursor: pointer;
+  pointer-events: none;
+  cursor: default;
   animation: onboardingFadeIn 300ms ease-out forwards;
   background: rgba(0, 0, 0, 0.78);
 }
@@ -146,4 +146,14 @@
 
 .app-shell--dark .onboarding-skip:hover {
   background: rgba(255, 255, 255, 0.18);
+}
+
+[data-theme="vivid"] .onboarding-hint-badge {
+  background: #facc15;
+  color: #3b1b05;
+  -webkit-text-fill-color: #3b1b05;
+}
+
+[data-theme="vivid"] .onboarding-hint-badge::after {
+  border-top-color: #facc15;
 }

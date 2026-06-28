@@ -4,11 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
 import { GenerationAgentReveal } from '@/components/generation-agent-reveal';
-import { SiteLogo } from '@/components/site-logo';
 
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
-import { buildAgentsFromDraft, buildClassroomPayload, buildScenesFromDraft, buildScenesFromPptPreview, generationSteps, getGenerationStepsForDraft } from '@/lib/mock';
-import { buildVideoPromptConstraints } from '@/lib/prompt-mapping';
+import { buildAgentsFromDraft, buildClassroomPayload, buildScenesFromDraft, buildScenesFromPptPreview, buildSourcesFromDraft, generationSteps, getGenerationStepsForDraft } from '@/lib/mock';
 import { buildVideoGenerationRuntimeSettings } from '@/lib/provider-settings';
 import { sanitizeForUiLanguage } from '@/lib/ui-text-sanitizer';
 import {
@@ -597,19 +595,35 @@ export default function GenerationPreviewPage() {
             setActiveIndex(searchStepIndex);
           }
           setStatusMessage(text.searchingWeb);
-          const searchResponse = await fetch('/api/web-search', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ draft: session.draft }),
-            signal: controller.signal,
-          });
+          try {
+            const searchResponse = await fetch('/api/web-search', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ draft: session.draft }),
+              signal: controller.signal,
+            });
 
-          if (!searchResponse.ok) {
-            throw new Error(text.webSearchFailed);
+            if (!searchResponse.ok) {
+              console.warn('[generation-preview] Web search returned non-2xx:', searchResponse.status, '– continuing without web sources');
+              const fallbackSources = buildSourcesFromDraft(session.draft);
+              setSources(fallbackSources.filter((s) => s.kind === 'web'));
+              research = {
+                context: 'Web search unavailable – continuing with draft-only context.',
+                sources: fallbackSources.filter((s) => s.kind === 'web'),
+              };
+            } else {
+              research = (await searchResponse.json()) as WebSearchResult;
+              setSources(research.sources);
+            }
+          } catch (searchErr) {
+            console.warn('[generation-preview] Web search request failed:', searchErr, '– continuing without web sources');
+            const fallbackSources = buildSourcesFromDraft(session.draft);
+            setSources(fallbackSources.filter((s) => s.kind === 'web'));
+            research = {
+              context: 'Web search unavailable – continuing with draft-only context.',
+              sources: fallbackSources.filter((s) => s.kind === 'web'),
+            };
           }
-
-          research = (await searchResponse.json()) as WebSearchResult;
-          setSources(research.sources);
         }
 
         if (session.draft.includeVideoSearch) {
@@ -1300,17 +1314,6 @@ export default function GenerationPreviewPage() {
       ? generationSummary.signalHealthy
       : generationSummary.signalWarning;
 
-  const videoPromptText = !session?.draft.includeVideoGeneration
-    ? videoConsoleText.promptDisabled
-    : (() => {
-        const actualPrompt = String(videoTask?.prompt || '').trim();
-        if (actualPrompt) return actualPrompt;
-        return buildVideoPromptConstraints(session.draft.language).trim();
-      })();
-
-  const videoPromptModeLabel = videoTask?.prompt?.trim()
-    ? videoConsoleText.promptActual
-    : videoConsoleText.promptPreview;
   const videoStatusLabel = videoTask?.status === 'completed'
     ? videoConsoleText.completed
     : videoTask?.status === 'failed'
@@ -1349,13 +1352,11 @@ export default function GenerationPreviewPage() {
   return (
     <main className="preview-page preview-page--pro preview-page--no-scroll">
 
+      <div className="transition-page-frame">
       <header className="preview-shell-header">
         <button type="button" className="back-button back-button--inline" onClick={() => router.push('/')}>
           {text.back}
         </button>
-        <div className="page-logo-wrap page-logo-wrap--inline page-logo-wrap--bare preview-shell-header__logo">
-          <SiteLogo variant="auto" />
-        </div>
       </header>
 
       <GenerationAgentReveal
@@ -1372,33 +1373,6 @@ export default function GenerationPreviewPage() {
               <p className="eyebrow">{workflowSummary.title}</p>
               <h2 className="gen-workflow-overview__title">{session.classroomTitle}</h2>
             </div>
-            <p className="gen-workflow-overview__subtitle">{workflowSummary.subtitle}</p>
-          </div>
-          <div className="gen-workflow-overview__grid">
-            <article className="gen-workflow-overview__card">
-              <span>{workflowSummary.requirementLabel}</span>
-              <strong>{session.classroomTitle}</strong>
-            </article>
-            <article className="gen-workflow-overview__card">
-              <span>{workflowSummary.stepLabel}</span>
-              <strong>{activeStep.title}</strong>
-            </article>
-            <article className="gen-workflow-overview__card">
-              <span>{workflowSummary.scenesLabel}</span>
-              <strong>{draftedScenes.length}</strong>
-            </article>
-            <article className="gen-workflow-overview__card">
-              <span>{workflowSummary.mediaLabel}</span>
-              <strong>{externalVideos.length} {workflowSummary.externalMediaSuffix} · {internalVideoChunks.length} {workflowSummary.internalMediaSuffix}</strong>
-            </article>
-            <article className="gen-workflow-overview__card gen-workflow-overview__card--chips">
-              <span>{workflowSummary.featureLabel}</span>
-              <div className="gen-workflow-overview__chips">
-                <span className="gen-source-tag">{session.draft.webSearch ? workflowSummary.webEnabled : workflowSummary.webDisabled}</span>
-                <span className="gen-source-tag">{session.draft.includeVoice ? workflowSummary.voiceEnabled : workflowSummary.voiceDisabled}</span>
-                <span className="gen-source-tag">{session.draft.includeVideoGeneration ? workflowSummary.videoEnabled : workflowSummary.videoDisabled}</span>
-              </div>
-            </article>
           </div>
         </section>
 
@@ -1428,7 +1402,6 @@ export default function GenerationPreviewPage() {
               <div>
                 <p className="eyebrow">{videoConsoleText.eyebrow}</p>
                 <h2 className="gen-video-console__title">{videoConsoleText.title}</h2>
-                <p className="gen-video-console__subtitle">{videoConsoleText.subtitle}</p>
               </div>
             </div>
 
@@ -1473,41 +1446,17 @@ export default function GenerationPreviewPage() {
               </dl>
             </div>
           </div>
-
-          <div className="gen-video-console__prompt-card">
-            <div className="gen-video-console__prompt-head">
-              <div>
-                <span className="eyebrow">{videoConsoleText.promptLabel}</span>
-                <strong>{videoPromptModeLabel}</strong>
-              </div>
-              <span className="gen-video-console__prompt-chip">{session.draft.includeVideoGeneration ? session.classroomTitle : videoConsoleText.promptDisabled}</span>
-            </div>
-            <pre className="gen-video-console__prompt-body">{videoPromptText}</pre>
-          </div>
         </section>
 
 
       </motion.section>
+      </div>
 
       {/* Static step info (no animation) */}
       <div className="gen-step-badge">
         <span className="gen-step-badge__dot" style={{ backgroundColor: activeJourneyVisual.accent }} />
         <span className="gen-step-badge__label">{activeStep.title}</span>
         <span className="gen-step-badge__meta">{livePillText}</span>
-      </div>
-
-      {/* Source Strip */}
-      <div className="gen-source-strip">
-        <span className="gen-source-tag">{session.draft.webSearch ? `${sources.length} ${text.sourceCollectedSuffix}` : text.webSourcesDisabled}</span>
-        <span className="gen-source-tag">{session.draft.includeVoice ? text.voiceEnabled : text.voiceDisabled}</span>
-        <span className="gen-source-tag">{session.draft.includeVideoSearch ? text.videoSearchEnabled : text.videoSearchDisabled}</span>
-        <span className="gen-source-tag">{externalVideos.length} {text.externalVideosSuffix}</span>
-        <span className="gen-source-tag">{internalVideoChunks.length} {text.internalClipsSuffix}</span>
-        {videoTask && <span className="gen-source-tag">{`${text.videoTaskPrefix}${videoTask.progress}%`}</span>}
-        {videoTask?.outputUrl && <span className="gen-source-tag" style={{ borderColor: 'rgba(0, 213, 159, 0.3)' }}>{text.videoOutputReady}</span>}
-        {firstSceneContent && <span className="gen-source-tag" style={{ borderColor: 'rgba(78, 192, 255, 0.3)' }}>{text.sceneDraftReady}</span>}
-        {firstSceneActions && <span className="gen-source-tag">{firstSceneActions.actions.length} {text.actionsPlannedSuffix}</span>}
-        {error && <span className="gen-source-tag gen-source-tag--error">{text.generationError}</span>}
       </div>
     </main>
   );

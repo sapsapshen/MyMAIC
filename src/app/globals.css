@@ -7,6 +7,7 @@
 @import './styles/50-neotech-rebuild.css';
 @import './styles/60-agent-activity.css';
 @import './styles/70-panel-text-unify.css';
+@import './styles/95-platform-ui.css';
 
 .skip-link {
 	position: fixed;

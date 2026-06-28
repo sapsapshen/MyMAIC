@@ -110,20 +110,20 @@ function buildStudentCurriculumSlides(
             : 'Summary',
       bullets: [
         language === 'zh-CN'
-          ? '✓ 完成了核心知识点学习'
+          ? '完成了核心知识点学习'
           : language === 'es-ES'
-            ? '✓ Se cubrieron conceptos clave'
-            : '✓ Covered key concepts',
+            ? 'Se cubrieron conceptos clave'
+            : 'Covered key concepts',
         language === 'zh-CN'
-          ? '✓ 掌握了实践应用方法'
+          ? '掌握了实践应用方法'
           : language === 'es-ES'
-            ? '✓ Se comprendieron aplicaciones practicas'
-            : '✓ Understood practical applications',
+            ? 'Se comprendieron aplicaciones practicas'
+            : 'Understood practical applications',
         language === 'zh-CN'
-          ? '✓ 已准备好进阶学习'
+          ? '已准备好进阶学习'
           : language === 'es-ES'
-            ? '✓ Listo para temas avanzados'
-            : '✓ Ready for advanced topics',
+            ? 'Listo para temas avanzados'
+            : 'Ready for advanced topics',
       ],
       narration:
         language === 'zh-CN'

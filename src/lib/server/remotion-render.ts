@@ -24,6 +24,8 @@ function reportVideo84Debug(
   msg: string,
   data?: Record<string, unknown>,
 ) {
+  // Guard: skip debug I/O in production unless explicitly enabled
+  if (!process.env.DEBUG_VIDEO_84_FAILURE) return;
   let url = 'http://127.0.0.1:7777/event';
   let sessionId = 'video-84-failure';
   try {
@@ -61,6 +63,61 @@ function isRetryableRemotionError(error: unknown): boolean {
   return /Target closed|Page\.bringToFront|Protocol error|Expected end of object|deserialization/i.test(message);
 }
 
+/** Cached resolved Chrome path to avoid repeated fs.existsSync scans across render calls. */
+let resolvedChromePath: string | undefined | null = null;
+
+/**
+ * Resolve a usable Chrome/Chromium executable for Remotion rendering.
+ *
+ * Priority order:
+ *  1. REMOTION_CHROME_PATH env var (if the file actually exists)
+ *  2. Remotion-bundled Chrome in node_modules/.remotion
+ *  3. Playwright-browsers Chromium
+ *  4. System chromium-browser / google-chrome-stable / google-chrome
+ *
+ * Caches the result so only one scan is performed per process lifetime.
+ * Returns `undefined` when no path can be resolved (Remotion will attempt auto-download).
+ */
+export function resolveChromePath(): string | undefined {
+  if (resolvedChromePath !== null) return resolvedChromePath;
+
+  const candidates = [
+    process.env.REMOTION_CHROME_PATH,
+    path.join(process.cwd(), 'node_modules', '.remotion', 'chrome-headless-shell', 'linux64', 'chrome-headless-shell-linux64', 'chrome-headless-shell'),
+  ];
+
+  // Scan Playwright-browsers directory for any chromium_headless_shell-* folders
+  try {
+    const playwrightDir = path.join(process.cwd(), '.playwright-browsers');
+    if (fs.existsSync(playwrightDir)) {
+      const entries = fs.readdirSync(playwrightDir);
+      for (const entry of entries) {
+        if (entry.startsWith('chromium_headless_shell-')) {
+          candidates.push(path.join(playwrightDir, entry, 'chrome-headless-shell-linux64', 'chrome-headless-shell'));
+          break; // only use the first match
+        }
+      }
+    }
+  } catch { /* ignore read errors */ }
+
+  // System-level fallbacks (Linux)
+  candidates.push('/usr/bin/chromium-browser');
+  candidates.push('/usr/bin/google-chrome-stable');
+  candidates.push('/usr/bin/google-chrome');
+
+  for (const candidate of candidates) {
+    if (candidate && fs.existsSync(candidate)) {
+      resolvedChromePath = candidate;
+      console.log('[Remotion] Resolved Chrome path:', candidate);
+      return candidate;
+    }
+  }
+
+  resolvedChromePath = undefined;
+  console.warn('[Remotion] WARNING: No Chrome executable found on any candidate path. Remotion may attempt to auto-download.');
+  return undefined;
+}
+
 /**
  * Render a slideshow composition to MP4 using Remotion.
  *
@@ -75,7 +132,7 @@ export async function renderRemotionComposition(
 ): Promise<void> {
   const timeoutMs = getConcatTimeoutMs();
   const compositionEntry = path.join(REMOTION_COMPOSITION_DIR, 'src', 'index.ts');
-  const chromePath = process.env.REMOTION_CHROME_PATH;
+  const chromePath = resolveChromePath();
 
   // Log Chrome configuration for debugging
   console.log('[Remotion] REMOTION_CHROME_PATH:', chromePath || '(not set)');
@@ -83,7 +140,6 @@ export async function renderRemotionComposition(
 
   // Validate Chrome path before starting render
   if (chromePath) {
-    const fs = await import('node:fs');
     if (!fs.existsSync(chromePath)) {
       throw new Error(
         `REMOTION_CHROME_PATH is set to '${chromePath}' but the file does not exist. ` +
@@ -188,17 +244,17 @@ export async function renderRemotionComposition(
       });
       // #endregion
 
-      console.log('[Remotion] getCompositions - browserExecutable:', process.env.REMOTION_CHROME_PATH || 'UNDEFINED');
+      console.log('[Remotion] getCompositions - browserExecutable:', chromePath || 'UNDEFINED');
       // #region debug-point B:get-compositions-start
       reportVideo84Debug('B', 'src/lib/server/remotion-render.ts:get-compositions-start', 'Calling getCompositions.', {
         attempt,
         bundleLocation,
-        browserExecutable: process.env.REMOTION_CHROME_PATH || null,
+        browserExecutable: chromePath || null,
       });
       // #endregion
       const compositions = await getCompositions(bundleLocation, {
         inputProps: inputProps as unknown as Record<string, unknown>,
-        browserExecutable: process.env.REMOTION_CHROME_PATH || undefined,
+        browserExecutable: chromePath || undefined,
         chromiumOptions: {},
       });
 
@@ -242,7 +298,7 @@ export async function renderRemotionComposition(
         codec: 'h264',
         outputLocation: outputPath,
         inputProps: inputProps as unknown as Record<string, unknown>,
-        browserExecutable: process.env.REMOTION_CHROME_PATH || undefined,
+        browserExecutable: chromePath || undefined,
         chromiumOptions: {},
         onProgress: ({ progress }) => {
           const percent = Math.round(progress * 100);

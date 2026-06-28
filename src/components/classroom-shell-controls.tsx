@@ -1,5 +1,6 @@
 import { PointerEvent, RefObject } from 'react';
 import type {
+  ChatLine,
   ScenePlaybackAction,
   SupportNeed,
   SupportScript,
@@ -7,7 +8,7 @@ import type {
   VoiceRecorderState,
   VoiceTtsState,
 } from '@/components/classroom-shell-types';
-import type { AgentRun, AgentTraceEvent, ASRProviderId, GeneratedAgent, GeneratedScene, TTSProviderId } from '@/lib/types';
+import type { AgentRun, ASRProviderId, GeneratedAgent, GeneratedScene, TTSProviderId } from '@/lib/types';
 
 interface TeacherSupportSegments {
   now: string;
@@ -76,25 +77,14 @@ interface ClassroomShellControlsProps {
   onAgentClick: (agentId: string) => void;
   onApplySupportText: (text: string, needLabel?: string) => void;
   onOpenMentorPal: () => void;
-}
-
-function formatTraceEventLabel(ui: Record<string, string>, event: AgentTraceEvent) {
-  switch (event.type) {
-    case 'thinking':
-      return ui.traceThinking;
-    case 'tool_use':
-      return ui.traceToolUse;
-    case 'tool_result':
-      return ui.traceToolResult;
-    case 'error':
-      return ui.traceError;
-    case 'completed':
-      return ui.traceCompleted;
-    case 'failed':
-      return ui.traceFailed;
-    default:
-      return ui.traceText;
-  }
+  chatLines: ChatLine[];
+  formatChatTime: (timestamp: number) => string;
+  onChatBubbleClick?: (lineId: string) => void;
+  chatPanelRef: RefObject<HTMLElement | null>;
+  chatPanelPosition: { x: number; y: number };
+  onChatDragStart: (event: PointerEvent<HTMLButtonElement>) => void;
+  onChatDragMove: (event: PointerEvent<HTMLButtonElement>) => void;
+  onChatDragEnd: () => void;
 }
 
 export function ClassroomShellControls({
@@ -157,6 +147,14 @@ export function ClassroomShellControls({
   onAgentClick,
   onApplySupportText,
   onOpenMentorPal,
+  chatLines,
+  formatChatTime,
+  onChatBubbleClick,
+  chatPanelRef,
+  chatPanelPosition,
+  onChatDragStart,
+  onChatDragMove,
+  onChatDragEnd,
 }: ClassroomShellControlsProps) {
   return (
     <section
@@ -198,86 +196,28 @@ export function ClassroomShellControls({
           ))}
         </div>
       </div>
-      <div className="cr-ctrl__section">
-        <div className="cr-ctrl__section-head">
-          <h3 className="cr-ctrl__section-title">{ui.actionTimeline}</h3>
-          <button type="button" className="cr-action-list-toggle" onClick={onToggleActionTrack}>
-            {isActionTrackCollapsed ? '▼' : '▲'} {isActionTrackCollapsed ? ui.expand : ui.collapse}
-          </button>
-        </div>
-        {!isActionTrackCollapsed && (
-          <>
-            <div className="cr-action-card">
-              <strong className="cr-action-card__now">
-                {activePlaybackAction ? `${activePlaybackAction.actor} · ${activePlaybackAction.label}` : ui.scenePaused}
-              </strong>
-            </div>
-            <div className="cr-action-list">
-              {currentSceneActions.map((action, index) => (
-                <div
-                  key={action.id}
-                  className={
-                    index === activeActionIndex
-                      ? 'cr-action-item cr-action-item--active'
-                      : index < activeActionIndex
-                        ? 'cr-action-item cr-action-item--done'
-                        : 'cr-action-item'
-                  }
-                >
-                  <span className="cr-action-item__num">{index + 1}</span>
-                  <div>
-                    <strong>{action.label}</strong>
-                    <p>{action.detail}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-      <div className="cr-ctrl__section">
-        <div className="cr-ctrl__section-head">
-          <h3 className="cr-ctrl__section-title">{ui.traceTitle}</h3>
-          <span className="cr-status">{traceRuns.length} {ui.traceRunCountSuffix}</span>
-        </div>
-        {traceRuns.length > 0 ? (
-          <>
-            <div className="cr-action-list">
-              {[...traceRuns].reverse().map((run) => (
-                <button
-                  key={run.id}
-                  type="button"
-                  className={selectedTraceRun?.id === run.id ? 'cr-action-item cr-action-item--active' : 'cr-action-item'}
-                  onClick={() => onSelectTraceRun(run.id)}
-                >
-                  <span className="cr-action-item__num">{run.role.charAt(0).toUpperCase()}</span>
-                  <div>
-                    <strong>{run.speaker}</strong>
-                    <p>{`${run.events.length} ${ui.traceEventCountSuffix}`}</p>
-                  </div>
-                </button>
-              ))}
-            </div>
-            {selectedTraceRun ? (
-              <div className="cr-chat__scroll">
-                {selectedTraceRun.events.map((event) => (
-                  <div key={event.id} className="cr-bubble cr-bubble--assistant">
-                    <div className="cr-bubble__head">
-                      <strong>{formatTraceEventLabel(ui, event)}</strong>
-                      <span>{event.tool || `#${event.seq}`}</span>
-                    </div>
-                    {event.content ? <p>{event.content}</p> : null}
-                    {event.output ? <pre>{event.output}</pre> : null}
-                    {!event.output && event.input ? <pre>{JSON.stringify(event.input, null, 2)}</pre> : null}
-                    {event.error ? <p>{event.error}</p> : null}
-                  </div>
-                ))}
+      <div className="cr-ctrl__section cr-ctrl__section--timeline" hidden aria-hidden="true" />
+      <div className="cr-ctrl__section cr-ctrl__section--trace" hidden aria-hidden="true" />
+      <div className="cr-ctrl__section cr-ctrl__chat">
+        <h3 className="cr-ctrl__section-title">{ui.chat}</h3>
+        <div className="cr-chat__scroll">
+          {chatLines.map((line) => (
+            <div
+              key={line.id}
+              className={`cr-bubble cr-bubble--${line.role}${onChatBubbleClick ? ' cr-bubble--clickable' : ''}`}
+              onClick={onChatBubbleClick ? () => onChatBubbleClick(line.id) : undefined}
+              role={onChatBubbleClick ? 'button' : undefined}
+              tabIndex={onChatBubbleClick ? 0 : undefined}
+              onKeyDown={onChatBubbleClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onChatBubbleClick(line.id); } } : undefined}
+            >
+              <div className="cr-bubble__head">
+                <strong>{line.speaker}</strong>
+                {supportMode ? null : <span>{ui.chatTimestampPrefix} {formatChatTime(line.createdAt)}</span>}
               </div>
-            ) : null}
-          </>
-        ) : (
-          <p className="cr-status">{ui.traceEmpty}</p>
-        )}
+              <p>{line.text}</p>
+            </div>
+          ))}
+        </div>
       </div>
       <div className="cr-ctrl__section">
         <h3 className="cr-ctrl__section-title">{ui.quickActions}</h3>
@@ -301,22 +241,6 @@ export function ClassroomShellControls({
               {isServerASRBusy ? ui.asrBusy : asr.isRecording ? ui.stopVoice : ui.voice}
             </button>
           ) : null}
-          {voiceEnabled ? (
-            <button
-              type="button"
-              className="cr-btn"
-              onClick={onServerASRAudio}
-              disabled={isServerASRBusy}
-            >
-              {isServerASRBusy
-                ? ui.serverAsrBusy
-                : recorder.isRecording
-                  ? ui.stopUpload
-                  : recorder.isSupported
-                    ? `${ui.serverMic} (${asrProviderId})`
-                    : ui.serverAsr}
-            </button>
-          ) : null}
           <button type="button" className="cr-btn cr-btn--ask" onClick={onAsk} disabled={isAgentReplyBusy}>
             {isAgentReplyBusy ? ui.asking : ui.ask}
           </button>
@@ -330,12 +254,6 @@ export function ClassroomShellControls({
               {isServerTTSBusy ? ui.ttsBusy : tts.isSpeaking ? ui.stopTts : ui.speakReply}
             </button>
           ) : null}
-          <button type="button" className="cr-btn cr-btn--accent" onClick={onJoinTopic}>
-            {ui.joinTopic}
-          </button>
-          <button type="button" className="cr-btn cr-btn--mentorpal" onClick={onOpenMentorPal}>
-            {ui.openMentorPal}
-          </button>
         </div>
       </div>
       <div className="cr-ctrl__section">
@@ -344,130 +262,14 @@ export function ClassroomShellControls({
           value={mergedComposer}
           aria-label={ui.inputPlaceholder}
           onChange={(event) => onComposerChange(event.target.value)}
-          rows={supportMode ? 2 : 3}
+          rows={2}
           placeholder={ui.inputPlaceholder}
         />
         {voiceEnabled && asr.error ? <p className="cr-status cr-status--error">{asr.error}</p> : null}
         {voiceEnabled && asr.isRecording ? <p className="cr-status">{ui.recording}</p> : null}
-        {voiceEnabled && !asr.isSupported ? <p className="cr-status cr-status--error">{ui.asrNotSupported}</p> : null}
-        {voiceEnabled && recorder.error ? <p className="cr-status cr-status--error">{recorder.error}</p> : null}
-        {voiceEnabled && recorder.isRecording ? <p className="cr-status">{ui.serverAsrRecording}</p> : null}
         {!voiceEnabled ? <p className="cr-status">{ui.voiceDisabled}</p> : null}
         {serverVoiceStatus ? <p className="cr-status">{serverVoiceStatus}</p> : null}
-        {voiceEnabled && tts.isSpeaking ? <p className="cr-status">{ui.ttsSpeaking}</p> : null}
-        {voiceEnabled ? (
-          <div className={supportMode ? 'cr-voice-settings cr-voice-settings--support' : 'cr-voice-settings'}>
-            <label className="cr-voice-settings__item">
-              <span>{ui.asrProvider}</span>
-              <select value={asrProviderId} onChange={(event) => onSetAsrProviderId(event.target.value as ASRProviderId)}>
-                <option value="mock">mock</option>
-                <option value="openai-whisper" disabled={!asrProviderEnabled['openai-whisper']}>openai-whisper</option>
-              </select>
-            </label>
-            <label className="cr-voice-settings__item">
-              <span>{ui.ttsProvider}</span>
-              <select value={ttsProviderId} onChange={(event) => onSetTtsProviderId(event.target.value as TTSProviderId)}>
-                <option value="mock" disabled={!ttsProviderEnabled.mock}>mock</option>
-                <option value="minimum-local" disabled={!ttsProviderEnabled['minimum-local']}>minimum-local</option>
-                <option value="edge-tts" disabled={!ttsProviderEnabled['edge-tts']}>edge-tts</option>
-              </select>
-            </label>
-            <label className="cr-voice-settings__item">
-              <span>{ui.language}</span>
-              <select value={voiceLanguage} onChange={(event) => onSetVoiceLanguage(event.target.value as 'zh-CN' | 'en-US' | 'es-ES')}>
-                <option value="zh-CN">zh-CN</option>
-                <option value="en-US">en-US</option>
-                <option value="es-ES">es-ES</option>
-              </select>
-            </label>
-            {supportMode ? null : (
-              <label className="cr-voice-settings__item">
-                <span>{ui.rate}</span>
-                <input type="range" min={0.5} max={2} step={0.1} value={ttsRate} onChange={(event) => onSetTtsRate(Number(event.target.value))} />
-                <small>{ttsRate.toFixed(1)}x</small>
-              </label>
-            )}
-            {supportMode ? null : (
-              <label className="cr-voice-settings__item">
-                <span>{ui.volume}</span>
-                <input type="range" min={0} max={1} step={0.1} value={ttsVolume} onChange={(event) => onSetTtsVolume(Number(event.target.value))} />
-                <small>{Math.round(ttsVolume * 100)}%</small>
-              </label>
-            )}
-            {supportMode ? null : (
-              <label className="cr-voice-settings__item cr-voice-settings__toggle">
-                <input type="checkbox" checked={ttsMuted} onChange={(event) => onSetTtsMuted(event.target.checked)} />
-                <span>{ui.muteTts}</span>
-              </label>
-            )}
-          </div>
-        ) : null}
       </div>
-      {supportMode ? (
-        <div className="cr-support-card" aria-label={ui.supportMode}>
-          <div className="cr-support-card__head">
-            <strong>{ui.supportModeOn}</strong>
-            <span>{ui.supportModeHint}</span>
-          </div>
-          <div className="cr-support-card__step">
-            <h3>{ui.oneStepTitle}</h3>
-            <ul>
-              <li>{ui.oneStepAsk}</li>
-              <li>{ui.oneStepListen}</li>
-              <li>{ui.oneStepJoin}</li>
-            </ul>
-          </div>
-          <div className="cr-script-strip">
-            <span className="cr-eyebrow">{ui.supportNeeds}</span>
-            <div className="cr-script-strip__btns">
-              {supportNeeds.map((need) => (
-                <button
-                  key={need.id}
-                  type="button"
-                  className={selectedSupportNeed === need.label ? 'cr-script-chip cr-script-chip--active' : 'cr-script-chip'}
-                  onClick={() => onApplySupportText(need.text, need.label)}
-                >
-                  {need.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="cr-script-strip">
-            <span className="cr-eyebrow">{ui.socialScripts}</span>
-            <div className="cr-script-strip__btns">
-              {supportScripts.map((script) => (
-                <button
-                  key={script.id}
-                  type="button"
-                  className="cr-script-chip"
-                  onClick={() => onApplySupportText(script.text)}
-                >
-                  {script.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          {latestTeacherReply ? (
-            <div className="cr-teacher-card" aria-label={ui.teacherSupportCard}>
-              <span className="cr-eyebrow">{ui.teacherSupportCard}</span>
-              <div className="cr-teacher-card__item">
-                <strong>{ui.teacherNow}</strong>
-                <p>{teacherSupportSegments.now}</p>
-              </div>
-              <div className="cr-teacher-card__item">
-                <strong>{ui.teacherNext}</strong>
-                <p>{teacherSupportSegments.next}</p>
-              </div>
-              {teacherSupportSegments.sayBack ? (
-                <div className="cr-teacher-card__item">
-                  <strong>{ui.teacherSayBack}</strong>
-                  <p>{teacherSupportSegments.sayBack}</p>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-      ) : null}
     </section>
   );
 }

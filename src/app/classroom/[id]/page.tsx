@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
+import { BookOpen } from 'lucide-react';
 import { ClassroomShell } from '@/components/classroom-shell';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { buildAgentsFromDraft, buildScenesFromDraft } from '@/lib/mock';
@@ -78,6 +79,10 @@ export default function ClassroomPage() {
       };
 
   const lastLoadedIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    document.body.classList.add('mymaic-classroom-active');
+    return () => document.body.classList.remove('mymaic-classroom-active');
+  }, []);
   useEffect(() => {
     if (!params.id) return;
     if (lastLoadedIdRef.current === params.id) {
@@ -199,6 +204,34 @@ export default function ClassroomPage() {
           };
           setClassroom(recoveredClassroom);
           syncInitialScene(recoveredClassroom);
+        } else if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+          // Dev fallback: seed mock classroom so ClassroomShell renders
+          const devSeed: ClassroomPayload = {
+            id: params.id,
+            title: '强化学习决策模拟课',
+            subject: '计算机科学',
+            updatedAt: Date.now(),
+            sceneCount: 4,
+            scenes: buildScenesFromDraft({
+              requirement: '强化学习决策模拟',
+              language: 'zh-CN',
+              webSearch: true,
+              includeVoice: true,
+              includeVideoSearch: false,
+              includeVideoGeneration: false,
+            }),
+            agents: buildAgentsFromDraft({
+              requirement: '强化学习决策模拟',
+              language: 'zh-CN',
+              webSearch: true,
+              includeVoice: true,
+              includeVideoSearch: false,
+              includeVideoGeneration: false,
+            }),
+            sources: [],
+          };
+          setClassroom(devSeed);
+          syncInitialScene(devSeed);
         }
       } finally {
         if (!cancelled) {
@@ -298,35 +331,58 @@ export default function ClassroomPage() {
   }
 
   return (
-    <main className="classroom-page classroom-page--runtime">
+    <main className="classroom-page classroom-page--runtime plat-page-enter">
       {loading ? (
-        <section className="preview-card preview-card--empty">
-          <p className="eyebrow">{text.loadingEyebrow}</p>
-          <h1>{text.loadingTitle}</h1>
-          <p>{text.loadingDesc}</p>
+        <section className="plat-classroom-loading">
+          <div className="plat-classroom-loading__content">
+            <div className="plat-classroom-loading__spinner">
+              <div className="plat-classroom-loading__ring" />
+            </div>
+            <p className="plat-classroom-loading__eyebrow">{text.loadingEyebrow}</p>
+            <h1 className="plat-classroom-loading__title">{text.loadingTitle}</h1>
+            <p className="plat-classroom-loading__desc">{text.loadingDesc}</p>
+            <div className="plat-classroom-loading__progress">
+              <div className="plat-classroom-loading__bar" />
+            </div>
+          </div>
         </section>
       ) : classroom ? (
-        <ClassroomShell
-          classroomId={classroom.id}
-          title={classroom.title}
-          subject={classroom.subject}
-          scenes={classroom.scenes}
-          agents={classroom.agents}
-          sources={classroom.sources}
-          initialInteraction={classroom.interaction}
-          pptPreview={pptPreview}
-          voiceEnabled={voiceEnabled}
-          language={language}
-          activeSceneId={activeSceneId}
-          onSceneChange={syncLearningPathScene}
-          generatedVideoUrl={generatedVideoUrl || undefined}
-          generatedVideoStatus={videoStatusText || undefined}
-        />
+        <>
+          <div className="plat-classroom-topbar">
+            <a href="/" className="plat-classroom-topbar__back">
+              ← {text.back}
+            </a>
+            <span className="plat-classroom-topbar__title">{classroom.title}</span>
+            <span className="plat-classroom-topbar__scenes">
+              {classroom.scenes?.length ?? 0} {language === 'zh-CN' ? '个场景' : language === 'es-ES' ? 'escenas' : 'scenes'}
+            </span>
+          </div>
+          <ClassroomShell
+            classroomId={classroom.id}
+            title={classroom.title}
+            subject={classroom.subject}
+            scenes={classroom.scenes}
+            agents={classroom.agents}
+            sources={classroom.sources}
+            initialInteraction={classroom.interaction}
+            pptPreview={pptPreview}
+            voiceEnabled={voiceEnabled}
+            language={language}
+            activeSceneId={activeSceneId}
+            onSceneChange={syncLearningPathScene}
+            generatedVideoUrl={generatedVideoUrl || undefined}
+            generatedVideoStatus={videoStatusText || undefined}
+          />
+        </>
       ) : (
-        <section className="preview-card preview-card--empty">
-          <p className="eyebrow">{text.unavailableEyebrow}</p>
-          <h1>{text.unavailableTitle}</h1>
-          <p>{text.unavailableDesc}</p>
+        <section className="plat-classroom-empty">
+          <div className="plat-classroom-empty__content">
+            <div className="plat-classroom-empty__icon"><BookOpen size={40} strokeWidth={1.5} /></div>
+            <p className="plat-classroom-empty__eyebrow">{text.unavailableEyebrow}</p>
+            <h1 className="plat-classroom-empty__title">{text.unavailableTitle}</h1>
+            <p className="plat-classroom-empty__desc">{text.unavailableDesc}</p>
+            <a href="/" className="plat-classroom-empty__cta">{text.back}</a>
+          </div>
         </section>
       )}
     </main>

@@ -497,6 +497,11 @@
     radial-gradient(ellipse at 20% 0%, rgba(99, 102, 241, 0.05) 0%, transparent 50%),
     var(--color-bg);
 }
+
+[data-theme="vivid"] .pptx-preview-page--minimal,
+[data-theme="vivid"] .preview-page--pro {
+  background: transparent !important;
+}
 [data-theme="vivid"] .pptx-thumbnail {
   background: var(--color-surface);
   border: 1.5px solid var(--color-line);
@@ -792,4 +797,526 @@
 [data-theme="vivid"] .card-grid--scroll::-webkit-scrollbar-thumb:hover,
 [data-theme="vivid"] .agent-list::-webkit-scrollbar-thumb:hover {
   background: rgba(99, 102, 241, 0.35);
+}
+
+/* ============================================================
+   Vivid Sunny Redesign
+   Warm, colorful, high-energy palette for the "鲜艳" page style.
+   Kept at the end so it wins over the older cool-blue vivid theme.
+   ============================================================ */
+
+[data-theme="vivid"] {
+  color-scheme: light;
+
+  --color-primary:        #f97316;
+  --color-primary-hover:  #ea580c;
+  --color-primary-press:  #c2410c;
+  --color-primary-soft:   rgba(249, 115, 22, 0.16);
+
+  --color-secondary:        #06b6d4;
+  --color-secondary-hover:  #0891b2;
+  --color-secondary-press:  #0e7490;
+  --color-secondary-soft:   rgba(6, 182, 212, 0.14);
+
+  --color-accent:        #22c55e;
+  --color-accent-hover:  #16a34a;
+  --color-accent-soft:   rgba(34, 197, 94, 0.14);
+
+  --color-brand:         #f97316;
+  --color-brand-hover:   #ea580c;
+  --color-brand-press:   #c2410c;
+  --color-brand-soft:    rgba(249, 115, 22, 0.16);
+
+  --color-warning:       #facc15;
+  --color-warning-hover: #eab308;
+  --color-warning-soft:  rgba(250, 204, 21, 0.2);
+  --color-info:          #0284c7;
+  --color-info-soft:     rgba(14, 165, 233, 0.14);
+
+  --color-bg:             #fff7e8;
+  --color-bg-elevated:    #ffffff;
+  --color-surface:        #fffdf7;
+  --color-surface-strong: #fff2c7;
+  --color-surface-tint:   #ffe7bf;
+  --color-surface-mute:   #fff9ee;
+  --color-surface-overlay: rgba(255, 253, 247, 0.94);
+
+  --color-text:            #2f1e10;
+  --color-text-secondary:  #5f3b1e;
+  --color-text-tertiary:   #7a552c;
+  --color-text-disabled:   #a78357;
+  --color-text-inverse:    #fffdf7;
+  --color-text-link:       #b45309;
+  --color-text-link-hover: #92400e;
+
+  --color-line:           rgba(180, 83, 9, 0.18);
+  --color-line-strong:    rgba(180, 83, 9, 0.34);
+  --color-line-focus:     rgba(249, 115, 22, 0.62);
+  --color-line-hover:     rgba(249, 115, 22, 0.38);
+
+  --color-agent-teacher:    #f97316;
+  --color-agent-assistant:  #06b6d4;
+  --color-agent-student:    #22c55e;
+  --color-agent-teacher-soft:   rgba(249, 115, 22, 0.16);
+  --color-agent-assistant-soft: rgba(6, 182, 212, 0.14);
+  --color-agent-student-soft:   rgba(34, 197, 94, 0.14);
+
+  --gradient-hero-start:    rgba(255, 184, 77, 0.34);
+  --gradient-hero-end:      rgba(255, 112, 84, 0.18);
+  --gradient-hero-end-alt:  rgba(34, 211, 238, 0.16);
+  --gradient-card-shine:    linear-gradient(135deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 214, 128, 0.22) 100%);
+  --gradient-primary-btn:   linear-gradient(135deg, #ff8a3d 0%, #facc15 100%);
+  --gradient-secondary-btn: linear-gradient(135deg, #06b6d4 0%, #22c55e 100%);
+  --gradient-surface:       linear-gradient(180deg, #fffdf7 0%, #fff3cf 100%);
+  --gradient-header:        linear-gradient(90deg, #ff7a45 0%, #facc15 45%, #2dd4bf 100%);
+
+  --shadow-xs:   0 1px 3px rgba(180, 83, 9, 0.08);
+  --shadow-sm:   0 3px 8px rgba(180, 83, 9, 0.10);
+  --shadow-card: 0 8px 22px rgba(180, 83, 9, 0.12);
+  --shadow-md:   0 14px 34px rgba(180, 83, 9, 0.14);
+  --shadow-soft: 0 20px 44px rgba(180, 83, 9, 0.16);
+  --shadow-float:0 30px 62px rgba(180, 83, 9, 0.18);
+  --shadow-glow: 0 0 24px rgba(250, 204, 21, 0.34);
+
+  --journey-accent:         #06b6d4;
+  --journey-accent-soft:    rgba(6, 182, 212, 0.2);
+  --journey-accent-hover:   #0891b2;
+  --visualizer-accent:      #f97316;
+  --visualizer-accent-soft: rgba(249, 115, 22, 0.18);
+  --pptx-accent:            #f97316;
+  --pptx-accent-soft:       rgba(249, 115, 22, 0.18);
+  --pptx-accent-hover:      #ea580c;
+
+  --agent-accent:     #f97316;
+  --chat-bubble-bg:   rgba(255, 214, 128, 0.26);
+  --skeleton-from:    #fff1bf;
+  --skeleton-to:      #ffd7a1;
+  --overlay-bg:       rgba(255, 251, 235, 0.88);
+  --overlay-border:   rgba(249, 115, 22, 0.20);
+  --scrollbar-thumb:  rgba(249, 115, 22, 0.30);
+  --scrollbar-thumb-hover: rgba(234, 88, 12, 0.48);
+
+  --badge-bg:     rgba(250, 204, 21, 0.24);
+  --badge-color:  #78350f;
+  --tag-bg:       rgba(34, 197, 94, 0.16);
+  --tag-color:    #14532d;
+
+  --input-bg:        #fffdf7;
+  --input-border:    rgba(180, 83, 9, 0.22);
+  --input-border-focus: rgba(249, 115, 22, 0.62);
+  --input-shadow-focus: 0 0 0 3px rgba(249, 115, 22, 0.18);
+
+  --plat-brand: #ff7a45;
+  --plat-brand-light: #ffb84d;
+  --plat-accent: #f97316;
+  --plat-accent-hover: #ea580c;
+  --plat-accent-soft: rgba(249, 115, 22, 0.16);
+  --plat-gold: #facc15;
+  --plat-gold-soft: rgba(250, 204, 21, 0.22);
+  --plat-green: #22c55e;
+  --plat-green-soft: rgba(34, 197, 94, 0.14);
+  --plat-blue: #06b6d4;
+  --plat-blue-soft: rgba(6, 182, 212, 0.14);
+  --plat-surface: #fff7e8;
+  --plat-surface-alt: #fff1bf;
+  --plat-surface-dark: #7c2d12;
+  --plat-surface-dark-alt: #9a3412;
+  --plat-surface-card: rgba(255, 255, 255, 0.74);
+  --plat-border: rgba(180, 83, 9, 0.18);
+  --plat-border-strong: rgba(180, 83, 9, 0.34);
+  --plat-heading: #2f1e10;
+  --plat-text: #5f3b1e;
+  --plat-hero-ink: #3b1b05;
+  --plat-hero-muted-ink: rgba(59, 27, 5, 0.68);
+  --plat-hero-input-bg: rgba(255, 251, 235, 0.76);
+  --plat-hero-input-border: rgba(124, 45, 18, 0.26);
+}
+
+[data-theme="vivid"] body {
+  background:
+    linear-gradient(135deg, rgba(255, 247, 232, 0.98) 0%, rgba(255, 230, 172, 0.92) 38%, rgba(224, 255, 236, 0.84) 100%),
+    var(--color-bg);
+  color: var(--color-text);
+}
+
+[data-theme="vivid"] .plat-chrome,
+[data-theme="vivid"] .plat-chrome .plat-nav {
+  background:
+    linear-gradient(90deg, rgba(255, 122, 69, 0.98) 0%, rgba(250, 204, 21, 0.98) 48%, rgba(45, 212, 191, 0.96) 100%) !important;
+  border-bottom-color: rgba(124, 45, 18, 0.18) !important;
+  box-shadow: 0 8px 24px rgba(180, 83, 9, 0.16) !important;
+}
+
+[data-theme="vivid"] .plat-chrome .plat-nav__link,
+[data-theme="vivid"] .plat-nav__select-trigger {
+  color: #4a2509 !important;
+  -webkit-text-fill-color: #4a2509 !important;
+}
+
+[data-theme="vivid"] .plat-chrome .plat-nav__link:hover,
+[data-theme="vivid"] .plat-chrome .plat-nav__link--active,
+[data-theme="vivid"] .plat-nav__select-trigger:hover,
+[data-theme="vivid"] .plat-nav__select-trigger:focus-visible {
+  background: rgba(255, 255, 255, 0.42) !important;
+  color: #7c2d12 !important;
+  -webkit-text-fill-color: #7c2d12 !important;
+}
+
+[data-theme="vivid"] .plat-nav__select-trigger {
+  background: rgba(255, 255, 255, 0.35) !important;
+  border-color: rgba(124, 45, 18, 0.28) !important;
+}
+
+[data-theme="vivid"] .plat-nav__menu {
+  background: #fffaf0 !important;
+  border-color: rgba(249, 115, 22, 0.28) !important;
+  box-shadow: 0 18px 38px rgba(180, 83, 9, 0.18) !important;
+}
+
+[data-theme="vivid"] .plat-nav__menu-item {
+  color: #5f3b1e !important;
+  -webkit-text-fill-color: #5f3b1e !important;
+}
+
+[data-theme="vivid"] .plat-nav__menu-item:hover,
+[data-theme="vivid"] .plat-nav__menu-item--active {
+  background: rgba(250, 204, 21, 0.24) !important;
+  color: #b45309 !important;
+  -webkit-text-fill-color: #b45309 !important;
+}
+
+[data-theme="vivid"] .plat-chrome .plat-nav__search-input {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(124, 45, 18, 0.28) !important;
+  color: #4a2509 !important;
+}
+
+[data-theme="vivid"] .plat-chrome .plat-nav__search-input::placeholder,
+[data-theme="vivid"] .plat-chrome .plat-nav__search-icon {
+  color: #7a552c !important;
+}
+
+[data-theme="vivid"] .plat-chrome .plat-nav__cta {
+  background: #7c2d12 !important;
+  color: #fff7e8 !important;
+  -webkit-text-fill-color: #fff7e8 !important;
+  box-shadow: 0 8px 20px rgba(124, 45, 18, 0.2) !important;
+}
+
+[data-theme="vivid"] .plat-progress {
+  background: #fff7e8 !important;
+}
+
+[data-theme="vivid"] .plat-progress__rail {
+  background:
+    linear-gradient(90deg, rgba(255, 245, 213, 0.96), rgba(224, 255, 236, 0.94)) !important;
+  border-color: rgba(180, 83, 9, 0.34) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 10px 26px rgba(180, 83, 9, 0.12) !important;
+}
+
+[data-theme="vivid"] .plat-progress__step {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(249, 115, 22, 0.20) !important;
+  color: #7a552c !important;
+  -webkit-text-fill-color: #7a552c !important;
+}
+
+[data-theme="vivid"] .plat-progress__step--active {
+  background: linear-gradient(135deg, #ff8a3d, #facc15) !important;
+  border-color: rgba(180, 83, 9, 0.34) !important;
+  color: #3b1b05 !important;
+  -webkit-text-fill-color: #3b1b05 !important;
+}
+
+[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice {
+  background:
+    linear-gradient(135deg, #fff7e8 0%, #ffecb3 42%, #dcfce7 100%) !important;
+  color: #2f1e10 !important;
+}
+
+[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice :is(
+  .hero-panel--brand,
+  .hero-panel--composer,
+  .composer-card
+) {
+  background: rgba(255, 253, 247, 0.9) !important;
+  border: 1px solid rgba(249, 115, 22, 0.18) !important;
+  box-shadow: 0 18px 42px rgba(180, 83, 9, 0.12) !important;
+  color: #2f1e10 !important;
+}
+
+[data-theme="vivid"] :is(.hero-panel--composer, .composer-card) :is(
+  .preset-select,
+  .composer-textarea,
+  input,
+  select,
+  textarea
+) {
+  background: #fffaf0 !important;
+  border-color: rgba(249, 115, 22, 0.32) !important;
+  color: #2f1e10 !important;
+  -webkit-text-fill-color: #2f1e10 !important;
+}
+
+[data-theme="vivid"] :is(.hero-panel--composer, .composer-card) :is(.preset-select option) {
+  background: #fffaf0 !important;
+  color: #2f1e10 !important;
+}
+
+[data-theme="vivid"] :is(.composer-status-chip, .feature-pill, .brand-agent-chip, .hero-showcase__timeline-item) {
+  background: rgba(255, 250, 240, 0.82) !important;
+  border-color: rgba(249, 115, 22, 0.24) !important;
+  color: #5f3b1e !important;
+  -webkit-text-fill-color: #5f3b1e !important;
+}
+
+[data-theme="vivid"] :is(.composer-status-chip--active, .feature-pill--active, .brand-agent-chip--active) {
+  background: rgba(250, 204, 21, 0.24) !important;
+  border-color: rgba(249, 115, 22, 0.44) !important;
+}
+
+[data-theme="vivid"] main .primary-action {
+  background: linear-gradient(135deg, #ff8a3d, #facc15) !important;
+  color: #3b1b05 !important;
+  -webkit-text-fill-color: #3b1b05 !important;
+  box-shadow: 0 12px 24px rgba(249, 115, 22, 0.22) !important;
+}
+
+[data-theme="vivid"] .plat-footer {
+  background: linear-gradient(180deg, #fff7e8, #ffe6ad) !important;
+  color: #5f3b1e !important;
+  border-top: 1px solid rgba(180, 83, 9, 0.16) !important;
+}
+
+[data-theme="vivid"] .plat-footer :is(h3, h4, strong, a) {
+  color: #7c2d12 !important;
+  -webkit-text-fill-color: #7c2d12 !important;
+}
+
+/* Practice page: warm theme must not inherit dark-mode white text. */
+[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice .hero-panel--composer .composer-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice :is(
+  .hero-panel--composer,
+  .hero-panel--composer *,
+  .composer-card,
+  .composer-card *,
+  .brand-agent-row,
+  .brand-agent-row *,
+  .hero-showcase__timeline,
+  .hero-showcase__timeline *
+) {
+  color: #2f1e10 !important;
+  -webkit-text-fill-color: #2f1e10 !important;
+}
+
+[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice :is(
+  .panel-section__label,
+  .brand-agent-row__label,
+  .composer-hint,
+  .composer-meta,
+  .composer-empty-note
+) {
+  color: #9a3412 !important;
+  -webkit-text-fill-color: #9a3412 !important;
+}
+
+[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice :is(
+  .preset-select,
+  .composer-textarea,
+  .brand-agent-row__rounds input
+) {
+  background: #fffaf0 !important;
+  border-color: rgba(249, 115, 22, 0.36) !important;
+  color: #2f1e10 !important;
+  -webkit-text-fill-color: #2f1e10 !important;
+  opacity: 1 !important;
+}
+
+[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice .preset-select::placeholder,
+[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice .composer-textarea::placeholder {
+  color: #7a552c !important;
+  -webkit-text-fill-color: #7a552c !important;
+  opacity: 1 !important;
+}
+
+[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice .composer-status-chip {
+  background: rgba(255, 250, 240, 0.86) !important;
+  border-color: rgba(249, 115, 22, 0.26) !important;
+}
+
+[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice .composer-status-chip strong {
+  background: rgba(250, 204, 21, 0.28) !important;
+  border-color: rgba(249, 115, 22, 0.38) !important;
+  color: #7c2d12 !important;
+  -webkit-text-fill-color: #7c2d12 !important;
+}
+
+[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice :is(
+  .feature-pill,
+  .roundtable-button
+) {
+  background: rgba(255, 250, 240, 0.86) !important;
+  border-color: rgba(249, 115, 22, 0.42) !important;
+  color: #3b1b05 !important;
+  -webkit-text-fill-color: #3b1b05 !important;
+}
+
+[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice :is(
+  .feature-pill:hover,
+  .roundtable-button:hover,
+  .feature-pill--active
+) {
+  background: rgba(250, 204, 21, 0.28) !important;
+  border-color: rgba(249, 115, 22, 0.54) !important;
+  color: #7c2d12 !important;
+  -webkit-text-fill-color: #7c2d12 !important;
+}
+
+[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice .primary-action:disabled,
+[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice .roundtable-button:disabled {
+  background: rgba(249, 115, 22, 0.12) !important;
+  border-color: rgba(180, 83, 9, 0.18) !important;
+  color: #7a552c !important;
+  -webkit-text-fill-color: #7a552c !important;
+  opacity: 1 !important;
+}
+
+[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice .primary-action:not(:disabled) {
+  background: linear-gradient(135deg, #ff8a3d, #facc15) !important;
+  color: #3b1b05 !important;
+  -webkit-text-fill-color: #3b1b05 !important;
+}
+
+[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice .hero-showcase__featured :is(figcaption, figcaption *) {
+  color: #fffdf7 !important;
+  -webkit-text-fill-color: #fffdf7 !important;
+}
+
+[data-theme="vivid"] main .roundtable-button,
+[data-theme="vivid"] main .back-button,
+[data-theme="vivid"] main .feature-pill {
+  background: rgba(255, 251, 235, 0.94) !important;
+  border-color: rgba(249, 115, 22, 0.32) !important;
+  color: #7c2d12 !important;
+  -webkit-text-fill-color: #7c2d12 !important;
+}
+
+[data-theme="vivid"] main .roundtable-button:hover,
+[data-theme="vivid"] main .back-button:hover,
+[data-theme="vivid"] main .feature-pill:hover {
+  background: rgba(255, 237, 213, 0.96) !important;
+  border-color: #f97316 !important;
+  color: #9a3412 !important;
+  -webkit-text-fill-color: #9a3412 !important;
+}
+
+[data-theme="vivid"] main .roundtable-button--accent,
+[data-theme="vivid"] main .feature-pill--active {
+  background: rgba(250, 204, 21, 0.28) !important;
+  border-color: #f97316 !important;
+  color: #7c2d12 !important;
+  -webkit-text-fill-color: #7c2d12 !important;
+}
+
+[data-theme="vivid"] main .roundtable-button:disabled,
+[data-theme="vivid"] main .primary-action:disabled {
+  background: rgba(255, 251, 235, 0.66) !important;
+  border-color: rgba(249, 115, 22, 0.16) !important;
+  color: rgba(124, 45, 18, 0.58) !important;
+  -webkit-text-fill-color: rgba(124, 45, 18, 0.58) !important;
+}
+
+/* Warm theme contrast pass: keep the sunny palette, but use ink-deep text on light surfaces. */
+[data-theme="vivid"] .eyebrow,
+[data-theme="vivid"] .plat-section__eyebrow,
+[data-theme="vivid"] .home-hero__badge,
+[data-theme="vivid"] .explore-shell .eyebrow,
+[data-theme="vivid"] .missing-state .eyebrow,
+[data-theme="vivid"] .pptx-preview-page .eyebrow,
+[data-theme="vivid"] .generation-preview-page .eyebrow {
+  color: #7c2d12 !important;
+  -webkit-text-fill-color: #7c2d12 !important;
+}
+
+[data-theme="vivid"] .home-hero__badge {
+  background: rgba(250, 204, 21, 0.24) !important;
+  border-color: rgba(249, 115, 22, 0.34) !important;
+}
+
+[data-theme="vivid"] .plat-chrome .plat-nav__link--active,
+[data-theme="vivid"] .plat-mobile-drawer__link--active {
+  background: #3b1b05 !important;
+  color: #fff7e8 !important;
+  -webkit-text-fill-color: #fff7e8 !important;
+}
+
+[data-theme="vivid"] .plat-mobile-drawer__link {
+  color: #4a2509 !important;
+  -webkit-text-fill-color: #4a2509 !important;
+}
+
+[data-theme="vivid"] .onboarding-hint-badge {
+  background: #facc15 !important;
+  color: #3b1b05 !important;
+  -webkit-text-fill-color: #3b1b05 !important;
+}
+
+[data-theme="vivid"] .onboarding-hint-badge::after {
+  border-top-color: #facc15 !important;
+}
+
+[data-theme="vivid"] .onboarding-skip {
+  background: #3b1b05 !important;
+  color: #fff7e8 !important;
+  -webkit-text-fill-color: #fff7e8 !important;
+  border-color: rgba(255, 247, 232, 0.46) !important;
+}
+
+[data-theme="vivid"] .plat-footer,
+[data-theme="vivid"] .plat-footer :is(p, span, li) {
+  color: #5f3b1e !important;
+  -webkit-text-fill-color: #5f3b1e !important;
+}
+
+[data-theme="vivid"] .plat-footer__brand-icon {
+  background: #facc15 !important;
+  color: #3b1b05 !important;
+  -webkit-text-fill-color: #3b1b05 !important;
+}
+
+[data-theme="vivid"] .plat-footer__brand-name,
+[data-theme="vivid"] .plat-footer :is(h3, h4, strong, a) {
+  color: #7c2d12 !important;
+  -webkit-text-fill-color: #7c2d12 !important;
+}
+
+[data-theme="vivid"] .explore-shell :is(h1, h2, h3),
+[data-theme="vivid"] .guidePage :is(strong, h1, h2, h3) {
+  color: #7c2d12 !important;
+  -webkit-text-fill-color: #7c2d12 !important;
+}
+
+[data-theme="vivid"] .plat-filter-chip--active {
+  background: #3b1b05 !important;
+  border-color: #3b1b05 !important;
+  color: #fff7e8 !important;
+  -webkit-text-fill-color: #fff7e8 !important;
+}
+
+[data-theme="vivid"] .plat-dash-stat__value,
+[data-theme="vivid"] .plat-course-card__title,
+[data-theme="vivid"] .plat-section__title {
+  color: #7c2d12 !important;
+  -webkit-text-fill-color: #7c2d12 !important;
+}
+
+[data-theme="vivid"] .plat-hero,
+[data-theme="vivid"] .plat-dashboard-hero,
+[data-theme="vivid"] .plat-courses-hero {
+  color: #3b1b05 !important;
 }

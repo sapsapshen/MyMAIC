@@ -31,10 +31,18 @@
 /* ---- Theme overrides ---- */
 .themeVivid {
   --pricing-bg:
-    radial-gradient(circle at top left, rgba(255, 120, 78, 0.18), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.14), transparent 24%),
-    linear-gradient(180deg, color-mix(in srgb, var(--surface) 94%, #fff3e9 6%), var(--surface));
-  --pricing-shadow-strong: 0 20px 56px rgba(255, 122, 34, 0.10);
+    radial-gradient(circle at top left, rgba(255, 138, 61, 0.26), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(45, 212, 191, 0.18), transparent 26%),
+    linear-gradient(180deg, #fff7e8 0%, #ffe8ad 52%, #e7fff0 100%);
+  --pricing-panel: rgba(255, 253, 247, 0.92);
+  --pricing-panel-strong: rgba(255, 246, 218, 0.96);
+  --pricing-outline: rgba(180, 83, 9, 0.2);
+  --pricing-outline-strong: #f97316;
+  --pricing-text: #2f1e10;
+  --pricing-text-secondary: #5f3b1e;
+  --pricing-button-text: #3b1b05;
+  --pricing-shadow: 0 14px 34px rgba(180, 83, 9, 0.12);
+  --pricing-shadow-strong: 0 20px 56px rgba(249, 115, 22, 0.18);
 }
 
 .themeDark {
@@ -49,10 +57,18 @@
 
 .themeClassic {
   --pricing-bg:
-    radial-gradient(circle at top left, rgba(212, 175, 55, 0.14), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(153, 92, 39, 0.10), transparent 24%),
-    linear-gradient(180deg, color-mix(in srgb, var(--surface) 93%, #fff8ef 7%), var(--surface));
-  --pricing-outline-strong: #b8892d;
+    radial-gradient(circle at top left, rgba(126, 83, 32, 0.18), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(77, 106, 89, 0.14), transparent 26%),
+    linear-gradient(180deg, #f3e6c8 0%, #e8d4aa 100%);
+  --pricing-panel: rgba(251, 242, 220, 0.96);
+  --pricing-panel-strong: rgba(239, 225, 195, 0.98);
+  --pricing-outline: rgba(82, 56, 32, 0.20);
+  --pricing-outline-strong: #7e5320;
+  --pricing-text: #332719;
+  --pricing-text-secondary: #6f5d43;
+  --pricing-button-text: #fbf2dc;
+  --pricing-shadow: 0 16px 38px rgba(82, 56, 32, 0.14);
+  --pricing-shadow-strong: 0 22px 52px rgba(82, 56, 32, 0.18);
 }
 
 .themeHighContrast {
@@ -491,6 +507,7 @@
   border-radius: 16px;
   border: 2px solid var(--pricing-outline);
   background: var(--pricing-panel);
+  color: var(--pricing-text);
   text-align: left;
   cursor: pointer;
   transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
@@ -505,6 +522,34 @@
   border-color: var(--pricing-outline-strong);
   box-shadow: var(--pricing-shadow-strong);
   background: var(--pricing-panel-strong);
+  color: var(--pricing-text);
+}
+
+.shell.themeVivid .planBadge,
+.shell.themeVivid .accountLink,
+.shell.themeVivid .planCta,
+.shell.themeVivid .checkoutButton,
+.shell.themeVivid .secondaryButton,
+.shell.themeVivid .heroEyebrow,
+.shell.themeVivid .heroSubtitle,
+.shell.themeVivid .stepLabel,
+.shell.themeVivid .summaryRowLabel,
+.shell.themeVivid .planPrice span,
+.shell.themeVivid .securityNote {
+  color: #3b1b05;
+  -webkit-text-fill-color: #3b1b05;
+}
+
+.shell.themeVivid .accountLink,
+.shell.themeVivid .planCta,
+.shell.themeVivid .checkoutButton {
+  background: rgba(255, 251, 235, 0.94);
+  border-color: rgba(249, 115, 22, 0.32);
+}
+
+.shell.themeVivid .planBadge {
+  background: rgba(250, 204, 21, 0.26);
+  border-color: rgba(249, 115, 22, 0.32);
 }
 
 .methodMark {
@@ -839,13 +884,18 @@
 
 .shell {
   --pricing-bg:
-    linear-gradient(180deg, color-mix(in srgb, var(--surface) 94%, #fbf5eb 6%), color-mix(in srgb, var(--surface-strong, var(--surface)) 92%, #efe5d6 8%));
-  --pricing-panel: color-mix(in srgb, var(--surface) 95%, #fffdf8 5%);
-  --pricing-panel-strong: color-mix(in srgb, var(--surface-strong, var(--surface)) 92%, #f4e8d8 8%);
-  --pricing-outline: color-mix(in srgb, var(--line) 84%, rgba(67, 46, 24, 0.22));
-  --pricing-outline-strong: color-mix(in srgb, var(--brand) 62%, rgba(67, 46, 24, 0.38));
-  --pricing-shadow: 0 18px 42px rgba(18, 16, 11, 0.06);
-  --pricing-shadow-strong: 0 22px 48px rgba(18, 16, 11, 0.09);
+    radial-gradient(circle at top left, rgba(126, 83, 32, 0.18), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(77, 106, 89, 0.14), transparent 26%),
+    linear-gradient(180deg, #f3e6c8 0%, #e8d4aa 100%);
+  --pricing-panel: rgba(251, 242, 220, 0.96);
+  --pricing-panel-strong: rgba(239, 225, 195, 0.98);
+  --pricing-outline: rgba(82, 56, 32, 0.20);
+  --pricing-outline-strong: #7e5320;
+  --pricing-text: #332719;
+  --pricing-text-secondary: #6f5d43;
+  --pricing-button-text: #fbf2dc;
+  --pricing-shadow: 0 16px 38px rgba(82, 56, 32, 0.14);
+  --pricing-shadow-strong: 0 22px 52px rgba(82, 56, 32, 0.18);
   width: var(--chrome-shell-width, min(1540px, calc(100vw - 40px)));
   margin-top: var(--page-panel-gap, var(--chrome-stack-gap, clamp(8px, 1vw, 12px)));
   padding: 28px 30px 34px;
@@ -853,6 +903,88 @@
   border-radius: 24px;
   border: 1px solid var(--pricing-outline);
   box-shadow: var(--pricing-shadow-strong);
+}
+
+.shell.themeClassic {
+  --pricing-bg:
+    radial-gradient(circle at top left, rgba(126, 83, 32, 0.18), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(77, 106, 89, 0.14), transparent 26%),
+    linear-gradient(180deg, #f3e6c8 0%, #e8d4aa 100%);
+  --pricing-panel: rgba(251, 242, 220, 0.96);
+  --pricing-panel-strong: rgba(239, 225, 195, 0.98);
+  --pricing-outline: rgba(82, 56, 32, 0.20);
+  --pricing-outline-strong: #7e5320;
+  --pricing-text: #332719;
+  --pricing-text-secondary: #6f5d43;
+  --pricing-button-text: #fbf2dc;
+  --pricing-shadow: 0 16px 38px rgba(82, 56, 32, 0.14);
+  --pricing-shadow-strong: 0 22px 52px rgba(82, 56, 32, 0.18);
+}
+
+.shell.themeVivid {
+  --pricing-bg:
+    radial-gradient(circle at top left, rgba(255, 138, 61, 0.26), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(45, 212, 191, 0.18), transparent 26%),
+    linear-gradient(180deg, #fff7e8 0%, #ffe8ad 52%, #e7fff0 100%);
+  --pricing-panel: rgba(255, 253, 247, 0.92);
+  --pricing-panel-strong: rgba(255, 246, 218, 0.96);
+  --pricing-outline: rgba(180, 83, 9, 0.2);
+  --pricing-outline-strong: #f97316;
+  --pricing-text: #2f1e10;
+  --pricing-text-secondary: #5f3b1e;
+  --pricing-button-text: #3b1b05;
+  --pricing-shadow: 0 14px 34px rgba(180, 83, 9, 0.12);
+  --pricing-shadow-strong: 0 20px 56px rgba(249, 115, 22, 0.18);
+}
+
+.shell.themeDark {
+  --pricing-bg:
+    radial-gradient(circle at top left, rgba(99, 102, 241, 0.20), transparent 24%),
+    radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.16), transparent 26%),
+    linear-gradient(180deg, #07111f 0%, #0b1526 100%);
+  --pricing-panel: rgba(12, 23, 40, 0.96);
+  --pricing-panel-strong: rgba(18, 32, 54, 0.98);
+  --pricing-outline: rgba(148, 163, 184, 0.22);
+  --pricing-outline-strong: #93c5fd;
+  --pricing-text: rgba(248, 250, 252, 0.98);
+  --pricing-text-secondary: rgba(226, 232, 240, 0.82);
+  --pricing-button-text: #071321;
+  --pricing-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+  --pricing-shadow-strong: 0 22px 52px rgba(59, 130, 246, 0.18);
+}
+
+.shell.themeHighContrast {
+  --pricing-bg: #000000;
+  --pricing-panel: #000000;
+  --pricing-panel-strong: #050505;
+  --pricing-outline: rgba(255, 255, 255, 0.92);
+  --pricing-outline-strong: #ffff00;
+  --pricing-text: #ffffff;
+  --pricing-text-secondary: #ffffff;
+  --pricing-button-text: #000000;
+  --pricing-shadow: none;
+  --pricing-shadow-strong: none;
+}
+
+.shell.themeVivid .planBadge,
+.shell.themeVivid .accountLink,
+.shell.themeVivid .planCta,
+.shell.themeVivid .checkoutButton,
+.shell.themeVivid .secondaryButton {
+  color: #7c2d12;
+  -webkit-text-fill-color: #7c2d12;
+}
+
+.shell.themeVivid .accountLink,
+.shell.themeVivid .planCta,
+.shell.themeVivid .checkoutButton {
+  background: rgba(255, 251, 235, 0.94);
+  border-color: rgba(249, 115, 22, 0.32);
+}
+
+.shell.themeVivid .planBadge {
+  background: rgba(250, 204, 21, 0.26);
+  border-color: rgba(249, 115, 22, 0.32);
 }
 
 .hero,
@@ -971,14 +1103,16 @@
 .checkoutButton,
 .accountLink {
   background: linear-gradient(180deg, color-mix(in srgb, var(--pricing-text) 90%, var(--brand) 10%), color-mix(in srgb, var(--pricing-text) 78%, black 22%));
-  color: #f7f1e8;
+  color: #8b6508;
+  -webkit-text-fill-color: #8b6508;
 }
 
 .planCtaSelected,
 .secondaryButton {
   background: transparent;
   border-color: var(--pricing-outline-strong);
-  color: var(--pricing-text);
+  color: #8b6508;
+  -webkit-text-fill-color: #8b6508;
 }
 
 .methodCard,
@@ -998,4 +1132,25 @@
   justify-content: flex-start;
   font-size: 0.7rem;
   letter-spacing: 0.14em;
+}
+
+.shell.themeVivid .planBadge,
+.shell.themeVivid .accountLink,
+.shell.themeVivid .planCta,
+.shell.themeVivid .checkoutButton,
+.shell.themeVivid .secondaryButton {
+  color: #7c2d12;
+  -webkit-text-fill-color: #7c2d12;
+}
+
+.shell.themeVivid .accountLink,
+.shell.themeVivid .planCta,
+.shell.themeVivid .checkoutButton {
+  background: rgba(255, 251, 235, 0.94);
+  border-color: rgba(249, 115, 22, 0.32);
+}
+
+.shell.themeVivid .planBadge {
+  background: rgba(250, 204, 21, 0.26);
+  border-color: rgba(249, 115, 22, 0.32);
 }

@@ -61,6 +61,26 @@
   border-color: rgba(0, 113, 227, 0.18);
   color: #1d4ed8;
 }
+[data-theme="vivid"] .cr-nav__mode-btn--quiz {
+  background: rgba(196, 149, 44, 0.14);
+  border-color: rgba(184, 134, 11, 0.36);
+  color: #7a5c1e;
+}
+[data-theme="vivid"] .cr-nav__mode-btn--quiz:hover {
+  background: rgba(196, 149, 44, 0.22);
+  border-color: rgba(184, 134, 11, 0.55);
+  box-shadow: 0 2px 10px rgba(184, 134, 11, 0.16);
+}
+[data-theme="vivid"] .cr-nav__mode-btn--pbl {
+  background: rgba(168, 108, 58, 0.12);
+  border-color: rgba(139, 90, 48, 0.34);
+  color: #8b4f24;
+}
+[data-theme="vivid"] .cr-nav__mode-btn--pbl:hover {
+  background: rgba(168, 108, 58, 0.2);
+  border-color: rgba(139, 90, 48, 0.52);
+  box-shadow: 0 2px 10px rgba(139, 90, 48, 0.14);
+}
 [data-theme="vivid"] .cr-action-card {
   background: rgba(239, 246, 255, 0.92);
   border-color: rgba(0, 113, 227, 0.2);
@@ -386,6 +406,54 @@
 }
 [data-theme="dark"] .cr-playback-counter {
   color: #cbd5e1;
+}
+/* Dark theme overrides for redesign — restore proper contrast */
+[data-theme="dark"] body.mymaic-redesign-body .classroom-page--runtime .cr-canvas__stage,
+[data-theme="dark"] body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide,
+[data-theme="dark"] body.mymaic-redesign-body .classroom-page--runtime .cr-canvas__slide {
+  background: #1a1a2e !important;
+  color: #e2e8f0 !important;
+}
+[data-theme="dark"] body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__header h3 {
+  color: #e2e8f0 !important;
+}
+[data-theme="dark"] body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__bullets li {
+  color: #e2e8f0 !important;
+}
+[data-theme="dark"] body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__footer,
+[data-theme="dark"] body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__footer p,
+[data-theme="dark"] body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__footer span,
+[data-theme="dark"] body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide .eyebrow {
+  color: #cbd5e1 !important;
+}
+[data-theme="dark"] body.mymaic-redesign-body .classroom-page--runtime .cr-canvas {
+  background: #0f0f1a !important;
+}
+/* Dark theme — restore nav/ctrl panels to dark backgrounds */
+[data-theme="dark"] body.mymaic-redesign-body .classroom-page--runtime .cr-nav,
+[data-theme="dark"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl {
+  background: #1a1a2e !important;
+  color: #e2e8f0 !important;
+}
+
+/* Dark theme — brighter quiz/PBL button text for better contrast */
+[data-theme="dark"] body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn--quiz {
+  color: #e0e7ff !important;
+  background: rgba(129, 140, 248, 0.22) !important;
+  border-color: rgba(165, 180, 252, 0.55) !important;
+}
+[data-theme="dark"] body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn--quiz:hover {
+  background: rgba(129, 140, 248, 0.34) !important;
+  border-color: rgba(165, 180, 252, 0.75) !important;
+}
+[data-theme="dark"] body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn--pbl {
+  color: #ffedd5 !important;
+  background: rgba(251, 146, 60, 0.22) !important;
+  border-color: rgba(253, 186, 116, 0.55) !important;
+}
+[data-theme="dark"] body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn--pbl:hover {
+  background: rgba(251, 146, 60, 0.34) !important;
+  border-color: rgba(253, 186, 116, 0.75) !important;
 }
 
 /* Lesson visuals */
@@ -1298,14 +1366,14 @@
 
 /* Quiz/PBL mode buttons */
 [data-theme="classic"] .cr-nav__mode-btn--quiz {
-  background: rgba(99, 102, 241, 0.08);
-  border-color: rgba(99, 102, 241, 0.3);
-  color: #3730a3;
+  background: rgba(196, 149, 44, 0.12);
+  border-color: rgba(184, 134, 11, 0.32);
+  color: #7a5c1e;
 }
 [data-theme="classic"] .cr-nav__mode-btn--quiz:hover {
-  background: rgba(99, 102, 241, 0.14);
-  border-color: rgba(99, 102, 241, 0.5);
-  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.12);
+  background: rgba(196, 149, 44, 0.2);
+  border-color: rgba(184, 134, 11, 0.5);
+  box-shadow: 0 2px 10px rgba(184, 134, 11, 0.14);
 }
 [data-theme="classic"] .cr-nav__mode-btn--pbl {
   background: rgba(139, 115, 85, 0.1);

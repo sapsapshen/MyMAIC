@@ -4571,27 +4571,27 @@ function TutorPageContent() {
                 autoComplete="off"
                 data-testid="mentor-learner-input"
               />
-            </div>
 
-            {showRecentClassroomSuggestions && recentClassroomSuggestions.length > 0 ? (
-              <div className={styles.sidebarSuggestionList} aria-label={tutorContent.support.recentSessions}>
-                {recentClassroomSuggestions.map((item) => (
-                  <button
-                    key={`${item.classroomId}-${item.learnerId}`}
-                    type="button"
-                    className={styles.sidebarSuggestionItem}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => selectRecentClassroom(item)}
-                  >
-                    <span className={styles.sidebarSuggestionTitle}>{item.classroomId}</span>
-                    <span className={styles.sidebarSuggestionMeta}>{item.title}</span>
-                    <span className={styles.sidebarSuggestionDetail}>
-                      {item.subject ? `${item.subject} · ` : ''}{classTimeLabel} {formatSessionTime(item.updatedAt)}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
+              {showRecentClassroomSuggestions && recentClassroomSuggestions.length > 0 ? (
+                <div className={styles.sidebarSuggestionList} aria-label={tutorContent.support.recentSessions}>
+                  {recentClassroomSuggestions.map((item) => (
+                    <button
+                      key={`${item.classroomId}-${item.learnerId}`}
+                      type="button"
+                      className={styles.sidebarSuggestionItem}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => selectRecentClassroom(item)}
+                    >
+                      <span className={styles.sidebarSuggestionTitle}>{item.classroomId}</span>
+                      <span className={styles.sidebarSuggestionMeta}>{item.title}</span>
+                      <span className={styles.sidebarSuggestionDetail}>
+                        {item.subject ? `${item.subject} · ` : ''}{classTimeLabel} {formatSessionTime(item.updatedAt)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
 
             <div className={styles.textList}>
               <p>{resolvedLearnerId ? tutorContent.sidebar.learnerBadge(resolvedLearnerId) : tutorContent.sidebar.currentLearnerPending}</p>

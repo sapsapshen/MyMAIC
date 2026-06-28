@@ -8,7 +8,8 @@ module.exports = {
       env: {
         NODE_ENV: 'production',
         // Remotion Chrome configuration
-        REMOTION_CHROME_PATH: '/home/shenmian/.cache/hyperframes/chrome/chrome-headless-shell/linux-149.0.7790.0/chrome-headless-shell-linux64/chrome-headless-shell',
+        // Remotion-bundled Chrome (must match .env.production; PM2 injects this with priority)
+        REMOTION_CHROME_PATH: '/data/mymaic/node_modules/.remotion/chrome-headless-shell/linux64/chrome-headless-shell-linux64/chrome-headless-shell',
         PUPPETEER_SKIP_DOWNLOAD: 'true',
       },
       instances: 1,

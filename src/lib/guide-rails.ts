@@ -65,10 +65,9 @@ export function getGuideCopy(language: UiLanguage): GuideCopy {
           label: '补充支线',
           subtitle: '素材、探索、订阅、主题按需进入',
           nodes: [
-            { id: 'video', index: '05', tag: '视频', title: '补镜头', detail: '需要视频或动画时，直接跳到视频实验室编写镜头目标。', href: '/video-lab?focus=video-lab-prompt', destination: '视频提示词输入框', accent: '#e34b8c', glow: 'rgba(227,75,140,0.26)' },
-            { id: 'explore', index: '06', tag: '探索', title: '做议题探索', detail: '先制造认知冲突或澄清议题时，跳到探索页主操作区。', href: '/explore?focus=explore-workbench', destination: '探索页主操作区', accent: '#0f9ea6', glow: 'rgba(15,158,166,0.26)' },
-            { id: 'pricing', index: '07', tag: '订阅', title: '开通能力', detail: '需要解锁工作台或交付能力时，直接进入订阅方案区。', href: '/pricing?focus=pricing-plans', destination: '订阅方案区', accent: '#b5852e', glow: 'rgba(181,133,46,0.25)' },
-            { id: 'theme', index: '08', tag: '主题', title: '改阅读面', detail: '需要调整风格或可读性时，直接进入主题网格。', href: '/settings?focus=theme-grid', destination: '主题选择区', accent: '#6278ff', glow: 'rgba(98,120,255,0.24)' },
+            { id: 'explore', index: '05', tag: '探索', title: '做议题探索', detail: '先制造认知冲突或澄清议题时，跳到探索页主操作区。', href: '/explore?focus=explore-workbench', destination: '探索页主操作区', accent: '#0f9ea6', glow: 'rgba(15,158,166,0.26)' },
+            { id: 'pricing', index: '06', tag: '订阅', title: '开通能力', detail: '需要解锁工作台或交付能力时，直接进入订阅方案区。', href: '/pricing?focus=pricing-plans', destination: '订阅方案区', accent: '#b5852e', glow: 'rgba(181,133,46,0.25)' },
+            { id: 'theme', index: '07', tag: '主题', title: '改阅读面', detail: '需要调整风格或可读性时，直接进入主题网格。', href: '/settings?focus=theme-grid', destination: '主题选择区', accent: '#6278ff', glow: 'rgba(98,120,255,0.24)' },
           ],
         },
       },
@@ -101,10 +100,9 @@ export function getGuideCopy(language: UiLanguage): GuideCopy {
           label: 'Rutas laterales',
           subtitle: 'Video, exploracion, acceso y tema bajo demanda',
           nodes: [
-            { id: 'video', index: '05', tag: 'Video', title: 'Añadir prompt', detail: 'Ve al laboratorio de video cuando necesites assets en movimiento.', href: '/video-lab?focus=video-lab-prompt', destination: 'Prompt de video', accent: '#e34b8c', glow: 'rgba(227,75,140,0.26)' },
-            { id: 'explore', index: '06', tag: 'Explorar', title: 'Abrir conflicto', detail: 'Entra al area de exploracion para provocar conflicto cognitivo antes del aula.', href: '/explore?focus=explore-workbench', destination: 'Workbench de exploracion', accent: '#0f9ea6', glow: 'rgba(15,158,166,0.26)' },
-            { id: 'pricing', index: '07', tag: 'Plan', title: 'Desbloquear', detail: 'Si la capacidad bloquea el flujo, salta directo al bloque de planes.', href: '/pricing?focus=pricing-plans', destination: 'Bloque de planes', accent: '#b5852e', glow: 'rgba(181,133,46,0.25)' },
-            { id: 'theme', index: '08', tag: 'Tema', title: 'Ajustar lectura', detail: 'Cambia atmosfera y legibilidad desde la cuadrícula de temas.', href: '/settings?focus=theme-grid', destination: 'Cuadricula de temas', accent: '#6278ff', glow: 'rgba(98,120,255,0.24)' },
+            { id: 'explore', index: '05', tag: 'Explorar', title: 'Abrir conflicto', detail: 'Entra al area de exploracion para provocar conflicto cognitivo antes del aula.', href: '/explore?focus=explore-workbench', destination: 'Workbench de exploracion', accent: '#0f9ea6', glow: 'rgba(15,158,166,0.26)' },
+            { id: 'pricing', index: '06', tag: 'Plan', title: 'Desbloquear', detail: 'Si la capacidad bloquea el flujo, salta directo al bloque de planes.', href: '/pricing?focus=pricing-plans', destination: 'Bloque de planes', accent: '#b5852e', glow: 'rgba(181,133,46,0.25)' },
+            { id: 'theme', index: '07', tag: 'Tema', title: 'Ajustar lectura', detail: 'Cambia atmosfera y legibilidad desde la cuadrícula de temas.', href: '/settings?focus=theme-grid', destination: 'Cuadricula de temas', accent: '#6278ff', glow: 'rgba(98,120,255,0.24)' },
           ],
         },
       },
@@ -136,10 +134,9 @@ export function getGuideCopy(language: UiLanguage): GuideCopy {
         label: 'Branch rail',
         subtitle: 'Media, exploration, access, and readability on demand',
         nodes: [
-          { id: 'video', index: '05', tag: 'Video', title: 'Add motion', detail: 'Jump into the video lab when you need prompts for animated or narrated assets.', href: '/video-lab?focus=video-lab-prompt', destination: 'Video prompt field', accent: '#e34b8c', glow: 'rgba(227,75,140,0.26)' },
-          { id: 'explore', index: '06', tag: 'Explore', title: 'Open a conflict', detail: 'Start in Explore when the user needs productive tension or topic framing first.', href: '/explore?focus=explore-workbench', destination: 'Explore workbench', accent: '#0f9ea6', glow: 'rgba(15,158,166,0.26)' },
-          { id: 'pricing', index: '07', tag: 'Access', title: 'Unlock capability', detail: 'Go to plans only when entitlement becomes the blocker in the product path.', href: '/pricing?focus=pricing-plans', destination: 'Pricing plan block', accent: '#b5852e', glow: 'rgba(181,133,46,0.25)' },
-          { id: 'theme', index: '08', tag: 'Theme', title: 'Tune readability', detail: 'Adjust the reading surface and atmosphere from the theme grid when needed.', href: '/settings?focus=theme-grid', destination: 'Theme grid', accent: '#6278ff', glow: 'rgba(98,120,255,0.24)' },
+          { id: 'explore', index: '05', tag: 'Explore', title: 'Open a conflict', detail: 'Start in Explore when the user needs productive tension or topic framing first.', href: '/explore?focus=explore-workbench', destination: 'Explore workbench', accent: '#0f9ea6', glow: 'rgba(15,158,166,0.26)' },
+          { id: 'pricing', index: '06', tag: 'Access', title: 'Unlock capability', detail: 'Go to plans only when entitlement becomes the blocker in the product path.', href: '/pricing?focus=pricing-plans', destination: 'Pricing plan block', accent: '#b5852e', glow: 'rgba(181,133,46,0.25)' },
+          { id: 'theme', index: '07', tag: 'Theme', title: 'Tune readability', detail: 'Adjust the reading surface and atmosphere from the theme grid when needed.', href: '/settings?focus=theme-grid', destination: 'Theme grid', accent: '#6278ff', glow: 'rgba(98,120,255,0.24)' },
         ],
       },
     },
@@ -151,10 +148,6 @@ export function shouldShowGlobalRouteGuide(pathname: string): boolean {
 }
 
 function getGuideNodeByRoute(pathname: string, focus: string | null): string | null {
-  if (focus === 'video-lab-prompt') {
-    return 'video';
-  }
-
   if (focus === 'requirement-composer-input') {
     return 'brief';
   }
@@ -189,10 +182,6 @@ function getGuideNodeByRoute(pathname: string, focus: string | null): string | n
 
   if (pathname.startsWith('/tutor')) {
     return 'mentor';
-  }
-
-  if (pathname.startsWith('/video-lab')) {
-    return 'video';
   }
 
   if (pathname.startsWith('/explore')) {

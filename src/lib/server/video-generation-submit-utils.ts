@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { resolveStoredPptDeck } from '@/lib/server/pptx-preview-extractor';
 import type { CourseDraft } from '@/lib/types';
+import { spawnSync } from 'node:child_process';
 
 export const MIN_VIDEO_DURATION_SEC = 28;
 export const MAX_VIDEO_DURATION_SEC = 35;
@@ -251,6 +252,25 @@ export function normalizeVideoPptInput(ppt: VideoPptInput | undefined): Normaliz
       : 'zh-CN',
     slides,
   };
+}
+
+export function resolveMediaToolchainPreflight(): { ok: boolean; missing: string[]; warnings: string[] } {
+  const missing: string[] = [];
+  const warnings: string[] = [];
+
+  for (const tool of ['ffmpeg', 'ffprobe'] as const) {
+    const envKey = tool.toUpperCase() + '_PATH';
+    const cmd = process.env[envKey] || tool;
+    const res = spawnSync(cmd, ['-version'], { stdio: 'ignore', timeout: 5000 });
+    const err = res.error as NodeJS.ErrnoException | undefined;
+    if (err?.code === 'ENOENT') {
+      missing.push(tool);
+    } else if (res.status !== 0 && !err) {
+      warnings.push(`${tool} returned exit code ${res.status} (${cmd})`);
+    }
+  }
+
+  return { ok: missing.length === 0, missing, warnings };
 }
 
 export async function resolveLocalTtsPreflight(body: {

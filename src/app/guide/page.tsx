@@ -64,7 +64,7 @@ export default function GuidePage() {
                   <span className={styles.nodeTag}>{node.tag}</span>
                 </div>
                 <h3 className={styles.nodeTitle}>{node.title}</h3>
-                <span className={styles.nodeArrow} aria-hidden="true">↗</span>
+                <span className={styles.nodeArrow} aria-hidden="true" />
                 <div className={styles.nodeDetail}>
                   <p className={styles.nodeDetailLabel}>{copy.detailLabel}</p>
                   <p className={styles.nodeDetailText}>{node.detail}</p>
@@ -93,7 +93,7 @@ export default function GuidePage() {
                   <span className={styles.nodeTag}>{node.tag}</span>
                 </div>
                 <h3 className={styles.nodeTitle}>{node.title}</h3>
-                <span className={styles.nodeArrow} aria-hidden="true">↗</span>
+                <span className={styles.nodeArrow} aria-hidden="true" />
                 <div className={styles.nodeDetail}>
                   <p className={styles.nodeDetailLabel}>{copy.detailLabel}</p>
                   <p className={styles.nodeDetailText}>{node.detail}</p>

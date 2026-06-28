@@ -456,23 +456,23 @@ const EXPLORE_THEME_BACKGROUNDS: Record<ThemeId, {
   choiceActiveText: string;
 }> = {
   vivid: {
-    page: 'linear-gradient(180deg, #edf7ff 0%, #f8fbff 42%, #f3f8ff 100%)',
-    glowLeft: 'rgba(96, 165, 250, 0.34)',
-    glowRight: 'rgba(34, 197, 94, 0.18)',
-    panel: 'color-mix(in srgb, var(--surface) 95%, var(--brand-soft) 5%)',
-    panelMuted: 'color-mix(in srgb, var(--surface) 86%, var(--bg) 14%)',
-    card: 'color-mix(in srgb, var(--surface) 95%, var(--bg) 5%)',
-    cardStrong: 'color-mix(in srgb, var(--surface) 86%, var(--bg) 14%)',
-    input: 'color-mix(in srgb, var(--surface) 96%, var(--bg) 4%)',
-    line: 'var(--line)',
-    text: 'var(--text)',
-    textMuted: 'var(--text-secondary)',
-    choiceZone: 'rgba(255, 170, 92, 0.12)',
-    choiceZoneStrong: 'rgba(255, 170, 92, 0.18)',
-    choiceBorder: 'rgba(255, 149, 58, 0.34)',
-    choiceActive: 'linear-gradient(135deg, #ffb15b 0%, #ff8a1f 100%)',
-    choiceActiveBorder: '#ff8a1f',
-    choiceActiveText: '#2f1603',
+    page: 'linear-gradient(135deg, #fff7e8 0%, #ffe8ad 46%, #dcfce7 100%)',
+    glowLeft: 'rgba(255, 138, 61, 0.30)',
+    glowRight: 'rgba(45, 212, 191, 0.22)',
+    panel: 'rgba(255, 253, 247, 0.92)',
+    panelMuted: 'rgba(255, 246, 218, 0.92)',
+    card: 'rgba(255, 250, 240, 0.94)',
+    cardStrong: 'rgba(255, 239, 186, 0.9)',
+    input: 'rgba(255, 253, 247, 0.96)',
+    line: 'rgba(180, 83, 9, 0.2)',
+    text: '#2f1e10',
+    textMuted: '#5f3b1e',
+    choiceZone: 'rgba(250, 204, 21, 0.18)',
+    choiceZoneStrong: 'rgba(249, 115, 22, 0.18)',
+    choiceBorder: 'rgba(249, 115, 22, 0.42)',
+    choiceActive: 'linear-gradient(135deg, #ff8a3d 0%, #facc15 100%)',
+    choiceActiveBorder: '#f97316',
+    choiceActiveText: '#3b1b05',
   },
   dark: {
     page: 'linear-gradient(180deg, #07111f 0%, #0b1526 48%, #0f172a 100%)',
@@ -494,23 +494,23 @@ const EXPLORE_THEME_BACKGROUNDS: Record<ThemeId, {
     choiceActiveText: '#2f1603',
   },
   classic: {
-    page: 'linear-gradient(180deg, #f7f1e7 0%, #f5efe5 48%, #efe6d8 100%)',
-    glowLeft: 'rgba(197, 168, 120, 0.24)',
-    glowRight: 'rgba(92, 107, 74, 0.14)',
-    panel: 'color-mix(in srgb, var(--surface) 95%, var(--brand-soft) 5%)',
-    panelMuted: 'color-mix(in srgb, var(--surface) 86%, var(--bg) 14%)',
-    card: 'color-mix(in srgb, var(--surface) 95%, var(--bg) 5%)',
-    cardStrong: 'color-mix(in srgb, var(--surface) 86%, var(--bg) 14%)',
-    input: 'color-mix(in srgb, var(--surface) 96%, var(--bg) 4%)',
-    line: 'var(--line)',
-    text: 'var(--text)',
-    textMuted: 'var(--text-secondary)',
-    choiceZone: 'rgba(255, 170, 92, 0.12)',
-    choiceZoneStrong: 'rgba(255, 170, 92, 0.18)',
-    choiceBorder: 'rgba(255, 149, 58, 0.34)',
-    choiceActive: 'linear-gradient(135deg, #ffb15b 0%, #ff8a1f 100%)',
-    choiceActiveBorder: '#ff8a1f',
-    choiceActiveText: '#2f1603',
+    page: 'linear-gradient(180deg, #f3e6c8 0%, #ead7af 48%, #e1cca1 100%)',
+    glowLeft: 'rgba(126, 83, 32, 0.18)',
+    glowRight: 'rgba(77, 106, 89, 0.14)',
+    panel: 'rgba(251, 242, 220, 0.96)',
+    panelMuted: 'rgba(239, 225, 195, 0.98)',
+    card: 'rgba(247, 235, 207, 0.96)',
+    cardStrong: 'rgba(229, 210, 172, 0.98)',
+    input: 'rgba(255, 248, 231, 0.98)',
+    line: 'rgba(82, 56, 32, 0.20)',
+    text: '#332719',
+    textMuted: '#6f5d43',
+    choiceZone: 'rgba(126, 83, 32, 0.10)',
+    choiceZoneStrong: 'rgba(126, 83, 32, 0.16)',
+    choiceBorder: 'rgba(82, 56, 32, 0.34)',
+    choiceActive: 'linear-gradient(135deg, #7e5320 0%, #a17635 100%)',
+    choiceActiveBorder: '#7e5320',
+    choiceActiveText: '#fbf2dc',
   },
   'high-contrast': {
     page: 'linear-gradient(180deg, #000000 0%, #000000 100%)',
@@ -556,39 +556,47 @@ export default function ExplorePage() {
     if (typeof window === 'undefined') return;
     const session = loadGenerationSession();
     const recents = loadRecentClassrooms();
-    setRecentClassrooms(recents);
-    setActiveClassroomId(session?.classroomId ?? recents[0]?.id ?? null);
 
     const stored = window.localStorage.getItem(EXPLORE_FINGERPRINT_STORAGE_KEY);
-    if (!stored) return;
+    let storedState: Partial<StoredExploreFingerprint> | null = null;
 
-    try {
-      const parsed = JSON.parse(stored) as Partial<StoredExploreFingerprint>;
-      if (parsed.selectedOptions && typeof parsed.selectedOptions === 'object') {
-        setSelectedOptions(parsed.selectedOptions as Record<string, string>);
+    if (stored) {
+      try {
+        storedState = JSON.parse(stored) as Partial<StoredExploreFingerprint>;
+      } catch {
+        window.localStorage.removeItem(EXPLORE_FINGERPRINT_STORAGE_KEY);
       }
-      if (typeof parsed.counterHypothesis === 'string') {
-        setCounterHypothesis(parsed.counterHypothesis);
-      }
-      if (typeof parsed.scenarioId === 'string') {
-        setActiveScenarioId(parsed.scenarioId);
-      }
-      if (parsed.classroomStatus) {
-        setClassroomStatus(parsed.classroomStatus);
-      }
-      if (parsed.healingStatus) {
-        setHealingStatus(parsed.healingStatus);
-      } else if (parsed.classroomStatus) {
-        setHealingStatus(deriveExploreHealingStatus(parsed.classroomStatus));
-      }
-    } catch {
-      window.localStorage.removeItem(EXPLORE_FINGERPRINT_STORAGE_KEY);
     }
+
+    queueMicrotask(() => {
+      setRecentClassrooms(recents);
+      setActiveClassroomId(session?.classroomId ?? recents[0]?.id ?? null);
+
+      if (!storedState) return;
+
+      if (storedState.selectedOptions && typeof storedState.selectedOptions === 'object') {
+        setSelectedOptions(storedState.selectedOptions as Record<string, string>);
+      }
+      if (typeof storedState.counterHypothesis === 'string') {
+        setCounterHypothesis(storedState.counterHypothesis);
+      }
+      if (typeof storedState.scenarioId === 'string') {
+        setActiveScenarioId(storedState.scenarioId);
+      }
+      if (storedState.classroomStatus) {
+        setClassroomStatus(storedState.classroomStatus);
+      }
+      if (storedState.healingStatus) {
+        setHealingStatus(storedState.healingStatus);
+      } else if (storedState.classroomStatus) {
+        setHealingStatus(deriveExploreHealingStatus(storedState.classroomStatus));
+      }
+    });
   }, []);
 
   useEffect(() => {
     if (!activeScenarioId && scenarios.length > 0) {
-      setActiveScenarioId(scenarios[0].id);
+      queueMicrotask(() => setActiveScenarioId(scenarios[0].id));
     }
   }, [activeScenarioId, scenarios]);
 
@@ -596,6 +604,77 @@ export default function ExplorePage() {
     derivationTimersRef.current.forEach((timer) => window.clearTimeout(timer));
     derivationTimersRef.current = [];
   }, []);
+
+  useEffect(() => {
+    const prevHtmlBg = document.documentElement.style.background;
+    const prevBodyBg = document.body.style.background;
+    const vividMode = themeId === 'vivid';
+    const classicMode = themeId === 'classic';
+    const shellBg = vividMode ? '#fff7e8' : classicMode ? '#efe1c3' : '#1a1a1e';
+    const bodyBg = vividMode
+      ? 'linear-gradient(135deg, #fff7e8 0%, #ffe8ad 48%, #dcfce7 100%)'
+      : classicMode
+        ? 'radial-gradient(ellipse at 8% 0%, rgba(126, 83, 32, 0.12) 0%, transparent 45%), '
+          + 'radial-gradient(ellipse at 92% 100%, rgba(77, 106, 89, 0.10) 0%, transparent 38%), '
+          + 'linear-gradient(180deg, #f3e6c8 0%, #e8d4aa 100%)'
+        : 'radial-gradient(ellipse at 8% 0%, rgba(201, 162, 39, 0.06) 0%, transparent 45%), '
+        + 'radial-gradient(ellipse at 92% 100%, rgba(212, 175, 55, 0.04) 0%, transparent 38%), '
+        + '#1a1a1e';
+    document.documentElement.style.background = shellBg;
+    document.body.style.background = bodyBg;
+
+    function applyRgDark(el: HTMLElement) {
+      el.style.setProperty('background', shellBg, 'important');
+      el.style.setProperty('box-shadow', vividMode ? 'inset 0 0 0 1px rgba(180,83,9,0.16)' : classicMode ? 'inset 0 0 0 1px rgba(82,56,32,0.16)' : 'inset 0 0 0 1px rgba(255,255,255,0.06)', 'important');
+      el.style.setProperty('border', '0', 'important');
+      el.style.setProperty('color', vividMode ? '#5f3b1e' : classicMode ? '#4d3a24' : 'rgba(255,255,255,0.8)', 'important');
+      el.querySelectorAll('[class*="board"]').forEach((child) => {
+        const c = child as HTMLElement;
+        c.style.setProperty('background', vividMode ? 'rgba(255,253,247,0.94)' : classicMode ? 'rgba(251,242,220,0.96)' : 'rgba(30,30,34,0.98)', 'important');
+        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.22)' : classicMode ? 'rgba(82,56,32,0.18)' : 'rgba(255,255,255,0.1)', 'important');
+        c.style.setProperty('box-shadow', 'none', 'important');
+      });
+      el.querySelectorAll('[class*="node"]').forEach((child) => {
+        const c = child as HTMLElement;
+        c.style.setProperty('background', vividMode ? 'rgba(255,246,218,0.96)' : classicMode ? 'rgba(239,225,195,0.98)' : 'rgba(38,38,42,0.98)', 'important');
+        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.24)' : classicMode ? 'rgba(82,56,32,0.22)' : 'rgba(255,255,255,0.12)', 'important');
+        c.style.setProperty('color', vividMode ? '#5f3b1e' : classicMode ? '#6f5d43' : 'rgba(255,255,255,0.72)', 'important');
+      });
+      el.querySelectorAll('[class*="nodeActive"]').forEach((child) => {
+        const c = child as HTMLElement;
+        c.style.setProperty('background', vividMode ? 'rgba(250,204,21,0.28)' : classicMode ? 'rgba(126,83,32,0.18)' : 'rgba(201,162,39,0.22)', 'important');
+        c.style.setProperty('border-color', vividMode ? '#f97316' : classicMode ? '#7e5320' : '#c9a227', 'important');
+        c.style.setProperty('color', vividMode ? '#7c2d12' : classicMode ? '#4d3a24' : '#d4af37', 'important');
+      });
+    }
+    function clearRgDark(el: HTMLElement) {
+      el.style.removeProperty('background');
+      el.style.removeProperty('box-shadow');
+      el.style.removeProperty('border');
+      el.style.removeProperty('color');
+      el.querySelectorAll('[class*="board"], [class*="node"], [class*="nodeActive"]').forEach((child) => {
+        const c = child as HTMLElement;
+        c.style.removeProperty('background');
+        c.style.removeProperty('border-color');
+        c.style.removeProperty('box-shadow');
+        c.style.removeProperty('color');
+      });
+    }
+
+    // Delay: GlobalRouteGuide is Suspense-wrapped and may mount later
+    const timer = window.setTimeout(() => {
+      const rg = document.querySelector('.global-route-guide-shell') as HTMLElement | null;
+      if (rg) applyRgDark(rg);
+    }, 500);
+
+    return () => {
+      document.documentElement.style.background = prevHtmlBg;
+      document.body.style.background = prevBodyBg;
+      window.clearTimeout(timer);
+      const rg = document.querySelector('.global-route-guide-shell') as HTMLElement | null;
+      if (rg) clearRgDark(rg);
+    };
+  }, [themeId]);
 
   const activeScenario = useMemo(
     () => scenarios.find((item) => item.id === activeScenarioId) ?? scenarios[0] ?? null,
@@ -739,6 +818,7 @@ export default function ExplorePage() {
     copy.derivationCollisionHint,
     copy.derivationLocked,
     copy.derivationLockedHint,
+    copy.choosePrediction,
     copy.derivationPredict,
     copy.derivationPredictHint,
     copy.derivationRoute,
@@ -826,8 +906,10 @@ export default function ExplorePage() {
       updatedAt: Date.now(),
     };
     window.localStorage.setItem(EXPLORE_FINGERPRINT_STORAGE_KEY, JSON.stringify(payload));
-    setClassroomStatus(existingStatus ?? null);
-    setHealingStatus(payload.healingStatus ?? null);
+    queueMicrotask(() => {
+      setClassroomStatus(existingStatus ?? null);
+      setHealingStatus(payload.healingStatus ?? null);
+    });
   }, [activeClassroomId, activeScenario, counterHypothesis, mentorPromptForQuery, selectedOptions, sortedBlindspots]);
 
   const handleScenarioSelect = (scenarioId: string) => {
@@ -1057,7 +1139,7 @@ export default function ExplorePage() {
           min-height: 100dvh;
           padding: 0 0 48px;
           color: var(--explore-text-color);
-          background: transparent;
+          background: var(--explore-page-bg);
         }
 
         .explore-page h1,
@@ -1079,10 +1161,10 @@ export default function ExplorePage() {
 
         .explore-hero,
         .explore-panel {
-          border: 1px solid var(--explore-line-color);
+          border: 0;
           border-radius: 26px;
-          background: var(--explore-panel-bg);
-          box-shadow: var(--shadow-soft);
+          background: transparent;
+          box-shadow: none;
         }
 
         .explore-hero {
@@ -1139,7 +1221,7 @@ export default function ExplorePage() {
           gap: 4px;
           padding: 12px 14px;
           border-radius: 14px;
-          border: 1px solid var(--explore-line-color);
+          border: 0;
           background: var(--explore-panel-muted-bg);
           color: var(--explore-text-color);
         }
@@ -1162,15 +1244,16 @@ export default function ExplorePage() {
         .result-stage {
           display: grid;
           gap: 14px;
+          background: transparent;
+          box-shadow: none;
         }
 
         .selection-stage {
           padding: 20px;
           border-radius: 28px;
-          border: 1px solid var(--explore-choice-border);
-          background:
-            linear-gradient(180deg, var(--explore-choice-zone-strong-bg) 0%, var(--explore-choice-zone-bg) 100%);
-          box-shadow: 0 18px 38px color-mix(in srgb, var(--explore-choice-active-border) 14%, transparent);
+          border: 0;
+          background: transparent;
+          box-shadow: none;
         }
 
         .selection-stage__head,
@@ -1184,6 +1267,7 @@ export default function ExplorePage() {
         .selection-stage__head h2,
         .result-stage__head h2 {
           margin: 4px 0 0;
+          color: var(--explore-choice-active-border);
         }
 
         .selection-stage__head p {
@@ -1345,7 +1429,7 @@ export default function ExplorePage() {
           border-radius: 999px;
           border: 1px solid color-mix(in srgb, var(--brand) 22%, var(--line) 78%);
           background: color-mix(in srgb, var(--surface) 86%, var(--brand-soft) 14%);
-          color: var(--explore-text-color);
+          color: #8b7355;
           font-size: 12px;
           font-weight: 700;
         }
@@ -1364,7 +1448,7 @@ export default function ExplorePage() {
           gap: 10px;
           padding: 14px;
           border-radius: 16px;
-          border: 1px solid var(--explore-line-color);
+          border: 0;
           background: var(--explore-card-bg);
           min-height: 100%;
           color: var(--explore-text-color);
@@ -1382,6 +1466,22 @@ export default function ExplorePage() {
           border-color: color-mix(in srgb, var(--brand) 44%, var(--line) 56%);
           box-shadow: 0 20px 44px rgba(37, 99, 235, 0.14);
           background: color-mix(in srgb, var(--surface) 88%, var(--brand-soft) 12%);
+        }
+
+        .lab-card--current h3,
+        .lab-card--current .prediction-option strong,
+        .lab-card--current .collision-card strong,
+        .lab-card--current .mentor-input-label,
+        .lab-card--current .blindspot-chip,
+        .lab-card--current p,
+        .lab-card--current span,
+        .lab-card--current label,
+        .lab-card--current a {
+          color: var(--explore-choice-active-border) !important;
+        }
+
+        .lab-card--current .lab-card__trace {
+          color: var(--explore-text-muted) !important;
         }
 
         .lab-card--linked {
@@ -1485,6 +1585,12 @@ export default function ExplorePage() {
           text-decoration: none;
           background: transparent;
           cursor: pointer;
+        }
+
+        .lab-card--current :global(.explore-btn),
+        .lab-card--current :global([class*="explore-btn"]) {
+          color: var(--explore-choice-active-border) !important;
+          border-color: var(--explore-choice-border) !important;
         }
 
         .explore-btn--primary {

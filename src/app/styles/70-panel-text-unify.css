@@ -97,8 +97,8 @@
   .video-lab-placeholder *,
   .preview-outline-placeholder,
   .preview-outline-placeholder *,
-  .pptx-preview-state,
-  .pptx-preview-state *,
+  .pptx-preview-page:not(.pptx-preview-page--minimal) .pptx-preview-state,
+  .pptx-preview-page:not(.pptx-preview-page--minimal) .pptx-preview-state *,
   .cr-btn--primary,
   .cr-btn--primary *,
   .cr-btn--ask,
@@ -173,15 +173,15 @@
   border-color: rgba(96, 165, 250, 0.52) !important;
 }
 
-/* Homepage requirement/preset text sits on light surfaces in vivid/classic. */
+/* Homepage requirement/preset text – now on dark surfaces (dark theme override). */
 :is([data-theme="vivid"], [data-theme="classic"]) .hero-panel--composer :is(
   .preset-select,
   .preset-select option,
   .composer-textarea,
   .composer-textarea::placeholder
 ) {
-  color: var(--panel-text-on-light) !important;
-  -webkit-text-fill-color: var(--panel-text-on-light) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
   opacity: 1 !important;
 }
 
@@ -189,11 +189,13 @@
   .preset-select,
   .composer-textarea
 ) {
-  background: rgba(255, 255, 255, 0.96) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 :is([data-theme="vivid"], [data-theme="classic"]) .hero-panel--composer .preset-select option {
-  background: #ffffff !important;
+  background: #1a1a1e !important;
+  color: #ffffff !important;
 }
 
 /* Homepage capability status chips are dark surfaces; keep both label and state text white. */
@@ -242,8 +244,8 @@ a {
     .video-lab-placeholder *,
     .preview-outline-placeholder,
     .preview-outline-placeholder *,
-    .pptx-preview-state,
-    .pptx-preview-state *,
+    .pptx-preview-page:not(.pptx-preview-page--minimal) .pptx-preview-state,
+    .pptx-preview-page:not(.pptx-preview-page--minimal) .pptx-preview-state *,
     .cr-agent-card__avatar,
     .cr-agent-modal__avatar,
     .cr-agent-trace-panel__avatar,
@@ -280,16 +282,17 @@ a {
   color: var(--panel-text-on-dark) !important;
 }
 
-/* Replay video cards use a light body section below the media; keep that copy deep blue. */
+/* Replay video cards body – now on dark surfaces (dark theme override). */
 :is([data-theme="vivid"], [data-theme="classic"]) .hero-panel--brand :is(
   .classroom-card__body,
   .classroom-card__body h3,
   .classroom-card__body h3 *
 ) {
-  color: var(--panel-text-on-light) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 
-/* Replay action buttons: light pills with black text in all link states. */
+/* Replay action buttons: gold accent in dark theme. */
 :is([data-theme="dark"], [data-theme="vivid"], [data-theme="classic"]) .hero-panel--brand :is(
   .classroom-card__cta,
   .classroom-card__cta:link,
@@ -299,18 +302,17 @@ a {
   .classroom-card__cta:focus-visible,
   .classroom-card__cta:active
 ) {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
+  color: var(--plat-gold, #d4af37) !important;
+  -webkit-text-fill-color: var(--plat-gold, #d4af37) !important;
 }
 
-/* Homepage requirement status chips are light surfaces in vivid/classic themes:
-   keep the left label dark while preserving the colored status badge on the right. */
+/* Homepage requirement status chips – dark theme: light text on dark surface. */
 :is([data-theme="vivid"], [data-theme="classic"]) .hero-panel--composer :is(
   .composer-status-chip,
   .composer-status-chip span
 ) {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.7) !important;
 }
 
 :is([data-theme="vivid"], [data-theme="classic"]) .hero-panel--composer .composer-status-chip strong {
@@ -319,13 +321,13 @@ a {
 }
 
 :is([data-theme="vivid"], [data-theme="classic"]) .hero-panel--composer .composer-status-chip strong {
-  background: rgba(29, 78, 216, 0.82) !important;
-  border-color: rgba(191, 219, 254, 0.52) !important;
+  background: rgba(201, 162, 39, 0.2) !important;
+  border-color: rgba(201, 162, 39, 0.4) !important;
 }
 
 :is([data-theme="vivid"], [data-theme="classic"]) .hero-panel--composer .composer-status-chip--active strong {
-  background: rgba(22, 163, 74, 0.82) !important;
-  border-color: rgba(167, 243, 208, 0.52) !important;
+  background: var(--plat-accent-soft, rgba(201, 162, 39, 0.12)) !important;
+  border-color: var(--plat-accent, #c9a227) !important;
 }
 
 /* PPTX preview prompt copy follows the active surface theme. */
@@ -441,30 +443,9 @@ a {
   line-height: 1.55;
 }
 
-/* Vivid preview + classroom flows should use light-blue surfaces instead of dark cards. */
+/* Vivid classroom flows should use light-blue surfaces instead of dark cards.
+   Transition pages (.pptx-preview-page--minimal, .preview-page--pro) are excluded. */
 [data-theme="vivid"] :is(
-  .preview-page--pro .preview-card,
-  .preview-page--pro .preview-console-card,
-  .preview-page--pro .preview-status-drawer,
-  .preview-page--pro .preview-shell-header,
-  .preview-page--pro .generated-video-panel,
-  .preview-page--pro .settings-panel,
-  .preview-page--pro .preview-drawer-block,
-  .preview-page--pro .gen-status-card,
-  .preview-page--pro .gen-panel,
-  .preview-page--pro .gen-outline-item,
-  .preview-page--pro .gen-agent-chip,
-  .preview-page--pro .gen-step-badge,
-  .preview-page--pro .gen-source-tag,
-  .preview-page--pro .gen-process-card,
-  .preview-page--pro .gen-process-card__caption,
-  .pptx-preview-page .settings-card,
-  .pptx-preview-page .page-topbar,
-  .pptx-preview-page .pptx-preview-toolbar,
-  .pptx-preview-page .pptx-preview-state,
-  .pptx-preview-page .pptx-process-list li,
-  .pptx-preview-page .pptx-page-slide,
-  .pptx-preview-page .preview-drawer-block,
   .classroom-page--runtime .preview-card,
   .classroom-page--runtime .cr-center,
   .classroom-page--runtime .cr-nav,
@@ -548,30 +529,9 @@ a {
     #eff6ff !important;
 }
 
-/* Classic preview + classroom flows use parchment surfaces and warm bronze borders. */
+/* Classic classroom flows use parchment surfaces and warm bronze borders.
+   Transition pages (.pptx-preview-page--minimal, .preview-page--pro) are excluded. */
 [data-theme="classic"] :is(
-  .preview-page--pro .preview-card,
-  .preview-page--pro .preview-console-card,
-  .preview-page--pro .preview-status-drawer,
-  .preview-page--pro .preview-shell-header,
-  .preview-page--pro .generated-video-panel,
-  .preview-page--pro .settings-panel,
-  .preview-page--pro .preview-drawer-block,
-  .preview-page--pro .gen-status-card,
-  .preview-page--pro .gen-panel,
-  .preview-page--pro .gen-outline-item,
-  .preview-page--pro .gen-agent-chip,
-  .preview-page--pro .gen-step-badge,
-  .preview-page--pro .gen-source-tag,
-  .preview-page--pro .gen-process-card,
-  .preview-page--pro .gen-process-card__caption,
-  .pptx-preview-page .settings-card,
-  .pptx-preview-page .page-topbar,
-  .pptx-preview-page .pptx-preview-toolbar,
-  .pptx-preview-page .pptx-preview-state,
-  .pptx-preview-page .pptx-process-list li,
-  .pptx-preview-page .pptx-page-slide,
-  .pptx-preview-page .preview-drawer-block,
   .classroom-page--runtime .preview-card,
   .classroom-page--runtime .cr-center,
   .classroom-page--runtime .cr-nav,
@@ -885,16 +845,15 @@ a {
   -webkit-text-fill-color: #94a3b8 !important;
 }
 
-/* Generation preview theme mapping: vivid, dark, and classic each get their own visual language. */
+/* Generation preview transition page: transparent chrome, no themed panel boxes. */
 [data-theme="vivid"] .preview-page--pro {
-  background:
-    radial-gradient(circle at top right, rgba(34, 211, 238, 0.16), transparent 32%),
-    radial-gradient(circle at left 18%, rgba(249, 115, 22, 0.14), transparent 28%),
-    linear-gradient(180deg, #eef7ff 0%, #d9efff 100%) !important;
+  background: transparent !important;
 }
 
 [data-theme="vivid"] .preview-page--pro :is(
   .gen-workflow-overview,
+  .gen-workflow-overview__head,
+  .gen-workflow-overview__grid,
   .gen-workflow-overview__card,
   .gen-hero,
   .gen-hero__overlay,
@@ -904,21 +863,31 @@ a {
   .gen-process-card,
   .gen-process-card__caption,
   .gen-status-card,
+  .gen-status-row,
   .gen-panel,
   .gen-outline-item,
   .gen-agent-chip,
   .gen-step-badge,
   .gen-source-tag,
+  .gen-source-strip,
+  .preview-shell-header,
+  .preview-flat-layout,
+  .gen-video-console,
   .gen-video-console__summary,
+  .gen-video-console__header,
+  .gen-video-console__status,
+  .gen-video-console__percent-block,
   .gen-video-console__prompt-card,
   .gen-video-console__status,
   .gen-video-console__theme-pill,
   .gen-video-console__prompt-chip,
-  .gen-video-console__prompt-body
+  .gen-video-console__prompt-body,
+  .gen-video-console__progress-shell,
+  .gen-video-console__meta-grid
 ) {
-  background: linear-gradient(160deg, rgba(247, 252, 255, 0.97), rgba(223, 243, 255, 0.95)) !important;
-  border-color: rgba(14, 165, 233, 0.34) !important;
-  box-shadow: 0 14px 34px rgba(14, 165, 233, 0.14) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
 [data-theme="vivid"] .preview-page--pro .gen-hero {
@@ -953,7 +922,6 @@ a {
   .gen-stage-detail__meta,
   .gen-stage-detail__body,
   .gen-status-card__label,
-  .gen-status-card__value,
   .gen-panel,
   .gen-panel span,
   .gen-panel p,
@@ -979,15 +947,21 @@ a {
   -webkit-text-fill-color: #13324f !important;
 }
 
+[data-theme="vivid"] .preview-page--pro .gen-status-card--brand .gen-status-card__value,
+[data-theme="vivid"] .preview-page--pro .gen-video-console__percent-value,
+[data-theme="vivid"] .pptx-preview-page--minimal .pptx-generation-focus__summary strong {
+  color: var(--generation-progress-gold, #a67c2a) !important;
+  -webkit-text-fill-color: var(--generation-progress-gold, #a67c2a) !important;
+}
+
 [data-theme="dark"] .preview-page--pro {
-  background:
-    radial-gradient(circle at top right, rgba(34, 211, 238, 0.12), transparent 28%),
-    radial-gradient(circle at left 22%, rgba(99, 102, 241, 0.16), transparent 30%),
-    linear-gradient(180deg, #07111f 0%, #0b1727 44%, #111d32 100%) !important;
+  background: transparent !important;
 }
 
 [data-theme="dark"] .preview-page--pro :is(
   .gen-workflow-overview,
+  .gen-workflow-overview__head,
+  .gen-workflow-overview__grid,
   .gen-workflow-overview__card,
   .gen-hero,
   .gen-hero__overlay,
@@ -997,21 +971,30 @@ a {
   .gen-process-card,
   .gen-process-card__caption,
   .gen-status-card,
+  .gen-status-row,
   .gen-panel,
   .gen-outline-item,
   .gen-agent-chip,
   .gen-step-badge,
   .gen-source-tag,
+  .gen-source-strip,
+  .preview-shell-header,
+  .preview-flat-layout,
+  .gen-video-console,
   .gen-video-console__summary,
-  .gen-video-console__prompt-card,
+  .gen-video-console__header,
   .gen-video-console__status,
+  .gen-video-console__percent-block,
+  .gen-video-console__prompt-card,
   .gen-video-console__theme-pill,
   .gen-video-console__prompt-chip,
-  .gen-video-console__prompt-body
+  .gen-video-console__prompt-body,
+  .gen-video-console__progress-shell,
+  .gen-video-console__meta-grid
 ) {
-  background: linear-gradient(160deg, rgba(8, 16, 28, 0.94), rgba(13, 27, 46, 0.92)) !important;
-  border-color: rgba(96, 165, 250, 0.2) !important;
-  box-shadow: 0 18px 42px rgba(2, 8, 20, 0.34) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
 [data-theme="dark"] .preview-page--pro .gen-hero {
@@ -1030,14 +1013,13 @@ a {
 }
 
 [data-theme="classic"] .preview-page--pro {
-  background:
-    radial-gradient(circle at top right, rgba(139, 115, 85, 0.12), transparent 30%),
-    radial-gradient(circle at left 18%, rgba(92, 107, 74, 0.12), transparent 28%),
-    linear-gradient(180deg, #f4ecdf 0%, #ecdfc8 100%) !important;
+  background: transparent !important;
 }
 
 [data-theme="classic"] .preview-page--pro :is(
   .gen-workflow-overview,
+  .gen-workflow-overview__head,
+  .gen-workflow-overview__grid,
   .gen-workflow-overview__card,
   .gen-hero,
   .gen-hero__overlay,
@@ -1047,21 +1029,30 @@ a {
   .gen-process-card,
   .gen-process-card__caption,
   .gen-status-card,
+  .gen-status-row,
   .gen-panel,
   .gen-outline-item,
   .gen-agent-chip,
   .gen-step-badge,
   .gen-source-tag,
+  .gen-source-strip,
+  .preview-shell-header,
+  .preview-flat-layout,
+  .gen-video-console,
   .gen-video-console__summary,
-  .gen-video-console__prompt-card,
+  .gen-video-console__header,
   .gen-video-console__status,
+  .gen-video-console__percent-block,
+  .gen-video-console__prompt-card,
   .gen-video-console__theme-pill,
   .gen-video-console__prompt-chip,
-  .gen-video-console__prompt-body
+  .gen-video-console__prompt-body,
+  .gen-video-console__progress-shell,
+  .gen-video-console__meta-grid
 ) {
-  background: linear-gradient(160deg, rgba(252, 247, 237, 0.97), rgba(243, 232, 210, 0.94)) !important;
-  border-color: rgba(139, 115, 85, 0.24) !important;
-  box-shadow: 0 14px 30px rgba(92, 71, 48, 0.12) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
 [data-theme="classic"] .preview-page--pro .gen-hero {
@@ -1086,7 +1077,6 @@ a {
   .gen-stage-detail__meta,
   .gen-stage-detail__body,
   .gen-status-card__label,
-  .gen-status-card__value,
   .gen-panel,
   .gen-panel span,
   .gen-panel p,
@@ -1110,6 +1100,13 @@ a {
 ) {
   color: #4a3728 !important;
   -webkit-text-fill-color: #4a3728 !important;
+}
+
+[data-theme="classic"] .preview-page--pro .gen-status-card--brand .gen-status-card__value,
+[data-theme="classic"] .preview-page--pro .gen-video-console__percent-value,
+[data-theme="classic"] .pptx-preview-page--minimal .pptx-generation-focus__summary strong {
+  color: var(--generation-progress-gold, #a67c2a) !important;
+  -webkit-text-fill-color: var(--generation-progress-gold, #a67c2a) !important;
 }
 
 [data-theme="classic"] .preview-page--pro .gen-video-console__prompt-body {
@@ -1145,17 +1142,17 @@ a {
   .gen-pipeline-node,
   .gen-stage-detail
 ) {
-  background: linear-gradient(160deg, rgba(252, 247, 237, 0.98), rgba(242, 231, 210, 0.95)) !important;
-  border-color: rgba(139, 115, 85, 0.24) !important;
-  box-shadow: 0 12px 28px rgba(92, 71, 48, 0.1) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
 [data-theme="classic"] .preview-page--pro .gen-video-console {
-  background: linear-gradient(180deg, rgba(248, 241, 230, 0.9), rgba(240, 231, 214, 0.88)) !important;
-  border: 1px solid rgba(139, 115, 85, 0.16) !important;
-  border-radius: 24px !important;
-  box-shadow: 0 16px 34px rgba(92, 71, 48, 0.08) !important;
-  padding: 12px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
 }
 
 [data-theme="classic"] .preview-page--pro .gen-video-console__progress-track {
@@ -1195,18 +1192,11 @@ a {
 }
 
 .preview-page--pro :is(
-  .gen-status-card,
   .gen-process-card,
   .gen-outline-item,
-  .gen-agent-chip,
-  .gen-step-badge,
-  .gen-source-tag,
-  .gen-video-console__summary,
-  .gen-video-console__prompt-card,
-  .gen-video-console__status
+  .gen-agent-chip
 ) {
   border-radius: 16px !important;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
 }
 
 .preview-page--pro .gen-source-strip {
@@ -1337,9 +1327,9 @@ a {
   .pptx-thumbnail,
   .page-media-card
 ) {
-  background: linear-gradient(160deg, rgba(252, 247, 237, 0.98), rgba(242, 231, 210, 0.95)) !important;
-  border-color: rgba(139, 115, 85, 0.24) !important;
-  box-shadow: 0 12px 28px rgba(92, 71, 48, 0.1) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
 [data-theme="classic"] .pptx-preview-page .page-topbar,
@@ -1349,34 +1339,36 @@ a {
 }
 
 [data-theme="classic"] .pptx-preview-page .page-topbar {
-  padding: 14px 16px !important;
-  border: 1px solid rgba(139, 115, 85, 0.24) !important;
-  border-radius: 22px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
 }
 
 [data-theme="classic"] .pptx-preview-page .pptx-preview-toolbar {
-  padding: 12px 14px !important;
-  border-radius: 20px !important;
+  padding: 14px 0 !important;
+  border-radius: 0 !important;
 }
 
 [data-theme="classic"] .pptx-preview-page .pptx-preview-state {
-  border-radius: 22px !important;
+  border-radius: 0 !important;
 }
 
 [data-theme="classic"] .pptx-preview-page .pptx-process-list li.is-active {
-  background: linear-gradient(160deg, rgba(244, 233, 214, 0.98), rgba(235, 221, 194, 0.96)) !important;
-  border-color: rgba(139, 115, 85, 0.32) !important;
-  box-shadow: 0 14px 28px rgba(139, 115, 85, 0.12) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
 [data-theme="classic"] .pptx-preview-page .pptx-process-list li span {
-  background: rgba(139, 115, 85, 0.1) !important;
-  color: #6b573d !important;
+  background: var(--generation-line, rgba(139, 115, 85, 0.18)) !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
 }
 
 [data-theme="classic"] .pptx-preview-page .pptx-process-list li.is-active span {
-  background: rgba(139, 115, 85, 0.16) !important;
-  color: #4a3728 !important;
+  background: var(--generation-progress-gold, #a67c2a) !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
 }
 
 [data-theme="classic"] .pptx-preview-page .page-media-card::after {
@@ -1479,10 +1471,15 @@ a {
   -webkit-text-fill-color: #000000 !important;
 }
 
-/* PPTX process steps on light cards: force black text. */
-:is([data-theme="vivid"], [data-theme="classic"]) .pptx-preview-page .pptx-process-list :is(li, li span, li strong) {
+/* PPTX process steps on light cards: force black text (exclude progress percent). */
+:is([data-theme="vivid"], [data-theme="classic"]) .pptx-preview-page .pptx-process-list :is(li, li span) {
   color: #000000 !important;
   -webkit-text-fill-color: #000000 !important;
+}
+
+:is([data-theme="vivid"], [data-theme="classic"]) .pptx-preview-page--minimal .pptx-generation-focus__summary strong {
+  color: var(--generation-progress-gold, #a67c2a) !important;
+  -webkit-text-fill-color: var(--generation-progress-gold, #a67c2a) !important;
 }
 
 /* PPTX preview slide and thumbnail copy on light surfaces: force black text. */
@@ -1505,3 +1502,86 @@ a {
 
 /* Hide top PPTX gallery images on preview page. */
 .pptx-preview-page .page-media-strip { display: none !important; }
+
+/* ============================================================
+   Transition pages — strip panel-unify card chrome at source.
+   Without this, 90-redesign-global + 10-page-experiences re-apply
+   borders/backgrounds before 99 can fully win in every theme.
+   ============================================================ */
+:is([data-theme="vivid"], [data-theme="classic"], [data-theme="dark"], [data-theme="high-contrast"])
+  .pptx-preview-page--minimal,
+:is([data-theme="vivid"], [data-theme="classic"], [data-theme="dark"], [data-theme="high-contrast"])
+  .preview-page--pro {
+  background: transparent !important;
+}
+
+.pptx-preview-page--minimal :is(
+  .pptx-preview-card,
+  .pptx-preview-card--minimal,
+  .pptx-preview-header,
+  .pptx-minimal-header,
+  .page-topbar,
+  .pptx-preview-toolbar,
+  .pptx-minimal-toolbar,
+  .pptx-preview-state,
+  .pptx-process-state,
+  .pptx-generation-focus,
+  .pptx-state-line,
+  .pptx-process-state__header,
+  .pptx-process-list,
+  .pptx-process-list li,
+  .pptx-page-preview,
+  .pptx-page-stage,
+  .pptx-page-slide,
+  .pptx-thumbnail-strip,
+  .pptx-thumbnail
+),
+.preview-page--pro :is(
+  .preview-shell-header,
+  .preview-flat-layout,
+  .gen-workflow-overview,
+  .gen-workflow-overview__head,
+  .gen-workflow-overview__grid,
+  .gen-workflow-overview__card,
+  .gen-status-row,
+  .gen-status-card,
+  .gen-video-console,
+  .gen-video-console--bare,
+  .gen-video-console__summary,
+  .gen-video-console__header,
+  .gen-video-console__status,
+  .gen-video-console__percent-block,
+  .gen-video-console__prompt-card,
+  .gen-video-console__progress-shell,
+  .gen-video-console__meta-grid,
+  .gen-step-badge,
+  .gen-source-strip,
+  .gen-source-tag
+) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.preview-page--pro .gen-status-card--brand .gen-status-card__value,
+.preview-page--pro .gen-video-console__percent-value,
+.pptx-preview-page--minimal .pptx-generation-focus__summary strong {
+  color: var(--generation-progress-gold, #a67c2a) !important;
+  -webkit-text-fill-color: var(--generation-progress-gold, #a67c2a) !important;
+}
+
+body.mymaic-redesign-body :is(.preview-page--pro, .pptx-preview-page--minimal) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.pptx-preview-page--minimal .pptx-process-state__header :is(.eyebrow, h3, p),
+.pptx-preview-page--minimal .pptx-process-list li strong {
+  color: var(--generation-ink, #1f2933) !important;
+  -webkit-text-fill-color: var(--generation-ink, #1f2933) !important;
+}

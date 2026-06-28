@@ -1,8 +1,8 @@
-import type { PointerEvent, RefObject } from 'react';
+import { useRef, type PointerEvent, type RefObject } from 'react';
 import Image from 'next/image';
 import type { ChatLine, LessonVisualFrame, ScenePlaybackAction } from '@/components/classroom-shell-types';
 import type { GeneratedScene, PptPreviewSnapshot } from '@/lib/types';
-import { ChevronLeft, ChevronRight } from '@/components/ui/icons';
+import { ChevronLeft, ChevronRight, Play } from '@/components/ui/icons';
 import { useOverlayDialog } from '@/lib/hooks/use-overlay-dialog';
 
 type PptSlide = PptPreviewSnapshot['slides'][number];
@@ -62,6 +62,11 @@ interface ClassroomShellCenterProps {
   onChatDragEnd: () => void;
   formatChatTime: (timestamp: number) => string;
   onChatBubbleClick?: (lineId: string) => void;
+  onSlidePrev?: () => void;
+  onSlideNext?: () => void;
+  onPlayVideo?: () => void;
+  hasGeneratedVideo?: boolean;
+  canSlideNav?: boolean;
 }
 
 export function ClassroomShellCenter({
@@ -100,6 +105,11 @@ export function ClassroomShellCenter({
   onChatDragEnd,
   formatChatTime,
   onChatBubbleClick,
+  onSlidePrev,
+  onSlideNext,
+  onPlayVideo,
+  hasGeneratedVideo,
+  canSlideNav,
 }: ClassroomShellCenterProps) {
   const fingerprintCopy = language === 'zh-CN'
     ? {
@@ -165,37 +175,6 @@ export function ClassroomShellCenter({
         };
   return (
     <main className="cr-center">
-      <header className="cr-topbar">
-        <div className="cr-topbar__left">
-          <button
-            type="button"
-            className={`cr-panel-toggle cr-panel-toggle--left ${!isLeftPanelVisible ? 'cr-panel-toggle--collapsed' : ''}`}
-            onClick={onToggleLeftPanel}
-            aria-label={isLeftPanelVisible ? ui.hideLeftPanelCue : ui.showLeftPanelCue}
-            title={isLeftPanelVisible ? ui.hideLeftPanelCue : ui.showLeftPanelCue}
-            aria-pressed={isLeftPanelVisible}
-          >
-            {isLeftPanelVisible ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
-          </button>
-          <div className="cr-topbar__title">
-            <span className="cr-eyebrow">{classroomSubject}</span>
-            <h1 className="cr-topbar__h1">{classroomTitle}</h1>
-            <p className="cr-topbar__subtitle">{currentScene?.title || ui.currentScene}</p>
-          </div>
-        </div>
-        <div className="cr-topbar__actions">
-          <button
-            type="button"
-            className={`cr-panel-toggle cr-panel-toggle--right ${!isRightPanelVisible ? 'cr-panel-toggle--collapsed' : ''}`}
-            onClick={onToggleRightPanel}
-            aria-label={isRightPanelVisible ? ui.hideRightPanelCue : ui.showRightPanelCue}
-            title={isRightPanelVisible ? ui.hideRightPanelCue : ui.showRightPanelCue}
-            aria-pressed={isRightPanelVisible}
-          >
-            {isRightPanelVisible ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-          </button>
-        </div>
-      </header>
       {exploreFingerprint ? (
         <section className="cr-explore-fingerprint" aria-label={fingerprintCopy.title}>
           <div className="cr-explore-fingerprint__head">
@@ -249,8 +228,7 @@ export function ClassroomShellCenter({
       {focusMode ? (
         <p className="cr-focus-note" role="status" aria-live="polite">{ui.focusModeHint}</p>
       ) : null}
-      <section className="cr-canvas">
-        <div className="cr-canvas__stage">
+      <div className="cr-canvas__stage">
           <div className="cr-canvas__slide-head">
             <span className="cr-eyebrow">{ui.slidePreview}</span>
             <div className="cr-playback-status">
@@ -283,6 +261,36 @@ export function ClassroomShellCenter({
           ) : (
             <p className="cr-canvas__summary">{ui.slidePreviewUnavailable}</p>
           )}
+          {canSlideNav && onSlidePrev ? (
+            <button
+              type="button"
+              className="cr-slide-nav cr-slide-nav--prev"
+              onClick={onSlidePrev}
+              aria-label={language === 'zh-CN' ? '上一张幻灯片' : language === 'es-ES' ? 'Diapositiva anterior' : 'Previous slide'}
+            >
+              <ChevronLeft size={22} />
+            </button>
+          ) : null}
+          {canSlideNav && onSlideNext ? (
+            <button
+              type="button"
+              className="cr-slide-nav cr-slide-nav--next"
+              onClick={onSlideNext}
+              aria-label={language === 'zh-CN' ? '下一张幻灯片' : language === 'es-ES' ? 'Siguiente diapositiva' : 'Next slide'}
+            >
+              <ChevronRight size={22} />
+            </button>
+          ) : null}
+          {hasGeneratedVideo && onPlayVideo ? (
+            <button
+              type="button"
+              className="cr-slide-play"
+              onClick={onPlayVideo}
+              aria-label={language === 'zh-CN' ? '从当前位置播放视频' : language === 'es-ES' ? 'Reproducir video desde aquí' : 'Play video from here'}
+            >
+              <Play size={24} />
+            </button>
+          ) : null}
           <section
             className="cr-lesson-visuals"
             aria-label={language === 'zh-CN' ? '课堂视觉提示' : language === 'es-ES' ? 'Pistas visuales de la clase' : 'Lesson visual cues'}
@@ -307,72 +315,7 @@ export function ClassroomShellCenter({
               </article>
             ))}
           </section>
-        </div>
-        <aside
-          ref={chatPanelRef}
-          className={effectiveDraggable ? 'cr-chat cr-chat--draggable' : (supportMode ? 'cr-chat cr-chat--support' : 'cr-chat')}
-          style={effectiveDraggable ? { transform: `translate(${chatPanelPosition.x}px, ${chatPanelPosition.y}px)` } : undefined}
-        >
-          {effectiveDraggable ? (
-            <div className="cr-drag-hint" role="note" aria-live="polite">
-              <button
-                type="button"
-                className="cr-drag-handle"
-                onPointerDown={onChatDragStart}
-                onPointerMove={onChatDragMove}
-                onPointerUp={onChatDragEnd}
-                onPointerCancel={onChatDragEnd}
-                aria-label={ui.dragChatHandle}
-              >
-                <span />
-              </button>
-              <p>{ui.dragChatHint}</p>
-            </div>
-          ) : null}
-          <div className="cr-chat__tabs">
-            <button type="button" className="cr-chat__tab cr-chat__tab--active">{ui.chat}</button>
-            <button type="button" className="cr-chat__tab">{ui.notes}</button>
-          </div>
-          <div className="cr-chat__scroll">
-            {chatLines.map((line) => (
-              <div
-                key={line.id}
-                className={
-                  `cr-bubble cr-bubble--${line.role}${onChatBubbleClick ? ' cr-bubble--clickable' : ''}`
-                }
-                onClick={onChatBubbleClick ? () => onChatBubbleClick(line.id) : undefined}
-                role={onChatBubbleClick ? 'button' : undefined}
-                tabIndex={onChatBubbleClick ? 0 : undefined}
-                onKeyDown={onChatBubbleClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onChatBubbleClick(line.id); } } : undefined}
-              >
-                <div className="cr-bubble__head">
-                  <strong>{line.speaker}</strong>
-                  {line.scoreTier ? (
-                    <span
-                      className={`cr-bubble__tier cr-bubble__tier--${line.scoreTier.toLowerCase()}`}
-                      title={line.scoreExplanation || ''}
-                    >
-                      {line.scoreTier === 'TIER_1' ? '★' : line.scoreTier === 'TIER_2' ? '◐' : '●'}
-                    </span>
-                  ) : null}
-                  {supportMode ? null : <span>{ui.chatTimestampPrefix} {formatChatTime(line.createdAt)}</span>}
-                </div>
-                <p>{line.text}</p>
-                {line.scoreExplanation || line.suggestedAction ? (
-                  <div className="cr-bubble__meta">
-                    {line.scoreExplanation ? (
-                      <span className="cr-bubble__explanation">{line.scoreExplanation}</span>
-                    ) : null}
-                    {line.suggestedAction ? (
-                      <span className="cr-bubble__action">{ui.suggestedActionPrefix || 'Next:'} {line.suggestedAction}</span>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        </aside>
-      </section>
+      </div>
       {isPptPreviewLightboxOpen ? (
         <PptPreviewLightboxDialog
           ui={ui}

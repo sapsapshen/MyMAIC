@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    Theme: High Contrast (高对比度)
    Style D — Pure black/white contrast, strong outlines, reduced imagery
    Fonts: system sans for maximum legibility
@@ -199,6 +199,38 @@
 [data-theme="high-contrast"] .theme-card--active * {
   color: #000000 !important;
   -webkit-text-fill-color: #000000 !important;
+}
+
+[data-theme="high-contrast"] .plat-progress {
+  background: #000000 !important;
+}
+
+[data-theme="high-contrast"] .plat-progress__rail {
+  background: #000000 !important;
+  border: 2px solid #ffffff !important;
+}
+
+[data-theme="high-contrast"] .plat-progress__step {
+  background: #000000 !important;
+  border: 2px solid #ffffff !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-decoration-color: #ffffff !important;
+}
+
+[data-theme="high-contrast"] .plat-progress__step:hover,
+[data-theme="high-contrast"] .plat-progress__step:focus-visible {
+  border-color: #00ffff !important;
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+
+[data-theme="high-contrast"] .plat-progress__step--active {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  text-decoration-color: #000000 !important;
 }
 
 /* Classroom support controls need explicit contrast because local panel styles
@@ -423,6 +455,24 @@
   color: #ffffff !important;
   border-color: rgba(255, 255, 255, 0.9) !important;
 }
+/* High-contrast overrides for redesign — ensure PPT slide text is readable */
+[data-theme="high-contrast"] body.mymaic-redesign-body .classroom-page--runtime .cr-canvas__stage,
+[data-theme="high-contrast"] body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide,
+[data-theme="high-contrast"] body.mymaic-redesign-body .classroom-page--runtime .cr-canvas__slide {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+[data-theme="high-contrast"] body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__header h3,
+[data-theme="high-contrast"] body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__bullets li,
+[data-theme="high-contrast"] body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__footer,
+[data-theme="high-contrast"] body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__footer p,
+[data-theme="high-contrast"] body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__footer span {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+[data-theme="high-contrast"] body.mymaic-redesign-body .classroom-page--runtime .cr-canvas {
+  background: #000000 !important;
+}
 
 [data-theme="high-contrast"] .cr-ctrl__section,
 [data-theme="high-contrast"] .cr-ctrl__section-head,
@@ -449,9 +499,27 @@
 }
 
 [data-theme="high-contrast"] .theme-card--active {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
   border-color: #ffff00 !important;
   outline: 2px solid #ffff00 !important;
   outline-offset: 2px !important;
+}
+
+[data-theme="high-contrast"] .theme-card--active *,
+[data-theme="high-contrast"] .theme-card--active .theme-card__name,
+[data-theme="high-contrast"] .theme-card--active .theme-card__name-zh,
+[data-theme="high-contrast"] .theme-card--active .theme-card__desc {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+[data-theme="high-contrast"] .theme-card--active .theme-card__check {
+  background: #000000 !important;
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+  border: 2px solid #000000 !important;
 }
 
 [data-theme="high-contrast"] .cr-ctrl__section-title,

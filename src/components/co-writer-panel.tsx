@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, type ReactNode } from 'react';
 import type { CoWriterAction, CoWriterEdit } from '@/lib/types';
+import { Scissors, PenLine, Languages, BarChart3, Search } from 'lucide-react';
 
 interface CoWriterPanelProps {
   classroomId: string;
@@ -133,12 +134,12 @@ export function CoWriterPanel({ classroomId, sceneId, onApplyEdit, onGenerateCha
 
   if (!position) return null;
 
-  const actions: { key: CoWriterAction; label: string; icon: string }[] = [
-    { key: 'simplify', label: '简化', icon: '✂️' },
-    { key: 'expand', label: '扩展', icon: '✍️' },
-    { key: 'translate', label: '翻译', icon: '🌐' },
-    { key: 'visualize', label: '图表', icon: '📊' },
-    { key: 'research', label: '搜索', icon: '🔍' },
+  const actions: { key: CoWriterAction; label: string; icon: ReactNode }[] = [
+    { key: 'simplify', label: '简化', icon: <Scissors size={16} /> },
+    { key: 'expand', label: '扩展', icon: <PenLine size={16} /> },
+    { key: 'translate', label: '翻译', icon: <Languages size={16} /> },
+    { key: 'visualize', label: '图表', icon: <BarChart3 size={16} /> },
+    { key: 'research', label: '搜索', icon: <Search size={16} /> },
   ];
   const availableActions = actions.filter((item) => {
     if (item.key === 'visualize') return Boolean(onGenerateChart);

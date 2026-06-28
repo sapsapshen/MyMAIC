@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import type { AgentTraceEvent, AgentTraceEventType } from '@/lib/types';
-import { Wrench, Check, AlertTriangle } from '@/components/ui/icons';
+import { AlertTriangle, Bot, Check, Wrench } from '@/components/ui/icons';
 
 interface AgentTraceTimelineProps {
   events: AgentTraceEvent[];
@@ -25,7 +25,7 @@ function ThinkingBlock({ event }: { event: AgentTraceEvent }) {
         onClick={() => shouldTruncate && setExpanded(!expanded)}
         aria-expanded={expanded}
       >
-        <span className="cr-trace-event__icon" aria-hidden="true">💭</span>
+        <span className="cr-trace-event__icon" aria-hidden="true"><Bot size={13} /></span>
         <span className="cr-trace-event__label">Thinking</span>
         <span className="cr-trace-event__seq">#{event.seq}</span>
       </button>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { useThemeStore, type ThemeId } from '@/lib/store/theme';
 import { useUiPreferences, type UiLanguage } from '@/lib/hooks/use-ui-preferences';
@@ -22,7 +23,7 @@ const THEMES: Array<{
       'en-US': 'Bright and saturated for lively classes.',
       'es-ES': 'Brillante y saturado para clases vivas.',
     },
-    colors: ['#6366f1', '#f97316', '#22c55e'],
+    colors: ['#ff7a45', '#facc15', '#2dd4bf'],
   },
   {
     id: 'dark',
@@ -46,11 +47,11 @@ const THEMES: Array<{
       'es-ES': 'Clasico y suave',
     },
     description: {
-      'zh-CN': '米棕青绿，更适合人文课堂。',
-      'en-US': 'Cream and green tones for humanities.',
-      'es-ES': 'Tonos crema y verde para humanidades.',
+      'zh-CN': '深黑金棕，更适合人文课堂。',
+      'en-US': 'Dark with gold accents for humanities.',
+      'es-ES': 'Oscuro con acentos dorados para humanidades.',
     },
-    colors: ['#f5f0e8', '#8b7355', '#5c6b4a'],
+    colors: ['#fbf2dc', '#7e5320', '#4d6a59'],
   },
   {
     id: 'high-contrast',
@@ -67,6 +68,24 @@ const THEMES: Array<{
     colors: ['#000000', '#ffffff', '#ffff00'],
   },
 ];
+
+const DISPLAY_THEMES = THEMES.map((theme) => (
+  theme.id === 'vivid'
+    ? {
+        ...theme,
+        labels: {
+          'zh-CN': '温暖',
+          'en-US': 'Warm',
+          'es-ES': 'Calido',
+        },
+        description: {
+          'zh-CN': '明亮、多彩、阳光，适合充满活力的课堂氛围。',
+          'en-US': 'Bright, colorful, and sunny for energetic classrooms.',
+          'es-ES': 'Brillante, colorido y calido para clases con energia.',
+        },
+      }
+    : theme
+));
 
 const PAGE_COPY: Record<UiLanguage, {
   eyebrow: string;
@@ -120,7 +139,76 @@ export default function SettingsPage() {
   const resolvedLanguage: UiLanguage = isReady ? language : 'zh-CN';
   const copy = PAGE_COPY[resolvedLanguage];
   const secondaryLanguage: UiLanguage = resolvedLanguage === 'zh-CN' ? 'en-US' : 'zh-CN';
-  const activeTheme = THEMES.find((theme) => theme.id === themeId) ?? THEMES[0];
+
+  useEffect(() => {
+    const prevHtmlBg = document.documentElement.style.background;
+    const prevBodyBg = document.body.style.background;
+    const vividMode = themeId === 'vivid';
+    const classicMode = themeId === 'classic';
+    const shellBg = vividMode ? '#fff7e8' : classicMode ? '#efe1c3' : '#1a1a1e';
+    const bodyBg = vividMode
+      ? 'linear-gradient(135deg, #fff7e8 0%, #ffe8ad 48%, #dcfce7 100%)'
+      : classicMode
+        ? 'radial-gradient(ellipse at 8% 0%, rgba(126, 83, 32, 0.12) 0%, transparent 45%), '
+          + 'radial-gradient(ellipse at 92% 100%, rgba(77, 106, 89, 0.10) 0%, transparent 38%), '
+          + 'linear-gradient(180deg, #f3e6c8 0%, #e8d4aa 100%)'
+        : 'radial-gradient(ellipse at 8% 0%, rgba(201, 162, 39, 0.06) 0%, transparent 45%), '
+        + 'radial-gradient(ellipse at 92% 100%, rgba(212, 175, 55, 0.04) 0%, transparent 38%), '
+        + '#1a1a1e';
+    document.documentElement.style.background = shellBg;
+    document.body.style.background = bodyBg;
+
+    function applyRgDark(el: HTMLElement) {
+      el.style.setProperty('background', shellBg, 'important');
+      el.style.setProperty('box-shadow', vividMode ? 'inset 0 0 0 1px rgba(180,83,9,0.16)' : classicMode ? 'inset 0 0 0 1px rgba(82,56,32,0.16)' : 'inset 0 0 0 1px rgba(255,255,255,0.06)', 'important');
+      el.style.setProperty('border', '0', 'important');
+      el.style.setProperty('color', vividMode ? '#5f3b1e' : classicMode ? '#4d3a24' : 'rgba(255,255,255,0.8)', 'important');
+      el.querySelectorAll('[class*="board"]').forEach((child) => {
+        const c = child as HTMLElement;
+        c.style.setProperty('background', vividMode ? 'rgba(255,253,247,0.94)' : classicMode ? 'rgba(251,242,220,0.96)' : 'rgba(30,30,34,0.98)', 'important');
+        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.22)' : classicMode ? 'rgba(82,56,32,0.18)' : 'rgba(255,255,255,0.1)', 'important');
+        c.style.setProperty('box-shadow', 'none', 'important');
+      });
+      el.querySelectorAll('[class*="node"]').forEach((child) => {
+        const c = child as HTMLElement;
+        c.style.setProperty('background', vividMode ? 'rgba(255,246,218,0.96)' : classicMode ? 'rgba(239,225,195,0.98)' : 'rgba(38,38,42,0.98)', 'important');
+        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.24)' : classicMode ? 'rgba(82,56,32,0.22)' : 'rgba(255,255,255,0.12)', 'important');
+        c.style.setProperty('color', vividMode ? '#5f3b1e' : classicMode ? '#6f5d43' : 'rgba(255,255,255,0.72)', 'important');
+      });
+      el.querySelectorAll('[class*="nodeActive"]').forEach((child) => {
+        const c = child as HTMLElement;
+        c.style.setProperty('background', vividMode ? 'rgba(250,204,21,0.28)' : classicMode ? 'rgba(126,83,32,0.18)' : 'rgba(201,162,39,0.22)', 'important');
+        c.style.setProperty('border-color', vividMode ? '#f97316' : classicMode ? '#7e5320' : '#c9a227', 'important');
+        c.style.setProperty('color', vividMode ? '#7c2d12' : classicMode ? '#4d3a24' : '#d4af37', 'important');
+      });
+    }
+    function clearRgDark(el: HTMLElement) {
+      el.style.removeProperty('background');
+      el.style.removeProperty('box-shadow');
+      el.style.removeProperty('border');
+      el.style.removeProperty('color');
+      el.querySelectorAll('[class*="board"], [class*="node"], [class*="nodeActive"]').forEach((child) => {
+        const c = child as HTMLElement;
+        c.style.removeProperty('background');
+        c.style.removeProperty('border-color');
+        c.style.removeProperty('box-shadow');
+        c.style.removeProperty('color');
+      });
+    }
+
+    const timer = window.setTimeout(() => {
+      const rg = document.querySelector('.global-route-guide-shell') as HTMLElement | null;
+      if (rg) applyRgDark(rg);
+    }, 500);
+
+    return () => {
+      document.documentElement.style.background = prevHtmlBg;
+      document.body.style.background = prevBodyBg;
+      window.clearTimeout(timer);
+      const rg = document.querySelector('.global-route-guide-shell') as HTMLElement | null;
+      if (rg) clearRgDark(rg);
+    };
+  }, [themeId]);
   return (
     <div className="settings-page">
       <div className="settings-container">
@@ -135,7 +223,7 @@ export default function SettingsPage() {
         <div className="settings-main">
           <div className="settings-editor">
             <div className="theme-grid" data-guide-focus="theme-grid">
-              {THEMES.map((theme) => (
+              {DISPLAY_THEMES.map((theme) => (
                 <button
                   key={theme.id}
                   className={`theme-card ${themeId === theme.id ? 'theme-card--active' : ''}`}
@@ -202,7 +290,194 @@ export default function SettingsPage() {
           display: block !important;
           height: auto !important;
           overflow: visible !important;
-          background: transparent;
+          background: linear-gradient(180deg, #1a1a1e 0%, #1e1e22 48%, #26262a 100%);
+          color: rgba(255, 255, 255, 0.98);
+          --text: rgba(255, 255, 255, 0.98);
+          --text-secondary: rgba(255, 255, 255, 0.72);
+          --text-tertiary: rgba(255, 255, 255, 0.52);
+          --surface: rgba(30, 30, 34, 0.98);
+          --surface-tint: rgba(38, 38, 42, 0.98);
+          --line: rgba(255, 255, 255, 0.12);
+          --line-strong: rgba(255, 255, 255, 0.22);
+          --brand: #c9a227;
+          --brand-soft: rgba(201, 162, 39, 0.14);
+          --brand-press: #b8921f;
+          --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        [data-theme="vivid"] .settings-page {
+          background: linear-gradient(135deg, #fff7e8 0%, #ffe8ad 48%, #dcfce7 100%);
+          color: #2f1e10;
+          --text: #2f1e10;
+          --text-secondary: #5f3b1e;
+          --text-tertiary: #7a552c;
+          --surface: rgba(255, 253, 247, 0.92);
+          --surface-tint: rgba(255, 246, 218, 0.96);
+          --line: rgba(180, 83, 9, 0.2);
+          --line-strong: rgba(249, 115, 22, 0.38);
+          --brand: #f97316;
+          --brand-soft: rgba(249, 115, 22, 0.16);
+          --brand-press: #c2410c;
+          --shadow-soft: 0 18px 42px rgba(180, 83, 9, 0.12);
+        }
+
+        [data-theme="vivid"] .settings-header-left h1 {
+          color: #b45309;
+        }
+
+        [data-theme="vivid"] .settings-header-left p {
+          color: #5f3b1e;
+        }
+
+        [data-theme="vivid"] .theme-card,
+        [data-theme="vivid"] .settings-preview-card {
+          border-color: rgba(249, 115, 22, 0.22);
+          background: rgba(255, 253, 247, 0.9);
+          box-shadow: 0 18px 40px rgba(180, 83, 9, 0.12);
+        }
+
+        [data-theme="vivid"] .theme-card--active {
+          border-color: #f97316;
+          box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.18), 0 18px 40px rgba(180, 83, 9, 0.14);
+        }
+
+        [data-theme="vivid"] .settings-preview-label,
+        [data-theme="vivid"] .sample-text strong {
+          color: #7c2d12;
+        }
+
+        [data-theme="vivid"] .sample-text p,
+        [data-theme="vivid"] .theme-card__desc {
+          color: #5f3b1e;
+        }
+
+        [data-theme="vivid"] .sample-avatar {
+          background: rgba(250, 204, 21, 0.28);
+          color: #7c2d12;
+          border-color: rgba(249, 115, 22, 0.32);
+        }
+
+        [data-theme="vivid"] .sample-btn--primary {
+          background: #3b1b05;
+          border-color: #3b1b05;
+          color: #fff7e8;
+        }
+
+        [data-theme="classic"] .settings-page {
+          background:
+            radial-gradient(ellipse at 8% 0%, rgba(126, 83, 32, 0.12) 0%, transparent 45%),
+            radial-gradient(ellipse at 92% 100%, rgba(77, 106, 89, 0.10) 0%, transparent 38%),
+            linear-gradient(180deg, #f3e6c8 0%, #e8d4aa 100%);
+          color: #332719;
+          --text: #332719;
+          --text-secondary: #6f5d43;
+          --text-tertiary: #7b6a55;
+          --surface: rgba(251, 242, 220, 0.96);
+          --surface-tint: rgba(239, 225, 195, 0.98);
+          --line: rgba(82, 56, 32, 0.20);
+          --line-strong: rgba(82, 56, 32, 0.34);
+          --brand: #7e5320;
+          --brand-soft: rgba(126, 83, 32, 0.14);
+          --brand-press: #5f3a18;
+          --shadow-soft: 0 18px 42px rgba(82, 56, 32, 0.16);
+        }
+
+        [data-theme="classic"] .settings-header-left h1 {
+          color: #4d3a24;
+        }
+
+        [data-theme="classic"] .settings-header-left p,
+        [data-theme="classic"] .settings-preview-label,
+        [data-theme="classic"] .sample-text p {
+          color: #6f5d43;
+        }
+
+        [data-theme="classic"] .theme-card,
+        [data-theme="classic"] .settings-preview-card {
+          border-color: rgba(82, 56, 32, 0.20);
+          background:
+            linear-gradient(180deg, rgba(251, 242, 220, 0.96), rgba(239, 225, 195, 0.98));
+          box-shadow:
+            inset 0 1px 0 rgba(255, 248, 231, 0.72),
+            0 18px 40px rgba(82, 56, 32, 0.14);
+        }
+
+        [data-theme="classic"] .theme-card--active {
+          border-color: #7e5320;
+          box-shadow:
+            0 0 0 2px rgba(126, 83, 32, 0.18),
+            0 18px 40px rgba(82, 56, 32, 0.16);
+        }
+
+        [data-theme="classic"] .sample-text strong {
+          color: #4d3a24;
+        }
+
+        [data-theme="classic"] .sample-btn--primary {
+          background: linear-gradient(180deg, #7e5320 0%, #5f3a18 100%);
+          border-color: #7e5320;
+          color: #fbf2dc;
+        }
+
+        [data-theme="classic"] .sample-btn--primary:hover {
+          background: linear-gradient(180deg, #5f3a18 0%, #3b281b 100%);
+          border-color: #5f3a18;
+          color: #fbf2dc;
+        }
+
+        [data-theme="high-contrast"] .settings-page {
+          background: #000;
+          color: #fff;
+          --text: #fff;
+          --text-secondary: #fff;
+          --text-tertiary: #fff;
+          --surface: #000;
+          --surface-tint: #000;
+          --line: #fff;
+          --line-strong: #fff;
+          --brand: #ffff00;
+          --brand-soft: #000;
+          --shadow-soft: none;
+        }
+
+        [data-theme="high-contrast"] .settings-header-left h1,
+        [data-theme="high-contrast"] .settings-header-left p,
+        [data-theme="high-contrast"] .settings-preview-label,
+        [data-theme="high-contrast"] .sample-text strong,
+        [data-theme="high-contrast"] .sample-text p,
+        [data-theme="high-contrast"] .theme-card__desc {
+          color: #fff;
+        }
+
+        [data-theme="high-contrast"] .theme-card,
+        [data-theme="high-contrast"] .settings-preview-card {
+          background: #000;
+          border-color: #fff;
+          color: #fff;
+          box-shadow: none;
+        }
+
+        [data-theme="high-contrast"] .theme-card--active {
+          background: #ffff00;
+          border-color: #ffff00;
+          color: #000;
+        }
+
+        [data-theme="high-contrast"] .theme-card--active *,
+        [data-theme="high-contrast"] .theme-card--active .theme-card__desc {
+          color: #000;
+        }
+
+        [data-theme="high-contrast"] .sample-avatar {
+          background: #ffff00;
+          color: #000;
+          border-color: #ffff00;
+        }
+
+        [data-theme="high-contrast"] .sample-btn--primary {
+          background: #ffff00;
+          border-color: #ffff00;
+          color: #000;
         }
 
         .settings-container {
@@ -241,6 +516,7 @@ export default function SettingsPage() {
           font-size: clamp(2.5rem, 5vw, 4.2rem);
           line-height: 0.96;
           letter-spacing: -0.05em;
+          color: var(--brand);
         }
 
         .settings-header-left p {
@@ -263,14 +539,14 @@ export default function SettingsPage() {
           gap: 18px;
           padding: 20px;
           border-radius: 18px;
-          border: 1px solid color-mix(in srgb, var(--line) 84%, rgba(67, 46, 24, 0.2));
-          background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 95%, #fffdf8 5%), color-mix(in srgb, var(--surface-strong, var(--surface)) 92%, #f4eadb 8%));
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          background: linear-gradient(180deg, rgba(26, 26, 30, 0.98) 0%, rgba(30, 30, 34, 0.98) 100%);
           cursor: pointer;
           text-align: left;
           transition: border-color var(--motion-base) ease,
                       box-shadow var(--motion-base) ease,
                       transform var(--motion-fast) ease;
-          box-shadow: 0 18px 40px rgba(19, 16, 11, 0.06);
+          box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
         }
 
         .theme-card:hover {
@@ -364,14 +640,15 @@ export default function SettingsPage() {
 
         .settings-preview-label {
           display: block;
+          color: #8b7355;
         }
 
         .settings-preview-card {
           padding: 26px;
           border-radius: 18px;
-          border: 1px solid color-mix(in srgb, var(--line) 84%, rgba(67, 46, 24, 0.2));
-          background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 95%, #fffdf8 5%), color-mix(in srgb, var(--surface-strong, var(--surface)) 92%, #f4eadb 8%));
-          box-shadow: 0 18px 40px rgba(19, 16, 11, 0.06);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          background: linear-gradient(180deg, rgba(26, 26, 30, 0.98) 0%, rgba(30, 30, 34, 0.98) 100%);
+          box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
           display: flex;
           flex-direction: column;
           gap: 16px;
@@ -404,6 +681,7 @@ export default function SettingsPage() {
           font-size: 14px;
           display: block;
           margin-bottom: 4px;
+          color: var(--brand);
         }
 
         .sample-text p {
@@ -445,14 +723,15 @@ export default function SettingsPage() {
         }
 
         .sample-btn--primary {
-          background: linear-gradient(180deg, color-mix(in srgb, var(--text) 90%, var(--brand) 10%), color-mix(in srgb, var(--text) 78%, black 22%));
-          border-color: color-mix(in srgb, var(--text) 70%, var(--brand) 30%);
-          color: #f7f1e8;
+          background: linear-gradient(180deg, var(--surface-tint) 0%, var(--surface) 100%);
+          border-color: var(--brand);
+          color: var(--brand);
         }
 
         .sample-btn--primary:hover {
           background: var(--brand-press);
           border-color: var(--brand-press);
+          color: #fff;
         }
 
         @media (max-width: 640px) {

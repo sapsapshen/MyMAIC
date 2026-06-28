@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const result = await performWebSearch(parsedBody.data.draft);
+    const result = await performWebSearch(parsedBody.data.draft, { signal: request.signal });
     return jsonSuccess(requestId, result, 200, logContext);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Web search failed unexpectedly.';

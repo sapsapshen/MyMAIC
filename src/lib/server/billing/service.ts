@@ -9,6 +9,31 @@ import type {
   WorkspaceAudience,
 } from '@/lib/account';
 
+const BILLING_PLAN_FALLBACKS: BillingPlanSummary[] = [
+  {
+    id: 'plan_teacher_fallback',
+    code: 'teacher-monthly',
+    audience: 'teacher',
+    intervalUnit: 'month',
+    currency: 'CNY',
+    amountMinor: 19900,
+    name: 'Teacher Pro',
+    description: 'Full access for AI teaching, mentoring, and lesson generation.',
+    active: true,
+  },
+  {
+    id: 'plan_student_fallback',
+    code: 'student-monthly',
+    audience: 'student',
+    intervalUnit: 'month',
+    currency: 'CNY',
+    amountMinor: 4900,
+    name: 'Student Plus',
+    description: 'Practice, explore, and join guided AI learning workflows.',
+    active: true,
+  },
+];
+
 interface BillingPlanRow {
   id: string;
   code: string;
@@ -75,31 +100,51 @@ function mapPlan(row: BillingPlanRow): BillingPlanSummary {
 }
 
 export async function listBillingPlans() {
-  const result = await query<BillingPlanRow>(
-    `
-      SELECT id, code, audience, interval_unit, currency, amount_minor, name, description, active
-      FROM billing_plans
-      WHERE active = TRUE
-      ORDER BY amount_minor DESC
-    `,
-  );
+  try {
+    const result = await query<BillingPlanRow>(
+      `
+        SELECT id, code, audience, interval_unit, currency, amount_minor, name, description, active
+        FROM billing_plans
+        WHERE active = TRUE
+        ORDER BY amount_minor DESC
+      `,
+    );
 
-  return result.rows.map(mapPlan);
+    if (result.rows.length > 0) {
+      return result.rows.map(mapPlan);
+    }
+  } catch (error) {
+    if (process.env.NODE_ENV === 'production') {
+      throw error;
+    }
+  }
+
+  return BILLING_PLAN_FALLBACKS;
 }
 
 export async function getPlanByAudience(audience: WorkspaceAudience) {
-  const result = await query<BillingPlanRow>(
-    `
-      SELECT id, code, audience, interval_unit, currency, amount_minor, name, description, active
-      FROM billing_plans
-      WHERE audience = $1 AND active = TRUE
-      LIMIT 1
-    `,
-    [audience],
-  );
+  try {
+    const result = await query<BillingPlanRow>(
+      `
+        SELECT id, code, audience, interval_unit, currency, amount_minor, name, description, active
+        FROM billing_plans
+        WHERE audience = $1 AND active = TRUE
+        LIMIT 1
+      `,
+      [audience],
+    );
 
-  const row = firstRow(result);
-  return row ? mapPlan(row) : null;
+    const row = firstRow(result);
+    if (row) {
+      return mapPlan(row);
+    }
+  } catch (error) {
+    if (process.env.NODE_ENV === 'production') {
+      throw error;
+    }
+  }
+
+  return BILLING_PLAN_FALLBACKS.find((plan) => plan.audience === audience) ?? null;
 }
 
 export async function listUserSubscriptions(userId: string): Promise<SubscriptionSummary[]> {

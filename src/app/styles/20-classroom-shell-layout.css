@@ -1,4 +1,4 @@
-
+﻿
 /* ═══════════════════════════════════════════════════════
    CLASSROOM SHELL  (cr-* namespace)
    Layout: left nav | center canvas+chat | right controls
@@ -7,12 +7,12 @@
 .cr-shell {
   display: grid;
   grid-template-columns: minmax(252px, 282px) minmax(0, 1fr) minmax(286px, 320px);
-  grid-template-rows: 100dvh;
+  grid-template-rows: minmax(0, 1fr);
   gap: 14px;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  height: 100dvh;
+  height: 100%;
   overflow: hidden;
   background:
     radial-gradient(circle at 18% 10%, rgba(37, 99, 235, 0.06), transparent 34%),

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useSyncExternalStore } from 'react';
+import { t as translate, type Locale, type Translations } from '@/lib/i18n/translations';
 
 export type UiLanguage = 'zh-CN' | 'en-US' | 'es-ES';
 
@@ -14,15 +15,23 @@ function emitPreferencesChanged() {
 
 function readLanguage(): UiLanguage {
   if (typeof window === 'undefined') return 'zh-CN';
-  const value = window.localStorage.getItem(UI_LANGUAGE_KEY);
-  if (value === 'en-US') return 'en-US';
-  if (value === 'es-ES') return 'es-ES';
+  try {
+    const value = window.localStorage.getItem(UI_LANGUAGE_KEY);
+    if (value === 'en-US') return 'en-US';
+    if (value === 'es-ES') return 'es-ES';
+  } catch {
+    // localStorage blocked (e.g., cross-origin iframe)
+  }
   return 'zh-CN';
 }
 
 function persistLanguage(language: UiLanguage) {
   if (typeof window === 'undefined') return;
-  window.localStorage.setItem(UI_LANGUAGE_KEY, language);
+  try {
+    window.localStorage.setItem(UI_LANGUAGE_KEY, language);
+  } catch {
+    // localStorage blocked
+  }
   emitPreferencesChanged();
 }
 
@@ -45,7 +54,7 @@ function getReadySnapshot() {
 }
 
 function getReadyServerSnapshot() {
-  return false;
+  return true;
 }
 
 function getLanguageServerSnapshot(): UiLanguage {
@@ -84,5 +93,22 @@ export function useUiPreferences(): {
     language,
     setLanguage,
     toggleLanguage,
+  };
+}
+
+// i18n helper hook
+export function useI18n() {
+  const { language, setLanguage } = useUiPreferences();
+  
+  const t = useCallback((key: string) => {
+    return translate(language as Locale, key);
+  }, [language]);
+
+  return {
+    locale: language as Locale,
+    t,
+    setLocale: (locale: Locale) => {
+      setLanguage(locale);
+    },
   };
 }

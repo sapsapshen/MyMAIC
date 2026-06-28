@@ -3,7 +3,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { SiteLogo } from '@/components/site-logo';
 import { hasPaidTeacherAccess, type AuthSessionView } from '@/lib/account';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { buildPptPreviewDocument } from '@/lib/ppt-preview';
@@ -636,6 +635,7 @@ function PptxPreviewContent() {
   }, [session]);
 
   const selectedSlide = previewDocument?.slides?.[selectedSlideIndex] || null;
+  const pptProgressValue = task?.progress ?? Math.min(100, Math.round(((phaseIndex + 1) / text.processSteps.length) * 100));
 
   if (!isReady) {
     return <main className="preview-page settings-page pptx-preview-page" />;
@@ -663,29 +663,22 @@ function PptxPreviewContent() {
   }
 
   return (
-    <main className="preview-page settings-page pptx-preview-page">
+    <main className="preview-page pptx-preview-page pptx-preview-page--minimal">
 
-      <section className="settings-card pptx-preview-card">
-        <header className="settings-header pptx-preview-header">
+      <section className="pptx-preview-card pptx-preview-card--minimal transition-page-frame">
+        <header className="pptx-preview-header pptx-minimal-header">
           <div className="page-topbar">
             <button type="button" className="back-button back-button--inline" onClick={() => router.push('/')}>
               {text.back}
             </button>
-            <div className="page-logo-wrap page-logo-wrap--inline page-logo-wrap--bare">
-              <SiteLogo variant="auto" />
-            </div>
             <div className="page-topbar__title">
               <p className="eyebrow">{text.eyebrow}</p>
               <h1>{text.title}</h1>
-              {text.desc ? <p>{text.desc}</p> : null}
             </div>
           </div>
         </header>
 
-        <div className="pptx-preview-toolbar">
-          <p className="composer-hint">
-            {session.pptDeck?.source === 'uploaded' ? text.uploadedSource : text.generatedSource}
-          </p>
+        <div className="pptx-preview-toolbar pptx-minimal-toolbar">
           <div className="composer-actions__buttons">
             {session.pptDeck?.outputUrl && canDownloadGeneratedPpt ? (
               <>
@@ -705,11 +698,21 @@ function PptxPreviewContent() {
         </div>
 
         {isLoading ? (
-          <div className="preview-card preview-card--empty pptx-preview-state pptx-process-state">
+          <div className="pptx-preview-state pptx-process-state pptx-generation-focus">
             <div className="pptx-process-state__header">
               <p className="eyebrow">{text.processTitle}</p>
               <h3>{stageMessage}</h3>
-              <p>{task ? `${text.processHint} (${task.progress}%)` : text.processHint}</p>
+            </div>
+            <div className="pptx-generation-focus__summary">
+              <span>{text.processTitle}</span>
+              <strong>{pptProgressValue}%</strong>
+            </div>
+            <div className="pptx-generation-focus__track" aria-label={`${text.processTitle} ${pptProgressValue}%`}>
+              <motion.div
+                className="pptx-generation-focus__fill"
+                animate={{ width: `${Math.max(0, Math.min(100, pptProgressValue))}%` }}
+                transition={{ duration: 0.35, ease: 'easeOut' }}
+              />
             </div>
             <ol className="pptx-process-list">
               {text.processSteps.map((step, index) => (
@@ -727,7 +730,7 @@ function PptxPreviewContent() {
             </ol>
           </div>
         ) : error ? (
-          <div className="preview-card preview-card--empty pptx-preview-state">
+          <div className="pptx-preview-state pptx-state-line">
             <p>{error}</p>
             {taskId ? (
               <button
@@ -751,7 +754,7 @@ function PptxPreviewContent() {
             ) : null}
           </div>
         ) : !previewDocument?.slides?.length ? (
-          <div className="preview-card preview-card--empty pptx-preview-state">
+          <div className="pptx-preview-state pptx-state-line">
             <p>{text.noSlidePreview}</p>
           </div>
         ) : (

@@ -21,6 +21,8 @@ function reportVideo84Debug(
   msg: string,
   data?: Record<string, unknown>,
 ) {
+  // Guard: skip debug I/O in production unless explicitly enabled
+  if (!process.env.DEBUG_VIDEO_84_FAILURE) return;
   let url = 'http://127.0.0.1:7777/event';
   let sessionId = 'video-84-failure';
   try {

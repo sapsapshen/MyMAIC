@@ -1414,7 +1414,7 @@ select:focus-visible {
   justify-items: center;
   gap: 14px;
   padding: 14px 20px 20px;
-  background: #F8FAFC;
+  background: transparent;
 }
 
 .preview-shell-header {
@@ -1430,6 +1430,14 @@ select:focus-visible {
   border: 1px solid var(--line);
   background: var(--surface);
   box-shadow: var(--shadow-card);
+}
+
+.preview-page--pro .preview-shell-header {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
 }
 
 .preview-shell-toggle {

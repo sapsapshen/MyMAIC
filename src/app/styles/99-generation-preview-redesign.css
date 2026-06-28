@@ -1,0 +1,726 @@
+.pptx-preview-page--minimal,
+.preview-page--pro {
+  --generation-accent: var(--brand, #d6a51f);
+  --generation-accent-2: color-mix(in srgb, var(--generation-accent) 62%, #10b981 38%);
+  --generation-ink: var(--text, #1f2933);
+  --generation-muted: var(--text-secondary, #5d6470);
+  --generation-line: color-mix(in srgb, var(--line, #d8d0c2) 72%, transparent 28%);
+  --generation-surface: color-mix(in srgb, var(--surface, #fffaf0) 92%, transparent 8%);
+  --generation-surface-strong: color-mix(in srgb, var(--surface-strong, #fff4d6) 88%, white 12%);
+  --generation-progress-gold: #a67c2a;
+  --generation-frame-gold: #a67c2a;
+}
+
+.pptx-preview-page--minimal {
+  width: min(1280px, calc(100vw - 56px));
+  margin: 0 auto;
+  padding: clamp(22px, 4vw, 52px) 0;
+  align-content: start;
+}
+
+.pptx-preview-card--minimal {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.pptx-minimal-header,
+.pptx-minimal-toolbar,
+.preview-page--pro .preview-shell-header {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.pptx-minimal-header .page-topbar {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.pptx-minimal-header .page-topbar__title h1,
+.generation-hero-progress__copy h1 {
+  margin: 0;
+  color: var(--generation-ink);
+  font-size: clamp(2rem, 4vw, 4.8rem);
+  line-height: 0.98;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.pptx-minimal-header .page-topbar__title p:last-child,
+.generation-hero-progress__copy p,
+.generation-hero-progress__stage p,
+.gen-workflow-overview__subtitle {
+  max-width: 64ch;
+  color: var(--generation-muted);
+  line-height: 1.65;
+}
+
+.pptx-minimal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border: 0;
+}
+
+.pptx-generation-focus,
+.pptx-state-line {
+  display: grid;
+  gap: 18px;
+  min-height: auto;
+  padding: clamp(22px, 4vw, 44px) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+}
+
+.pptx-generation-focus__summary,
+.generation-hero-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: end;
+}
+
+.pptx-generation-focus__summary span,
+.generation-hero-progress__meter span,
+.generation-hero-progress__stage span,
+.gen-status-card__label,
+.gen-video-console__status-label,
+.gen-video-console__meta-grid dt {
+  color: var(--generation-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.pptx-generation-focus__summary strong,
+.generation-hero-progress__meter strong {
+  color: var(--generation-progress-gold, #a67c2a) !important;
+  -webkit-text-fill-color: var(--generation-progress-gold, #a67c2a) !important;
+  font-size: clamp(3.2rem, 9vw, 8.6rem);
+  line-height: 0.8;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.pptx-generation-focus__track,
+.generation-hero-progress__bar,
+.gen-video-console__progress-track {
+  height: 18px;
+  border: 1px solid var(--generation-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--generation-line) 34%, transparent 66%);
+  overflow: hidden;
+}
+
+.pptx-generation-focus__fill,
+.generation-hero-progress__fill,
+.gen-video-console__progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--generation-accent), var(--generation-accent-2));
+  box-shadow: none;
+}
+
+.pptx-preview-page--minimal .pptx-process-list,
+.generation-stage-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pptx-preview-page--minimal .pptx-process-list li,
+.generation-stage-track li {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  opacity: 0.5;
+}
+
+.pptx-preview-page--minimal .pptx-process-list li.is-active,
+.generation-stage-track li.is-active,
+.generation-stage-track li.is-done {
+  opacity: 1;
+  border: 0;
+  background: transparent;
+}
+
+.pptx-preview-page--minimal .pptx-process-list li span,
+.generation-stage-track li span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--generation-line);
+  color: transparent;
+  font-size: 0;
+  font-weight: 800;
+}
+
+.pptx-preview-page--minimal .pptx-process-list li.is-active span,
+.generation-stage-track li.is-active span,
+.generation-stage-track li.is-done span {
+  background: var(--generation-progress-gold);
+}
+
+.pptx-preview-page--minimal .pptx-process-list li strong,
+.generation-stage-track li strong {
+  color: var(--generation-ink);
+  font-size: 0.92rem;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.pptx-preview-page--minimal .pptx-page-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 320px);
+  gap: 18px;
+}
+
+/* Slide/thumbnail boxes only appear after generation completes — keep them borderless on the transition page. */
+.pptx-preview-page--minimal .pptx-page-slide,
+.pptx-preview-page--minimal .pptx-thumbnail {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.preview-page--pro {
+  width: min(1320px, calc(100vw - 56px));
+  margin: 0 auto;
+  padding: clamp(18px, 3vw, 42px) 0 34px;
+  overflow: visible;
+}
+
+.preview-page--pro .preview-shell-header {
+  margin-bottom: 18px;
+  padding: 0;
+}
+
+.preview-page--pro .preview-flat-layout,
+.generation-workbench {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.generation-hero-progress {
+  padding: clamp(24px, 5vw, 54px) 0 10px;
+  border-bottom: 1px solid var(--generation-line);
+}
+
+.generation-hero-progress__copy {
+  display: grid;
+  gap: 10px;
+}
+
+.generation-hero-progress__meter {
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+  text-align: right;
+}
+
+.generation-hero-progress__bar {
+  grid-column: 1 / -1;
+}
+
+.generation-hero-progress__stage {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(220px, 0.7fr);
+  gap: 14px;
+  align-items: baseline;
+  padding-top: 4px;
+}
+
+.generation-hero-progress__stage strong {
+  color: var(--generation-ink);
+  font-size: 1.05rem;
+}
+
+.generation-stage-track {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gen-workflow-overview,
+.gen-video-console,
+.gen-video-console__summary,
+.gen-video-console__prompt-card {
+  padding: 0;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.gen-workflow-overview {
+  gap: 16px;
+}
+
+.gen-workflow-overview__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.7fr);
+  gap: 18px;
+  align-items: end;
+}
+
+.gen-workflow-overview__grid,
+.gen-status-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gen-workflow-overview__card,
+.gen-status-card {
+  padding: 14px 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.gen-workflow-overview__card--chips {
+  grid-column: span 1;
+}
+
+.gen-video-console {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 22px;
+  padding-top: 12px;
+  border-top: 0;
+}
+
+.preview-page--pro .gen-video-console {
+  border-top: 0;
+}
+
+.gen-video-console__summary,
+.gen-video-console__prompt-card {
+  display: grid;
+  gap: 18px;
+}
+
+.gen-video-console__status {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.gen-video-console__percent-block {
+  align-items: end;
+}
+
+.gen-video-console__percent-value {
+  color: var(--generation-progress-gold, #a67c2a) !important;
+  -webkit-text-fill-color: var(--generation-progress-gold, #a67c2a) !important;
+  font-size: clamp(3.4rem, 8vw, 7rem);
+  line-height: 0.82;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.gen-video-console__status-value {
+  border-color: var(--generation-line);
+  color: var(--generation-ink);
+  background: color-mix(in srgb, var(--generation-accent) 10%, transparent 90%);
+}
+
+.gen-video-console__meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+
+.gen-video-console__meta-grid dd {
+  color: var(--generation-ink);
+}
+
+.gen-video-console__prompt-body {
+  min-height: 250px;
+  padding: 16px 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--generation-ink);
+  box-shadow: none;
+}
+
+.gen-source-strip {
+  justify-content: flex-start;
+  margin-top: 14px;
+}
+
+.gen-source-tag {
+  min-height: 34px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+/* Dark gold accent for headline progress numbers (overall + video) */
+.gen-status-card--brand .gen-status-card__value {
+  color: var(--generation-progress-gold, #a67c2a) !important;
+  -webkit-text-fill-color: var(--generation-progress-gold, #a67c2a) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 920px) {
+  .pptx-preview-page--minimal,
+  .preview-page--pro {
+    width: min(100%, calc(100vw - 28px));
+  }
+
+  .pptx-minimal-header .page-topbar,
+  .generation-hero-progress,
+  .generation-hero-progress__stage,
+  .gen-workflow-overview__head,
+  .gen-video-console,
+  .pptx-preview-page--minimal .pptx-page-preview {
+    grid-template-columns: 1fr;
+  }
+
+  .generation-hero-progress__meter {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .gen-workflow-overview__grid,
+  .gen-status-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .gen-workflow-overview__grid,
+  .gen-status-row,
+  .gen-video-console__meta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   Transition pages: strip every container chrome.
+   Elements sit directly on the page background. No boxes,
+   no borders, no shadows, no tinted backgrounds. Loaded last
+   so it wins over earlier generic card rules.
+   ============================================================ */
+
+/* PPTX preview transition page */
+.pptx-preview-page--minimal .pptx-preview-card,
+.pptx-preview-page--minimal .pptx-preview-card--minimal,
+.pptx-preview-page--minimal .pptx-preview-header,
+.pptx-preview-page--minimal .pptx-minimal-header,
+.pptx-preview-page--minimal .pptx-preview-toolbar,
+.pptx-preview-page--minimal .pptx-minimal-toolbar,
+.pptx-preview-page--minimal .pptx-preview-state,
+.pptx-preview-page--minimal .pptx-process-state,
+.pptx-preview-page--minimal .pptx-generation-focus,
+.pptx-preview-page--minimal .pptx-state-line,
+.pptx-preview-page--minimal .pptx-process-state__header,
+.pptx-preview-page--minimal .pptx-process-list,
+.pptx-preview-page--minimal .pptx-process-list li,
+.pptx-preview-page--minimal .pptx-page-preview,
+.pptx-preview-page--minimal .pptx-page-stage,
+.pptx-preview-page--minimal .pptx-page-slide,
+.pptx-preview-page--minimal .pptx-thumbnail-strip,
+.pptx-preview-page--minimal .pptx-thumbnail,
+.pptx-preview-page--minimal .page-topbar,
+.pptx-preview-page--minimal .page-topbar__title {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Generation preview transition page */
+.preview-page--pro .preview-shell-header,
+.preview-page--pro .preview-flat-layout,
+.preview-page--pro .gen-workflow-overview,
+.preview-page--pro .gen-workflow-overview__head,
+.preview-page--pro .gen-workflow-overview__grid,
+.preview-page--pro .gen-workflow-overview__card,
+.preview-page--pro .gen-workflow-overview__card--chips,
+.preview-page--pro .gen-status-row,
+.preview-page--pro .gen-status-card,
+.preview-page--pro .gen-video-console,
+.preview-page--pro .gen-video-console--bare,
+.preview-page--pro .gen-video-console__summary,
+.preview-page--pro .gen-video-console__header,
+.preview-page--pro .gen-video-console__status,
+.preview-page--pro .gen-video-console__percent-block,
+.preview-page--pro .gen-video-console__prompt-card,
+.preview-page--pro .gen-video-console__prompt-head,
+.preview-page--pro .gen-video-console__prompt-body,
+.preview-page--pro .gen-video-console__progress-shell,
+.preview-page--pro .gen-video-console__meta-grid,
+.preview-page--pro .gen-video-console__meta-grid div,
+.preview-page--pro .gen-step-badge,
+.preview-page--pro .gen-source-strip,
+.preview-page--pro .gen-source-tag {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Keep a hairline divider on the toolbar for section separation,
+   but no box. */
+.pptx-preview-page--minimal .pptx-minimal-toolbar,
+.preview-page--pro .gen-video-console {
+  border: 0 !important;
+}
+
+/* Inner status pill / chip stays borderless too */
+.preview-page--pro .gen-video-console__status-value,
+.preview-page--pro .gen-video-console__theme-pill,
+.preview-page--pro .gen-video-console__prompt-chip,
+.preview-page--pro .gen-source-tag {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+/* ============================================================
+   NUCLEAR OVERRIDE — theme-scoped, highest specificity.
+   [data-theme] attribute adds (0,1,0) so these rules hit
+   (0,3,0) with !important, matching theme-file rules but
+   winning because this file loads LAST in layout.tsx.
+   Guarantees zero box chrome on the two transition pages
+   across every theme (classic / vivid / dark / high-contrast).
+   ============================================================ */
+[data-theme] .pptx-preview-page--minimal .pptx-preview-card,
+[data-theme] .pptx-preview-page--minimal .pptx-preview-header,
+[data-theme] .pptx-preview-page--minimal .pptx-minimal-header,
+[data-theme] .pptx-preview-page--minimal .pptx-preview-toolbar,
+[data-theme] .pptx-preview-page--minimal .pptx-minimal-toolbar,
+[data-theme] .pptx-preview-page--minimal .pptx-preview-state,
+[data-theme] .pptx-preview-page--minimal .pptx-process-state,
+[data-theme] .pptx-preview-page--minimal .pptx-generation-focus,
+[data-theme] .pptx-preview-page--minimal .pptx-state-line,
+[data-theme] .pptx-preview-page--minimal .pptx-process-state__header,
+[data-theme] .pptx-preview-page--minimal .pptx-process-list,
+[data-theme] .pptx-preview-page--minimal .pptx-process-list li,
+[data-theme] .pptx-preview-page--minimal .pptx-page-preview,
+[data-theme] .pptx-preview-page--minimal .pptx-page-stage,
+[data-theme] .pptx-preview-page--minimal .pptx-page-slide,
+[data-theme] .pptx-preview-page--minimal .pptx-thumbnail-strip,
+[data-theme] .pptx-preview-page--minimal .pptx-thumbnail,
+[data-theme] .pptx-preview-page--minimal .page-topbar,
+[data-theme] .pptx-preview-page--minimal .page-topbar__title,
+[data-theme] .preview-page--pro .preview-shell-header,
+[data-theme] .preview-page--pro .preview-flat-layout,
+[data-theme] .preview-page--pro .gen-workflow-overview,
+[data-theme] .preview-page--pro .gen-workflow-overview__head,
+[data-theme] .preview-page--pro .gen-workflow-overview__grid,
+[data-theme] .preview-page--pro .gen-workflow-overview__card,
+[data-theme] .preview-page--pro .gen-status-row,
+[data-theme] .preview-page--pro .gen-status-card,
+[data-theme] .preview-page--pro .gen-video-console,
+[data-theme] .preview-page--pro .gen-video-console--bare,
+[data-theme] .preview-page--pro .gen-video-console__summary,
+[data-theme] .preview-page--pro .gen-video-console__header,
+[data-theme] .preview-page--pro .gen-video-console__status,
+[data-theme] .preview-page--pro .gen-video-console__percent-block,
+[data-theme] .preview-page--pro .gen-video-console__prompt-card,
+[data-theme] .preview-page--pro .gen-video-console__progress-shell,
+[data-theme] .preview-page--pro .gen-video-console__meta-grid,
+[data-theme] .preview-page--pro .gen-video-console__meta-grid div,
+[data-theme] .preview-page--pro .gen-step-badge,
+[data-theme] .preview-page--pro .gen-source-strip,
+[data-theme] .preview-page--pro .gen-source-tag {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Headline progress numbers: deep gold across every theme */
+[data-theme] .pptx-preview-page--minimal .pptx-generation-focus__summary strong,
+[data-theme] .preview-page--pro .gen-status-card--brand .gen-status-card__value,
+[data-theme] .preview-page--pro .gen-video-console__percent-value {
+  color: var(--generation-progress-gold, #a67c2a) !important;
+  -webkit-text-fill-color: var(--generation-progress-gold, #a67c2a) !important;
+}
+
+/* Strip editorial page shell chrome applied by 90-redesign-global. */
+body.mymaic-redesign-body :is(.preview-page--pro, .pptx-preview-page--minimal) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* PPTX process steps + headers: dark readable text (override panel-unify white-text rule). */
+.pptx-preview-page--minimal .pptx-process-state__header :is(.eyebrow, h3, p),
+.pptx-preview-page--minimal .pptx-process-list li strong,
+[data-theme] .pptx-preview-page--minimal .pptx-process-state__header :is(.eyebrow, h3, p),
+[data-theme] .pptx-preview-page--minimal .pptx-process-list li strong {
+  color: var(--generation-ink, #1f2933) !important;
+  -webkit-text-fill-color: var(--generation-ink, #1f2933) !important;
+}
+
+/* Generation preview: dark body copy on transparent background. */
+.preview-page--pro .gen-workflow-overview__title,
+.preview-page--pro .gen-video-console__title,
+.preview-page--pro .gen-video-console__status-label,
+.preview-page--pro .gen-video-console__meta-grid :is(dt, dd),
+.preview-page--pro .gen-status-card__label,
+.preview-page--pro .gen-status-card--success .gen-status-card__value,
+.preview-page--pro .gen-status-card--warning .gen-status-card__value,
+.preview-page--pro .gen-status-card:not(.gen-status-card--brand) .gen-status-card__value,
+[data-theme] .preview-page--pro .gen-workflow-overview__title,
+[data-theme] .preview-page--pro .gen-video-console__title,
+[data-theme] .preview-page--pro .gen-video-console__status-label,
+[data-theme] .preview-page--pro .gen-video-console__meta-grid :is(dt, dd),
+[data-theme] .preview-page--pro .gen-status-card__label,
+[data-theme] .preview-page--pro .gen-status-card--success .gen-status-card__value,
+[data-theme] .preview-page--pro .gen-status-card--warning .gen-status-card__value,
+[data-theme] .preview-page--pro .gen-status-card:not(.gen-status-card--brand) .gen-status-card__value {
+  color: var(--generation-ink, #1f2933) !important;
+  -webkit-text-fill-color: var(--generation-ink, #1f2933) !important;
+}
+
+/* Beat theme-classic late overrides (956+) and 00-foundation page chrome. */
+[data-theme="classic"] .preview-page--pro,
+[data-theme="vivid"] .preview-page--pro,
+[data-theme="dark"] .preview-page--pro,
+[data-theme="high-contrast"] .preview-page--pro,
+[data-theme="classic"] .pptx-preview-page--minimal,
+[data-theme="vivid"] .pptx-preview-page--minimal,
+[data-theme="dark"] .pptx-preview-page--minimal,
+[data-theme="high-contrast"] .pptx-preview-page--minimal,
+.pptx-preview-page--minimal,
+.preview-page--pro {
+  background: transparent !important;
+}
+
+[data-theme="classic"] .preview-page--pro .preview-shell-header,
+[data-theme="classic"] .preview-page--pro .gen-workflow-overview,
+[data-theme="classic"] .preview-page--pro .gen-status-card,
+[data-theme="classic"] .preview-page--pro .gen-video-console,
+[data-theme="classic"] .preview-page--pro .gen-video-console__summary,
+[data-theme="vivid"] .preview-page--pro .gen-workflow-overview,
+[data-theme="vivid"] .preview-page--pro .gen-status-card,
+[data-theme="vivid"] .preview-page--pro .gen-video-console,
+[data-theme="vivid"] .preview-page--pro .gen-video-console__summary,
+[data-theme="classic"] .pptx-preview-page--minimal .pptx-preview-card,
+[data-theme="classic"] .pptx-preview-page--minimal .pptx-preview-state,
+[data-theme="classic"] .pptx-preview-page--minimal .pptx-generation-focus,
+[data-theme="classic"] .pptx-preview-page--minimal .pptx-preview-toolbar,
+[data-theme="classic"] .pptx-preview-page--minimal .page-topbar,
+[data-theme="vivid"] .pptx-preview-page--minimal .pptx-preview-card,
+[data-theme="vivid"] .pptx-preview-page--minimal .pptx-preview-state,
+[data-theme="vivid"] .pptx-preview-page--minimal .pptx-generation-focus,
+[data-theme="vivid"] .pptx-preview-page--minimal .pptx-preview-toolbar,
+[data-theme="vivid"] .pptx-preview-page--minimal .page-topbar {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+[data-theme="classic"] .preview-page--pro .gen-status-card--brand .gen-status-card__value,
+[data-theme="classic"] .preview-page--pro .gen-video-console__percent-value,
+[data-theme="vivid"] .preview-page--pro .gen-status-card--brand .gen-status-card__value,
+[data-theme="vivid"] .preview-page--pro .gen-video-console__percent-value,
+[data-theme="classic"] .pptx-preview-page--minimal .pptx-generation-focus__summary strong,
+[data-theme="vivid"] .pptx-preview-page--minimal .pptx-generation-focus__summary strong {
+  color: var(--generation-progress-gold, #a67c2a) !important;
+  -webkit-text-fill-color: var(--generation-progress-gold, #a67c2a) !important;
+}
+
+/* Deep gold frame — tight around main content block only (not viewport shell). */
+.pptx-preview-page--minimal .transition-page-frame,
+.preview-page--pro .transition-page-frame,
+[data-theme] .pptx-preview-page--minimal .transition-page-frame,
+[data-theme] .preview-page--pro .transition-page-frame,
+body.mymaic-redesign-body .pptx-preview-page--minimal .transition-page-frame,
+body.mymaic-redesign-body .preview-page--pro .transition-page-frame {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: clamp(16px, 2.2vw, 24px);
+  border: 1.5px solid var(--generation-frame-gold, #a67c2a) !important;
+  border-radius: 14px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.pptx-preview-page--minimal .transition-page-frame {
+  display: grid;
+  gap: clamp(14px, 2vw, 20px);
+  align-content: start;
+}
+
+.preview-page--pro .transition-page-frame {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  align-self: start;
+  justify-self: stretch;
+}
+
+.preview-page--pro .transition-page-frame .preview-shell-header {
+  margin-bottom: 0;
+  padding: 0;
+  width: 100%;
+}
+
+.preview-page--pro .transition-page-frame .preview-flat-layout {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pptx-preview-page--minimal .transition-page-frame .pptx-generation-focus,
+.pptx-preview-page--minimal .transition-page-frame .pptx-preview-state {
+  padding-top: 0;
+  padding-bottom: 0;
+}

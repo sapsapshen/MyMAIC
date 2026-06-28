@@ -909,9 +909,9 @@ export function ClassroomShell({
   useEffect(() => {
     if (!activeSceneId) return;
     const nextIndex = scenes.findIndex((scene) => scene.id === activeSceneId);
-    if (nextIndex < 0 || nextIndex === activeSceneIndex) return;
+    if (nextIndex < 0) return;
     setActiveSceneIndex(nextIndex);
-  }, [activeSceneId, activeSceneIndex, scenes]);
+  }, [activeSceneId, scenes]);
 
   useEffect(() => {
     setActiveActionIndex(0);
@@ -1596,6 +1596,7 @@ export function ClassroomShell({
 
   const handleSceneSelect = (nextIndex: number) => {
     if (nextIndex === activeSceneIndex) return;
+    if (nextIndex < 0 || nextIndex >= displayScenes.length) return;
 
     if (supportMode) {
       const nextScene = displayScenes[nextIndex];
@@ -1605,6 +1606,38 @@ export function ClassroomShell({
     }
 
     setActiveSceneIndex(nextIndex);
+    const nextScene = displayScenes[nextIndex];
+    if (nextScene?.id) {
+      onSceneChange?.(nextScene.id);
+    }
+  };
+
+  const handleSlidePrev = () => {
+    if (displayScenes.length <= 1) return;
+    handleSceneSelect((activeSceneIndex - 1 + displayScenes.length) % displayScenes.length);
+  };
+
+  const handleSlideNext = () => {
+    if (displayScenes.length <= 1) return;
+    handleSceneSelect((activeSceneIndex + 1) % displayScenes.length);
+  };
+
+  const handlePlayVideoFromSlide = () => {
+    if (!generatedVideoUrl) return;
+    const videoEl = videoPlayerRef.current;
+    setIsVideoModalOpen(true);
+    requestAnimationFrame(() => {
+      const seekTo = (idx: number, total: number) => {
+        if (videoEl && videoEl.duration && total > 0) {
+          videoEl.currentTime = (idx / total) * videoEl.duration;
+        }
+      };
+      if (videoEl && videoEl.readyState >= 1) {
+        seekTo(activeSceneIndex, displayScenes.length);
+      } else if (videoEl) {
+        videoEl.addEventListener('loadedmetadata', () => seekTo(activeSceneIndex, displayScenes.length), { once: true });
+      }
+    });
   };
 
   const handleToggleLeftPanel = () => {
@@ -2330,10 +2363,27 @@ export function ClassroomShell({
     isLeftPanelVisible ? '' : 'cr-shell--left-hidden',
     isRightPanelVisible ? '' : 'cr-shell--right-hidden',
   ].filter(Boolean).join(' ');
+  const viewportClassName = [
+    'cr-viewport',
+    isQuizPanelOpen ? 'cr-viewport--quiz' : '',
+    isPblPanelOpen ? 'cr-viewport--pbl' : '',
+  ].filter(Boolean).join(' ');
   const canDownloadGeneratedVideo = hasPaidTeacherAccess(authSession?.user);
+  const modeBackLabel = language === 'zh-CN' ? '返回课堂' : language === 'es-ES' ? 'Volver al aula' : 'Back to class';
+  const quizModeTitle = language === 'zh-CN' ? '课堂测验' : language === 'es-ES' ? 'Prueba del aula' : 'Classroom quiz';
+  const pblModeTitle = language === 'zh-CN' ? 'PBL 项目' : language === 'es-ES' ? 'Proyecto PBL' : 'PBL project';
 
   return (
     <>
+    <div className="cr-top-progress" aria-label={language === 'zh-CN' ? '课堂进度' : 'Lesson progress'}>
+      <div
+        className="cr-top-progress__fill"
+        style={{ width: `${((activeSceneIndex + 1) / Math.max(displayScenes.length, 1)) * 100}%` }}
+      />
+    </div>
+    <div className={viewportClassName}>
+      <div className="cr-viewport__track">
+        <div className="cr-viewport__main">
     <div className={shellClassName}>
       <ClassroomShellNav
         ui={ui}
@@ -2342,19 +2392,17 @@ export function ClassroomShell({
         isSceneListCollapsed={isSceneListCollapsed}
         sceneProgressText={sceneProgressText}
         sceneTransitionHint={sceneTransitionHint}
-        supportSnapshot={supportSnapshot}
-        supportTurnSummary={supportTurnSummary}
-        supportTimeline={supportTimeline}
-        generatedVideoUrl={generatedVideoUrl}
-        canDownloadGeneratedVideo={canDownloadGeneratedVideo}
-        generatedVideoStatus={generatedVideoStatus}
-        formatEventTime={formatEventTime}
         onToggleSceneList={() => setIsSceneListCollapsed((value) => !value)}
         onSceneSelect={handleSceneSelect}
-        onOpenVideo={() => setIsVideoModalOpen(true)}
         language={language}
-        onOpenQuiz={() => setIsQuizPanelOpen((v) => !v)}
-        onOpenPbl={() => setIsPblPanelOpen((v) => !v)}
+        onOpenQuiz={() => {
+          setIsPblPanelOpen(false);
+          setIsQuizPanelOpen(true);
+        }}
+        onOpenPbl={() => {
+          setIsQuizPanelOpen(false);
+          setIsPblPanelOpen(true);
+        }}
       />
       <ClassroomShellCenter
         ui={ui}
@@ -2362,7 +2410,7 @@ export function ClassroomShell({
         classroomTitle={title}
         classroomSubject={subject}
         currentScene={currentScene}
-        exploreFingerprint={exploreFingerprintDisplay}
+        exploreFingerprint={null}
         activeSceneIndex={activeSceneIndex}
         totalScenes={displayScenes.length}
         activePlaybackAction={activePlaybackAction}
@@ -2395,6 +2443,11 @@ export function ClassroomShell({
         onChatDragEnd={handleChatDragEnd}
         formatChatTime={formatChatTime}
         onChatBubbleClick={handleChatBubbleClick}
+        onSlidePrev={handleSlidePrev}
+        onSlideNext={handleSlideNext}
+        onPlayVideo={handlePlayVideoFromSlide}
+        hasGeneratedVideo={Boolean(generatedVideoUrl)}
+        canSlideNav={displayScenes.length > 1}
       />
       <ClassroomShellControls
         ui={ui}
@@ -2463,39 +2516,91 @@ export function ClassroomShell({
         onAgentClick={setTracePanelAgentId}
         onApplySupportText={applySupportText}
         onOpenMentorPal={openMentorPalWorkspace}
+        chatLines={chatLines}
+        formatChatTime={formatChatTime}
+        onChatBubbleClick={handleChatBubbleClick}
+        chatPanelRef={chatPanelRef}
+        chatPanelPosition={chatPanelPosition}
+        onChatDragStart={handleChatDragStart}
+        onChatDragMove={handleChatDragMove}
+        onChatDragEnd={handleChatDragEnd}
       />
-      <ClassroomShellVideoModal
-        ui={ui}
-        generatedVideoUrl={generatedVideoUrl}
-        canDownloadGeneratedVideo={canDownloadGeneratedVideo}
-        isVideoModalOpen={isVideoModalOpen}
-        videoRef={videoPlayerRef}
-        onClose={() => setIsVideoModalOpen(false)}
-      />
-      {agentModalRun && (
-        <AgentActivityModal
-          open={agentModalOpen}
-          onClose={() => setAgentModalOpen(false)}
-          run={agentModalRun}
-          agent={agents.find((a) => a.id === agentModalRun.agentId)}
-          turnIndex={agentModalTurnIndex}
-          totalTurns={interactionSession.turns.length}
-          onPrevTurn={handleAgentModalPrevTurn}
-          onNextTurn={handleAgentModalNextTurn}
-          onOpenReviewPage={handleOpenAgentReview}
-          language={language}
-          eventLabels={{
-            thinking: ui.traceThinking,
-            tool_use: ui.traceToolUse,
-            tool_result: ui.traceToolResult,
-            text: ui.traceText,
-            error: ui.traceError,
-            completed: ui.traceCompleted,
-            failed: ui.traceFailed,
-          }}
-        />
-      )}
     </div>
+        </div>
+        <div className="cr-viewport__mode">
+          {(isQuizPanelOpen || isPblPanelOpen) ? (
+            <>
+              <div className="cr-mode-header">
+                <button
+                  type="button"
+                  className="cr-mode-header__back"
+                  onClick={() => {
+                    setIsQuizPanelOpen(false);
+                    setIsPblPanelOpen(false);
+                  }}
+                >
+                  {modeBackLabel}
+                </button>
+                <h2 className="cr-mode-header__title">
+                  {isQuizPanelOpen ? quizModeTitle : pblModeTitle}
+                </h2>
+              </div>
+              <div className="cr-mode-body">
+                {isQuizPanelOpen ? (
+                  <QuizScene
+                    questions={dynamicQuizQuestions}
+                    locale={language}
+                    onComplete={() => {
+                      setIsQuizPanelOpen(false);
+                    }}
+                    onExit={() => setIsQuizPanelOpen(false)}
+                  />
+                ) : null}
+                {isPblPanelOpen ? (
+                  <PBLSessionPanel
+                    session={dynamicPblSession}
+                    visible={true}
+                    language={language}
+                    onClose={() => setIsPblPanelOpen(false)}
+                  />
+                ) : null}
+              </div>
+            </>
+          ) : null}
+        </div>
+      </div>
+    </div>
+    <ClassroomShellVideoModal
+      ui={ui}
+      generatedVideoUrl={generatedVideoUrl}
+      canDownloadGeneratedVideo={canDownloadGeneratedVideo}
+      isVideoModalOpen={isVideoModalOpen}
+      videoRef={videoPlayerRef}
+      onClose={() => setIsVideoModalOpen(false)}
+    />
+    {agentModalRun && (
+      <AgentActivityModal
+        open={agentModalOpen}
+        onClose={() => setAgentModalOpen(false)}
+        run={agentModalRun}
+        agent={agents.find((a) => a.id === agentModalRun.agentId)}
+        turnIndex={agentModalTurnIndex}
+        totalTurns={interactionSession.turns.length}
+        onPrevTurn={handleAgentModalPrevTurn}
+        onNextTurn={handleAgentModalNextTurn}
+        onOpenReviewPage={handleOpenAgentReview}
+        language={language}
+        eventLabels={{
+          thinking: ui.traceThinking,
+          tool_use: ui.traceToolUse,
+          tool_result: ui.traceToolResult,
+          text: ui.traceText,
+          error: ui.traceError,
+          completed: ui.traceCompleted,
+          failed: ui.traceFailed,
+        }}
+      />
+    )}
     <AgentTracePanel
       open={tracePanelAgentId !== null}
       agent={agents.find((a) => a.id === tracePanelAgentId)}
@@ -2512,25 +2617,6 @@ export function ClassroomShell({
       language={language}
       onClose={() => setTracePanelAgentId(null)}
     />
-    {isQuizPanelOpen && (
-      <QuizScene
-        questions={dynamicQuizQuestions}
-        locale={language}
-        onComplete={(score) => {
-          console.log('Quiz completed! Score:', score);
-          setIsQuizPanelOpen(false);
-        }}
-        onExit={() => setIsQuizPanelOpen(false)}
-      />
-    )}
-    {isPblPanelOpen && (
-      <PBLSessionPanel
-        session={dynamicPblSession}
-        visible={true}
-        language={language}
-        onClose={() => setIsPblPanelOpen(false)}
-      />
-    )}
     </>
   );
 }

@@ -1,4 +1,4 @@
-/* ═══════════════════════════════════════════════════════
+﻿/* ═══════════════════════════════════════════════════════
    CLASSROOM SHELL cr-* — Center column: topbar + canvas + chat
    ═══════════════════════════════════════════════════════ */
 
@@ -7,7 +7,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  height: 100dvh;
+  height: 100%;
   overflow: visible;
   background: transparent;
   border-radius: 32px;
@@ -90,9 +90,9 @@
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
-  background: rgba(37, 99, 235, 0.08);
-  color: var(--brand);
-  border: 1px solid rgba(37, 99, 235, 0.18);
+  background: rgba(100, 116, 139, 0.06);
+  color: var(--text-secondary);
+  border: 1px solid rgba(100, 116, 139, 0.14);
 }
 
 .cr-agents-row {
@@ -194,18 +194,15 @@
 }
 
 /* ── Canvas section ── */
-.cr-canvas {
-  display: flex;
-  flex-direction: column;
+.cr-center > .cr-canvas__stage {
+  flex: 1;
   min-height: 0;
-  overflow: visible;
-  gap: 14px;
-  padding-top: 14px;
 }
 
 .cr-canvas__stage {
   flex-shrink: 0;
   overflow-y: visible;
+  max-height: none;
   padding: 22px;
   border: 1px solid rgba(28, 42, 58, 0.08);
   border-radius: 32px;
@@ -223,6 +220,8 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  max-height: none;
+  overflow-y: auto;
   box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
 }
 
@@ -785,7 +784,7 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  height: 100dvh;
+  height: auto;
   overflow-y: auto;
   overflow-x: hidden;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.96) 100%);
@@ -913,59 +912,42 @@
 
 .cr-input {
   width: 100%;
-  min-height: 70px;
+  min-height: 56px;
   resize: none;
-  border: 1px solid #f97316;
+  border: 1px solid #7a684f;
   border-radius: var(--radius-md);
   padding: 10px 12px;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.5;
-  background: #ffffff !important;
-  color: #0b1220 !important;
-  caret-color: #0b1220 !important;
+  background: #fffaf1 !important;
+  color: #5d4b34 !important;
+  caret-color: #5d4b34 !important;
   transition: border-color 150ms ease, box-shadow 200ms ease;
-  animation: cr-input-breathe 2.8s ease-in-out infinite;
+  flex-shrink: 0;
 }
 
 .cr-input::placeholder {
-  color: #334155 !important;
+  color: #9a8262 !important;
   opacity: 1 !important;
 }
 
 .cr-input::-webkit-input-placeholder {
-  color: #334155 !important;
+  color: #9a8262 !important;
   opacity: 1 !important;
 }
 
 .cr-input::-moz-placeholder {
-  color: #334155 !important;
+  color: #9a8262 !important;
   opacity: 1 !important;
 }
 
 .cr-input:focus {
-  border-color: #ea580c;
-  background: #ffffff !important;
-  color: #0b1220 !important;
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+  border-color: #5d4b34;
+  background: #fffaf1 !important;
+  color: #5d4b34 !important;
+  box-shadow: 0 0 0 3px rgba(122, 104, 79, 0.18);
   outline: none;
-}
-
-@keyframes cr-input-breathe {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.12);
-  }
-
-  50% {
-    box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.16);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cr-input {
-    animation: none;
-  }
 }
 
 .cr-action-item {

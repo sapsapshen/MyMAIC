@@ -7,9 +7,9 @@ import '@/styles/themes/theme-dark.css';
 import '@/styles/themes/theme-classic.css';
 import '@/styles/themes/theme-high-contrast.css';
 import '@/app/styles/25-classroom-themed-panels.css';
-import { GlobalTopToolbar } from '@/components/global-top-toolbar';
-import { GlobalRouteGuide } from '@/components/global-route-guide';
-import { GlobalSiteLogo } from '@/components/global-site-logo';
+import './styles/96-classroom-focus-redesign.css';
+import './styles/99-generation-preview-redesign.css';
+import { ConditionalChrome } from '@/components/conditional-chrome';
 import { GuideFocusManager } from '@/components/guide-focus-manager';
 import { ThemeProvider } from '@/components/theme-provider';
 import { ScrollManager } from '@/components/scroll-manager';
@@ -36,11 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <a className="skip-link" href="#main-content">
             Skip to main content
           </a>
-          <GlobalSiteLogo />
-          <GlobalTopToolbar />
-          <Suspense fallback={null}>
-            <GlobalRouteGuide />
-          </Suspense>
+          <ConditionalChrome />
           <div id="main-content" tabIndex={-1}>
             {children}
           </div>
