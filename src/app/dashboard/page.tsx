@@ -3,14 +3,13 @@
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
-  BookOpen, Clock, Award, Flame, ChevronRight, Play, Star,
-  TrendingUp, Target, Users,
+  BookOpen, Clock, Award, Flame, ChevronRight, Play,
+  TrendingUp, Target,
 } from 'lucide-react';
 import { PlatformNav } from '@/components/platform-nav';
 import { PlatformFooter } from '@/components/platform-footer';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { MOCK_COURSES } from '@/lib/mock-courses';
-import { CategoryIcon } from '@/components/category-icon';
 
 type Lang = 'zh-CN' | 'en-US' | 'es-ES';
 
@@ -31,8 +30,6 @@ const DASH_COPY: Record<Lang, Record<string, string>> = {
     thisWeek: '本周',
     totalThisWeek: '本周总计',
     weeklyGoal: '每周目标',
-    forYou: '为你推荐',
-    recommendedCourses: '推荐课程',
     browseAll: '浏览全部',
     enroll: '报名',
   },
@@ -52,8 +49,6 @@ const DASH_COPY: Record<Lang, Record<string, string>> = {
     thisWeek: 'This Week',
     totalThisWeek: 'Total this week',
     weeklyGoal: 'Weekly goal',
-    forYou: 'For You',
-    recommendedCourses: 'Recommended Courses',
     browseAll: 'Browse All',
     enroll: 'Enroll',
   },
@@ -73,8 +68,6 @@ const DASH_COPY: Record<Lang, Record<string, string>> = {
     thisWeek: 'Esta Semana',
     totalThisWeek: 'Total esta semana',
     weeklyGoal: 'Meta semanal',
-    forYou: 'Para Ti',
-    recommendedCourses: 'Cursos Recomendados',
     browseAll: 'Ver Todos',
     enroll: 'Inscribirse',
   },
@@ -324,48 +317,6 @@ export default function DashboardPage() {
             </div>
           </motion.div>
 
-          {/* Recommended Courses */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-          >
-            <div className="plat-section__header" style={{ marginBottom: '24px' }}>
-              <div className="plat-section__title-group">
-                <p className="plat-section__eyebrow">{t.forYou}</p>
-                <h2 className="plat-section__title" style={{ fontSize: '1.4rem' }}>{t.recommendedCourses}</h2>
-              </div>
-              <Link href="/courses" className="plat-section__link">
-                {t.browseAll} <ChevronRight size={16} />
-              </Link>
-            </div>
-            <div className="plat-course-grid">
-              {MOCK_COURSES.slice(4, 8).map((course) => (
-                <Link key={course.id} href={`/courses/${course.id}`} className="plat-course-card">
-                  <div className="plat-course-card__media">
-                    {course.badge && <span className="plat-course-card__badge">{course.badge}</span>}
-                  </div>
-                  <div className="plat-course-card__body">
-                    <span className="plat-course-card__category"><CategoryIcon categoryId={course.category} size={12} /> {course.category}</span>
-                    <h3 className="plat-course-card__title">{course.title}</h3>
-                    <p className="plat-course-card__desc">{course.description}</p>
-                    <div className="plat-course-card__meta">
-                      <span className="plat-course-card__rating">
-                        <Star size={14} fill="currentColor" />
-                        {course.rating.toFixed(1)}
-                      </span>
-                      <span className="plat-course-card__meta-item"><Users size={12} /> {course.studentCount.toLocaleString()}</span>
-                      <span className="plat-course-card__meta-item"><Clock size={12} /> {course.duration}</span>
-                    </div>
-                  </div>
-                  <div className="plat-course-card__footer">
-                    <span className="plat-course-card__price">${course.price}</span>
-                    <span className="plat-course-card__cta">{t.enroll}</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </motion.div>
         </div>
       </section>
 
