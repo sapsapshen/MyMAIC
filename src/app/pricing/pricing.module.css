@@ -891,9 +891,14 @@
 }
 
 /* Pricing hero panel — rounded corners */
-.shell :is(.drexel-page-hero, .drexel-page-hero--image) {
-  border-radius: 24px;
-  border-bottom: none;
+.shell {
+  overflow: hidden;
+}
+
+.shell .drexel-page-hero,
+.shell .drexel-page-hero--image {
+  border-radius: 24px 24px 0 0 !important;
+  border-bottom: none !important;
 }
 .heroIntro,
 .accountBar,
