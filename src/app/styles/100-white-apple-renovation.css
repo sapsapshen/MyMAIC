@@ -541,30 +541,30 @@ html[data-theme] .home-hero__cta--secondary:hover {
 }
 
 /* ============ DREXEL PAGE HERO (inner pages): navy bg + deep gold text ============ */
-html[data-theme] .drexel-page-hero,
-html[data-theme] .drexel-page-hero--image,
-html[data-theme] .plat-hero,
-html[data-theme] .plat-page-hero,
-html[data-theme] section[style*="plat-brand"] {
+.drexel-page-hero,
+.drexel-page-hero--image,
+.plat-hero,
+.plat-page-hero,
+section[style*="plat-brand"] {
   background: var(--w-navy) !important;
   background-image: none !important;
   border-bottom: none !important;
   color: var(--w-gold-deep) !important;
 }
-html[data-theme] .drexel-page-hero__inner,
-html[data-theme] .drexel-page-hero__title,
-html[data-theme] .drexel-page-hero h1,
-html[data-theme] section[style*="plat-brand"] h1,
-html[data-theme] section[style*="plat-brand"] h2,
-html[data-theme] .plat-hero h1,
-html[data-theme] .plat-page-hero h1 {
+.drexel-page-hero__inner,
+.drexel-page-hero__title,
+.drexel-page-hero h1,
+section[style*="plat-brand"] h1,
+section[style*="plat-brand"] h2,
+.plat-hero h1,
+.plat-page-hero h1 {
   color: var(--w-gold-deep) !important;
   -webkit-text-fill-color: var(--w-gold-deep) !important;
 }
-html[data-theme] .drexel-page-hero__subtitle,
-html[data-theme] section[style*="plat-brand"] p,
-html[data-theme] .plat-hero p,
-html[data-theme] .plat-page-hero p {
+.drexel-page-hero__subtitle,
+section[style*="plat-brand"] p,
+.plat-hero p,
+.plat-page-hero p {
   color: var(--w-gold-deep-soft) !important;
   -webkit-text-fill-color: var(--w-gold-deep-soft) !important;
 }
@@ -1162,11 +1162,7 @@ html[data-theme] .page-frame {
   background-image: none !important;
   color: var(--w-text) !important;
 }
-html[data-theme] [class*="pricing_shell"],
-html[data-theme] [class*="pricing_shell"][class*="pricing_themeVivid"],
-html[data-theme] [class*="pricing_shell"][class*="pricing_themeDark"],
-html[data-theme] [class*="pricing_shell"][class*="pricing_themeClassic"],
-html[data-theme] [class*="pricing_shell"][class*="pricing_themeHighContrast"] {
+[class*="pricing_shell"] {
   --pricing-bg: #ffffff !important;
   --pricing-panel: #ffffff !important;
   --pricing-panel-strong: #ffffff !important;
@@ -1184,35 +1180,35 @@ html[data-theme] [class*="pricing_shell"][class*="pricing_themeHighContrast"] {
   border-radius: var(--w-radius) !important;
   box-shadow: var(--w-shadow) !important;
 }
-/* Pricing hero panel: rounded corners (not square bleed) */
-html[data-theme] [class*="pricing_shell"] > .drexel-page-hero,
-html[data-theme] [class*="pricing_shell"] > .drexel-page-hero--image {
+/* Pricing hero panel: rounded corners */
+[class*="pricing_shell"] > .drexel-page-hero,
+[class*="pricing_shell"] > .drexel-page-hero--image {
   border-radius: var(--w-cta-banner-radius, 20px) !important;
   overflow: hidden !important;
   border-bottom: none !important;
 }
-html[data-theme] [class*="pricing_shell"] > .drexel-page-hero .amb-carousel,
-html[data-theme] [class*="pricing_shell"] > .drexel-page-hero .amb-carousel--bg,
-html[data-theme] [class*="pricing_shell"] > .drexel-page-hero .amb-carousel__scrim {
+[class*="pricing_shell"] > .drexel-page-hero .amb-carousel,
+[class*="pricing_shell"] > .drexel-page-hero .amb-carousel--bg,
+[class*="pricing_shell"] > .drexel-page-hero .amb-carousel__scrim {
   border-radius: inherit !important;
 }
-html[data-theme] [class*="pricing_shell"] [class*="pricing_panel"],
-html[data-theme] [class*="pricing_shell"] [class*="pricing_card"],
-html[data-theme] [class*="pricing_shell"] [class*="pricing_plan"] {
+[class*="pricing_shell"] [class*="pricing_panel"],
+[class*="pricing_shell"] [class*="pricing_card"],
+[class*="pricing_shell"] [class*="pricing_plan"] {
   background: #ffffff !important;
   background-image: none !important;
   border: 1px solid var(--w-border) !important;
   color: var(--w-text) !important;
 }
-html[data-theme] [class*="pricing_shell"] [class*="pricing_button--primary"],
-html[data-theme] [class*="pricing_shell"] [class*="pricing_cta--primary"] {
+[class*="pricing_shell"] [class*="pricing_button--primary"],
+[class*="pricing_shell"] [class*="pricing_cta--primary"] {
   background: var(--w-cta) !important;
   background-image: none !important;
   color: #ffffff !important;
   border-radius: 999px !important;
 }
-html[data-theme] [class*="pricing_shell"] [class*="pricing_button"]:not([class*="primary"]),
-html[data-theme] [class*="pricing_shell"] [class*="pricing_cta"]:not([class*="primary"]) {
+[class*="pricing_shell"] [class*="pricing_button"]:not([class*="primary"]),
+[class*="pricing_shell"] [class*="pricing_cta"]:not([class*="primary"]) {
   background: #ffffff !important;
   color: var(--w-navy) !important;
   border: 1px solid var(--w-border) !important;
@@ -1282,10 +1278,10 @@ html[data-theme] .rb-shiny-text {
 }
 /* On dark heroes: deep gold sheen (fixes transparent/dark fill on navy) */
 html[data-theme] .home-hero .rb-shiny-text,
-html[data-theme] .drexel-page-hero .rb-shiny-text,
-html[data-theme] .drexel-auth-shell__brand .rb-shiny-text,
-html[data-theme] .home-stats .rb-shiny-text,
-html[data-theme] .home-cta-banner .rb-shiny-text {
+.drexel-page-hero .rb-shiny-text,
+.drexel-auth-shell__brand .rb-shiny-text,
+.home-stats .rb-shiny-text,
+.home-cta-banner .rb-shiny-text {
   color: var(--w-gold-deep) !important;
   background: linear-gradient(
     100deg,
@@ -1321,7 +1317,7 @@ html[data-theme] .home-cta-banner__text {
   -webkit-text-fill-color: var(--w-gold-deep-soft) !important;
 }
 /* 3. Dark heroes: any dark/black text that slipped through (not home-hero — already white) */
-html[data-theme] :is(
+:is(
   .drexel-page-hero,
   .drexel-auth-shell__brand,
   section[style*="plat-brand"]
@@ -1330,24 +1326,24 @@ html[data-theme] :is(
   -webkit-text-fill-color: var(--w-gold-deep) !important;
 }
 /* Restore intentional high-contrast white on navy home hero only */
-html[data-theme] .home-hero__title,
-html[data-theme] .home-hero__subtitle,
-html[data-theme] .home-hero__inner > p,
-html[data-theme] .drexel-page-hero__subtitle,
-html[data-theme] .drexel-auth-shell__brand h2,
-html[data-theme] .drexel-auth-shell__brand p,
-html[data-theme] .home-stat__value,
-html[data-theme] .home-stat__label {
+.home-hero__title,
+.home-hero__subtitle,
+.home-hero__inner > p,
+.drexel-page-hero__subtitle,
+.drexel-auth-shell__brand h2,
+.drexel-auth-shell__brand p,
+.home-stat__value,
+.home-stat__label {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
 /* Inner-page hero titles: deep gold (fixes charcoal-on-navy from global leaks) */
-html[data-theme] .drexel-page-hero .drexel-page-hero__title,
-html[data-theme] .drexel-page-hero h1.drexel-page-hero__title {
+.drexel-page-hero .drexel-page-hero__title,
+.drexel-page-hero h1.drexel-page-hero__title {
   color: var(--w-gold-deep) !important;
   -webkit-text-fill-color: var(--w-gold-deep) !important;
 }
-html[data-theme] .drexel-page-hero__subtitle {
+.drexel-page-hero__subtitle {
   color: var(--w-gold-deep-soft) !important;
   -webkit-text-fill-color: var(--w-gold-deep-soft) !important;
 }
@@ -1400,12 +1396,12 @@ html[data-theme] .subscribe-footer.drexel-cta-banner {
   border-radius: var(--w-cta-banner-radius, 20px) !important;
 }
 /* Pricing shell: shadow only */
-html[data-theme] [class*="pricing_shell"] {
+[class*="pricing_shell"] {
   border: none !important;
 }
-html[data-theme] [class*="pricing_shell"] [class*="pricing_panel"],
-html[data-theme] [class*="pricing_shell"] [class*="pricing_card"],
-html[data-theme] [class*="pricing_shell"] [class*="pricing_plan"] {
+[class*="pricing_shell"] [class*="pricing_panel"],
+[class*="pricing_shell"] [class*="pricing_card"],
+[class*="pricing_shell"] [class*="pricing_plan"] {
   border: none !important;
 }
 /* Panel dividers in classroom / platform */
