@@ -22,8 +22,6 @@ const PLAN_ICONS = {
 
 const PRICING_THEME_CLASS: Record<ThemeId, string> = {
   vivid: styles.themeVivid,
-  dark: styles.themeDark,
-  classic: styles.themeClassic,
   'high-contrast': styles.themeHighContrast,
 };
 
@@ -189,7 +187,7 @@ function PricingPageContent() {
   const selectedPlanSummary = plans.find((plan) => plan.audience === selectedPlan);
   const hasTeacherAccess = session?.user?.entitlements.includes('teacher') ?? false;
   const hasStudentAccess = session?.user?.entitlements.includes('student') ?? false;
-  const shellClassName = `${styles.shell} ${PRICING_THEME_CLASS[themeId] ?? styles.themeClassic}`;
+  const shellClassName = `${styles.shell} ${PRICING_THEME_CLASS[themeId] ?? styles.themeVivid}`;
 
   const accountLabel = useMemo(() => {
     if (!session?.authenticated || !session.user) {
@@ -228,42 +226,35 @@ function PricingPageContent() {
     const prevHtmlBg = document.documentElement.style.background;
     const prevBodyBg = document.body.style.background;
     const vividMode = themeId === 'vivid';
-    const classicMode = themeId === 'classic';
-    const shellBg = vividMode ? '#fff7e8' : classicMode ? '#efe1c3' : '#1a1a1e';
+    const shellBg = vividMode ? '#fff7e8' : '#1a1a1e';
     const bodyBg = vividMode
       ? 'linear-gradient(135deg, #fff7e8 0%, #ffe8ad 48%, #dcfce7 100%)'
-      : classicMode
-        ? 'radial-gradient(ellipse at 8% 0%, rgba(126, 83, 32, 0.12) 0%, transparent 45%), '
-          + 'radial-gradient(ellipse at 92% 100%, rgba(77, 106, 89, 0.10) 0%, transparent 38%), '
-          + 'linear-gradient(180deg, #f3e6c8 0%, #e8d4aa 100%)'
-        : 'radial-gradient(ellipse at 8% 0%, rgba(201, 162, 39, 0.06) 0%, transparent 45%), '
-        + 'radial-gradient(ellipse at 92% 100%, rgba(212, 175, 55, 0.04) 0%, transparent 38%), '
-        + '#1a1a1e';
+      : '#1a1a1e';
     document.documentElement.style.background = shellBg;
     document.body.style.background = bodyBg;
 
     function applyRgDark(el: HTMLElement) {
       el.style.setProperty('background', shellBg, 'important');
-      el.style.setProperty('box-shadow', vividMode ? 'inset 0 0 0 1px rgba(180,83,9,0.16)' : classicMode ? 'inset 0 0 0 1px rgba(82,56,32,0.16)' : 'inset 0 0 0 1px rgba(255,255,255,0.06)', 'important');
+      el.style.setProperty('box-shadow', vividMode ? 'inset 0 0 0 1px rgba(180,83,9,0.16)' : 'inset 0 0 0 1px rgba(255,255,255,0.06)', 'important');
       el.style.setProperty('border', '0', 'important');
-      el.style.setProperty('color', vividMode ? '#5f3b1e' : classicMode ? '#4d3a24' : 'rgba(255,255,255,0.8)', 'important');
+      el.style.setProperty('color', vividMode ? '#5f3b1e' : 'rgba(255,255,255,0.8)', 'important');
       el.querySelectorAll('[class*="board"]').forEach((child) => {
         const c = child as HTMLElement;
-        c.style.setProperty('background', vividMode ? 'rgba(255,253,247,0.94)' : classicMode ? 'rgba(251,242,220,0.96)' : 'rgba(30,30,34,0.98)', 'important');
-        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.22)' : classicMode ? 'rgba(82,56,32,0.18)' : 'rgba(255,255,255,0.1)', 'important');
+        c.style.setProperty('background', vividMode ? 'rgba(255,253,247,0.94)' : 'rgba(30,30,34,0.98)', 'important');
+        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.22)' : 'rgba(255,255,255,0.1)', 'important');
         c.style.setProperty('box-shadow', 'none', 'important');
       });
       el.querySelectorAll('[class*="node"]').forEach((child) => {
         const c = child as HTMLElement;
-        c.style.setProperty('background', vividMode ? 'rgba(255,246,218,0.96)' : classicMode ? 'rgba(239,225,195,0.98)' : 'rgba(38,38,42,0.98)', 'important');
-        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.24)' : classicMode ? 'rgba(82,56,32,0.22)' : 'rgba(255,255,255,0.12)', 'important');
-        c.style.setProperty('color', vividMode ? '#5f3b1e' : classicMode ? '#6f5d43' : 'rgba(255,255,255,0.72)', 'important');
+        c.style.setProperty('background', vividMode ? 'rgba(255,246,218,0.96)' : 'rgba(38,38,42,0.98)', 'important');
+        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.24)' : 'rgba(255,255,255,0.12)', 'important');
+        c.style.setProperty('color', vividMode ? '#5f3b1e' : 'rgba(255,255,255,0.72)', 'important');
       });
       el.querySelectorAll('[class*="nodeActive"]').forEach((child) => {
         const c = child as HTMLElement;
-        c.style.setProperty('background', vividMode ? 'rgba(250,204,21,0.28)' : classicMode ? 'rgba(126,83,32,0.18)' : 'rgba(201,162,39,0.22)', 'important');
-        c.style.setProperty('border-color', vividMode ? '#f97316' : classicMode ? '#7e5320' : '#c9a227', 'important');
-        c.style.setProperty('color', vividMode ? '#7c2d12' : classicMode ? '#4d3a24' : '#d4af37', 'important');
+        c.style.setProperty('background', vividMode ? 'rgba(250,204,21,0.28)' : 'rgba(201,162,39,0.22)', 'important');
+        c.style.setProperty('border-color', vividMode ? '#f97316' : '#c9a227', 'important');
+        c.style.setProperty('color', vividMode ? '#7c2d12' : '#d4af37', 'important');
       });
     }
     function clearRgDark(el: HTMLElement) {

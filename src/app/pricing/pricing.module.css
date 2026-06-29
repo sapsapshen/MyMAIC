@@ -23,55 +23,13 @@
   padding: 16px;
   display: grid;
   gap: 28px;
-  background: var(--pricing-bg);
+  background: #ffffff;
   border-radius: 32px;
   box-shadow: 0 32px 72px rgba(5, 12, 28, 0.10);
 }
 
 /* ---- Theme overrides ---- */
 .themeVivid {
-  --pricing-bg:
-    radial-gradient(circle at top left, rgba(255, 138, 61, 0.26), transparent 30%),
-    radial-gradient(circle at bottom right, rgba(45, 212, 191, 0.18), transparent 26%),
-    linear-gradient(180deg, #fff7e8 0%, #ffe8ad 52%, #e7fff0 100%);
-  --pricing-panel: rgba(255, 253, 247, 0.92);
-  --pricing-panel-strong: rgba(255, 246, 218, 0.96);
-  --pricing-outline: rgba(180, 83, 9, 0.2);
-  --pricing-outline-strong: #f97316;
-  --pricing-text: #2f1e10;
-  --pricing-text-secondary: #5f3b1e;
-  --pricing-button-text: #3b1b05;
-  --pricing-shadow: 0 14px 34px rgba(180, 83, 9, 0.12);
-  --pricing-shadow-strong: 0 20px 56px rgba(249, 115, 22, 0.18);
-}
-
-.themeDark {
-  --pricing-bg:
-    radial-gradient(circle at top left, rgba(99, 102, 241, 0.20), transparent 24%),
-    radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.16), transparent 26%),
-    linear-gradient(180deg, color-mix(in srgb, var(--surface) 98%, #060b15 2%), var(--surface));
-  --pricing-panel: color-mix(in srgb, var(--surface) 96%, #0f172a 4%);
-  --pricing-panel-strong: color-mix(in srgb, var(--surface-strong, var(--surface)) 98%, #020617 2%);
-  --pricing-button-text: #f8fafc;
-}
-
-.themeClassic {
-  --pricing-bg:
-    radial-gradient(circle at top left, rgba(126, 83, 32, 0.18), transparent 30%),
-    radial-gradient(circle at bottom right, rgba(77, 106, 89, 0.14), transparent 26%),
-    linear-gradient(180deg, #f3e6c8 0%, #e8d4aa 100%);
-  --pricing-panel: rgba(251, 242, 220, 0.96);
-  --pricing-panel-strong: rgba(239, 225, 195, 0.98);
-  --pricing-outline: rgba(82, 56, 32, 0.20);
-  --pricing-outline-strong: #7e5320;
-  --pricing-text: #332719;
-  --pricing-text-secondary: #6f5d43;
-  --pricing-button-text: #fbf2dc;
-  --pricing-shadow: 0 16px 38px rgba(82, 56, 32, 0.14);
-  --pricing-shadow-strong: 0 22px 52px rgba(82, 56, 32, 0.18);
-}
-
-.themeHighContrast {
   --pricing-bg:
     linear-gradient(180deg, #020617, #020617),
     radial-gradient(circle at top left, rgba(250, 204, 21, 0.16), transparent 22%);
@@ -882,45 +840,6 @@
   }
 }
 
-.shell {
-  --pricing-bg:
-    radial-gradient(circle at top left, rgba(126, 83, 32, 0.18), transparent 30%),
-    radial-gradient(circle at bottom right, rgba(77, 106, 89, 0.14), transparent 26%),
-    linear-gradient(180deg, #f3e6c8 0%, #e8d4aa 100%);
-  --pricing-panel: rgba(251, 242, 220, 0.96);
-  --pricing-panel-strong: rgba(239, 225, 195, 0.98);
-  --pricing-outline: rgba(82, 56, 32, 0.20);
-  --pricing-outline-strong: #7e5320;
-  --pricing-text: #332719;
-  --pricing-text-secondary: #6f5d43;
-  --pricing-button-text: #fbf2dc;
-  --pricing-shadow: 0 16px 38px rgba(82, 56, 32, 0.14);
-  --pricing-shadow-strong: 0 22px 52px rgba(82, 56, 32, 0.18);
-  width: var(--chrome-shell-width, min(1540px, calc(100vw - 40px)));
-  margin-top: var(--page-panel-gap, var(--chrome-stack-gap, clamp(8px, 1vw, 12px)));
-  padding: 28px 30px 34px;
-  gap: 32px;
-  border-radius: 24px;
-  border: 1px solid var(--pricing-outline);
-  box-shadow: var(--pricing-shadow-strong);
-}
-
-.shell.themeClassic {
-  --pricing-bg:
-    radial-gradient(circle at top left, rgba(126, 83, 32, 0.18), transparent 30%),
-    radial-gradient(circle at bottom right, rgba(77, 106, 89, 0.14), transparent 26%),
-    linear-gradient(180deg, #f3e6c8 0%, #e8d4aa 100%);
-  --pricing-panel: rgba(251, 242, 220, 0.96);
-  --pricing-panel-strong: rgba(239, 225, 195, 0.98);
-  --pricing-outline: rgba(82, 56, 32, 0.20);
-  --pricing-outline-strong: #7e5320;
-  --pricing-text: #332719;
-  --pricing-text-secondary: #6f5d43;
-  --pricing-button-text: #fbf2dc;
-  --pricing-shadow: 0 16px 38px rgba(82, 56, 32, 0.14);
-  --pricing-shadow-strong: 0 22px 52px rgba(82, 56, 32, 0.18);
-}
-
 .shell.themeVivid {
   --pricing-bg:
     radial-gradient(circle at top left, rgba(255, 138, 61, 0.26), transparent 30%),
@@ -935,22 +854,6 @@
   --pricing-button-text: #3b1b05;
   --pricing-shadow: 0 14px 34px rgba(180, 83, 9, 0.12);
   --pricing-shadow-strong: 0 20px 56px rgba(249, 115, 22, 0.18);
-}
-
-.shell.themeDark {
-  --pricing-bg:
-    radial-gradient(circle at top left, rgba(99, 102, 241, 0.20), transparent 24%),
-    radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.16), transparent 26%),
-    linear-gradient(180deg, #07111f 0%, #0b1526 100%);
-  --pricing-panel: rgba(12, 23, 40, 0.96);
-  --pricing-panel-strong: rgba(18, 32, 54, 0.98);
-  --pricing-outline: rgba(148, 163, 184, 0.22);
-  --pricing-outline-strong: #93c5fd;
-  --pricing-text: rgba(248, 250, 252, 0.98);
-  --pricing-text-secondary: rgba(226, 232, 240, 0.82);
-  --pricing-button-text: #071321;
-  --pricing-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
-  --pricing-shadow-strong: 0 22px 52px rgba(59, 130, 246, 0.18);
 }
 
 .shell.themeHighContrast {
@@ -987,7 +890,11 @@
   border-color: rgba(249, 115, 22, 0.32);
 }
 
-.hero,
+/* Pricing hero panel — rounded corners */
+.shell :is(.drexel-page-hero, .drexel-page-hero--image) {
+  border-radius: 24px;
+  border-bottom: none;
+}
 .heroIntro,
 .accountBar,
 .stepNav,
