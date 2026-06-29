@@ -898,7 +898,7 @@
 
 .shell .drexel-page-hero,
 .shell .drexel-page-hero--image {
-  border-radius: 24px 24px 0 0 !important;
+  border-radius: 24px !important;
   border-bottom: none !important;
 }
 .heroIntro,
