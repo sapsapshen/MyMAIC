@@ -191,20 +191,19 @@
   min-height: 132px;
   padding: 18px 18px 16px;
   border-radius: 22px;
-  border: 1px solid color-mix(in srgb, var(--node-accent) 34%, var(--line) 66%);
-  background: color-mix(in srgb, var(--node-accent) 10%, var(--surface-strong) 90%);
-  color: inherit;
+  border: 1px solid transparent;
+  background: var(--surface-strong);
+  color: var(--text);
   text-decoration: none;
-  box-shadow: 0 16px 34px var(--node-glow);
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
   overflow: visible;
 }
 
 .node:hover,
 .node:focus-visible {
-  transform: translateY(-4px) scale(1.01);
-  border-color: color-mix(in srgb, var(--node-accent) 62%, var(--line) 38%);
-  box-shadow: 0 24px 42px var(--node-glow);
+  transform: translateY(-3px) scale(1.008);
+  border-color: rgba(255, 255, 255, 0.18);
   outline: none;
 }
 
@@ -215,7 +214,8 @@
   left: -18px;
   width: 18px;
   height: 2px;
-  background: color-mix(in srgb, var(--node-accent) 54%, var(--line) 46%);
+  background: var(--line);
+  opacity: 0.5;
 }
 
 .node:first-child::before {
@@ -258,11 +258,12 @@
 .nodeIndex {
   min-width: 42px;
   font-family: var(--font-mono, "IBM Plex Mono", monospace);
-  color: color-mix(in srgb, var(--node-accent) 74%, var(--text) 26%);
+  color: var(--node-accent);
 }
 
 .nodeTag {
-  background: color-mix(in srgb, var(--node-accent) 11%, transparent 89%);
+  background: color-mix(in srgb, var(--node-accent) 18%, transparent 82%);
+  color: var(--text);
 }
 
 .nodeTitle {
@@ -279,6 +280,7 @@
   margin-top: auto;
   color: var(--node-accent);
   display: inline-block;
+  opacity: 0.8;
 }
 
 .nodeArrow::before {
@@ -343,12 +345,109 @@
   font-weight: 700;
 }
 
+/* ── Classic (古朴风格): Navy blue / silver alternating ── */
+:global([data-theme="classic"]) .node:nth-child(odd) {
+  background: #1e3a5f;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  --text-on-card: #ffffff;
+  --text-secondary-on-card: rgba(255, 255, 255, 0.78);
+}
+
+:global([data-theme="classic"]) .node:nth-child(even) {
+  background: #d5d9e0;
+  border-color: rgba(0, 0, 0, 0.06);
+  color: #1a1a1a;
+  --text-on-card: #1a1a1a;
+  --text-secondary-on-card: rgba(26, 26, 26, 0.72);
+}
+
+:global([data-theme="classic"]) .node:hover,
+:global([data-theme="classic"]) .node:focus-visible {
+  box-shadow: 0 0 28px rgba(30, 58, 95, 0.45), 0 14px 32px rgba(0, 0, 0, 0.12);
+}
+
+:global([data-theme="classic"]) .node:nth-child(even):hover,
+:global([data-theme="classic"]) .node:nth-child(even):focus-visible {
+  box-shadow: 0 0 28px rgba(180, 190, 210, 0.55), 0 14px 32px rgba(0, 0, 0, 0.1);
+}
+
+:global([data-theme="classic"]) .node .nodeTitle,
+:global([data-theme="classic"]) .node .nodeMeta,
+:global([data-theme="classic"]) .node .nodeDetailLabel {
+  color: var(--text-on-card);
+}
+
+:global([data-theme="classic"]) .node .nodeDetailText,
+:global([data-theme="classic"]) .node .nodeTag {
+  color: var(--text-secondary-on-card);
+}
+
+:global([data-theme="classic"]) .node .nodeIndex {
+  color: var(--text-on-card);
+  border-color: color-mix(in srgb, currentColor 30%, transparent 70%);
+}
+
+:global([data-theme="classic"]) .node .nodeTag {
+  background: color-mix(in srgb, currentColor 12%, transparent 88%);
+  border-color: color-mix(in srgb, currentColor 20%, transparent 80%);
+}
+
+/* ── Vivid (温暖风格): Bright orange / silver alternating ── */
+:global([data-theme="vivid"]) .node:nth-child(odd) {
+  background: #e67b2f;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  --text-on-card: #ffffff;
+  --text-secondary-on-card: rgba(255, 255, 255, 0.82);
+}
+
+:global([data-theme="vivid"]) .node:nth-child(even) {
+  background: #e8e4dc;
+  border-color: rgba(0, 0, 0, 0.06);
+  color: #1a1a1a;
+  --text-on-card: #1a1a1a;
+  --text-secondary-on-card: rgba(26, 26, 26, 0.72);
+}
+
+:global([data-theme="vivid"]) .node:hover,
+:global([data-theme="vivid"]) .node:focus-visible {
+  box-shadow: 0 0 30px rgba(230, 123, 47, 0.5), 0 14px 32px rgba(0, 0, 0, 0.12);
+}
+
+:global([data-theme="vivid"]) .node:nth-child(even):hover,
+:global([data-theme="vivid"]) .node:nth-child(even):focus-visible {
+  box-shadow: 0 0 30px rgba(240, 220, 180, 0.55), 0 14px 32px rgba(0, 0, 0, 0.1);
+}
+
+:global([data-theme="vivid"]) .node .nodeTitle,
+:global([data-theme="vivid"]) .node .nodeMeta,
+:global([data-theme="vivid"]) .node .nodeDetailLabel {
+  color: var(--text-on-card);
+}
+
+:global([data-theme="vivid"]) .node .nodeDetailText,
+:global([data-theme="vivid"]) .node .nodeTag {
+  color: var(--text-secondary-on-card);
+}
+
+:global([data-theme="vivid"]) .node .nodeIndex {
+  color: var(--text-on-card);
+  border-color: color-mix(in srgb, currentColor 30%, transparent 70%);
+}
+
+:global([data-theme="vivid"]) .node .nodeTag {
+  background: color-mix(in srgb, currentColor 12%, transparent 88%);
+  border-color: color-mix(in srgb, currentColor 20%, transparent 80%);
+}
+
+/* legacy vivid overrides – keep accent tints for detail tooltips */
 :global([data-theme="vivid"]) .guidePage :is(.eyebrow, .railLabel, .nodeDetailLabel, .nodeMeta strong) {
   color: #7c2d12;
   -webkit-text-fill-color: #7c2d12;
 }
 
-:global([data-theme="vivid"]) .guidePage :is(.heroTitle, .boardTitle, .nodeTitle) {
+:global([data-theme="vivid"]) .guidePage :is(.heroTitle, .boardTitle) {
   color: #3b1b05;
   -webkit-text-fill-color: #3b1b05;
 }
