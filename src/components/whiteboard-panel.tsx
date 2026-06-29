@@ -28,7 +28,7 @@ export function WhiteboardPanel({
   themeId = 'vivid',
 }: WhiteboardPanelProps) {
   const labels = UI_LABELS[language] ?? UI_LABELS['en-US'];
-  const excalidrawTheme = themeId === 'dark' || themeId === 'high-contrast' ? 'dark' : 'light';
+  const excalidrawTheme = themeId === 'high-contrast' ? 'dark' : 'light';
 
   if (!visible) return null;
 

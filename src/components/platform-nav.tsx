@@ -105,10 +105,8 @@ const LANG_OPTIONS: Array<{ value: UiLanguage; short: string; full: string }> = 
 ];
 
 const THEME_OPTIONS: Array<{ value: ThemeId; labels: Record<UiLanguage, string> }> = [
-  { value: 'classic', labels: { 'zh-CN': '古朴', 'en-US': 'Classic', 'es-ES': 'Clásico' } },
-  { value: 'dark', labels: { 'zh-CN': '暗色', 'en-US': 'Dark', 'es-ES': 'Oscuro' } },
-  { value: 'high-contrast', labels: { 'zh-CN': '高对比度', 'en-US': 'High Contrast', 'es-ES': 'Alto contraste' } },
   { value: 'vivid', labels: { 'zh-CN': '温暖', 'en-US': 'Warm', 'es-ES': 'Calido' } },
+  { value: 'high-contrast', labels: { 'zh-CN': '高对比度', 'en-US': 'High Contrast', 'es-ES': 'Alto contraste' } },
 ];
 
 const PROGRESS_STEPS: Array<{

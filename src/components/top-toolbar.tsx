@@ -15,12 +15,12 @@ interface TopToolbarProps {
   showThemeControls?: boolean;
 }
 
-const THEME_SEQUENCE: ThemeId[] = ['classic', 'dark', 'high-contrast', 'vivid'];
+const THEME_SEQUENCE: ThemeId[] = ['vivid', 'high-contrast'];
 
 const THEME_LABELS: Record<UiLanguage, Record<ThemeId, string>> = {
-  'zh-CN': { vivid: '鲜艳', dark: '暗色', classic: '古朴', 'high-contrast': '高对比' },
-  'en-US': { vivid: 'Vivid', dark: 'Dark', classic: 'Classic', 'high-contrast': 'Contrast' },
-  'es-ES': { vivid: 'Vivido', dark: 'Oscuro', classic: 'Clasico', 'high-contrast': 'Contraste' },
+  'zh-CN': { vivid: '温暖', 'high-contrast': '高对比' },
+  'en-US': { vivid: 'Warm', 'high-contrast': 'Contrast' },
+  'es-ES': { vivid: 'Calido', 'high-contrast': 'Contraste' },
 };
 
 const AUTH_LABELS: Record<UiLanguage, { signIn: string; signOut: string; account: string; loading: string }> = {
