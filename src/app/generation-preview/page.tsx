@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
 import { GenerationAgentReveal } from '@/components/generation-agent-reveal';
+import { PreviewVisualizer } from '@/components/preview-visualizer';
 
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { buildAgentsFromDraft, buildClassroomPayload, buildScenesFromDraft, buildScenesFromPptPreview, buildSourcesFromDraft, generationSteps, getGenerationStepsForDraft } from '@/lib/mock';
@@ -1367,7 +1368,7 @@ export default function GenerationPreviewPage() {
       />
 
       <motion.section initial={{ opacity: 1 }} animate={{ opacity: 1 }} className="preview-flat-layout">
-        <section className="gen-workflow-overview" style={{ gridColumn: 'span 4' }}>
+        <section className="gen-workflow-overview" style={{ flex: '1 1 100%', minWidth: '100%' }}>
           <div className="gen-workflow-overview__head">
             <div>
               <p className="eyebrow">{workflowSummary.title}</p>
@@ -1376,8 +1377,46 @@ export default function GenerationPreviewPage() {
           </div>
         </section>
 
+        {/* Central hub-and-spoke visual showing current step with connections */}
+        <section className="gen-visualizer-stage" style={{ flex: '1 1 100%', minWidth: '100%' }}>
+          <PreviewVisualizer
+            stepId={activeStep.id}
+            label={activeStep.title}
+            language={language}
+          />
+        </section>
+
+        {/* Pipeline Track — shows all generation steps with connection lines */}
+        <section className="gen-pipeline-track" style={{ flex: '1 1 100%', minWidth: '100%' }} role="list" aria-label={generationSummary.journeyLabel}>
+          {localizedActiveSteps.map((step, index) => {
+            const isDone = index < activeIndex;
+            const isActive = index === activeIndex;
+            const isQueued = index > activeIndex;
+            const nodeClass = isDone
+              ? 'gen-pipeline-node gen-pipeline-node--done'
+              : isActive
+                ? 'gen-pipeline-node gen-pipeline-node--active'
+                : 'gen-pipeline-node gen-pipeline-node--queued';
+            const stateLabel = isDone
+              ? generationSummary.stageReady
+              : isActive
+                ? generationSummary.stageRunning
+                : generationSummary.stageWaiting;
+            const visualMeta = journeyVisuals[step.id] || journeyVisuals['web-search'];
+            return (
+              <div key={step.id} className={nodeClass} role="listitem" style={{ '--journey-accent': visualMeta.accent } as React.CSSProperties}>
+                <span className="gen-pipeline-node__icon" style={{ color: visualMeta.accent }}>
+                  {index + 1}
+                </span>
+                <span className="gen-pipeline-node__label">{step.title}</span>
+                <span className="gen-pipeline-node__state">{stateLabel}</span>
+              </div>
+            );
+          })}
+        </section>
+
         {/* Status Overview Row */}
-        <div className="gen-status-row" style={{ gridColumn: 'span 4' }}>
+        <div className="gen-status-row" style={{ flex: '1 1 100%', minWidth: '100%' }}>
           <div className="gen-status-card gen-status-card--brand">
             <span className="gen-status-card__label">{generationSummary.progressLabel}</span>
             <strong className="gen-status-card__value">{overallProgress}%</strong>
@@ -1396,7 +1435,7 @@ export default function GenerationPreviewPage() {
           </div>
         </div>
 
-        <section className="gen-video-console gen-video-console--bare" style={{ gridColumn: 'span 4' }}>
+        <section className="gen-video-console gen-video-console--bare" style={{ flex: '1 1 100%', minWidth: '100%' }}>
           <div className="gen-video-console__summary">
             <div className="gen-video-console__header">
               <div>

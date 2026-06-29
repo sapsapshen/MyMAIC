@@ -513,6 +513,38 @@
   font-size: 0.875rem;
 }
 
+/* Agent connection visual — hub-and-spoke */
+.cr-review-page__visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  margin: 12px 0 4px;
+}
+
+.cr-review-page__visual .preview-visualizer {
+  transform: scale(0.62);
+  transform-origin: center center;
+}
+
+@media (max-width: 900px) {
+  .cr-review-page__visual {
+    min-height: 150px;
+  }
+  .cr-review-page__visual .preview-visualizer {
+    transform: scale(0.52);
+  }
+}
+
+@media (max-width: 640px) {
+  .cr-review-page__visual {
+    min-height: 130px;
+  }
+  .cr-review-page__visual .preview-visualizer {
+    transform: scale(0.44);
+  }
+}
+
 .cr-review-page__loading,
 .cr-review-page__empty {
   text-align: center;

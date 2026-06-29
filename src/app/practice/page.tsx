@@ -7,6 +7,7 @@ import { motion } from 'motion/react';
 import { OnboardingRequirementHighlight } from '@/components/onboarding-requirement-highlight';
 import { PlatformNav } from '@/components/platform-nav';
 import { PlatformFooter } from '@/components/platform-footer';
+import { PreviewVisualizer } from '@/components/preview-visualizer';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { AGENT_PROFILE_LIBRARY, DEFAULT_SELECTED_AGENT_IDS } from '@/lib/agent-profiles';
 import { deriveClassroomTitle } from '@/lib/ppt-preview';
@@ -326,6 +327,27 @@ export default function PracticePage() {
         .brand-agent-row__rounds { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
         .brand-agent-row__rounds input { width: 44px; height: 28px; padding: 0 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); text-align: center; font-size: 13px; font-weight: 600; color: var(--text); }
         @media (max-width: 640px) { .brand-agent-row__grid { grid-template-columns: 1fr; gap: 6px; } .brand-agent-chip { min-height: 40px; padding: 8px 12px; } }
+        .brand-agent-visual { display: flex; align-items: center; justify-content: center; min-height: 160px; padding: 4px 0; }
+        .brand-agent-visual .preview-visualizer { transform: scale(0.56); transform-origin: center center; }
+        .brand-agent-row__grid { position: relative; }
+        /* Connection lines between active agent chips */
+        .brand-agent-chip--active + .brand-agent-chip--active { position: relative; }
+        .brand-agent-chip--active + .brand-agent-chip--active::before {
+          content: '';
+          position: absolute;
+          left: -5px;
+          top: 50%;
+          width: 6px;
+          height: 2px;
+          background: var(--brand);
+          border-radius: 1px;
+          transform: translateY(-50%);
+          z-index: 2;
+        }
+        @media (max-width: 640px) {
+          .brand-agent-visual { min-height: 130px; }
+          .brand-agent-visual .preview-visualizer { transform: scale(0.48); }
+        }
       `}</style>
       <motion.section initial={{ opacity: 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }} className="hero apple-hero-layout apple-hero-layout--focus-requirement">
         <motion.div key="brand-panel" initial={{ opacity: 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.28, ease: 'easeOut' }} className={`hero-panel hero-panel--brand${hasRequirementContent ? '' : ' hero-panel--muted'}`}>
@@ -348,6 +370,14 @@ export default function PracticePage() {
           </div>
           <div className="brand-agent-row">
             <span className="brand-agent-row__label">{draft.language === 'zh-CN' ? '角色：' : draft.language === 'es-ES' ? 'Roles:' : 'Roles:'}</span>
+            {/* Agent hub-and-spoke connection visual */}
+            <div className="brand-agent-visual">
+              <PreviewVisualizer
+                stepId="agent-generation"
+                label={draft.language === 'zh-CN' ? '角色装配' : draft.language === 'es-ES' ? 'Ensamble de roles' : 'Agent assembly'}
+                language={draft.language}
+              />
+            </div>
             <div className="brand-agent-row__grid">
               {visibleAgentProfiles.map((agent) => {
                 const checked = selectedAgentIds.includes(agent.id);

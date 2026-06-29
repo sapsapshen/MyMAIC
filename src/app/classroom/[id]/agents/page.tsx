@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { AgentActivityCard } from '@/components/agent-activity-card';
 import { AgentReviewFilters } from '@/components/agent-review-filters';
+import { PreviewVisualizer } from '@/components/preview-visualizer';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { loadClassroomSnapshot } from '@/lib/storage';
 import type { AgentTraceEventType, ClassroomPayload, GeneratedAgent } from '@/lib/types';
@@ -189,6 +190,14 @@ export default function AgentReviewPage() {
             <span>{text.statsScene}</span>
             <strong>{scenes.find((scene) => scene.id === selectedSceneId)?.title ?? text.allScenes}</strong>
           </div>
+        </div>
+        {/* Agent connection visual — hub-and-spoke showing agent relationships */}
+        <div className="cr-review-page__visual">
+          <PreviewVisualizer
+            stepId="agent-generation"
+            label={language === 'zh-CN' ? '角色装配' : language === 'es-ES' ? 'Ensamble de roles' : 'Agent assembly'}
+            language={language}
+          />
         </div>
       </header>
 
