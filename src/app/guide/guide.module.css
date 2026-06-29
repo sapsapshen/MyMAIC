@@ -452,6 +452,77 @@
   -webkit-text-fill-color: #3b1b05;
 }
 
+/* ── High Contrast ── */
+:global([data-theme="high-contrast"]) .guidePage .hero,
+:global([data-theme="high-contrast"]) .guidePage .board {
+  background: #000;
+  border-color: #fff;
+  box-shadow: none;
+}
+
+:global([data-theme="high-contrast"]) .guidePage .board::before {
+  border-color: #fff;
+}
+
+:global([data-theme="high-contrast"]) .node {
+  background: #000 !important;
+  border: 2px solid #fff !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+:global([data-theme="high-contrast"]) .node:hover,
+:global([data-theme="high-contrast"]) .node:focus-visible {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000 !important;
+  box-shadow: 0 0 0 4px #ffff00 !important;
+  transform: none;
+}
+
+:global([data-theme="high-contrast"]) .node:hover *,
+:global([data-theme="high-contrast"]) .node:focus-visible * {
+  color: #000 !important;
+}
+
+:global([data-theme="high-contrast"]) .node .nodeTitle,
+:global([data-theme="high-contrast"]) .node .nodeMeta,
+:global([data-theme="high-contrast"]) .node .nodeIndex,
+:global([data-theme="high-contrast"]) .node .nodeTag,
+:global([data-theme="high-contrast"]) .node .nodeDetailText {
+  color: #fff;
+}
+
+:global([data-theme="high-contrast"]) .node:hover .nodeTitle,
+:global([data-theme="high-contrast"]) .node:hover .nodeMeta,
+:global([data-theme="high-contrast"]) .node:hover .nodeIndex,
+:global([data-theme="high-contrast"]) .node:hover .nodeTag,
+:global([data-theme="high-contrast"]) .node:hover .nodeDetailText {
+  color: #000;
+}
+
+:global([data-theme="high-contrast"]) .nodeDetail {
+  background: #000;
+  border-color: #fff;
+  color: #fff;
+}
+
+:global([data-theme="high-contrast"]) .nodeMeta strong {
+  color: #ffff00;
+}
+
+:global([data-theme="high-contrast"]) .mainRail::before,
+:global([data-theme="high-contrast"]) .branchRail::before {
+  background: #fff;
+  opacity: 1;
+}
+
+:global([data-theme="high-contrast"]) .legendItem {
+  background: #000;
+  border-color: #fff;
+  color: #fff;
+}
+
 @media (max-width: 1160px) {
   .boardHeader,
   .railMeta {

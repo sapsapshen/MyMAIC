@@ -30,34 +30,6 @@ const THEMES: Array<{
     colors: ['#ff7a45', '#facc15', '#2dd4bf'],
   },
   {
-    id: 'dark',
-    labels: {
-      'zh-CN': '暗色专业',
-      'en-US': 'Dark Professional',
-      'es-ES': 'Oscuro profesional',
-    },
-    description: {
-      'zh-CN': '深色冷蓝，适合高校与培训。',
-      'en-US': 'Dark with cool blue for universities and training.',
-      'es-ES': 'Oscuro con azul frio para universidad y formacion.',
-    },
-    colors: ['#0f0f1a', '#3b82f6', '#06b6d4'],
-  },
-  {
-    id: 'classic',
-    labels: {
-      'zh-CN': '古朴柔和',
-      'en-US': 'Classic & Soft',
-      'es-ES': 'Clasico y suave',
-    },
-    description: {
-      'zh-CN': '深黑金棕，更适合人文课堂。',
-      'en-US': 'Dark with gold accents for humanities.',
-      'es-ES': 'Oscuro con acentos dorados para humanidades.',
-    },
-    colors: ['#fbf2dc', '#7e5320', '#4d6a59'],
-  },
-  {
     id: 'high-contrast',
     labels: {
       'zh-CN': '高对比度',
@@ -73,23 +45,7 @@ const THEMES: Array<{
   },
 ];
 
-const DISPLAY_THEMES = THEMES.map((theme) => (
-  theme.id === 'vivid'
-    ? {
-        ...theme,
-        labels: {
-          'zh-CN': '温暖',
-          'en-US': 'Warm',
-          'es-ES': 'Calido',
-        },
-        description: {
-          'zh-CN': '明亮、多彩、阳光，适合充满活力的课堂氛围。',
-          'en-US': 'Bright, colorful, and sunny for energetic classrooms.',
-          'es-ES': 'Brillante, colorido y calido para clases con energia.',
-        },
-      }
-    : theme
-));
+const DISPLAY_THEMES = THEMES;
 
 const PAGE_COPY: Record<UiLanguage, {
   eyebrow: string;
@@ -148,42 +104,35 @@ export default function SettingsPage() {
     const prevHtmlBg = document.documentElement.style.background;
     const prevBodyBg = document.body.style.background;
     const vividMode = themeId === 'vivid';
-    const classicMode = themeId === 'classic';
-    const shellBg = vividMode ? '#fff7e8' : classicMode ? '#efe1c3' : '#1a1a1e';
+    const shellBg = vividMode ? '#fff7e8' : '#1a1a1e';
     const bodyBg = vividMode
       ? 'linear-gradient(135deg, #fff7e8 0%, #ffe8ad 48%, #dcfce7 100%)'
-      : classicMode
-        ? 'radial-gradient(ellipse at 8% 0%, rgba(126, 83, 32, 0.12) 0%, transparent 45%), '
-          + 'radial-gradient(ellipse at 92% 100%, rgba(77, 106, 89, 0.10) 0%, transparent 38%), '
-          + 'linear-gradient(180deg, #f3e6c8 0%, #e8d4aa 100%)'
-        : 'radial-gradient(ellipse at 8% 0%, rgba(201, 162, 39, 0.06) 0%, transparent 45%), '
-        + 'radial-gradient(ellipse at 92% 100%, rgba(212, 175, 55, 0.04) 0%, transparent 38%), '
-        + '#1a1a1e';
+      : '#1a1a1e';
     document.documentElement.style.background = shellBg;
     document.body.style.background = bodyBg;
 
     function applyRgDark(el: HTMLElement) {
       el.style.setProperty('background', shellBg, 'important');
-      el.style.setProperty('box-shadow', vividMode ? 'inset 0 0 0 1px rgba(180,83,9,0.16)' : classicMode ? 'inset 0 0 0 1px rgba(82,56,32,0.16)' : 'inset 0 0 0 1px rgba(255,255,255,0.06)', 'important');
+      el.style.setProperty('box-shadow', vividMode ? 'inset 0 0 0 1px rgba(180,83,9,0.16)' : 'inset 0 0 0 1px rgba(255,255,255,0.06)', 'important');
       el.style.setProperty('border', '0', 'important');
-      el.style.setProperty('color', vividMode ? '#5f3b1e' : classicMode ? '#4d3a24' : 'rgba(255,255,255,0.8)', 'important');
+      el.style.setProperty('color', vividMode ? '#5f3b1e' : 'rgba(255,255,255,0.8)', 'important');
       el.querySelectorAll('[class*="board"]').forEach((child) => {
         const c = child as HTMLElement;
-        c.style.setProperty('background', vividMode ? 'rgba(255,253,247,0.94)' : classicMode ? 'rgba(251,242,220,0.96)' : 'rgba(30,30,34,0.98)', 'important');
-        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.22)' : classicMode ? 'rgba(82,56,32,0.18)' : 'rgba(255,255,255,0.1)', 'important');
+        c.style.setProperty('background', vividMode ? 'rgba(255,253,247,0.94)' : 'rgba(30,30,34,0.98)', 'important');
+        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.22)' : 'rgba(255,255,255,0.1)', 'important');
         c.style.setProperty('box-shadow', 'none', 'important');
       });
       el.querySelectorAll('[class*="node"]').forEach((child) => {
         const c = child as HTMLElement;
-        c.style.setProperty('background', vividMode ? 'rgba(255,246,218,0.96)' : classicMode ? 'rgba(239,225,195,0.98)' : 'rgba(38,38,42,0.98)', 'important');
-        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.24)' : classicMode ? 'rgba(82,56,32,0.22)' : 'rgba(255,255,255,0.12)', 'important');
-        c.style.setProperty('color', vividMode ? '#5f3b1e' : classicMode ? '#6f5d43' : 'rgba(255,255,255,0.72)', 'important');
+        c.style.setProperty('background', vividMode ? 'rgba(255,246,218,0.96)' : 'rgba(38,38,42,0.98)', 'important');
+        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.24)' : 'rgba(255,255,255,0.12)', 'important');
+        c.style.setProperty('color', vividMode ? '#5f3b1e' : 'rgba(255,255,255,0.72)', 'important');
       });
       el.querySelectorAll('[class*="nodeActive"]').forEach((child) => {
         const c = child as HTMLElement;
-        c.style.setProperty('background', vividMode ? 'rgba(250,204,21,0.28)' : classicMode ? 'rgba(126,83,32,0.18)' : 'rgba(201,162,39,0.22)', 'important');
-        c.style.setProperty('border-color', vividMode ? '#f97316' : classicMode ? '#7e5320' : '#c9a227', 'important');
-        c.style.setProperty('color', vividMode ? '#7c2d12' : classicMode ? '#4d3a24' : '#d4af37', 'important');
+        c.style.setProperty('background', vividMode ? 'rgba(250,204,21,0.28)' : 'rgba(201,162,39,0.22)', 'important');
+        c.style.setProperty('border-color', vividMode ? '#f97316' : '#c9a227', 'important');
+        c.style.setProperty('color', vividMode ? '#7c2d12' : '#d4af37', 'important');
       });
     }
     function clearRgDark(el: HTMLElement) {
@@ -364,68 +313,6 @@ export default function SettingsPage() {
           background: #3b1b05;
           border-color: #3b1b05;
           color: #fff7e8;
-        }
-
-        [data-theme="classic"] .settings-page {
-          background:
-            radial-gradient(ellipse at 8% 0%, rgba(126, 83, 32, 0.12) 0%, transparent 45%),
-            radial-gradient(ellipse at 92% 100%, rgba(77, 106, 89, 0.10) 0%, transparent 38%),
-            linear-gradient(180deg, #f3e6c8 0%, #e8d4aa 100%);
-          color: #332719;
-          --text: #332719;
-          --text-secondary: #6f5d43;
-          --text-tertiary: #7b6a55;
-          --surface: rgba(251, 242, 220, 0.96);
-          --surface-tint: rgba(239, 225, 195, 0.98);
-          --line: rgba(82, 56, 32, 0.20);
-          --line-strong: rgba(82, 56, 32, 0.34);
-          --brand: #7e5320;
-          --brand-soft: rgba(126, 83, 32, 0.14);
-          --brand-press: #5f3a18;
-          --shadow-soft: 0 18px 42px rgba(82, 56, 32, 0.16);
-        }
-
-        [data-theme="classic"] .settings-header-left h1 {
-          color: #4d3a24;
-        }
-
-        [data-theme="classic"] .settings-header-left p,
-        [data-theme="classic"] .settings-preview-label,
-        [data-theme="classic"] .sample-text p {
-          color: #6f5d43;
-        }
-
-        [data-theme="classic"] .theme-card,
-        [data-theme="classic"] .settings-preview-card {
-          border-color: rgba(82, 56, 32, 0.20);
-          background:
-            linear-gradient(180deg, rgba(251, 242, 220, 0.96), rgba(239, 225, 195, 0.98));
-          box-shadow:
-            inset 0 1px 0 rgba(255, 248, 231, 0.72),
-            0 18px 40px rgba(82, 56, 32, 0.14);
-        }
-
-        [data-theme="classic"] .theme-card--active {
-          border-color: #7e5320;
-          box-shadow:
-            0 0 0 2px rgba(126, 83, 32, 0.18),
-            0 18px 40px rgba(82, 56, 32, 0.16);
-        }
-
-        [data-theme="classic"] .sample-text strong {
-          color: #4d3a24;
-        }
-
-        [data-theme="classic"] .sample-btn--primary {
-          background: linear-gradient(180deg, #7e5320 0%, #5f3a18 100%);
-          border-color: #7e5320;
-          color: #fbf2dc;
-        }
-
-        [data-theme="classic"] .sample-btn--primary:hover {
-          background: linear-gradient(180deg, #5f3a18 0%, #3b281b 100%);
-          border-color: #5f3a18;
-          color: #fbf2dc;
         }
 
         [data-theme="high-contrast"] .settings-page {

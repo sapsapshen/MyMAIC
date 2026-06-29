@@ -3,8 +3,6 @@ import { Suspense } from 'react';
 import './globals.css';
 import './styles/90-redesign-global.css';
 import '@/styles/themes/theme-vivid.css';
-import '@/styles/themes/theme-dark.css';
-import '@/styles/themes/theme-classic.css';
 import '@/styles/themes/theme-high-contrast.css';
 import '@/app/styles/25-classroom-themed-panels.css';
 import './styles/96-classroom-focus-redesign.css';

@@ -3,9 +3,9 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-export type ThemeId = 'vivid' | 'dark' | 'classic' | 'high-contrast';
+export type ThemeId = 'vivid' | 'high-contrast';
 
-const VALID_THEME_IDS = new Set<ThemeId>(['vivid', 'dark', 'classic', 'high-contrast']);
+const VALID_THEME_IDS = new Set<ThemeId>(['vivid', 'high-contrast']);
 
 interface ThemeStore {
   themeId: ThemeId;
@@ -15,7 +15,7 @@ interface ThemeStore {
 export const useThemeStore = create<ThemeStore>()(
   persist(
     (set) => ({
-      themeId: 'classic',
+      themeId: 'vivid',
       setTheme: (themeId) => set({ themeId }),
     }),
     {
