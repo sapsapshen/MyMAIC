@@ -6,10 +6,19 @@ import {
   TrendingUp, Target,
 } from 'lucide-react';
 import { PlatformNav } from '@/components/platform-nav';
-import { PlatformFooter } from '@/components/platform-footer';
+import { SubscribeFooter } from '@/components/subscribe-footer';
+import { AmbientImageCarousel } from '@/components/ambient-image-carousel';
+import { ShinyText } from '@/components/rb-effects';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 
 type Lang = 'zh-CN' | 'en-US' | 'es-ES';
+
+const DASH_HERO_CAROUSEL = [
+  { src: '/images/campus/Mansueto Reading Room.jpg', alt: 'University library reading room' },
+  { src: '/images/campus/20161004_campus_3773.jpg', alt: 'University campus walkway' },
+  { src: '/images/campus/chicago-usa-april-scenic-view-university-campus-featuring-gothic-architecture-pathways-trees-line-grassy-area-385212043.webp', alt: 'Gothic university campus' },
+  { src: '/images/campus/images.jpg', alt: 'Campus academic atmosphere' },
+];
 
 const DASH_COPY: Record<Lang, Record<string, string>> = {
   'zh-CN': {
@@ -93,12 +102,20 @@ export default function DashboardPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.1 }}
         style={{
-          background: 'linear-gradient(135deg, var(--plat-brand), var(--plat-brand-light))',
+          background: 'var(--plat-brand)',
           color: 'var(--plat-hero-ink, #fff)',
-          padding: '48px 0 40px',
+          padding: '40px 0 32px',
+          position: 'relative',
+          overflow: 'hidden',
+          isolation: 'isolate',
         }}
       >
-        <div style={{ maxWidth: 'var(--plat-max-width)', margin: '0 auto', padding: '0 24px' }}>
+        <AmbientImageCarousel images={DASH_HERO_CAROUSEL} asBackground overlay="scrim" />
+        <div aria-hidden="true" style={{
+          position: 'absolute', inset: 0, zIndex: 0,
+          background: 'linear-gradient(110deg, rgba(5,29,58,0.78) 0%, rgba(7,41,77,0.4) 60%, rgba(7,41,77,0.2) 100%)',
+        }} />
+        <div style={{ maxWidth: 'var(--plat-max-width)', margin: '0 auto', padding: '0 24px', position: 'relative', zIndex: 1 }} className="drx-reveal">
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '8px' }}>
             <div style={{
               width: '52px',
@@ -121,7 +138,7 @@ export default function DashboardPage() {
                 margin: 0,
                 letterSpacing: '-0.02em',
               }}>
-                {t.welcome}
+                <ShinyText>{t.welcome}</ShinyText>
               </h1>
               <p style={{ margin: 0, opacity: 0.7, fontSize: '0.9rem' }}>
                 {t.streak}
@@ -147,7 +164,7 @@ export default function DashboardPage() {
             {STATS_DATA.map((stat, i) => (
               <motion.div
                 key={i}
-                className="plat-dash-stat"
+                className="plat-dash-stat drexel-hover-lift"
                 variants={{
                   hidden: { opacity: 0, y: 16 },
                   visible: { opacity: 1, y: 0 },
@@ -243,7 +260,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      <PlatformFooter locale={language} />
+      <SubscribeFooter locale={language} />
     </motion.div>
   );
 }

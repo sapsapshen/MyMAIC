@@ -8,11 +8,15 @@ import '@/styles/themes/theme-classic.css';
 import '@/styles/themes/theme-high-contrast.css';
 import '@/app/styles/25-classroom-themed-panels.css';
 import './styles/96-classroom-focus-redesign.css';
+import './styles/97-home-redesign.css';
+import './styles/98-drexel-chrome.css';
 import './styles/99-generation-preview-redesign.css';
+import './styles/100-white-apple-renovation.css';
 import { ConditionalChrome } from '@/components/conditional-chrome';
 import { GuideFocusManager } from '@/components/guide-focus-manager';
 import { ThemeProvider } from '@/components/theme-provider';
 import { ScrollManager } from '@/components/scroll-manager';
+import { GsapAutoReveal } from '@/components/gsap-reveal';
 
 export const metadata: Metadata = {
   title: 'MyMAIC',
@@ -37,6 +41,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             Skip to main content
           </a>
           <ConditionalChrome />
+          <GsapAutoReveal />
           <div id="main-content" tabIndex={-1}>
             {children}
           </div>

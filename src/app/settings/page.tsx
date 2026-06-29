@@ -4,6 +4,10 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { useThemeStore, type ThemeId } from '@/lib/store/theme';
 import { useUiPreferences, type UiLanguage } from '@/lib/hooks/use-ui-preferences';
+import { CAMPUS_CAROUSEL } from '@/lib/visual-assets';
+import { AmbientImageCarousel } from '@/components/ambient-image-carousel';
+import { ShinyText } from '@/components/rb-effects';
+import { SubscribeFooter } from '@/components/subscribe-footer';
 
 const THEMES: Array<{
   id: ThemeId;
@@ -211,22 +215,21 @@ export default function SettingsPage() {
   }, [themeId]);
   return (
     <div className="settings-page">
+      <section className="drexel-page-hero drexel-page-hero--image">
+        <AmbientImageCarousel images={CAMPUS_CAROUSEL} asBackground overlay="scrim" />
+        <div className="drexel-page-hero__inner drx-reveal">
+          <h1 className="drexel-page-hero__title"><ShinyText>{copy.title}</ShinyText></h1>
+          <p className="drexel-page-hero__subtitle">{copy.desc}</p>
+        </div>
+      </section>
       <div className="settings-container">
-        <header className="settings-header">
-          <div className="settings-header-left">
-            <span className="eyebrow">{copy.eyebrow}</span>
-            <h1>{copy.title}</h1>
-            <p>{copy.desc}</p>
-          </div>
-        </header>
-
         <div className="settings-main">
           <div className="settings-editor">
-            <div className="theme-grid" data-guide-focus="theme-grid">
+            <div className="theme-grid drx-stagger" data-guide-focus="theme-grid">
               {DISPLAY_THEMES.map((theme) => (
                 <button
                   key={theme.id}
-                  className={`theme-card ${themeId === theme.id ? 'theme-card--active' : ''}`}
+                  className={`theme-card drx-hover-lift ${themeId === theme.id ? 'theme-card--active' : ''}`}
                   onClick={() => setTheme(theme.id)}
                   aria-pressed={themeId === theme.id}
                 >
@@ -260,7 +263,7 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <aside className="settings-preview-section">
+          <aside className="settings-preview-section" data-gsap-reveal data-gsap-direction="left">
             <span className="eyebrow settings-preview-label">{copy.livePreview}</span>
             <div className="settings-preview-card">
               <div className="preview-card-sample">
@@ -290,7 +293,7 @@ export default function SettingsPage() {
           display: block !important;
           height: auto !important;
           overflow: visible !important;
-          background: linear-gradient(180deg, #1a1a1e 0%, #1e1e22 48%, #26262a 100%);
+          background: #1a1a1e;
           color: rgba(255, 255, 255, 0.98);
           --text: rgba(255, 255, 255, 0.98);
           --text-secondary: rgba(255, 255, 255, 0.72);
@@ -512,7 +515,7 @@ export default function SettingsPage() {
 
         .settings-header-left h1 {
           margin: 4px 0 6px;
-          font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+          font-family: inherit;
           font-size: clamp(2.5rem, 5vw, 4.2rem);
           line-height: 0.96;
           letter-spacing: -0.05em;
@@ -587,7 +590,7 @@ export default function SettingsPage() {
         }
 
         .theme-card__name {
-          font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+          font-family: inherit;
           font-size: 22px;
           line-height: 1;
           font-weight: 600;
@@ -771,6 +774,7 @@ export default function SettingsPage() {
           }
         }
       `}</style>
+      <SubscribeFooter locale={resolvedLanguage} />
     </div>
   );
 }

@@ -28,3 +28,4 @@ minimum/model/**/*.bin
 chrome-headless-shell.zip
 video/
 .workbuddy/
+.gstack/

@@ -941,8 +941,7 @@
 
 [data-theme="vivid"] .plat-chrome,
 [data-theme="vivid"] .plat-chrome .plat-nav {
-  background:
-    linear-gradient(90deg, rgba(255, 122, 69, 0.98) 0%, rgba(250, 204, 21, 0.98) 48%, rgba(45, 212, 191, 0.96) 100%) !important;
+  background: #ff7a45 !important;
   border-bottom-color: rgba(124, 45, 18, 0.18) !important;
   box-shadow: 0 8px 24px rgba(180, 83, 9, 0.16) !important;
 }
@@ -1235,7 +1234,7 @@
 [data-theme="vivid"] .eyebrow,
 [data-theme="vivid"] .plat-section__eyebrow,
 [data-theme="vivid"] .home-hero__badge,
-[data-theme="vivid"] .explore-shell .eyebrow,
+[data-theme="vivid"] .explore-shell .eyebrow:not(.explore-hero *),
 [data-theme="vivid"] .missing-state .eyebrow,
 [data-theme="vivid"] .pptx-preview-page .eyebrow,
 [data-theme="vivid"] .generation-preview-page .eyebrow {
@@ -1295,7 +1294,7 @@
   -webkit-text-fill-color: #7c2d12 !important;
 }
 
-[data-theme="vivid"] .explore-shell :is(h1, h2, h3),
+[data-theme="vivid"] .explore-shell :is(h1, h2, h3):not(.explore-hero *),
 [data-theme="vivid"] .guidePage :is(strong, h1, h2, h3) {
   color: #7c2d12 !important;
   -webkit-text-fill-color: #7c2d12 !important;

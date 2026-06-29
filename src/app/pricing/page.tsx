@@ -9,6 +9,10 @@ import { useUiPreferences, type UiLanguage } from '@/lib/hooks/use-ui-preference
 import { useThemeStore, type ThemeId } from '@/lib/store/theme';
 import type { AuthSessionView, BillingPlanSummary } from '@/lib/account';
 import { getPricingContent, type PaymentMethodId, type PricingPlanId } from './pricing-content';
+import { AmbientImageCarousel } from '@/components/ambient-image-carousel';
+import { ShinyText } from '@/components/rb-effects';
+import { SubscribeFooter } from '@/components/subscribe-footer';
+import { CAMPUS_CAROUSEL } from '@/lib/visual-assets';
 import styles from './pricing.module.css';
 
 const PLAN_ICONS = {
@@ -451,11 +455,14 @@ function PricingPageContent() {
   );
 
   return (
+    <>
     <main className={shellClassName}>
-      <section className={styles.heroIntro}>
-        <p className={styles.heroEyebrow}>{intro.eyebrow}</p>
-        <h1 className={styles.heroTitle}>{intro.title}</h1>
-        <p className={styles.heroSubtitle}>{intro.subtitle}</p>
+      <section className="drexel-page-hero drexel-page-hero--image">
+        <AmbientImageCarousel images={CAMPUS_CAROUSEL} asBackground overlay="scrim" />
+        <div className="drexel-page-hero__inner drx-reveal">
+          <h1 className="drexel-page-hero__title"><ShinyText>{intro.title}</ShinyText></h1>
+          <p className="drexel-page-hero__subtitle">{intro.subtitle}</p>
+        </div>
       </section>
 
       {/* Hero */}
@@ -520,14 +527,14 @@ function PricingPageContent() {
 
       {/* Plans */}
       <section className={styles.planSection} data-guide-focus="pricing-plans" aria-labelledby="plans-heading">
-        <div className={styles.planGrid}>
+        <div className={`${styles.planGrid} drx-stagger`}>
           {content.plans.map((plan) => {
             const PlanIcon = PLAN_ICONS[plan.id];
             const selected = plan.id === selectedPlan;
             return (
               <div
                 key={plan.id}
-                className={`${styles.planCard} ${selected ? styles.planCardActive : ''}`}
+                className={`${styles.planCard} drx-hover-lift ${selected ? styles.planCardActive : ''}`}
                 role="group"
                 aria-label={plan.name}
               >
@@ -568,7 +575,7 @@ function PricingPageContent() {
       </section>
 
       {/* Payment console */}
-      <section id="payment-console" className={styles.paymentSection} aria-labelledby="payment-heading">
+      <section id="payment-console" className={styles.paymentSection} aria-labelledby="payment-heading" data-gsap-reveal>
         <div className={styles.paymentBoard}>
           {/* Payment methods */}
           <div className={styles.methodGrid} role="radiogroup" aria-label="Payment methods">
@@ -685,5 +692,7 @@ function PricingPageContent() {
       </section>
 
     </main>
+    <SubscribeFooter locale={language} />
+    </>
   );
 }

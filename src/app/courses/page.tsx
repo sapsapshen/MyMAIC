@@ -8,10 +8,19 @@ import {
   Grid3X3, List, Search, X,
 } from 'lucide-react';
 import { PlatformNav } from '@/components/platform-nav';
-import { PlatformFooter } from '@/components/platform-footer';
+import { SubscribeFooter } from '@/components/subscribe-footer';
+import { AmbientImageCarousel } from '@/components/ambient-image-carousel';
+import { ShinyText } from '@/components/rb-effects';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { MOCK_COURSES, MOCK_CATEGORIES, type MockCourse } from '@/lib/mock-courses';
 import { CategoryIcon } from '@/components/category-icon';
+
+const COURSES_HERO_CAROUSEL = [
+  { src: '/images/campus/chicago-usa-april-scenic-view-university-campus-featuring-gothic-architecture-pathways-trees-line-grassy-area-385212043.webp', alt: 'Gothic university campus' },
+  { src: '/images/campus/20161004_campus_3773.jpg', alt: 'University campus walkway' },
+  { src: '/images/campus/Mansueto Reading Room.jpg', alt: 'University library reading room' },
+  { src: '/images/campus/images.jpg', alt: 'Campus academic atmosphere' },
+];
 
 type SortKey = 'popular' | 'rating' | 'newest' | 'price-low' | 'price-high';
 type LevelFilter = '' | 'Beginner' | 'Intermediate' | 'Advanced';
@@ -146,12 +155,20 @@ export default function CoursesPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.1 }}
         style={{
-          background: 'linear-gradient(135deg, var(--plat-brand), var(--plat-brand-light))',
+          background: 'var(--plat-brand)',
           color: 'var(--plat-hero-ink, #fff)',
-          padding: '48px 0 40px',
+          padding: '44px 0 36px',
+          position: 'relative',
+          overflow: 'hidden',
+          isolation: 'isolate',
         }}
       >
-        <div style={{ maxWidth: 'var(--plat-max-width)', margin: '0 auto', padding: '0 24px' }}>
+        <AmbientImageCarousel images={COURSES_HERO_CAROUSEL} asBackground overlay="scrim" />
+        <div aria-hidden="true" style={{
+          position: 'absolute', inset: 0, zIndex: 0,
+          background: 'linear-gradient(110deg, rgba(5,29,58,0.76) 0%, rgba(7,41,77,0.4) 60%, rgba(7,41,77,0.2) 100%)',
+        }} />
+        <div style={{ maxWidth: 'var(--plat-max-width)', margin: '0 auto', padding: '0 24px', position: 'relative', zIndex: 1 }}>
           <h1 style={{
             fontFamily: 'var(--plat-font-display)',
             fontSize: 'clamp(1.8rem, 3vw, 2.8rem)',
@@ -159,7 +176,7 @@ export default function CoursesPage() {
             margin: '0 0 8px',
             letterSpacing: '-0.02em',
           }}>
-            {t.title}
+            <ShinyText>{t.title}</ShinyText>
           </h1>
           <p style={{ margin: 0, opacity: 0.7, fontSize: '1.05rem', maxWidth: '560px' }}>
             {t.subtitle}
@@ -222,7 +239,7 @@ export default function CoursesPage() {
       <section className="plat-section" style={{ paddingTop: '32px' }}>
         <div className="plat-section__inner">
           {/* Filter Bar */}
-          <div className="plat-filter-bar">
+          <div className="plat-filter-bar" data-gsap-reveal data-gsap-direction="down">
             {/* Category pills */}
             <button
               className={`plat-filter-chip${!categoryFilter ? ' plat-filter-chip--active' : ''}`}
@@ -356,7 +373,7 @@ export default function CoursesPage() {
                   }}
                   transition={{ duration: 0.35 }}
                 >
-                  <Link key={course.id} href={`/courses/${course.id}`} className="plat-course-card">
+                  <Link key={course.id} href={`/courses/${course.id}`} className="plat-course-card drexel-hover-lift">
                   <div className="plat-course-card__media">
                     {course.badge && <span className="plat-course-card__badge">{course.badge}</span>}
                     <button
@@ -410,7 +427,7 @@ export default function CoursesPage() {
         </div>
       </section>
 
-      <PlatformFooter locale={language} />
+      <SubscribeFooter locale={language} />
     </motion.div>
   );
 }

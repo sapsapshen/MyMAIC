@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 import { GenerationAgentReveal } from '@/components/generation-agent-reveal';
 
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
+import { SubscribeFooter } from '@/components/subscribe-footer';
 import { buildAgentsFromDraft, buildClassroomPayload, buildScenesFromDraft, buildScenesFromPptPreview, buildSourcesFromDraft, generationSteps, getGenerationStepsForDraft } from '@/lib/mock';
 import { buildVideoGenerationRuntimeSettings } from '@/lib/provider-settings';
 import { sanitizeForUiLanguage } from '@/lib/ui-text-sanitizer';
@@ -1346,10 +1347,11 @@ export default function GenerationPreviewPage() {
         : 'gen-video-console__status--queued';
 
   if (!isReady) {
-    return <main className="preview-page preview-page--pro preview-page--no-scroll" />;
+    return (<><main className="preview-page preview-page--pro preview-page--no-scroll" /><SubscribeFooter locale={language} /></>);
   }
 
   return (
+    <>
     <main className="preview-page preview-page--pro preview-page--no-scroll">
 
       <div className="transition-page-frame">
@@ -1459,5 +1461,7 @@ export default function GenerationPreviewPage() {
         <span className="gen-step-badge__meta">{livePillText}</span>
       </div>
     </main>
+    <SubscribeFooter locale={language} />
+    </>
   );
 }

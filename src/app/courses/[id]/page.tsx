@@ -10,10 +10,18 @@ import {
   ArrowLeft, PlayCircle, FileText, HelpCircle,
 } from 'lucide-react';
 import { PlatformNav } from '@/components/platform-nav';
-import { PlatformFooter } from '@/components/platform-footer';
+import { SubscribeFooter } from '@/components/subscribe-footer';
+import { AmbientImageCarousel } from '@/components/ambient-image-carousel';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { CategoryIcon } from '@/components/category-icon';
 import { MOCK_COURSES, MOCK_CATEGORIES, type MockCourse, type MockChapter } from '@/lib/mock-courses';
+
+const DETAIL_HERO_CAROUSEL = [
+  { src: '/images/campus/20161004_campus_3773.jpg', alt: 'University campus' },
+  { src: '/images/campus/Mansueto Reading Room.jpg', alt: 'University library reading room' },
+  { src: '/images/campus/chicago-usa-april-scenic-view-university-campus-featuring-gothic-architecture-pathways-trees-line-grassy-area-385212043.webp', alt: 'Gothic university campus' },
+  { src: '/images/campus/images.jpg', alt: 'Campus academic atmosphere' },
+];
 
 type Lang = 'zh-CN' | 'en-US' | 'es-ES';
 
@@ -220,11 +228,19 @@ export default function CourseDetailPage() {
 
       {/* Course Hero */}
       <section style={{
-        background: 'linear-gradient(135deg, var(--plat-brand), #0a3d62)',
+        background: 'var(--plat-brand)',
         color: '#fff',
-        padding: '48px 0 56px',
+        padding: '48px 0 48px',
+        position: 'relative',
+        overflow: 'hidden',
+        isolation: 'isolate',
       }}>
-        <div style={{ maxWidth: 'var(--plat-max-width)', margin: '0 auto', padding: '0 24px' }}>
+        <AmbientImageCarousel images={DETAIL_HERO_CAROUSEL} asBackground overlay="scrim" />
+        <div aria-hidden="true" style={{
+          position: 'absolute', inset: 0, zIndex: 0,
+          background: 'linear-gradient(110deg, rgba(5,29,58,0.80) 0%, rgba(7,41,77,0.45) 60%, rgba(10,61,98,0.3) 100%)',
+        }} />
+        <div style={{ maxWidth: 'var(--plat-max-width)', margin: '0 auto', padding: '0 24px', position: 'relative', zIndex: 1 }}>
           <div className="plat-detail-hero__grid">
             <div>
               <Link
@@ -397,7 +413,7 @@ export default function CourseDetailPage() {
       </section>
 
       {/* Course Body */}
-      <section className="plat-section" style={{ paddingTop: '40px' }}>
+      <section className="plat-section" style={{ paddingTop: '40px' }} data-gsap-reveal>
         <div style={{ maxWidth: 'var(--plat-max-width)', margin: '0 auto', padding: '0 24px' }}>
           <div className="plat-detail-body__grid">
 
@@ -544,7 +560,7 @@ export default function CourseDetailPage() {
 
           {/* Related Courses */}
           {relatedCourses.length > 0 && (
-            <div style={{ marginTop: '20px' }}>
+            <div style={{ marginTop: '20px' }} data-gsap-reveal>
               <div className="plat-section__header">
                 <div className="plat-section__title-group">
                   <p className="plat-section__eyebrow">{t.youMayAlsoLike}</p>
@@ -554,9 +570,9 @@ export default function CourseDetailPage() {
                   View All <ChevronRight size={16} />
                 </Link>
               </div>
-              <div className="plat-course-grid">
+              <div className="plat-course-grid" data-gsap-stagger>
                 {relatedCourses.map((rc) => (
-                  <Link key={rc.id} href={`/courses/${rc.id}`} className="plat-course-card">
+                  <Link key={rc.id} href={`/courses/${rc.id}`} className="plat-course-card drexel-hover-lift">
                     <div className="plat-course-card__media">
                       {rc.badge && <span className="plat-course-card__badge">{rc.badge}</span>}
                     </div>
@@ -600,7 +616,7 @@ export default function CourseDetailPage() {
         </div>
       </div>
 
-      <PlatformFooter locale={language} />
+      <SubscribeFooter locale={language} />
     </motion.div>
   );
 }

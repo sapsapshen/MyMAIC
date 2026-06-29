@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
 import { OnboardingRequirementHighlight } from '@/components/onboarding-requirement-highlight';
 import { PlatformNav } from '@/components/platform-nav';
-import { PlatformFooter } from '@/components/platform-footer';
+import { SubscribeFooter } from '@/components/subscribe-footer';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { AGENT_PROFILE_LIBRARY, DEFAULT_SELECTED_AGENT_IDS } from '@/lib/agent-profiles';
 import { deriveClassroomTitle } from '@/lib/ppt-preview';
@@ -298,7 +298,7 @@ export default function PracticePage() {
   const handlePreviewPptx = () => { const s = createSessionFromDraft(); if (!s) return; router.push('/pptx-preview'); };
 
   if (!isReady) {
-    return (<><PlatformNav locale={uiLanguage} onLanguageChange={setLanguage} /><main className="app-shell app-shell--home" /><PlatformFooter locale={uiLanguage} /></>);
+    return (<><PlatformNav locale={uiLanguage} onLanguageChange={setLanguage} /><main className="app-shell app-shell--home" /><SubscribeFooter locale={uiLanguage} /></>);
   }
 
   return (
@@ -417,7 +417,7 @@ export default function PracticePage() {
       </motion.section>
       <OnboardingRequirementHighlight targetId="requirement-composer-target" localeText={{ hint: text.onboardingHint, skip: text.onboardingSkip }} />
     </main>
-    <PlatformFooter locale={uiLanguage} />
+    <SubscribeFooter locale={uiLanguage} />
     </>
   );
 }

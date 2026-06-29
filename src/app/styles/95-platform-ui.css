@@ -3358,7 +3358,7 @@ html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--practice .compo
   }
 }
 
-[data-theme="vivid"] .explore-shell :is(p, small, span:not(.plat-nav__label):not(.plat-progress__num):not(.plat-progress__text)) {
+[data-theme="vivid"] .explore-shell :is(p, small, span:not(.plat-nav__label):not(.plat-progress__num):not(.plat-progress__text)):not(.explore-hero *) {
   color: #3b1b05 !important;
   -webkit-text-fill-color: #3b1b05 !important;
 }

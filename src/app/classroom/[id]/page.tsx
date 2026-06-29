@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { BookOpen } from 'lucide-react';
 import { ClassroomShell } from '@/components/classroom-shell';
+import { SubscribeFooter } from '@/components/subscribe-footer';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { buildAgentsFromDraft, buildScenesFromDraft } from '@/lib/mock';
 import {
@@ -327,10 +328,16 @@ export default function ClassroomPage() {
   }, [generatedVideoUrl, params.id, text.videoFailed, text.videoGenerating, text.videoPollingFailed, text.videoReady]);
 
   if (!isReady) {
-    return <main className="classroom-page classroom-page--runtime" />;
+    return (
+      <>
+        <main className="classroom-page classroom-page--runtime" />
+        <SubscribeFooter locale={language} />
+      </>
+    );
   }
 
   return (
+    <>
     <main className="classroom-page classroom-page--runtime plat-page-enter">
       {loading ? (
         <section className="plat-classroom-loading">
@@ -386,5 +393,7 @@ export default function ClassroomPage() {
         </section>
       )}
     </main>
+    <SubscribeFooter locale={language} />
+    </>
   );
 }

@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUiPreferences, type UiLanguage } from '@/lib/hooks/use-ui-preferences';
+import { SubscribeFooter } from '@/components/subscribe-footer';
 import {
   deriveExploreHealingStatus,
   EXPLORE_FINGERPRINT_STORAGE_KEY,
@@ -1658,6 +1659,7 @@ export default function ExplorePage() {
           }
         }
       `}</style>
+      <SubscribeFooter locale={resolvedLanguage} />
     </div>
   );
 }

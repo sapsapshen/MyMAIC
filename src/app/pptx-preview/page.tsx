@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { hasPaidTeacherAccess, type AuthSessionView } from '@/lib/account';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
+import { SubscribeFooter } from '@/components/subscribe-footer';
 import { buildPptPreviewDocument } from '@/lib/ppt-preview';
 import { loadGenerationSession, saveGenerationSession } from '@/lib/storage';
 import type { GenerationSession, PptGenerationTask } from '@/lib/types';
@@ -638,12 +639,12 @@ function PptxPreviewContent() {
   const pptProgressValue = task?.progress ?? Math.min(100, Math.round(((phaseIndex + 1) / text.processSteps.length) * 100));
 
   if (!isReady) {
-    return <main className="preview-page settings-page pptx-preview-page" />;
+    return (<><main className="preview-page settings-page pptx-preview-page" /><SubscribeFooter locale={language} /></>);
   }
 
   if (!session) {
     return (
-      <main className="preview-page">
+      <><main className="preview-page">
         <div className="preview-card preview-card--empty">
           <p className="eyebrow">{text.missingEyebrow}</p>
           <h1>{text.missingTitle}</h1>
@@ -659,10 +660,12 @@ function PptxPreviewContent() {
           </div>
         </div>
       </main>
+      <SubscribeFooter locale={language} /></>
     );
   }
 
   return (
+    <>
     <main className="preview-page pptx-preview-page pptx-preview-page--minimal">
 
       <section className="pptx-preview-card pptx-preview-card--minimal transition-page-frame">
@@ -810,5 +813,7 @@ function PptxPreviewContent() {
         )}
       </section>
     </main>
+    <SubscribeFooter locale={language} />
+    </>
   );
 }

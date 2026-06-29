@@ -1,0 +1,1601 @@
+/* ================================================================
+   98-drexel-chrome.css
+   Drexel-inspired unified chrome (nav + footer + shared UI primitives).
+   Visual-only override layer; does not alter any logic, links, or CTAs.
+   Propagates to ALL pages via PlatformNav / PlatformFooter / ConditionalChrome.
+   ================================================================ */
+
+:root {
+  --drexel-navy: #07294d;
+  --drexel-navy-deep: #051d3a;
+  --drexel-navy-soft: rgba(7, 41, 77, 0.08);
+  --drexel-gold: #ffc600;
+  --drexel-gold-deep: #d89b00;
+  --drexel-gold-soft: rgba(255, 198, 0, 0.16);
+  --drexel-ink: #111111;
+  --drexel-paper: #ffffff;
+  --drexel-paper-warm: #f7f5f0;
+  --drexel-paper-stone: #f3f1ea;
+  --drexel-line: rgba(17, 17, 17, 0.10);
+  --drexel-line-strong: rgba(17, 17, 17, 0.20);
+
+  /* Unify platform brand tokens to Drexel navy + gold so all
+     plat-* hero gradients / accents share the Drexel palette. */
+  --plat-brand: #07294d !important;
+  --plat-brand-light: #0b3d72 !important;
+  --plat-brand-soft: rgba(255, 198, 0, 0.16) !important;
+  --plat-hero-ink: #ffffff !important;
+}
+
+[data-theme="vivid"] {
+  --plat-brand: #07294d !important;
+  --plat-brand-light: #0b3d72 !important;
+  --plat-brand-soft: rgba(255, 198, 0, 0.16) !important;
+  --plat-hero-ink: #ffffff !important;
+}
+
+[data-theme="classic"] {
+  --plat-brand: #07294d !important;
+  --plat-brand-light: #0b3d72 !important;
+  --plat-brand-soft: rgba(255, 198, 0, 0.16) !important;
+  --plat-hero-ink: #ffffff !important;
+}
+
+[data-theme="dark"] {
+  --plat-brand: #07294d !important;
+  --plat-brand-light: #0b3d72 !important;
+  --plat-brand-soft: rgba(255, 198, 0, 0.16) !important;
+  --plat-hero-ink: #ffffff !important;
+}
+
+[data-theme="high-contrast"] {
+  --plat-brand: #000 !important;
+  --plat-brand-light: #000 !important;
+  --plat-brand-soft: #000 !important;
+  --plat-hero-ink: #fff !important;
+}
+
+/* ================================================================
+   PLATFORM NAV — Drexel navy + gold
+   Selectors prefixed with [data-theme] to tie specificity with
+   theme files (which load earlier); 98 loads last so it wins.
+   ================================================================ */
+[data-theme] .plat-chrome {
+  background: var(--drexel-navy) !important;
+}
+
+[data-theme] .plat-chrome--scrolled {
+  box-shadow: 0 10px 28px rgba(5, 29, 58, 0.28) !important;
+}
+
+[data-theme] .plat-chrome .plat-nav,
+[data-theme] .plat-chrome .plat-nav {
+  background: var(--drexel-navy) !important;
+  border-bottom: 1px solid rgba(255, 198, 0, 0.18) !important;
+}
+
+[data-theme] .plat-chrome .plat-nav__search-input,
+[data-theme] .plat-nav__search-input {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 198, 0, 0.22) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+[data-theme] .plat-chrome .plat-nav__search-input::placeholder,
+[data-theme] .plat-nav__search-input::placeholder {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+
+[data-theme] .plat-chrome .plat-nav__search-input:focus,
+[data-theme] .plat-nav__search-input:focus {
+  border-color: var(--drexel-gold) !important;
+  box-shadow: 0 0 0 3px var(--drexel-gold-soft) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+[data-theme] .plat-chrome .plat-nav__search-icon,
+[data-theme] .plat-nav__search-icon {
+  color: rgba(255, 198, 0, 0.7) !important;
+}
+
+[data-theme] .plat-chrome .plat-nav__link,
+[data-theme] .plat-nav__link {
+  color: rgba(255, 255, 255, 0.78) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.78) !important;
+  border-radius: 4px !important;
+}
+
+[data-theme] .plat-chrome .plat-nav__link:hover,
+[data-theme] .plat-nav__link:hover {
+  color: var(--drexel-gold) !important;
+  -webkit-text-fill-color: var(--drexel-gold) !important;
+  background: rgba(255, 198, 0, 0.10) !important;
+}
+
+[data-theme] .plat-chrome .plat-nav__link--active,
+[data-theme] .plat-nav__link--active {
+  color: var(--drexel-gold) !important;
+  -webkit-text-fill-color: var(--drexel-gold) !important;
+  background: rgba(255, 198, 0, 0.14) !important;
+}
+
+[data-theme] .plat-nav__select-trigger,
+[data-theme] .plat-chrome .plat-nav__select-trigger {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 198, 0, 0.22) !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.85) !important;
+  border-radius: 4px !important;
+}
+
+[data-theme] .plat-nav__select-trigger:hover,
+[data-theme] .plat-nav__select-trigger:focus-visible,
+[data-theme] .plat-chrome .plat-nav__select-trigger:hover,
+[data-theme] .plat-chrome .plat-nav__select-trigger:focus-visible {
+  color: var(--drexel-gold) !important;
+  -webkit-text-fill-color: var(--drexel-gold) !important;
+  border-color: var(--drexel-gold) !important;
+}
+
+[data-theme] .plat-nav__menu,
+[data-theme] .plat-chrome .plat-nav__menu {
+  background: var(--drexel-navy-deep) !important;
+  border-color: rgba(255, 198, 0, 0.22) !important;
+  border-radius: 6px !important;
+}
+
+[data-theme] .plat-nav__menu-item,
+[data-theme] .plat-chrome .plat-nav__menu-item {
+  color: rgba(255, 255, 255, 0.8) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.8) !important;
+}
+
+[data-theme] .plat-nav__menu-item:hover,
+[data-theme] .plat-nav__menu-item--active,
+[data-theme] .plat-chrome .plat-nav__menu-item:hover,
+[data-theme] .plat-chrome .plat-nav__menu-item--active {
+  background: rgba(255, 198, 0, 0.14) !important;
+  color: var(--drexel-gold) !important;
+  -webkit-text-fill-color: var(--drexel-gold) !important;
+}
+
+[data-theme] .plat-chrome .plat-nav__cta,
+[data-theme] .plat-nav__cta {
+  background: var(--drexel-gold) !important;
+  color: var(--drexel-navy-deep) !important;
+  -webkit-text-fill-color: var(--drexel-navy-deep) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+[data-theme] .plat-chrome .plat-nav__cta:hover,
+[data-theme] .plat-nav__cta:hover {
+  background: #ffd633 !important;
+  -webkit-text-fill-color: var(--drexel-navy-deep) !important;
+  box-shadow: 0 6px 18px rgba(255, 198, 0, 0.30) !important;
+}
+
+[data-theme] .plat-nav__avatar,
+[data-theme] .plat-chrome .plat-nav__avatar {
+  background: var(--drexel-gold) !important;
+  color: var(--drexel-navy-deep) !important;
+}
+
+/* Progress rail — Drexel warm stone */
+[data-theme] .plat-progress {
+  background: var(--drexel-paper-stone) !important;
+}
+
+[data-theme] .plat-progress__rail {
+  border-color: rgba(7, 41, 77, 0.22) !important;
+  background: #fbf8f1 !important;
+  border-radius: 14px !important;
+}
+
+[data-theme] .plat-progress__step {
+  background: rgba(255, 252, 247, 0.85) !important;
+  border-color: rgba(7, 41, 77, 0.14) !important;
+  color: var(--drexel-navy) !important;
+  -webkit-text-fill-color: var(--drexel-navy) !important;
+  border-radius: 4px !important;
+}
+
+[data-theme] .plat-progress__step--active {
+  background: var(--drexel-navy) !important;
+  border-color: var(--drexel-navy) !important;
+  color: var(--drexel-gold) !important;
+  -webkit-text-fill-color: var(--drexel-gold) !important;
+  box-shadow: 0 6px 16px rgba(7, 41, 77, 0.22) !important;
+}
+
+/* Mobile drawer — Drexel navy */
+[data-theme] .plat-mobile-drawer {
+  background: var(--drexel-navy) !important;
+  box-shadow: -8px 0 30px rgba(5, 29, 58, 0.3) !important;
+}
+
+[data-theme] .plat-mobile-drawer__close {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 198, 0, 0.22) !important;
+  color: #fff !important;
+}
+
+[data-theme] .plat-mobile-drawer__link {
+  color: rgba(255, 255, 255, 0.85) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.85) !important;
+  border-radius: 4px !important;
+}
+
+[data-theme] .plat-mobile-drawer__link:hover,
+[data-theme] .plat-mobile-drawer__link--active {
+  background: rgba(255, 198, 0, 0.12) !important;
+  color: var(--drexel-gold) !important;
+  -webkit-text-fill-color: var(--drexel-gold) !important;
+}
+
+/* ================================================================
+   PLATFORM FOOTER — Drexel navy
+   ================================================================ */
+[data-theme] .plat-footer {
+  background: var(--drexel-navy-deep) !important;
+  color: rgba(255, 255, 255, 0.62) !important;
+  padding: 64px 0 32px !important;
+}
+
+[data-theme] .plat-footer__brand-name {
+  color: #fff !important;
+}
+
+[data-theme] .plat-footer__brand-icon {
+  background: var(--drexel-gold) !important;
+  color: var(--drexel-navy-deep) !important;
+}
+
+[data-theme] .plat-footer__desc {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+[data-theme] .plat-footer__column-title {
+  color: var(--drexel-gold) !important;
+  letter-spacing: 0.14em !important;
+}
+
+[data-theme] .plat-footer__link {
+  color: rgba(255, 255, 255, 0.68) !important;
+}
+
+[data-theme] .plat-footer__link:hover {
+  color: var(--drexel-gold) !important;
+}
+
+[data-theme] .plat-footer__social-link {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: rgba(255, 255, 255, 0.6) !important;
+  border-radius: 4px !important;
+}
+
+[data-theme] .plat-footer__social-link:hover {
+  background: var(--drexel-gold) !important;
+  color: var(--drexel-navy-deep) !important;
+}
+
+[data-theme] .plat-footer__bottom {
+  border-top: 1px solid rgba(255, 198, 0, 0.14) !important;
+  color: rgba(255, 255, 255, 0.42) !important;
+}
+
+[data-theme] .plat-footer__bottom-link {
+  color: rgba(255, 255, 255, 0.42) !important;
+}
+
+[data-theme] .plat-footer__bottom-link:hover {
+  color: var(--drexel-gold) !important;
+}
+
+/* ================================================================
+   SHARED UI PRIMITIVES — Drexel palette
+   ================================================================ */
+
+[data-theme] .plat-course-card {
+  border-color: var(--drexel-line) !important;
+  border-radius: 10px !important;
+  background: var(--drexel-paper) !important;
+}
+
+[data-theme] .plat-course-card:hover {
+  box-shadow: 0 18px 40px rgba(7, 41, 77, 0.12) !important;
+}
+
+[data-theme] .plat-course-card__title {
+  color: var(--drexel-ink) !important;
+}
+
+[data-theme] .plat-course-card__category {
+  color: var(--drexel-navy) !important;
+}
+
+[data-theme] .plat-course-card__badge {
+  background: var(--drexel-gold) !important;
+  color: var(--drexel-navy-deep) !important;
+  border-radius: 4px !important;
+}
+
+[data-theme] .plat-course-card__cta {
+  background: var(--drexel-navy) !important;
+  color: #fff !important;
+  border-radius: 4px !important;
+}
+
+[data-theme] .plat-course-card__cta:hover {
+  background: var(--drexel-navy-deep) !important;
+}
+
+[data-theme] .plat-course-card__rating {
+  color: var(--drexel-gold-deep) !important;
+}
+
+[data-theme] .plat-course-card__footer {
+  background: var(--drexel-paper-warm) !important;
+  border-color: var(--drexel-line) !important;
+}
+
+[data-theme] .plat-category-card {
+  border-color: var(--drexel-line) !important;
+  border-radius: 10px !important;
+  background: var(--drexel-paper) !important;
+}
+
+[data-theme] .plat-category-card:hover {
+  border-color: var(--drexel-gold) !important;
+  box-shadow: 0 10px 24px rgba(7, 41, 77, 0.10) !important;
+}
+
+[data-theme] .plat-dash-stat {
+  border-color: var(--drexel-line) !important;
+  border-radius: 10px !important;
+  background: var(--drexel-paper) !important;
+}
+
+[data-theme] .plat-dash-stat__value {
+  color: var(--drexel-navy) !important;
+}
+
+[data-theme] .plat-dash-progress-card {
+  border-color: var(--drexel-line) !important;
+  border-radius: 10px !important;
+  background: var(--drexel-paper) !important;
+}
+
+[data-theme] .plat-dash-progress-card__fill {
+  background: var(--drexel-navy) !important;
+}
+
+[data-theme] .plat-filter-chip {
+  border-color: var(--drexel-line) !important;
+  border-radius: 4px !important;
+  background: var(--drexel-paper) !important;
+}
+
+[data-theme] .plat-filter-chip:hover {
+  border-color: var(--drexel-gold) !important;
+  color: var(--drexel-navy) !important;
+}
+
+[data-theme] .plat-filter-chip--active {
+  background: var(--drexel-navy) !important;
+  border-color: var(--drexel-navy) !important;
+  color: var(--drexel-gold) !important;
+}
+
+/* ================================================================
+   DREXEL PAGE HERO — reusable banner for inner pages
+   Pages opt in by adding className="drexel-page-hero" to a top section.
+   ================================================================ */
+.drexel-page-hero {
+  position: relative;
+  width: 100%;
+  background: var(--drexel-navy);
+  color: #fff;
+  padding: clamp(40px, 6dvh, 64px) 0 clamp(32px, 5dvh, 48px);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.drexel-page-hero--image {
+  background: var(--drexel-navy-deep);
+}
+
+/* tall variant reserved for portal/entry surfaces only */
+.drexel-page-hero--tall {
+  padding: clamp(56px, 8dvh, 80px) 0 clamp(44px, 6dvh, 56px);
+}
+
+.drexel-page-hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.22;
+}
+
+.drexel-page-hero--tall .drexel-page-hero__bg {
+  opacity: 0.30;
+}
+
+.drexel-page-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(115deg, rgba(5, 29, 58, 0.92) 0%, rgba(7, 41, 77, 0.55) 55%, rgba(7, 41, 77, 0.30) 100%);
+}
+
+.drexel-page-hero__scrim--bottom {
+  background: linear-gradient(180deg, rgba(7, 41, 77, 0.50) 0%, rgba(5, 29, 58, 0.86) 100%);
+}
+
+/* Gold accent rule under hero — REMOVED per product register (ornamental lines ban).
+   Heroes end with a clean 1px hairline divider instead. */
+.drexel-page-hero {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.drexel-page-hero__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.drexel-page-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: 4px;
+  background: var(--drexel-gold);
+  color: var(--drexel-navy-deep);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.drexel-page-hero__title {
+  margin: 0;
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  max-width: 22ch;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.25);
+}
+
+.drexel-page-hero__subtitle {
+  margin: 0;
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.82);
+  max-width: 60ch;
+  font-weight: 500;
+}
+
+.drexel-page-hero__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.drexel-page-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.drexel-page-hero__cta--primary {
+  background: var(--drexel-gold);
+  color: var(--drexel-navy-deep);
+}
+
+.drexel-page-hero__cta--primary:hover {
+  background: #ffd633;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(255, 198, 0, 0.35);
+}
+
+.drexel-page-hero__cta--ghost {
+  background: transparent;
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+}
+
+.drexel-page-hero__cta--ghost:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: #fff;
+}
+
+/* Breadcrumb */
+.drexel-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.65);
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.drexel-breadcrumb a,
+.drexel-breadcrumb Link {
+  color: rgba(255, 255, 255, 0.65);
+  text-decoration: none;
+}
+
+.drexel-breadcrumb a:hover {
+  color: var(--drexel-gold);
+}
+
+.drexel-breadcrumb__sep {
+  opacity: 0.5;
+}
+
+/* Section shell for inner pages */
+.drexel-section {
+  padding: clamp(56px, 8dvh, 80px) 0;
+}
+
+.drexel-section--warm {
+  background: var(--drexel-paper-warm);
+}
+
+.drexel-section--stone {
+  background: var(--drexel-paper-stone);
+}
+
+.drexel-section__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.drexel-section__head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 36px;
+  max-width: 720px;
+}
+
+.drexel-section__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--drexel-navy);
+}
+
+.drexel-section__title {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--drexel-ink);
+}
+
+.drexel-section__lede {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #555;
+}
+
+/* Empty state */
+.drexel-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: clamp(48px, 10dvh, 80px) 24px;
+  text-align: center;
+  background: var(--drexel-paper-warm);
+}
+
+.drexel-empty__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--drexel-navy);
+}
+
+.drexel-empty__title {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+  font-weight: 800;
+  color: var(--drexel-ink);
+  letter-spacing: -0.01em;
+}
+
+.drexel-empty__text {
+  margin: 0;
+  font-size: 1rem;
+  color: #555;
+  line-height: 1.6;
+  max-width: 48ch;
+}
+
+.drexel-empty__cta {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 4px;
+  background: var(--drexel-navy);
+  color: var(--drexel-gold);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 800;
+  margin-top: 6px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.drexel-empty__cta:hover {
+  background: var(--drexel-navy-deep);
+  transform: translateY(-2px);
+}
+
+/* Visual variant — sits over an ambient image carousel; white-on-navy. */
+.drexel-empty--visual {
+  background: transparent;
+}
+.drexel-empty--visual .drexel-empty__eyebrow { color: var(--drexel-gold); }
+.drexel-empty--visual .drexel-empty__title,
+.drexel-empty--visual .drexel-empty__text { color: #fff; }
+.drexel-empty--visual .drexel-empty__text { color: rgba(255,255,255,0.82); }
+.drexel-empty--visual pre {
+  background: rgba(255,255,255,0.92) !important;
+  color: #1a1a1a !important;
+  border-color: rgba(255,255,255,0.4) !important;
+}
+[data-theme="vivid"] .drexel-empty--visual .drexel-empty__eyebrow { color: #fff7e8; }
+
+/* ================================================================
+   DREXEL STATS BAND — homepage-level metric strip for inner pages
+   ================================================================ */
+.drexel-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  background: var(--drexel-navy);
+  color: #fff;
+  border-top: 1px solid rgba(255, 198, 0, 0.18);
+  border-bottom: 1px solid rgba(255, 198, 0, 0.18);
+}
+.drexel-stats__item {
+  padding: clamp(28px, 4dvh, 44px) 28px;
+  border-right: 1px solid rgba(255, 255, 255, 0.10);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.drexel-stats__item:last-child {
+  border-right: none;
+}
+.drexel-stats__value {
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--drexel-gold);
+  letter-spacing: -0.02em;
+}
+.drexel-stats__label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+@media (max-width: 900px) {
+  .drexel-stats { grid-template-columns: repeat(2, 1fr); }
+  .drexel-stats__item:nth-child(2) { border-right: none; }
+  .drexel-stats__item:nth-child(1), .drexel-stats__item:nth-child(2) {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  }
+}
+@media (max-width: 520px) {
+  .drexel-stats { grid-template-columns: 1fr; }
+  .drexel-stats__item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.10); }
+  .drexel-stats__item:last-child { border-bottom: none; }
+}
+
+/* ================================================================
+   DREXEL CTA BANNER — gold/navy action strip
+   ================================================================ */
+.drexel-cta-banner {
+  position: relative;
+  background: var(--drexel-navy);
+  color: #fff;
+  padding: clamp(40px, 6dvh, 64px) 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+.drexel-cta-banner--gold {
+  background: var(--drexel-gold);
+  color: var(--drexel-navy-deep);
+}
+.drexel-cta-banner__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.22;
+}
+.drexel-cta-banner__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.drexel-cta-banner__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 60ch;
+}
+.drexel-cta-banner__title {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.6vw, 2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.drexel-cta-banner__text {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  opacity: 0.85;
+}
+.drexel-cta-banner__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.drexel-cta-banner__btn {
+  display: inline-flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 26px;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.drexel-cta-banner__btn--primary {
+  background: var(--drexel-gold);
+  color: var(--drexel-navy-deep);
+}
+.drexel-cta-banner__btn--primary:hover {
+  background: #ffd633;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(255, 198, 0, 0.40);
+}
+.drexel-cta-banner__btn--ghost {
+  background: transparent;
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+}
+.drexel-cta-banner__btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: #fff;
+}
+.drexel-cta-banner--gold .drexel-cta-banner__btn--primary {
+  background: var(--drexel-navy);
+  color: var(--drexel-gold);
+}
+.drexel-cta-banner--gold .drexel-cta-banner__btn--primary:hover {
+  background: var(--drexel-navy-deep);
+}
+.drexel-cta-banner--gold .drexel-cta-banner__btn--ghost {
+  color: var(--drexel-navy-deep);
+  border-color: rgba(5, 29, 58, 0.5);
+}
+
+/* ================================================================
+   DREXEL FEATURE GRID — card modules for inner pages
+   ================================================================ */
+.drexel-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.drexel-feature-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px 26px;
+  background: var(--drexel-paper);
+  border: 1px solid var(--drexel-line);
+  border-radius: 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.drexel-feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(7, 41, 77, 0.12);
+  border-color: var(--drexel-gold);
+}
+.drexel-feature-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--drexel-gold-soft);
+  color: var(--drexel-navy);
+}
+.drexel-feature-card__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--drexel-ink);
+  letter-spacing: -0.01em;
+}
+.drexel-feature-card__text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #555;
+}
+@media (max-width: 900px) {
+  .drexel-feature-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .drexel-feature-grid { grid-template-columns: 1fr; }
+}
+
+/* ================================================================
+   DREXEL IMAGE+TEXT — alternating split section
+   ================================================================ */
+.drexel-image-text {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+.drexel-image-text--reverse .drexel-image-text__media {
+  order: 2;
+}
+.drexel-image-text__media {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  box-shadow: 0 18px 40px rgba(7, 41, 77, 0.16);
+}
+.drexel-image-text__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.drexel-image-text__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.drexel-image-text__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--drexel-navy);
+}
+.drexel-image-text__title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--drexel-ink);
+}
+.drexel-image-text__text {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #555;
+}
+@media (max-width: 800px) {
+  .drexel-image-text { grid-template-columns: 1fr; gap: 28px; }
+  .drexel-image-text--reverse .drexel-image-text__media { order: 0; }
+}
+
+/* ================================================================
+   DREXEL WORKSPACE HERO STRIP — thin image-backed banner for
+   immersive workspace pages (explore/mentor/practice/preview).
+   Does not displace the workspace below; sits above it.
+   ================================================================ */
+.drexel-workspace-hero {
+  position: relative;
+  width: 100%;
+  background: var(--drexel-navy);
+  color: #fff;
+  padding: clamp(36px, 5dvh, 56px) 0 clamp(28px, 4dvh, 40px);
+  overflow: hidden;
+  isolation: isolate;
+  border-bottom: 3px solid var(--drexel-gold);
+}
+.drexel-workspace-hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.28;
+}
+.drexel-workspace-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, rgba(5, 29, 58, 0.92) 0%, rgba(7, 41, 77, 0.55) 60%, rgba(7, 41, 77, 0.30) 100%);
+}
+.drexel-workspace-hero__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.drexel-workspace-hero__eyebrow {
+  display: inline-flex;
+  width: fit-content;
+  padding: 4px 11px;
+  border-radius: 4px;
+  background: var(--drexel-gold);
+  color: var(--drexel-navy-deep);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.drexel-workspace-hero__title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.drexel-workspace-hero__subtitle {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 70ch;
+}
+
+/* ================================================================
+   AMBIENT IMAGE CAROUSEL — crossfade background layer
+   ================================================================ */
+.amb-carousel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+.amb-carousel--bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.amb-carousel__slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 1.4s ease, transform 6s ease;
+  will-change: opacity, transform;
+}
+.amb-carousel__slide--active {
+  opacity: 1;
+  transform: scale(1);
+}
+.amb-carousel__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(7, 41, 77, 0.45) 0%, rgba(5, 29, 58, 0.72) 100%);
+}
+[data-theme="vivid"] .amb-carousel__scrim {
+  background: linear-gradient(180deg, rgba(74, 37, 9, 0.30) 0%, rgba(74, 37, 9, 0.62) 100%);
+}
+
+/* ================================================================
+   MOTION UTILITIES — reveal / fade / slide / stagger / hover
+   Honors prefers-reduced-motion (graceful instant fallback).
+   ================================================================ */
+@keyframes drex-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes drex-slide-up { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes drex-slide-left { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes drex-slide-right { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes drex-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes drex-pan { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+.drx-reveal { opacity: 0; animation: drex-slide-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.drx-fade { opacity: 0; animation: drex-fade-in 0.8s ease forwards; }
+.drx-slide-left { opacity: 0; animation: drex-slide-left 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.drx-slide-right { opacity: 0; animation: drex-slide-right 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+/* staggered children — set --drx-i on each item via inline style */
+.drx-stagger > * {
+  opacity: 0;
+  animation: drex-slide-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--drx-i, 0) * 90ms);
+}
+/* auto-stagger via nth-child (no inline --drx-i needed) */
+.drx-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+.drx-stagger > *:nth-child(2) { animation-delay: 0.15s; }
+.drx-stagger > *:nth-child(3) { animation-delay: 0.25s; }
+.drx-stagger > *:nth-child(4) { animation-delay: 0.35s; }
+.drx-stagger > *:nth-child(5) { animation-delay: 0.45s; }
+.drx-stagger > *:nth-child(6) { animation-delay: 0.55s; }
+.drx-stagger > *:nth-child(7) { animation-delay: 0.65s; }
+.drx-stagger > *:nth-child(8) { animation-delay: 0.75s; }
+
+/* hover lift for cards */
+.drx-hover-lift {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.drx-hover-lift:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 22px 48px rgba(7, 41, 77, 0.16);
+}
+
+/* image hover scale */
+.drx-img-zoom { overflow: hidden; }
+.drx-img-zoom img { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.drx-img-zoom:hover img { transform: scale(1.06); }
+
+/* slow background pan for hero images */
+.drx-pan { animation: drex-pan 14s ease-in-out infinite alternate; }
+.drx-float { animation: drex-float 5s ease-in-out infinite; }
+
+/* entrance delays */
+.drx-d1 { animation-delay: 0.10s; }
+.drx-d2 { animation-delay: 0.20s; }
+.drx-d3 { animation-delay: 0.30s; }
+.drx-d4 { animation-delay: 0.40s; }
+.drx-d5 { animation-delay: 0.50s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .drx-reveal, .drx-fade, .drx-slide-left, .drx-slide-right,
+  .drx-stagger > * { opacity: 1 !important; animation: none !important; transform: none !important; }
+  .drx-pan, .drx-float { animation: none !important; }
+  .amb-carousel__slide { transition: none !important; transform: none !important; }
+  .drx-hover-lift:hover { transform: none !important; }
+  .drx-img-zoom:hover img { transform: none !important; }
+}
+
+/* ================================================================
+   CARD / SECTION ENHANCEMENTS
+   ================================================================ */
+.drexel-card {
+  background: var(--drexel-paper);
+  border: 1px solid var(--drexel-line);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(7, 41, 77, 0.06);
+}
+.drexel-section--divide-top {
+  border-top: 1px solid var(--drexel-line);
+}
+
+/* ================================================================
+   WORKSPACE HEADER ENHANCEMENTS — 认知冲突实验场 panel.
+   All themes: homepage navy + library photo backdrop + high-
+   contrast white text. Strong navy scrim keeps copy legible.
+   ================================================================ */
+[data-theme] .explore-hero {
+  position: relative;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(28px, 4dvh, 40px) 0 clamp(24px, 3dvh, 32px) !important;
+  background:
+    linear-gradient(110deg, rgba(5, 29, 58, 0.92) 0%, rgba(7, 41, 77, 0.82) 55%, rgba(10, 61, 98, 0.72) 100%),
+    url('/images/campus/Mansueto Reading Room.jpg') center/cover no-repeat !important;
+  background-color: var(--drexel-navy, #07294d) !important;
+  color: #fff !important;
+}
+
+/* High-contrast white copy across ALL themes */
+[data-theme] .explore-hero .eyebrow,
+[data-theme] .explore-hero h1,
+[data-theme] .explore-hero h2,
+[data-theme] .explore-hero p {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+[data-theme] .explore-hero__copy h1,
+[data-theme] .explore-hero__copy p,
+[data-theme] .explore-hero__copy .eyebrow {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+[data-theme] .explore-hero .eyebrow,
+[data-theme] .explore-hero__copy .eyebrow {
+  color: rgba(255, 255, 255, 0.88) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.88) !important;
+}
+/* High-contrast metric numbers */
+[data-theme] .explore-hero strong,
+[data-theme] .explore-hero .explore-metric strong {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+[data-theme] .explore-hero .explore-metric span,
+[data-theme] .explore-hero [class*="metric"] span {
+  color: rgba(255, 255, 255, 0.82) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.82) !important;
+}
+
+/* Action links — translucent white border, white text; primary = gold accent */
+[data-theme] .explore-hero .explore-btn,
+[data-theme] .explore-hero a {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+[data-theme] .explore-hero .explore-btn:hover,
+[data-theme] .explore-hero a:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.7) !important;
+}
+[data-theme] .explore-hero .explore-btn--primary {
+  background: var(--drexel-gold, #c8a55b) !important;
+  color: #1a1208 !important;
+  -webkit-text-fill-color: #1a1208 !important;
+  border-color: var(--drexel-gold, #c8a55b) !important;
+  font-weight: 800 !important;
+}
+[data-theme] .explore-hero .explore-btn--primary:hover {
+  background: #d9b873 !important;
+  border-color: #d9b873 !important;
+}
+
+/* Metric cards — translucent white-on-navy glass */
+[data-theme] .explore-hero .explore-metrics,
+[data-theme] .explore-hero [class*="metric"] {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  backdrop-filter: blur(4px);
+}
+
+/* Center the copy + actions inside the panel with side breathing room.
+   Overrides the inline 2-column (copy | actions) grid. */
+[data-theme] .explore-hero {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 18px !important;
+  padding: clamp(28px, 4dvh, 40px) clamp(28px, 7vw, 110px) clamp(24px, 3dvh, 32px) !important;
+}
+[data-theme] .explore-hero__copy {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  gap: 10px !important;
+  max-width: 60ch !important;
+}
+[data-theme] .explore-hero__copy h1 {
+  text-align: center !important;
+}
+[data-theme] .explore-hero__actions {
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+}
+[data-theme] .explore-hero .explore-metrics {
+  max-width: 720px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+}
+
+/* Preview shell header (generation-preview / pptx-preview) */
+[data-theme] .preview-shell-header {
+  background: var(--drexel-navy) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+  padding: 12px 24px !important;
+}
+[data-theme] .preview-shell-header .back-button,
+[data-theme] .preview-shell-header .back-button--inline {
+  color: var(--drexel-gold) !important;
+  background: transparent !important;
+  border: 1px solid rgba(255, 198, 0, 0.4) !important;
+  border-radius: 4px !important;
+  font-weight: 700 !important;
+}
+[data-theme] .preview-shell-header .back-button:hover,
+[data-theme] .preview-shell-header .back-button--inline:hover {
+  background: var(--drexel-gold) !important;
+  color: var(--drexel-navy-deep) !important;
+}
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+@media (max-width: 768px) {
+  .drexel-page-hero__inner,
+  .drexel-section__inner {
+    padding: 0 22px;
+  }
+  .drexel-page-hero__cta {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ================================================================
+   THEME SAFETY — keep dark/high-contrast readable
+   ================================================================ */
+[data-theme="dark"] .drexel-section,
+[data-theme="dark"] .drexel-section--warm,
+[data-theme="dark"] .drexel-section--stone {
+  background: #0f1116;
+}
+
+[data-theme="dark"] .drexel-section__title,
+[data-theme="dark"] .drexel-empty__title,
+[data-theme="dark"] .drexel-feature-card__title,
+[data-theme="dark"] .drexel-image-text__title,
+[data-theme="dark"] .drexel-cta-banner__title {
+  color: #fff;
+}
+
+[data-theme="dark"] .drexel-section__lede,
+[data-theme="dark"] .drexel-empty__text,
+[data-theme="dark"] .drexel-feature-card__text,
+[data-theme="dark"] .drexel-image-text__text,
+[data-theme="dark"] .drexel-cta-banner__text {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+[data-theme="dark"] .drexel-empty,
+[data-theme="dark"] .drexel-feature-card,
+[data-theme="dark"] .drexel-card {
+  background: #16181f;
+  border-color: rgba(255, 255, 255, 0.10);
+}
+
+[data-theme="dark"] .drexel-feature-card:hover {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .drexel-section__eyebrow,
+[data-theme="dark"] .drexel-image-text__eyebrow {
+  color: var(--drexel-gold);
+}
+
+[data-theme="high-contrast"] .drexel-section,
+[data-theme="high-contrast"] .drexel-section--warm,
+[data-theme="high-contrast"] .drexel-section--stone,
+[data-theme="high-contrast"] .drexel-empty,
+[data-theme="high-contrast"] .drexel-feature-card,
+[data-theme="high-contrast"] .drexel-card {
+  background: #000;
+}
+
+[data-theme="high-contrast"] .drexel-section__title,
+[data-theme="high-contrast"] .drexel-empty__title,
+[data-theme="high-contrast"] .drexel-section__lede,
+[data-theme="high-contrast"] .drexel-empty__text,
+[data-theme="high-contrast"] .drexel-feature-card__title,
+[data-theme="high-contrast"] .drexel-feature-card__text,
+[data-theme="high-contrast"] .drexel-image-text__title,
+[data-theme="high-contrast"] .drexel-image-text__text,
+[data-theme="high-contrast"] .drexel-cta-banner__title,
+[data-theme="high-contrast"] .drexel-cta-banner__text {
+  color: #fff !important;
+}
+
+[data-theme="high-contrast"] .drexel-feature-card,
+[data-theme="high-contrast"] .drexel-card {
+  border-color: #fff;
+}
+
+/* ================================================================
+   NO-GRADIENT OVERRIDE PASS
+   Removes decorative multi-color gradients across all themes.
+   - Vivid (Warm) nav becomes solid bright orange.
+   - Theme gradient tokens flatten to solid colors.
+   - Buttons / headers / cards / hero brand gradients → solid.
+   - Single-hue rgba image scrims (text legibility over photos)
+     are retained; they are not "color schemes".
+   ================================================================ */
+
+/* Vivid (Warm) nav — solid bright orange (replaces orange→yellow→teal gradient) */
+[data-theme="vivid"] .plat-chrome,
+[data-theme="vivid"] .plat-chrome .plat-nav {
+  background: #ff7a45 !important;
+  border-bottom-color: rgba(124, 45, 18, 0.18) !important;
+  box-shadow: 0 8px 24px rgba(180, 83, 9, 0.16) !important;
+}
+/* On vivid orange nav, links/CTA need dark ink for contrast */
+[data-theme="vivid"] .plat-chrome .plat-nav__link,
+[data-theme="vivid"] .plat-chrome .plat-nav__link:hover,
+[data-theme="vivid"] .plat-chrome .plat-nav__link--active,
+[data-theme="vivid"] .plat-nav__select-trigger,
+[data-theme="vivid"] .plat-nav__select-trigger:hover,
+[data-theme="vivid"] .plat-nav__select-trigger:focus-visible,
+[data-theme="vivid"] .plat-chrome .plat-nav__search-input,
+[data-theme="vivid"] .plat-chrome .plat-nav__search-input::placeholder,
+[data-theme="vivid"] .plat-chrome .plat-nav__search-icon,
+[data-theme="vivid"] .plat-mobile-drawer__link,
+[data-theme="vivid"] .plat-mobile-drawer__link:hover,
+[data-theme="vivid"] .plat-mobile-drawer__link--active {
+  color: #4a2509 !important;
+  -webkit-text-fill-color: #4a2509 !important;
+}
+[data-theme="vivid"] .plat-chrome .plat-nav__link:hover,
+[data-theme="vivid"] .plat-chrome .plat-nav__link--active {
+  background: rgba(74, 37, 9, 0.12) !important;
+}
+[data-theme="vivid"] .plat-chrome .plat-nav__search-input {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: rgba(74, 37, 9, 0.22) !important;
+}
+[data-theme="vivid"] .plat-chrome .plat-nav__search-input:focus {
+  border-color: #4a2509 !important;
+  box-shadow: 0 0 0 3px rgba(74, 37, 9, 0.18) !important;
+}
+[data-theme="vivid"] .plat-chrome .plat-nav__cta {
+  background: #4a2509 !important;
+  color: #fff7e8 !important;
+  -webkit-text-fill-color: #fff7e8 !important;
+}
+[data-theme="vivid"] .plat-chrome .plat-nav__cta:hover {
+  background: #3a1c06 !important;
+}
+[data-theme="vivid"] .plat-nav__avatar {
+  background: #4a2509 !important;
+  color: #ffc600 !important;
+}
+[data-theme="vivid"] .plat-mobile-drawer {
+  background: #ff7a45 !important;
+}
+
+/* Flatten theme gradient tokens to solid colors */
+[data-theme="vivid"] {
+  --gradient-primary-btn: #ff7a45 !important;
+  --gradient-secondary-btn: #facc15 !important;
+  --gradient-header: #ff7a45 !important;
+  --gradient-card-shine: rgba(255, 255, 255, 0.5) !important;
+  --gradient-surface: #fffdf7 !important;
+}
+[data-theme="classic"] {
+  --gradient-primary-btn: #7e5320 !important;
+  --gradient-secondary-btn: #4d6a59 !important;
+  --gradient-header: #7e5320 !important;
+  --gradient-card-shine: rgba(255, 248, 231, 0.5) !important;
+  --gradient-surface: #fbf2dc !important;
+}
+[data-theme="dark"] {
+  --gradient-primary-btn: #3b82f6 !important;
+  --gradient-secondary-btn: #06b6d4 !important;
+  --gradient-header: #0f0f1a !important;
+  --gradient-card-shine: rgba(255, 255, 255, 0.04) !important;
+  --gradient-surface: #0f0f1a !important;
+}
+[data-theme="high-contrast"] {
+  --gradient-primary-btn: #ffff00 !important;
+  --gradient-secondary-btn: #fff !important;
+  --gradient-header: #000 !important;
+  --gradient-card-shine: #000 !important;
+  --gradient-surface: #000 !important;
+}
+
+/* Flatten vivid decorative button/header/card gradients to solid */
+[data-theme="vivid"] .plat-btn--primary,
+[data-theme="vivid"] .plat-cta--primary,
+[data-theme="vivid"] [class*="primary-btn"] {
+  background: #ff7a45 !important;
+}
+[data-theme="vivid"] .plat-btn--secondary,
+[data-theme="vivid"] .plat-cta--secondary,
+[data-theme="vivid"] [class*="secondary-btn"] {
+  background: #facc15 !important;
+  color: #4a2509 !important;
+  -webkit-text-fill-color: #4a2509 !important;
+}
+
+/* Hero brand gradients (courses / dashboard / courses-[id]) → solid brand */
+[data-theme] .plat-hero,
+[data-theme] .plat-page-hero,
+[data-theme] section[style*="linear-gradient(135deg, var(--plat-brand)"] {
+  background: var(--plat-brand) !important;
+}
+
+/* ================================================================
+   SETTINGS PAGE — flatten inline gradient backgrounds to solid
+   (body bg is set via JS inline style; .settings-page via <style>).
+   ================================================================ */
+[data-theme="vivid"] body,
+[data-theme="vivid"] .settings-page {
+  background: #fff7e8 !important;
+}
+[data-theme="classic"] body,
+[data-theme="classic"] .settings-page {
+  background: #f3e6c8 !important;
+}
+[data-theme="dark"] body,
+[data-theme="dark"] .settings-page {
+  background: #1a1a1e !important;
+}
+[data-theme="high-contrast"] body,
+[data-theme="high-contrast"] .settings-page {
+  background: #000 !important;
+}
+/* Flatten settings theme cards / preview cards / sample buttons gradients */
+[data-theme] .settings-page .theme-card,
+[data-theme] .settings-page .settings-preview-card {
+  background: var(--drexel-paper, #ffffff) !important;
+}
+[data-theme="vivid"] .settings-page .theme-card,
+[data-theme="vivid"] .settings-page .settings-preview-card {
+  background: rgba(255, 253, 247, 0.96) !important;
+}
+[data-theme="classic"] .settings-page .theme-card,
+[data-theme="classic"] .settings-page .settings-preview-card {
+  background: rgba(251, 242, 220, 0.96) !important;
+}
+[data-theme="dark"] .settings-page .theme-card,
+[data-theme="dark"] .settings-page .settings-preview-card {
+  background: rgba(30, 30, 34, 0.98) !important;
+}
+[data-theme] .settings-page .sample-btn--primary {
+  background: var(--plat-brand, #07294d) !important;
+}
+[data-theme="vivid"] .settings-page .sample-btn--primary {
+  background: #ff7a45 !important;
+  color: #fff7e8 !important;
+  -webkit-text-fill-color: #fff7e8 !important;
+}
+[data-theme="classic"] .settings-page .sample-btn--primary {
+  background: #7e5320 !important;
+  color: #fbf2dc !important;
+  -webkit-text-fill-color: #fbf2dc !important;
+}
+
+/* ================================================================
+   REVEAL / HOVER MOTION UTILITIES (drexel-* alias layer)
+   These supplement the drx-* utilities above with hover-lift /
+   hover-zoom / slow-zoom helpers used by enriched page modules.
+   ================================================================ */
+.drexel-hover-lift {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.drexel-hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(7, 41, 77, 0.14);
+}
+.drexel-hover-zoom {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.drexel-hover-zoom:hover {
+  transform: scale(1.05);
+}
+.drexel-slow-zoom {
+  animation: drex-pan 12s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drexel-hover-lift:hover,
+  .drexel-hover-zoom:hover { transform: none !important; }
+  .drexel-slow-zoom { animation: none !important; }
+}
+
+/* ================================================================
+   REACT-BITS-INSPIRED EFFECTS (lightweight, CSS-driven)
+   ================================================================ */
+
+/* SpotlightCard — pointer-following radial highlight */
+.rb-spotlight-card {
+  position: relative;
+  isolation: isolate;
+}
+.rb-spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background:
+    radial-gradient(
+      320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      var(--rb-spot, rgba(255, 255, 255, 0.14)),
+      transparent 60%
+    );
+}
+.rb-spotlight-card:hover::before {
+  opacity: 1;
+}
+.rb-spotlight-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* ShinyText — slow horizontal sheen sweep */
+.rb-shiny-text {
+  background: linear-gradient(
+    100deg,
+    currentColor 0%,
+    currentColor 40%,
+    rgba(255, 255, 255, 0.85) 50%,
+    currentColor 60%,
+    currentColor 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: inherit;
+  animation: rb-shiny-sweep 6s ease-in-out infinite;
+}
+@keyframes rb-shiny-sweep {
+  0%, 100% { background-position: 120% 0; }
+  50%      { background-position: -20% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-shiny-text {
+    animation: none !important;
+    background: none !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  .rb-spotlight-card::before { display: none; }
+}

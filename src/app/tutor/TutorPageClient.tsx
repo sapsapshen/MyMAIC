@@ -20,6 +20,7 @@ import {
   type ExploreFingerprintSummary,
 } from '@/lib/explore-fingerprint';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
+import { SubscribeFooter } from '@/components/subscribe-footer';
 import { loadClassroomSnapshot, loadRecentClassrooms, saveClassroomSnapshot, saveRecentClassroom } from '@/lib/storage';
 import type { ClassroomPayload, GeneratedAgent } from '@/lib/types';
 import styles from './tutor.module.css';
@@ -4694,9 +4695,11 @@ function TutorPageContent() {
 }
 
 export default function TutorPageClient() {
+  const { language } = useUiPreferences();
   return (
     <Suspense fallback={<div className={styles.page} />}>
       <TutorPageContent />
+      <SubscribeFooter locale={language} />
     </Suspense>
   );
 }
