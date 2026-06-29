@@ -279,7 +279,7 @@
   height: 18px;
   margin-top: auto;
   color: var(--node-accent);
-  display: inline-block;
+  display: none;
   opacity: 0.8;
 }
 
@@ -395,7 +395,7 @@
 
 /* ── Vivid (温暖风格): Bright orange / silver alternating ── */
 :global([data-theme="vivid"]) .node:nth-child(odd) {
-  background: #e67b2f;
+  background: #f0a060;
   border-color: rgba(255, 255, 255, 0.1);
   color: #ffffff;
   --text-on-card: #ffffff;
@@ -412,7 +412,7 @@
 
 :global([data-theme="vivid"]) .node:hover,
 :global([data-theme="vivid"]) .node:focus-visible {
-  box-shadow: 0 0 30px rgba(230, 123, 47, 0.5), 0 14px 32px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 0 30px rgba(240, 160, 96, 0.5), 0 14px 32px rgba(0, 0, 0, 0.12);
 }
 
 :global([data-theme="vivid"]) .node:nth-child(even):hover,
