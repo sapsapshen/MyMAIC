@@ -292,7 +292,7 @@ html[data-theme] [class*="quickSection"] {
 
 html[data-theme] [class*="quickCard"] {
   border-radius: 20px !important;
-  border: 1px solid #e8e8ed !important;
+  border: none !important;
   box-shadow: none !important;
   background: var(--osc-surface) !important;
 }
@@ -315,7 +315,7 @@ html[data-theme] .explore-page {
 html[data-theme] .lab-card,
 html[data-theme] .explore-workbench {
   border-radius: 20px !important;
-  border: 1px solid #e8e8ed !important;
+  border: none !important;
   box-shadow: none !important;
   background: var(--osc-surface) !important;
 }
@@ -347,7 +347,7 @@ html[data-theme] .app-shell.app-shell--home.app-shell--practice::before {
 html[data-theme] .composer-card,
 html[data-theme] .hero-panel--composer {
   border-radius: 20px !important;
-  border: 1px solid #e8e8ed !important;
+  border: none !important;
   box-shadow: none !important;
   background: var(--osc-surface) !important;
 }
@@ -362,7 +362,7 @@ html[data-theme] .feature-pill {
 /* ── Dashboard — unified stat tiles ── */
 html[data-theme] .plat-dash-stat {
   border-radius: 20px !important;
-  border: 1px solid #e8e8ed !important;
+  border: none !important;
   box-shadow: none !important;
   background: var(--osc-surface) !important;
 }
@@ -384,7 +384,7 @@ html[data-theme] .plat-dash-stat__label {
 /* ── Courses ── */
 html[data-theme] .plat-course-card {
   border-radius: 20px !important;
-  border: 1px solid #e8e8ed !important;
+  border: none !important;
   box-shadow: none !important;
   background: var(--osc-surface) !important;
 }
@@ -406,7 +406,7 @@ html[data-theme] .settings-page {
 
 html[data-theme] .theme-card {
   border-radius: 20px !important;
-  border: 1px solid #e8e8ed !important;
+  border: none !important;
 }
 
 html[data-theme] .theme-card--active {
@@ -423,7 +423,7 @@ html[data-theme] .pptx-preview-page {
 html[data-theme] .preview-card,
 html[data-theme] .pptx-preview-card {
   border-radius: 20px !important;
-  border: 1px solid #e8e8ed !important;
+  border: none !important;
   box-shadow: none !important;
   background: var(--osc-surface) !important;
 }
@@ -446,7 +446,7 @@ html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_page"] [class*
 
 html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_sidebar"] {
   border-radius: 20px !important;
-  border: 1px solid #e8e8ed !important;
+  border: none !important;
   box-shadow: none !important;
   background: var(--osc-surface) !important;
   backdrop-filter: none !important;
@@ -457,7 +457,7 @@ html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_workspaceCard"
 html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_sessionHero"],
 html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_composerBar"] {
   border-radius: 20px !important;
-  border: 1px solid #e8e8ed !important;
+  border: none !important;
   box-shadow: none !important;
   background: var(--osc-surface) !important;
 }
@@ -501,7 +501,7 @@ html[data-theme] .uds-auth-shell {
 
 html[data-theme] .auth-card {
   border-radius: 20px !important;
-  border: 1px solid #e8e8ed !important;
+  border: none !important;
   box-shadow: none !important;
 }
 
@@ -513,7 +513,7 @@ html[data-theme] .auth-form__submit {
 /* ── Pricing ── */
 html[data-theme] [class*="pricing_shell"] [class*="planCard"] {
   border-radius: 20px !important;
-  border: 1px solid #e8e8ed !important;
+  border: none !important;
   box-shadow: none !important;
   background: var(--osc-surface) !important;
 }
@@ -530,7 +530,7 @@ html[data-theme] .cr-review-page {
 
 html[data-theme] .cr-review-page__panel {
   border-radius: 20px !important;
-  border: 1px solid #e8e8ed !important;
+  border: none !important;
   box-shadow: none !important;
 }
 

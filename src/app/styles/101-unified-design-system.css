@@ -348,12 +348,11 @@ html[data-theme] #main-content {
   gap: var(--uds-space-4);
   padding: var(--uds-space-6);
   background: var(--uds-surface);
-  border: 1px solid var(--uds-border);
+  border: none;
   border-radius: var(--uds-radius-md);
   box-shadow: var(--uds-shadow-sm);
   transition: transform var(--uds-motion-base) var(--uds-ease),
-              box-shadow var(--uds-motion-base) var(--uds-ease),
-              border-color var(--uds-motion-base) var(--uds-ease);
+              box-shadow var(--uds-motion-base) var(--uds-ease);
 }
 
 .uds-card--interactive {
@@ -365,7 +364,6 @@ html[data-theme] #main-content {
 .uds-card--interactive:hover {
   transform: translateY(-3px);
   box-shadow: var(--uds-shadow-lg);
-  border-color: var(--uds-border-strong);
 }
 
 .uds-card--elevated {
@@ -374,7 +372,7 @@ html[data-theme] #main-content {
 
 .uds-card--flat {
   box-shadow: none;
-  border: 1px solid var(--uds-border);
+  border: none;
 }
 
 .uds-card__header {
