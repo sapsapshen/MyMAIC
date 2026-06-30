@@ -437,7 +437,7 @@ const SCENARIOS: Record<UiLanguage, ConflictScenario[]> = {
   ],
 };
 
-const EXPLORE_THEME_BACKGROUNDS: Record<ThemeId, {
+const EXPLORE_THEME_BACKGROUNDS: Record<ThemeId | 'dark' | 'classic', {
   page: string;
   glowLeft: string;
   glowRight: string;
@@ -610,7 +610,7 @@ export default function ExplorePage() {
     const prevHtmlBg = document.documentElement.style.background;
     const prevBodyBg = document.body.style.background;
     const vividMode = themeId === 'vivid';
-    const classicMode = themeId === 'classic';
+    const classicMode = (themeId as string) === 'classic';
     const shellBg = vividMode ? '#fff7e8' : classicMode ? '#efe1c3' : '#1a1a1e';
     const bodyBg = vividMode
       ? 'linear-gradient(135deg, #fff7e8 0%, #ffe8ad 48%, #dcfce7 100%)'
@@ -878,6 +878,22 @@ export default function ExplorePage() {
     '--explore-choice-active-border': pageBackground.choiceActiveBorder,
     '--explore-choice-active-text': pageBackground.choiceActiveText,
   } as CSSProperties;
+  const highContrastMode = themeId === 'high-contrast';
+  const highContrastHeroTitleStyle: CSSProperties | undefined = highContrastMode
+    ? { color: '#ffffff', WebkitTextFillColor: '#ffffff', textShadow: '0 3px 18px rgba(0, 0, 0, 0.92)' }
+    : undefined;
+  const highContrastWhiteTextStyle: CSSProperties | undefined = highContrastMode
+    ? { color: '#ffffff', WebkitTextFillColor: '#ffffff' }
+    : undefined;
+  const highContrastMutedTextStyle: CSSProperties | undefined = highContrastMode
+    ? { color: '#f3f3f3', WebkitTextFillColor: '#f3f3f3' }
+    : undefined;
+  const highContrastEyebrowStyle: CSSProperties | undefined = highContrastMode
+    ? { color: '#ffff00', WebkitTextFillColor: '#ffff00', textShadow: '0 2px 12px rgba(0, 0, 0, 0.84)' }
+    : undefined;
+  const highContrastActiveTextStyle: CSSProperties | undefined = highContrastMode
+    ? { color: '#000000', WebkitTextFillColor: '#000000' }
+    : undefined;
 
   useEffect(() => {
     if (typeof window === 'undefined' || !activeScenario) return;
@@ -939,9 +955,9 @@ export default function ExplorePage() {
       <div className="explore-shell">
         <header className="explore-hero">
           <div className="explore-hero__copy">
-            <span className="eyebrow">{copy.eyebrow}</span>
-            <h1>{copy.title}</h1>
-            <p>{copy.subtitle}</p>
+            <span className="eyebrow" style={highContrastEyebrowStyle}>{copy.eyebrow}</span>
+            <h1 style={highContrastHeroTitleStyle}>{copy.title}</h1>
+            <p style={highContrastMutedTextStyle}>{copy.subtitle}</p>
           </div>
           <div className="explore-hero__actions" data-guide-focus="explore-workbench">
             <Link href={classroomHref} className="explore-btn explore-btn--primary">
@@ -964,9 +980,9 @@ export default function ExplorePage() {
             <section className="selection-stage">
               <div className="selection-stage__head">
                 <div>
-                  <span className="eyebrow">{copy.scenarioRail}</span>
-                  <h2>{activeScenario.hook}</h2>
-                  <p>{activeScenario.context}</p>
+                  <span className="eyebrow" style={highContrastEyebrowStyle}>{copy.scenarioRail}</span>
+                  <h2 style={highContrastWhiteTextStyle}>{activeScenario.hook}</h2>
+                  <p style={highContrastMutedTextStyle}>{activeScenario.context}</p>
                 </div>
                 <div className="selection-stage__summary">
                   <span className="selection-pill">{copy.selectedTopicLabel} · {activeScenario.topic}</span>
@@ -985,7 +1001,7 @@ export default function ExplorePage() {
                     <span className="scenario-chip__index">{String(index + 1).padStart(2, '0')}</span>
                     <span className="scenario-chip__body">
                       <strong>{scenario.topic}</strong>
-                      <small>{scenario.hook}</small>
+                      <small style={scenario.id === activeScenario?.id ? highContrastActiveTextStyle : undefined}>{scenario.hook}</small>
                     </span>
                   </button>
                 ))}
@@ -1033,8 +1049,8 @@ export default function ExplorePage() {
             <section className="result-stage">
               <div className="result-stage__head">
                 <div>
-                  <span className="eyebrow">{copy.labLabel}</span>
-                  <h2>{copy.stepCollision}</h2>
+                  <span className="eyebrow" style={highContrastEyebrowStyle}>{copy.labLabel}</span>
+                  <h2 style={highContrastWhiteTextStyle}>{copy.stepCollision}</h2>
                 </div>
                 <div className="result-stage__chips">
                   <span className="result-chip">{activeBlindspotLabel}</span>
@@ -1045,8 +1061,8 @@ export default function ExplorePage() {
               <div className="lab-grid lab-grid--results">
                 <section className={`lab-card${visibleDerivationCardIndex < 1 ? ' lab-card--pending' : ''}${visibleDerivationCardIndex === 1 ? ' lab-card--current' : ''}${visibleDerivationCardIndex > 1 ? ' lab-card--linked' : ''}`}>
                     <div className="lab-card__trace">{copy.linkedResultLabel} · {activeScenario.topic}</div>
-                    <h3>{copy.stepCollision}</h3>
-                    <p>{copy.collisionLabel}</p>
+                    <h3 style={highContrastWhiteTextStyle}>{copy.stepCollision}</h3>
+                    <p style={highContrastMutedTextStyle}>{copy.collisionLabel}</p>
                     <div className="collision-stack">
                       {activeScenario.collisionCards.map((card) => (
                         <article key={card.title} className="collision-card">
@@ -1062,8 +1078,8 @@ export default function ExplorePage() {
 
                 <section className={`lab-card${visibleDerivationCardIndex < 2 ? ' lab-card--pending' : ''}${visibleDerivationCardIndex === 2 ? ' lab-card--current' : ''}${visibleDerivationCardIndex > 2 ? ' lab-card--linked' : ''}`}>
                     <div className="lab-card__trace">{copy.linkedResultLabel} · {activeScenario.topic}</div>
-                    <h3>{copy.stepRoute}</h3>
-                    <p>{copy.blindspotLabel}</p>
+                    <h3 style={highContrastWhiteTextStyle}>{copy.stepRoute}</h3>
+                    <p style={highContrastMutedTextStyle}>{copy.blindspotLabel}</p>
                     <div className="blindspot-list">
                       {sortedBlindspots.length === 0 ? (
                         <span className="blindspot-empty">{copy.blindspotEmpty}</span>
@@ -1598,6 +1614,37 @@ export default function ExplorePage() {
           color: var(--brand-contrast);
           border-color: var(--brand);
           background: var(--brand);
+        }
+
+        :global(html[data-theme="high-contrast"]) .explore-hero__copy h1,
+        :global(html[data-theme="high-contrast"]) .selection-stage__head h2,
+        :global(html[data-theme="high-contrast"]) .result-stage__head h2,
+        :global(html[data-theme="high-contrast"]) .lab-card h3 {
+          color: #ffffff !important;
+          -webkit-text-fill-color: #ffffff !important;
+        }
+
+        :global(html[data-theme="high-contrast"]) .explore-hero__copy h1 {
+          text-shadow: 0 3px 18px rgba(0, 0, 0, 0.92) !important;
+        }
+
+        :global(html[data-theme="high-contrast"]) .explore-hero__copy p,
+        :global(html[data-theme="high-contrast"]) .selection-stage__head p,
+        :global(html[data-theme="high-contrast"]) .scenario-chip__body small,
+        :global(html[data-theme="high-contrast"]) .lab-card > p,
+        :global(html[data-theme="high-contrast"]) .mentor-prompt-box span {
+          color: #f3f3f3 !important;
+          -webkit-text-fill-color: #f3f3f3 !important;
+        }
+
+        :global(html[data-theme="high-contrast"] .plat-nav__search-input) {
+          color: #ffffff !important;
+          -webkit-text-fill-color: #ffffff !important;
+        }
+
+        :global(html[data-theme="high-contrast"] .plat-nav__search-input::placeholder) {
+          color: rgba(255, 255, 255, 0.72) !important;
+          -webkit-text-fill-color: rgba(255, 255, 255, 0.72) !important;
         }
 
         @media (max-width: 1180px) {

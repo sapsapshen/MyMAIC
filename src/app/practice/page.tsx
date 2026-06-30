@@ -298,7 +298,13 @@ export default function PracticePage() {
   const handlePreviewPptx = () => { const s = createSessionFromDraft(); if (!s) return; router.push('/pptx-preview'); };
 
   if (!isReady) {
-    return (<><PlatformNav locale={uiLanguage} onLanguageChange={setLanguage} /><main className="app-shell app-shell--home" /><SubscribeFooter locale={uiLanguage} /></>);
+    return (
+      <>
+        <PlatformNav locale={uiLanguage} onLanguageChange={setLanguage} />
+        <main className="uds-page-skeleton" aria-busy="true" aria-label="Loading" />
+        <SubscribeFooter locale={uiLanguage} />
+      </>
+    );
   }
 
   return (

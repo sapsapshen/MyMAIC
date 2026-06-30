@@ -221,13 +221,16 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
 
   const activeThemeLabel = THEME_OPTIONS.find((option) => option.value === themeId)?.labels[locale] ?? THEME_OPTIONS[0].labels[locale];
   const activeProgressId = PROGRESS_STEPS.find((step) => step.match(pathname || '/'))?.id;
+  const searchInputStyle = themeId === 'high-contrast'
+    ? { color: '#ffffff', WebkitTextFillColor: '#ffffff' }
+    : undefined;
 
   return (
     <header className={`plat-chrome${scrolled ? ' plat-chrome--scrolled' : ''}`}>
       <nav className="plat-nav">
         <div className="plat-nav__inner">
           <Link href="/" className="plat-nav__brand" aria-label="MyMAIC" onClick={closeOverlays}>
-            <SiteLogo variant="full" surface="dark" withLink={false} className="plat-nav__logo" />
+            <SiteLogo variant="full" surface="default" withLink={false} className="plat-nav__logo" />
           </Link>
 
           <div className="plat-nav__search">
@@ -237,6 +240,7 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
               type="text"
               placeholder={copy.search}
               aria-label={copy.search}
+              style={searchInputStyle}
             />
           </div>
 
@@ -383,7 +387,7 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
       <aside className={`plat-mobile-drawer${mobileOpen ? ' plat-mobile-drawer--open' : ''}`}>
         <div className="plat-mobile-drawer__header">
           <Link href="/" className="plat-nav__brand" aria-label="MyMAIC" onClick={() => setMobileOpen(false)}>
-            <SiteLogo variant="full" surface="dark" withLink={false} className="plat-nav__logo" />
+            <SiteLogo variant="full" surface="default" withLink={false} className="plat-nav__logo" />
           </Link>
           <button className="plat-mobile-drawer__close" onClick={() => setMobileOpen(false)} aria-label={copy.close}>
             <X size={20} />

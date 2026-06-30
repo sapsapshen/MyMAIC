@@ -47,6 +47,11 @@ const DETAIL_COPY: Record<Lang, Record<string, string>> = {
     certificate: '完课证书',
     aiClassroom: 'AI 互动课堂',
     chapter: '章',
+    chapters: '章节',
+    instructorRating: '讲师评分',
+    instructorStudents: '名学生',
+    instructorCourses: '门课程',
+    viewAll: '查看全部',
     youMayAlsoLike: '你可能也喜欢',
   },
   'en-US': {
@@ -70,6 +75,11 @@ const DETAIL_COPY: Record<Lang, Record<string, string>> = {
     certificate: 'Certificate',
     aiClassroom: 'AI Interactive Classroom',
     chapter: 'Chapter',
+    chapters: 'chapters',
+    instructorRating: 'Instructor Rating',
+    instructorStudents: 'students',
+    instructorCourses: 'courses',
+    viewAll: 'View All',
     youMayAlsoLike: 'You May Also Like',
   },
   'es-ES': {
@@ -93,6 +103,11 @@ const DETAIL_COPY: Record<Lang, Record<string, string>> = {
     certificate: 'Certificado',
     aiClassroom: 'Aula Interactiva IA',
     chapter: 'Capítulo',
+    chapters: 'capítulos',
+    instructorRating: 'Valoración del Instructor',
+    instructorStudents: 'estudiantes',
+    instructorCourses: 'cursos',
+    viewAll: 'Ver Todo',
     youMayAlsoLike: 'También Te Puede Gustar',
   },
 };
@@ -462,7 +477,7 @@ export default function CourseDetailPage() {
                   {t.curriculum}
                 </h2>
                 <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginBottom: '20px' }}>
-                  {course.chapters.length} {t.chapter === '章' ? '章节' : 'chapters'} · {totalLessons} {t.lessons} · {course.duration}
+                  {course.chapters.length} {t.chapters} · {totalLessons} {t.lessons} · {course.duration}
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   {course.chapters.map((ch, i) => (
@@ -540,13 +555,13 @@ export default function CourseDetailPage() {
                     </p>
                     <div style={{ display: 'flex', gap: '16px', fontSize: '0.82rem', color: 'var(--text-tertiary)' }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <Star size={12} style={{ color: 'var(--plat-gold)' }} fill="currentColor" /> 4.9 Instructor Rating
+                        <Star size={12} style={{ color: 'var(--plat-gold)' }} fill="currentColor" /> 4.9 {t.instructorRating}
                       </span>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <Users size={12} /> 29,600 Students
+                        <Users size={12} /> 29,600 {t.instructorStudents}
                       </span>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <BookOpen size={12} /> 4 Courses
+                        <BookOpen size={12} /> 4 {t.instructorCourses}
                       </span>
                     </div>
                   </div>
@@ -567,7 +582,7 @@ export default function CourseDetailPage() {
                   <h2 className="plat-section__title" style={{ fontSize: '1.4rem' }}>{t.relatedCourses}</h2>
                 </div>
                 <Link href="/courses" className="plat-section__link">
-                  View All <ChevronRight size={16} />
+                  {t.viewAll} <ChevronRight size={16} />
                 </Link>
               </div>
               <div className="plat-course-grid" data-gsap-stagger>

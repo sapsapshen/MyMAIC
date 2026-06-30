@@ -1,0 +1,1169 @@
+/* ================================================================
+   102-oscar-apple-gaps.css
+   Oscar Hernandez portfolio + Apple mobile homepage gap fixes.
+   - White-first (#ffffff / #f5f5f7) with high-contrast sectional blocks
+   - Apple Blue #0071e3 pill CTAs, charcoal #1d1d1f typography
+   - Minimal chrome, typography-first sections
+   UI-only bridges — no business-logic changes.
+   Loaded after 101-unified-design-system.css.
+   ================================================================ */
+
+:root,
+html[data-theme] {
+  --osc-surface: #ffffff;
+  --osc-surface-alt: #f5f5f7;
+  --osc-ink: #1d1d1f;
+  --osc-ink-2: #6e6e73;
+  --osc-ink-3: #86868b;
+  --osc-cta: #0071e3;
+  --osc-cta-hover: #0077ed;
+  --osc-dark: #000000;
+  --osc-dark-ink: #f5f5f7;
+  --osc-pill: 980px;
+  --osc-section-gap: clamp(64px, 10dvh, 120px);
+}
+
+/* ── Global pill shape lock (Apple CTAs) ── */
+html[data-theme] .uds-btn,
+html[data-theme] .home-hero__cta,
+html[data-theme] .plat-nav__cta,
+html[data-theme] .explore-btn--primary,
+html[data-theme] .explore-btn--secondary,
+html[data-theme] .primary-action,
+html[data-theme] .heroCtaPrimary,
+html[data-theme] .heroCtaGhost,
+html[data-theme] .ctaPrimary,
+html[data-theme] .ctaGhost,
+html[data-theme] .drexel-empty__cta,
+html[data-theme] .plat-sticky-cta__button,
+html[data-theme] .sample-btn {
+  border-radius: var(--osc-pill) !important;
+}
+
+html[data-theme] .uds-btn--primary,
+html[data-theme] .home-hero__cta--primary,
+html[data-theme] .plat-nav__cta:not(.plat-nav__cta--ghost),
+html[data-theme] .explore-btn--primary,
+html[data-theme] .primary-action,
+html[data-theme] .heroCtaPrimary,
+html[data-theme] .ctaPrimary,
+html[data-theme] .plat-sticky-cta__button,
+html[data-theme] .sample-btn--primary {
+  background: var(--osc-cta) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-theme] .uds-btn--primary:hover,
+html[data-theme] .home-hero__cta--primary:hover,
+html[data-theme] .plat-nav__cta:not(.plat-nav__cta--ghost):hover,
+html[data-theme] .explore-btn--primary:hover,
+html[data-theme] .primary-action:hover,
+html[data-theme] .heroCtaPrimary:hover,
+html[data-theme] .ctaPrimary:hover {
+  background: var(--osc-cta-hover) !important;
+}
+
+/* ── 404 / Not Found — white minimal (not navy hero) ── */
+.uds-not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  padding: 48px 24px;
+  background: var(--osc-surface);
+  color: var(--osc-ink);
+}
+
+.uds-not-found__code {
+  margin: 0;
+  font-family: var(--uds-font-display, "Montserrat", sans-serif);
+  font-size: clamp(4rem, 12vw, 7rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--osc-ink);
+}
+
+.uds-not-found__title {
+  margin: 0;
+  font-family: var(--uds-font-display, "Montserrat", sans-serif);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--osc-ink);
+}
+
+.uds-not-found__desc {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--osc-ink-2);
+}
+
+.uds-not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.uds-not-found__hint {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  color: var(--osc-ink-3);
+  max-width: 44ch;
+}
+
+/* ── Page skeleton loading (empty !isReady mains) ── */
+.uds-page-skeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: calc(100dvh - var(--uds-nav-height, 64px));
+  background: var(--osc-surface);
+  color: var(--osc-ink-2);
+}
+
+.uds-page-skeleton::before {
+  content: "";
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2.5px solid var(--osc-surface-alt);
+  border-top-color: var(--osc-cta);
+  animation: uds-page-spin 0.75s linear infinite;
+}
+
+@keyframes uds-page-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uds-page-skeleton::before {
+    animation: none;
+    border-top-color: var(--osc-cta);
+  }
+}
+
+/* ── Progress rail — quieter Oscar-style chrome ── */
+html[data-theme] .plat-progress {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: saturate(180%) blur(16px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(16px) !important;
+  border-bottom: 1px solid #e8e8ed !important;
+  box-shadow: none !important;
+}
+
+html[data-theme] .plat-progress__step {
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+  color: var(--osc-ink-2) !important;
+}
+
+html[data-theme] .plat-progress__step.is-active {
+  color: var(--osc-cta) !important;
+}
+
+html[data-theme] .plat-progress__dot {
+  width: 6px !important;
+  height: 6px !important;
+  background: #d2d2d7 !important;
+}
+
+html[data-theme] .plat-progress__step.is-active .plat-progress__dot,
+html[data-theme] .plat-progress__step.is-complete .plat-progress__dot {
+  background: var(--osc-cta) !important;
+}
+
+/* ── Nav logo on white glass ── */
+html[data-theme] .plat-nav__logo.site-logo--on-dark,
+html[data-theme] .plat-nav__logo.site-logo--default {
+  filter: none !important;
+}
+
+html[data-theme] .plat-nav__select-trigger {
+  border-radius: var(--osc-pill) !important;
+  color: var(--osc-ink) !important;
+  -webkit-text-fill-color: var(--osc-ink) !important;
+  background: var(--osc-surface-alt) !important;
+  border: 1px solid transparent !important;
+  font-weight: 600 !important;
+}
+
+/* ── Homepage — Apple sectional rhythm ── */
+html[data-theme] .home-landing {
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] .home-stats {
+  background: var(--osc-surface-alt) !important;
+  color: var(--osc-ink) !important;
+  border-top: 1px solid #e8e8ed !important;
+  border-bottom: 1px solid #e8e8ed !important;
+}
+
+html[data-theme] .home-stats__title,
+html[data-theme] .home-stats__lede,
+html[data-theme] .home-stats__value,
+html[data-theme] .home-stats__label {
+  color: var(--osc-ink) !important;
+  -webkit-text-fill-color: var(--osc-ink) !important;
+}
+
+html[data-theme] .home-stats__lede,
+html[data-theme] .home-stats__label {
+  color: var(--osc-ink-2) !important;
+  -webkit-text-fill-color: var(--osc-ink-2) !important;
+}
+
+html[data-theme] .home-stats__value {
+  color: var(--osc-cta) !important;
+  -webkit-text-fill-color: var(--osc-cta) !important;
+}
+
+html[data-theme] .home-feature {
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] .home-split {
+  background: var(--osc-surface-alt) !important;
+}
+
+html[data-theme] .home-split--alt {
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] .home-news {
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] .home-cta-band {
+  background: var(--osc-dark) !important;
+  color: var(--osc-dark-ink) !important;
+}
+
+html[data-theme] .home-cta-band .home-cta-band__title,
+html[data-theme] .home-cta-band .home-cta-band__text {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme] .home-hero__cta--secondary {
+  background: transparent !important;
+  color: #ffffff !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+}
+
+/* ── Guide page — Oscar editorial + Apple pills ── */
+html[data-theme] [class*="guidePage"] {
+  background: var(--osc-surface) !important;
+  color: var(--osc-ink) !important;
+}
+
+html[data-theme] [class*="heroCtaPrimary"] {
+  background: var(--osc-cta) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme] [class*="heroCtaPrimary"]:hover {
+  background: var(--osc-cta-hover) !important;
+}
+
+html[data-theme] [class*="heroCtaGhost"] {
+  border-radius: var(--osc-pill) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+html[data-theme] [class*="quickSection"] {
+  background: var(--osc-surface-alt) !important;
+}
+
+html[data-theme] [class*="quickCard"] {
+  border-radius: 20px !important;
+  border: 1px solid #e8e8ed !important;
+  box-shadow: none !important;
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] [class*="quickCard"]:hover {
+  border-color: #d2d2d7 !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06) !important;
+}
+
+html[data-theme] [class*="sectionEyebrow"] {
+  color: var(--osc-ink-2) !important;
+  letter-spacing: 0.08em !important;
+}
+
+/* ── Explore — cleaner lab cards ── */
+html[data-theme] .explore-page {
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] .lab-card,
+html[data-theme] .explore-workbench {
+  border-radius: 20px !important;
+  border: 1px solid #e8e8ed !important;
+  box-shadow: none !important;
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] .scenario-chip {
+  border-radius: var(--osc-pill) !important;
+  border: 1px solid #d2d2d7 !important;
+  background: var(--osc-surface-alt) !important;
+  color: var(--osc-ink) !important;
+}
+
+html[data-theme] .scenario-chip.is-active {
+  background: var(--osc-cta) !important;
+  border-color: var(--osc-cta) !important;
+  color: #ffffff !important;
+}
+
+/* ── Practice / composer ── */
+html[data-theme] .app-shell.app-shell--practice,
+html[data-theme] .app-shell.app-shell--home.app-shell--practice {
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] .app-shell.app-shell--practice::before,
+html[data-theme] .app-shell.app-shell--home.app-shell--practice::before {
+  display: none !important;
+}
+
+html[data-theme] .composer-card,
+html[data-theme] .hero-panel--composer {
+  border-radius: 20px !important;
+  border: 1px solid #e8e8ed !important;
+  box-shadow: none !important;
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] .feature-pill {
+  border-radius: var(--osc-pill) !important;
+  background: var(--osc-surface-alt) !important;
+  border: 1px solid #e8e8ed !important;
+  color: var(--osc-ink) !important;
+}
+
+/* ── Dashboard — unified stat tiles ── */
+html[data-theme] .plat-dash-stat {
+  border-radius: 20px !important;
+  border: 1px solid #e8e8ed !important;
+  box-shadow: none !important;
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] .plat-dash-stat__icon {
+  border-radius: 14px !important;
+  background: var(--osc-surface-alt) !important;
+  color: var(--osc-cta) !important;
+}
+
+html[data-theme] .plat-dash-stat__value {
+  color: var(--osc-ink) !important;
+}
+
+html[data-theme] .plat-dash-stat__label {
+  color: var(--osc-ink-2) !important;
+}
+
+/* ── Courses ── */
+html[data-theme] .plat-course-card {
+  border-radius: 20px !important;
+  border: 1px solid #e8e8ed !important;
+  box-shadow: none !important;
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] .plat-filter-chip {
+  border-radius: var(--osc-pill) !important;
+}
+
+html[data-theme] .plat-filter-chip.is-active {
+  background: var(--osc-cta) !important;
+  border-color: var(--osc-cta) !important;
+  color: #ffffff !important;
+}
+
+/* ── Settings ── */
+html[data-theme] .settings-page {
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] .theme-card {
+  border-radius: 20px !important;
+  border: 1px solid #e8e8ed !important;
+}
+
+html[data-theme] .theme-card--active {
+  border-color: var(--osc-cta) !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.12) !important;
+}
+
+/* ── Preview pages ── */
+html[data-theme] .preview-page,
+html[data-theme] .pptx-preview-page {
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] .preview-card,
+html[data-theme] .pptx-preview-card {
+  border-radius: 20px !important;
+  border: 1px solid #e8e8ed !important;
+  box-shadow: none !important;
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] .roundtable-button,
+html[data-theme] .back-button {
+  border-radius: var(--osc-pill) !important;
+}
+
+/* ── Tutor / Mentor workspace (vivid + classic only; HC has dedicated block below) ── */
+html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_page"] {
+  background: var(--osc-surface) !important;
+  color: var(--osc-ink) !important;
+}
+
+html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_page"]::before,
+html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_page"] [class*="veil"] {
+  display: none !important;
+}
+
+html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_sidebar"] {
+  border-radius: 20px !important;
+  border: 1px solid #e8e8ed !important;
+  box-shadow: none !important;
+  background: var(--osc-surface) !important;
+  backdrop-filter: none !important;
+}
+
+html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_routeCard"],
+html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_workspaceCard"],
+html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_sessionHero"],
+html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_composerBar"] {
+  border-radius: 20px !important;
+  border: 1px solid #e8e8ed !important;
+  box-shadow: none !important;
+  background: var(--osc-surface) !important;
+}
+
+/* ── Classroom error / empty bridges ── */
+html[data-theme] .drexel-empty--visual {
+  background: var(--osc-surface) !important;
+  color: var(--osc-ink) !important;
+}
+
+html[data-theme] .drexel-empty__title {
+  color: var(--osc-ink) !important;
+  -webkit-text-fill-color: var(--osc-ink) !important;
+}
+
+html[data-theme] .drexel-empty__text {
+  color: var(--osc-ink-2) !important;
+}
+
+html[data-theme] .drexel-empty__eyebrow {
+  color: var(--osc-cta) !important;
+  background: transparent !important;
+  letter-spacing: 0.12em !important;
+}
+
+html[data-theme] .drexel-empty__cta {
+  background: var(--osc-cta) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme] .plat-classroom-loading,
+html[data-theme] .plat-classroom-empty {
+  background: var(--osc-surface) !important;
+  color: var(--osc-ink) !important;
+}
+
+/* ── Auth shell — cleaner split ── */
+html[data-theme] .uds-auth-shell {
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] .auth-card {
+  border-radius: 20px !important;
+  border: 1px solid #e8e8ed !important;
+  box-shadow: none !important;
+}
+
+html[data-theme] .auth-form__submit {
+  border-radius: var(--osc-pill) !important;
+  background: var(--osc-cta) !important;
+}
+
+/* ── Pricing ── */
+html[data-theme] [class*="pricing_shell"] [class*="planCard"] {
+  border-radius: 20px !important;
+  border: 1px solid #e8e8ed !important;
+  box-shadow: none !important;
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] [class*="pricing_shell"] [class*="planCardActive"] {
+  border-color: var(--osc-cta) !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.12) !important;
+}
+
+/* ── Agents review page ── */
+html[data-theme] .cr-review-page {
+  background: var(--osc-surface) !important;
+}
+
+html[data-theme] .cr-review-page__panel {
+  border-radius: 20px !important;
+  border: 1px solid #e8e8ed !important;
+  box-shadow: none !important;
+}
+
+/* ── Typography scale bump (Oscar large display) ── */
+html[data-theme] .home-hero__title,
+html[data-theme] .plat-section__title,
+html[data-theme] .explore-page h1,
+html[data-theme] [class*="heroTitle"] {
+  letter-spacing: -0.03em !important;
+}
+
+/* ================================================================
+   v7.2 — Pricing card contrast + vivid mentor sidebar (non-HC)
+   HC mentor styling lives in tutor.module.css + 101-unified-design-system.
+   ================================================================ */
+
+/* Vivid / classic — mentor sidebar light panel */
+html[data-theme="vivid"] [class*="tutor_sidebar"],
+html[data-theme="classic"] [class*="tutor_sidebar"] {
+  background: #ffffff !important;
+  border-color: #e8e8ed !important;
+}
+
+html[data-theme="vivid"] [class*="tutor_sidebarTargetInput"],
+html[data-theme="classic"] [class*="tutor_sidebarTargetInput"] {
+  background: #ffffff !important;
+  color: #1d1d1f !important;
+  border-color: #d2d2d7 !important;
+}
+
+/* ---- Pricing /pricing: white cards + dark ink (HC fix) ---- */
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCard"],
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCardActive"] {
+  background: #ffffff !important;
+  border: 1px solid #e8e8ed !important;
+  color: #1d1d1f !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCardActive"] {
+  border-color: #0071e3 !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14) !important;
+}
+
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCard"] :is(
+  h1, h2, h3, h4, p, span, li, strong, div
+) {
+  color: #1d1d1f !important;
+  -webkit-text-fill-color: #1d1d1f !important;
+}
+
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planHeader"],
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planHeaderText"],
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planPriceBlock"],
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planName"],
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planPrice"] {
+  background: transparent !important;
+  color: #1d1d1f !important;
+  -webkit-text-fill-color: #1d1d1f !important;
+}
+
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planPrice"] span {
+  color: #6e6e73 !important;
+  -webkit-text-fill-color: #6e6e73 !important;
+}
+
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planBadge"] {
+  color: #0071e3 !important;
+  -webkit-text-fill-color: #0071e3 !important;
+  background: rgba(0, 113, 227, 0.08) !important;
+  border: none !important;
+}
+
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planIcon"] {
+  background: rgba(0, 113, 227, 0.10) !important;
+  color: #0071e3 !important;
+}
+
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="featureList"] li {
+  color: #1d1d1f !important;
+  -webkit-text-fill-color: #1d1d1f !important;
+}
+
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="featureList"] li svg {
+  color: #0071e3 !important;
+}
+
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCta"] {
+  background: #0071e3 !important;
+  border: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCtaSelected"] {
+  background: transparent !important;
+  border: 1.5px solid #1d1d1f !important;
+  color: #1d1d1f !important;
+  -webkit-text-fill-color: #1d1d1f !important;
+}
+
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCardActive"]::before {
+  display: none !important;
+  content: none !important;
+}
+
+/* Vivid theme — ensure plan card text readable on light panels */
+html[data-theme="vivid"] [class*="pricing_shell"] [class*="planCard"] :is(
+  [class*="planName"], [class*="planPrice"], [class*="featureList"] li
+) {
+  color: #1d1d1f !important;
+  -webkit-text-fill-color: #1d1d1f !important;
+}
+
+html[data-theme="vivid"] [class*="pricing_shell"] [class*="planPrice"] span {
+  color: #6e6e73 !important;
+  -webkit-text-fill-color: #6e6e73 !important;
+}
+
+/* Vivid theme — mentor main workspace readability */
+html[data-theme="vivid"] [class*="tutor_main"] [class*="routeCard"],
+html[data-theme="vivid"] [class*="tutor_main"] [class*="workspaceCard"],
+html[data-theme="vivid"] [class*="tutor_main"] [class*="sessionHero"],
+html[data-theme="vivid"] [class*="tutor_main"] [class*="sessionsCard"] {
+  background: #ffffff !important;
+  border-color: #e8e8ed !important;
+  color: #1d1d1f !important;
+}
+
+html[data-theme="vivid"] [class*="tutor_main"] [class*="routeCard"] :is(h1, h2, h3, p, span, li) {
+  color: #1d1d1f !important;
+  -webkit-text-fill-color: #1d1d1f !important;
+}
+
+/* ================================================================
+   v7.4 — Practice white canvas, Settings hero/footer contrast
+   ================================================================ */
+
+/* ---- /practice: white background (all themes) ---- */
+html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--practice,
+html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice,
+html[data-theme="classic"] body.mymaic-redesign-body .app-shell.app-shell--practice,
+html[data-theme="dark"] body.mymaic-redesign-body .app-shell.app-shell--practice,
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--practice {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #1d1d1f !important;
+  overflow: visible !important;
+}
+
+html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--practice::before,
+html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice::before,
+html[data-theme="classic"] body.mymaic-redesign-body .app-shell.app-shell--practice::before {
+  display: none !important;
+  content: none !important;
+}
+
+html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--brand,
+html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--composer,
+html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .composer-card,
+html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--brand,
+html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--composer,
+html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .composer-card,
+html[data-theme="classic"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--brand,
+html[data-theme="classic"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--composer,
+html[data-theme="classic"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .composer-card,
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--brand,
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--composer,
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .composer-card {
+  background: #ffffff !important;
+  border: 1px solid #e8e8ed !important;
+  box-shadow: none !important;
+  color: #1d1d1f !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
+  .hero-panel--composer, .hero-panel--composer *:not(.composer-empty-note):not(.composer-hint):not(option),
+  .composer-card, .composer-card *:not(.composer-empty-note):not(.composer-hint):not(option),
+  .brand-agent-row, .brand-agent-row *:not(option),
+  .hero-showcase__timeline, .hero-showcase__timeline *:not(option),
+  .hero-showcase__featured figcaption, .hero-showcase__featured figcaption *:not(option)
+),
+html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
+  .hero-panel--composer, .hero-panel--composer *:not(.composer-empty-note):not(.composer-hint):not(option),
+  .composer-card, .composer-card *:not(.composer-empty-note):not(.composer-hint):not(option),
+  .brand-agent-row, .brand-agent-row *:not(option),
+  .hero-showcase__timeline, .hero-showcase__timeline *:not(option),
+  .hero-showcase__featured figcaption, .hero-showcase__featured figcaption *:not(option)
+) {
+  color: #1d1d1f !important;
+  -webkit-text-fill-color: #1d1d1f !important;
+}
+
+html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
+  .panel-section__label, .brand-agent-row__label, .composer-meta, .eyebrow
+),
+html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
+  .panel-section__label, .brand-agent-row__label, .composer-meta, .eyebrow
+) {
+  color: #6e6e73 !important;
+  -webkit-text-fill-color: #6e6e73 !important;
+}
+
+html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice p.composer-hint,
+html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice p.composer-hint {
+  color: #86868b !important;
+  -webkit-text-fill-color: #86868b !important;
+}
+
+html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
+  .preset-select, .composer-textarea, .brand-agent-row__rounds input, input, textarea, select
+),
+html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
+  .preset-select, .composer-textarea, .brand-agent-row__rounds input, input, textarea, select
+) {
+  background: #ffffff !important;
+  border-color: #d2d2d7 !important;
+  color: #1d1d1f !important;
+  -webkit-text-fill-color: #1d1d1f !important;
+}
+
+html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
+  .composer-status-chip, .feature-pill, .brand-agent-chip, .hero-showcase__timeline-item
+),
+html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
+  .composer-status-chip, .feature-pill, .brand-agent-chip, .hero-showcase__timeline-item
+) {
+  background: #f5f5f7 !important;
+  border-color: #e8e8ed !important;
+  color: #1d1d1f !important;
+  -webkit-text-fill-color: #1d1d1f !important;
+}
+
+html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
+  .composer-status-chip--active, .feature-pill--active, .brand-agent-chip--active
+),
+html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
+  .composer-status-chip--active, .feature-pill--active, .brand-agent-chip--active
+) {
+  background: rgba(0, 113, 227, 0.08) !important;
+  border-color: #0071e3 !important;
+  color: #0071e3 !important;
+  -webkit-text-fill-color: #0071e3 !important;
+}
+
+/* ---- /settings: image hero + footer legibility ---- */
+html[data-theme] .drexel-page-hero--image .drexel-page-hero__title,
+html[data-theme] .drexel-page-hero--image h1.drexel-page-hero__title,
+html[data-theme] .drexel-page-hero--image .drexel-page-hero__title *,
+html[data-theme] .drexel-page-hero--image h1.drexel-page-hero__title * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.72) !important;
+}
+
+html[data-theme] .drexel-page-hero--image .drexel-page-hero__subtitle {
+  color: rgba(255, 255, 255, 0.92) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.92) !important;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.65) !important;
+}
+
+html[data-theme] .drexel-page-hero--image .amb-carousel__scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.58) 0%,
+    rgba(0, 0, 0, 0.78) 100%
+  ) !important;
+}
+
+html[data-theme] .subscribe-footer.drexel-cta-banner,
+html[data-theme] .drexel-cta-banner.subscribe-footer {
+  color: #ffffff !important;
+}
+
+html[data-theme] .subscribe-footer .drexel-cta-banner__title,
+html[data-theme] .subscribe-footer .drexel-cta-banner__text,
+html[data-theme] .subscribe-footer .subscribe-footer__rights,
+html[data-theme] .subscribe-footer .drexel-cta-banner__inner,
+html[data-theme] .subscribe-footer .drexel-cta-banner__inner * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.62) !important;
+  opacity: 1 !important;
+}
+
+html[data-theme] .subscribe-footer .drexel-cta-banner__text,
+html[data-theme] .subscribe-footer .subscribe-footer__rights {
+  color: rgba(255, 255, 255, 0.88) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.88) !important;
+}
+
+html[data-theme] .subscribe-footer .amb-carousel__scrim,
+html[data-theme] .drexel-cta-banner.subscribe-footer .amb-carousel__scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.62) 0%,
+    rgba(0, 0, 0, 0.82) 100%
+  ) !important;
+}
+
+html[data-theme="high-contrast"] .drexel-page-hero--image .drexel-page-hero__title,
+html[data-theme="high-contrast"] .drexel-page-hero--image .drexel-page-hero__subtitle {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* ================================================================
+   v7.5 — Mentor /mentor HIGH-CONTRAST: single authoritative layer
+   Fixes white-bg + yellow/white text and black-bg + dark text clashes
+   caused by 100/102 vivid rules leaking into HC theme.
+   ================================================================ */
+
+/* Page shell */
+html[data-theme="high-contrast"] [class*="tutor_page"],
+html[data-theme="high-contrast"] [class*="tutor_page"]::before,
+html[data-theme="high-contrast"] [class*="tutor_main"],
+html[data-theme="high-contrast"] [class*="tutor_shell"] {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="veil"] {
+  display: none !important;
+}
+
+/* Sidebar */
+html[data-theme="high-contrast"] [class*="tutor_sidebar"] {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* All panels / cards — black surface, never white */
+html[data-theme="high-contrast"] [class*="tutor_page"] :is(
+  [class*="routeCard"],
+  [class*="workspaceCard"],
+  [class*="sessionHero"],
+  [class*="surfaceHeroCard"],
+  [class*="settingsCard"],
+  [class*="sessionsCard"],
+  [class*="continuityCard"],
+  [class*="quizCard"],
+  [class*="visualCard"],
+  [class*="actionCard"],
+  [class*="asideCard"],
+  [class*="promptCard"],
+  [class*="statusCard"],
+  [class*="emptyCard"],
+  [class*="statCard"],
+  [class*="transcriptCard"],
+  [class*="composerBar"],
+  [class*="coWriterEditorCard"],
+  [class*="coWriterContextBox"],
+  [class*="coWriterSidebar"],
+  [class*="inlineAnswerCard"],
+  [class*="navigatorRoleCard"],
+  [class*="navigatorNodeCard"],
+  [class*="navigatorMetaCard"],
+  [class*="visualItem"],
+  [class*="continuityItem"],
+  [class*="sessionStatus"],
+  [class*="exploreFingerprintCard"],
+  [class*="questionBlock"]
+) {
+  background: #000000 !important;
+  background-image: none !important;
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Default copy — white on black */
+html[data-theme="high-contrast"] [class*="tutor_page"] :is(
+  p, span, label, li, strong, div, button, a, td, th, small, em
+) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Headings — yellow accent */
+html[data-theme="high-contrast"] [class*="tutor_page"] :is(h1, h2, h3, h4) {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+
+/* Section kickers / stat labels — cyan */
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="sectionKicker"],
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="statLabel"],
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="bubbleLabel"],
+html[data-theme="high-contrast"] [class*="tutor_page"] .eyebrow {
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+
+/* Secondary / helper copy */
+html[data-theme="high-contrast"] [class*="tutor_page"] :is(
+  [class*="helperText"],
+  [class*="routeDetail"],
+  [class*="emptyState"],
+  [class*="sessionSnippet"],
+  [class*="sessionTime"],
+  [class*="railNote"],
+  [class*="exploreFingerprintHint"],
+  [class*="sidebarIntro"]
+) {
+  color: rgba(255, 255, 255, 0.72) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.72) !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="exploreFingerprintRow"] strong {
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="exploreFingerprintRow"] span {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Inputs */
+html[data-theme="high-contrast"] [class*="tutor_page"] :is(
+  input, textarea, select,
+  [class*="sidebarTargetInput"],
+  [class*="inlineQuestionInput"],
+  [class*="coWriterGoalInput"],
+  [class*="coWriterEditor"],
+  [class*="panelSearchInput"],
+  [class*="composerInput"]
+) {
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] :is(
+  input, textarea, select
+)::placeholder {
+  color: rgba(255, 255, 255, 0.55) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.55) !important;
+  opacity: 1 !important;
+}
+
+/* Buttons — default (exclude active; menuButtonActive contains "menuButton" substring) */
+html[data-theme="high-contrast"] [class*="tutor_page"] :is(
+  [class*="sidebarAction"],
+  [class*="ghostAction"],
+  [class*="headerActionButton"],
+  [class*="optionButton"],
+  [class*="modePill"],
+  [class*="sessionButton"],
+  [class*="cornerActionButton"]
+) {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButton"]:not([class*="menuButtonActive"]) {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButton"]:not([class*="menuButtonActive"]) :is(
+  span, svg, [class*="menuLabel"], [class*="menuIcon"]
+) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButton"]:not([class*="menuButtonActive"]) [class*="menuIcon"] {
+  background: transparent !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Active / hover — yellow fill + black ink */
+html[data-theme="high-contrast"] [class*="tutor_page"] :is(
+  [class*="menuButtonActive"],
+  [class*="sessionButtonActive"],
+  [class*="modePillActive"],
+  [class*="optionButtonActive"]
+) {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] :is(
+  [class*="menuButtonActive"] span,
+  [class*="menuButtonActive"] svg,
+  [class*="menuButtonActive"] [class*="menuLabel"],
+  [class*="menuButtonActive"] [class*="menuIcon"],
+  [class*="sessionButtonActive"] [class*="sessionName"],
+  [class*="sessionButtonActive"] [class*="sessionSnippet"],
+  [class*="sessionButtonActive"] [class*="sessionTime"]
+) {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButtonActive"] [class*="menuIcon"] {
+  background: transparent !important;
+  border: 1px solid rgba(0, 0, 0, 0.35) !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] :is(
+  [class*="sidebarAction"]:hover:not(:disabled),
+  [class*="menuButton"]:not([class*="menuButtonActive"]):hover,
+  [class*="ghostAction"]:hover:not(:disabled),
+  [class*="headerActionButton"]:hover:not(:disabled),
+  [class*="optionButton"]:hover:not(:disabled)
+) {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* Chips / badges */
+html[data-theme="high-contrast"] [class*="tutor_page"] :is(
+  [class*="exploreFingerprintChip"],
+  [class*="workspaceBadge"],
+  [class*="transcriptBadge"],
+  [class*="quizCount"],
+  [class*="agentTag"]
+) {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="statValue"] {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+
+/* Co-writer editor empty texture — keep black, readable placeholder */
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="coWriterEditorBody"]:has([class*="emptyState"]) {
+  background: #000000 !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="coWriterEditorBody"]:has([class*="emptyState"]) [class*="coWriterEditor"] {
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="coWriterPreview"] {
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="coWriterPreview"] :where(h1, h2, h3, h4, p, li, strong) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Tooltips — hover only; hide on selected menu item */
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButton"]:not([class*="menuButtonActive"])[class*="menuTooltip"]::after,
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButton"]:not([class*="menuButtonActive"])[class*="hoverHint"]::after {
+  content: attr(data-tooltip) !important;
+  background: #ffff00 !important;
+  border: 2px solid #000000 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  padding: 12px 16px !important;
+  line-height: 1.55 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+  font-size: 12px !important;
+  white-space: normal !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButton"]:not([class*="menuButtonActive"])[class*="menuTooltip"]::before,
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButton"]:not([class*="menuButtonActive"])[class*="hoverHint"]::before {
+  border-color: #ffff00 transparent transparent transparent !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButtonActive"][class*="menuTooltip"]::after,
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButtonActive"][class*="hoverHint"]::after,
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButtonActive"][class*="menuTooltip"]::before,
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButtonActive"][class*="hoverHint"]::before {
+  display: none !important;
+  content: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Primary CTAs */
+html[data-theme="high-contrast"] [class*="tutor_page"] :is(
+  [class*="cornerActionButton"],
+  [class*="primaryAction"]
+):not(:disabled) {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* Suggestion dropdown */
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="sidebarSuggestionItem"] {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="sidebarSuggestionItem"]:hover,
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="sidebarSuggestionItem"]:focus-visible {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}

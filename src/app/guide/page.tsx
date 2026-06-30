@@ -4,121 +4,213 @@ import Link from 'next/link';
 import { useMemo } from 'react';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { getGuideCopy } from '@/lib/guide-rails';
-import { AmbientImageCarousel } from '@/components/ambient-image-carousel';
-import { ShinyText } from '@/components/rb-effects';
 import { SubscribeFooter } from '@/components/subscribe-footer';
-import { CAMPUS_CAROUSEL } from '@/lib/visual-assets';
+import {
+  LogIn,
+  Target,
+  Eye,
+  MessageSquare,
+  Compass,
+  CreditCard,
+  Palette,
+  ArrowRight,
+  ArrowUpRight,
+  Sparkles,
+  ChevronRight,
+} from 'lucide-react';
 import styles from './guide.module.css';
+
+/* Map node ids to lucide icons */
+const NODE_ICONS: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = {
+  auth: LogIn,
+  brief: Target,
+  preview: Eye,
+  mentor: MessageSquare,
+  explore: Compass,
+  pricing: CreditCard,
+  theme: Palette,
+};
 
 export default function GuidePage() {
   const { isReady, language } = useUiPreferences();
   const copy = useMemo(() => getGuideCopy(language), [language]);
 
   if (!isReady) {
-    return <main className={styles.guidePage} aria-hidden="true" />;
+    return <main className="uds-page-skeleton" aria-busy="true" aria-label="Loading" />;
   }
+
+  const coreNodes = copy.rails.core.nodes;
+  const branchNodes = copy.rails.branch.nodes;
+  const firstCoreNode = coreNodes[0];
+  const ctaNode = firstCoreNode;
 
   return (
     <>
-    <main className={styles.guidePage}>
-      <section className="drexel-page-hero drexel-page-hero--image">
-        <AmbientImageCarousel images={CAMPUS_CAROUSEL} asBackground overlay="scrim" />
-        <div className="drexel-page-hero__inner drx-reveal">
-          <h1 className="drexel-page-hero__title"><ShinyText>{copy.eyebrow}</ShinyText></h1>
-          <p className="drexel-page-hero__subtitle">{copy.boardBody}</p>
-        </div>
-      </section>
-
-      <section className={styles.hero}>
-        <div className={styles.heroCopy}>
-          <h1 className={styles.heroTitle}>{copy.eyebrow}</h1>
-        </div>
-        <div className={styles.legend}>
-          <span className={styles.legendItem}>
-            <span className={styles.legendDot} style={{ ['--legend-color' as string]: '#7a4dd8' }} />
-            {copy.legendCore}
-          </span>
-          <span className={styles.legendItem}>
-            <span className={styles.legendDot} style={{ ['--legend-color' as string]: '#0b7a84' }} />
-            {copy.legendBranch}
-          </span>
-          <span className={styles.legendItem}>
-            <span className={styles.legendDot} style={{ ['--legend-color' as string]: '#c56f32' }} />
-            {copy.legendHover}
-          </span>
-        </div>
-      </section>
-
-      <section className={styles.board} aria-label={copy.boardTitle}>
-        <div className={styles.boardHeader}>
-          <div className={styles.boardLead}>
-            <p className={styles.eyebrow}>{copy.boardTitle}</p>
-            <h2 className={styles.boardTitle}>{copy.rails.core.label}</h2>
-            <p className={styles.boardBody}>{copy.boardBody}</p>
-          </div>
-          <p className={styles.boardHint}>{copy.hoverHint}</p>
-        </div>
-
-        <div className={styles.railBlock}>
-          <div className={styles.railMeta}>
-            <span className={styles.railLabel}>{copy.rails.core.label}</span>
-            <span className={styles.railSubtitle}>{copy.rails.core.subtitle}</span>
-          </div>
-          <div className={`${styles.mainRail} drx-stagger`}>
-            {copy.rails.core.nodes.map((node) => (
+      <main className={styles.guidePage}>
+        {/* ─── A. HERO ─── */}
+        <section className={styles.hero} data-guide-dark>
+          <div className={styles.heroOverlay} aria-hidden="true" />
+          <div className={styles.heroInner}>
+            <span className={styles.heroBadge}>
+              <Sparkles size={14} strokeWidth={2.2} />
+              {copy.eyebrow}
+            </span>
+            <h1 className={styles.heroTitle}>{copy.boardTitle}</h1>
+            <p className={styles.heroSubtitle}>{copy.boardBody}</p>
+            <div className={styles.heroActions}>
               <Link
-                key={node.id}
-                href={node.href}
-                className={`${styles.node} ${styles.coreNode}`}
-                style={{ ['--node-accent' as string]: node.accent, ['--node-glow' as string]: node.glow }}
+                href={ctaNode?.href ?? '/practice'}
+                className={styles.heroCtaPrimary}
               >
-                <div className={styles.nodeTop}>
-                  <span className={styles.nodeIndex}>{node.index}</span>
-                  <span className={styles.nodeTag}>{node.tag}</span>
-                </div>
-                <h3 className={styles.nodeTitle}>{node.title}</h3>
-                <span className={styles.nodeArrow} aria-hidden="true" />
-                <div className={styles.nodeDetail}>
-                  <p className={styles.nodeDetailLabel}>{copy.detailLabel}</p>
-                  <p className={styles.nodeDetailText}>{node.detail}</p>
-                  <p className={styles.nodeMeta}><strong>{copy.jumpLabel}</strong> {node.destination}</p>
-                </div>
+                {copy.legendCore}
+                <ArrowRight size={17} aria-hidden="true" />
               </Link>
-            ))}
+              <a href={`#${styles.coreSection}`} className={styles.heroCtaGhost}>
+                {copy.legendBranch}
+              </a>
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div className={styles.railBlock}>
-          <div className={styles.railMeta}>
-            <span className={styles.railLabel}>{copy.rails.branch.label}</span>
-            <span className={styles.railSubtitle}>{copy.rails.branch.subtitle}</span>
+        {/* ─── B. QUICK ENTRY CARDS ─── */}
+        <section className={styles.quickSection} aria-label={copy.boardTitle}>
+          <div className={styles.quickInner}>
+            <span className={styles.sectionEyebrow}>{copy.boardTitle}</span>
+            <h2 className={styles.sectionTitle}>{copy.rails.core.label}</h2>
+            <p className={styles.sectionLede}>{copy.boardBody}</p>
+            <div className={styles.quickGrid}>
+              {[...coreNodes, ...branchNodes].map((node) => {
+                const Icon = NODE_ICONS[node.id] ?? Sparkles;
+                return (
+                  <Link
+                    key={node.id}
+                    href={node.href}
+                    className={styles.quickCard}
+                    style={{ ['--node-accent' as string]: node.accent }}
+                  >
+                    <div className={styles.quickCardIcon} aria-hidden="true">
+                      <Icon size={22} strokeWidth={1.9} />
+                    </div>
+                    <span className={styles.quickCardIndex}>{node.index}</span>
+                    <h3 className={styles.quickCardTitle}>{node.title}</h3>
+                    <p className={styles.quickCardDesc}>{node.detail}</p>
+                    <span className={styles.quickCardArrow}>
+                      <ArrowUpRight size={16} />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
-          <div className={`${styles.branchRail} drx-stagger`}>
-            {copy.rails.branch.nodes.map((node) => (
+        </section>
+
+        {/* ─── C. CORE RAIL — STEP-BY-STEP ─── */}
+        <section
+          id={styles.coreSection}
+          className={styles.coreSection}
+          aria-label={copy.rails.core.label}
+        >
+          <div className={styles.coreInner}>
+            <div className={styles.coreHeader}>
+              <span className={styles.sectionEyebrow}>{copy.rails.core.label}</span>
+              <h2 className={styles.sectionTitle}>{copy.rails.core.subtitle}</h2>
+              <p className={styles.sectionLede}>{copy.hoverHint}</p>
+            </div>
+
+            <div className={styles.timeline}>
+              {coreNodes.map((node, i) => {
+                const Icon = NODE_ICONS[node.id] ?? Sparkles;
+                return (
+                  <Link
+                    key={node.id}
+                    href={node.href}
+                    className={styles.timelineItem}
+                    style={{ ['--node-accent' as string]: node.accent, ['--node-glow' as string]: node.glow }}
+                  >
+                    <div className={styles.timelineMarker}>
+                      <div className={styles.timelineDot}>
+                        <span className={styles.timelineNum}>{node.index}</span>
+                      </div>
+                      {i < coreNodes.length - 1 && <div className={styles.timelineLine} />}
+                    </div>
+                    <div className={styles.timelineCard}>
+                      <div className={styles.timelineCardTop}>
+                        <div className={styles.timelineIcon} aria-hidden="true">
+                          <Icon size={20} strokeWidth={1.9} />
+                        </div>
+                        <span className={styles.timelineTag}>{node.tag}</span>
+                      </div>
+                      <h3 className={styles.timelineTitle}>{node.title}</h3>
+                      <p className={styles.timelineDetail}>{node.detail}</p>
+                      <div className={styles.timelineMeta}>
+                        <span className={styles.timelineMetaLabel}>{copy.jumpLabel}</span>
+                        <span className={styles.timelineMetaValue}>{node.destination}</span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ─── D. BRANCH RAIL — FEATURED CARDS ─── */}
+        <section className={styles.branchSection} aria-label={copy.rails.branch.label}>
+          <div className={styles.branchInner}>
+            <div className={styles.branchHeader}>
+              <span className={styles.sectionEyebrow}>{copy.rails.branch.label}</span>
+              <h2 className={styles.sectionTitle}>{copy.rails.branch.subtitle}</h2>
+            </div>
+
+            <div className={styles.branchGrid}>
+              {branchNodes.map((node) => {
+                const Icon = NODE_ICONS[node.id] ?? Sparkles;
+                return (
+                  <Link
+                    key={node.id}
+                    href={node.href}
+                    className={styles.branchCard}
+                    style={{ ['--node-accent' as string]: node.accent, ['--node-glow' as string]: node.glow }}
+                  >
+                    <div className={styles.branchCardHeader}>
+                      <div className={styles.branchCardIcon} aria-hidden="true">
+                        <Icon size={22} strokeWidth={1.9} />
+                      </div>
+                      <span className={styles.branchCardTag}>{node.tag}</span>
+                    </div>
+                    <h3 className={styles.branchCardTitle}>{node.title}</h3>
+                    <p className={styles.branchCardDesc}>{node.detail}</p>
+                    <div className={styles.branchCardFooter}>
+                      <span className={styles.branchCardLabel}>{copy.jumpLabel}</span>
+                      <span className={styles.branchCardDest}>{node.destination}</span>
+                      <ChevronRight size={15} className={styles.branchCardChevron} />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ─── E. BOTTOM CTA ─── */}
+        <section className={styles.ctaSection} data-guide-dark aria-label={copy.eyebrow}>
+          <div className={styles.ctaInner}>
+            <span className={styles.ctaEyebrow}>{copy.eyebrow}</span>
+            <h2 className={styles.ctaTitle}>{copy.boardBody}</h2>
+            <p className={styles.ctaHint}>{copy.hoverHint}</p>
+            <div className={styles.ctaActions}>
               <Link
-                key={node.id}
-                href={node.href}
-                className={`${styles.node} ${styles.branchNode}`}
-                style={{ ['--node-accent' as string]: node.accent, ['--node-glow' as string]: node.glow }}
+                href={ctaNode?.href ?? '/practice'}
+                className={styles.ctaPrimary}
               >
-                <div className={styles.nodeTop}>
-                  <span className={styles.nodeIndex}>{node.index}</span>
-                  <span className={styles.nodeTag}>{node.tag}</span>
-                </div>
-                <h3 className={styles.nodeTitle}>{node.title}</h3>
-                <span className={styles.nodeArrow} aria-hidden="true" />
-                <div className={styles.nodeDetail}>
-                  <p className={styles.nodeDetailLabel}>{copy.detailLabel}</p>
-                  <p className={styles.nodeDetailText}>{node.detail}</p>
-                  <p className={styles.nodeMeta}><strong>{copy.jumpLabel}</strong> {node.destination}</p>
-                </div>
+                {copy.legendCore}
+                <ArrowRight size={17} aria-hidden="true" />
               </Link>
-            ))}
+            </div>
           </div>
-        </div>
-      </section>
-    </main>
-    <SubscribeFooter locale={language} />
+        </section>
+      </main>
+      <SubscribeFooter locale={language} />
     </>
   );
 }

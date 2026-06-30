@@ -61,10 +61,10 @@ const DASH_COPY: Record<Lang, Record<string, string>> = {
 
 
 const STATS_DATA = [
-  { icon: <BookOpen size={22} />, value: '8', labelKey: 'coursesEnrolled', color: '#e94560', bg: '#fef2f4' },
-  { icon: <Clock size={22} />, value: '142h', labelKey: 'learningHours', color: '#3b82f6', bg: '#eff6ff' },
-  { icon: <Award size={22} />, value: '3', labelKey: 'certificates', color: '#22c55e', bg: '#f0fdf4' },
-  { icon: <Flame size={22} />, value: '14', labelKey: 'dayStreak', color: '#f5a623', bg: '#fffbeb' },
+  { icon: <BookOpen size={22} />, value: '8', labelKey: 'coursesEnrolled', color: '#0071e3', bg: '#f5f5f7' },
+  { icon: <Clock size={22} />, value: '142h', labelKey: 'learningHours', color: '#0071e3', bg: '#f5f5f7' },
+  { icon: <Award size={22} />, value: '3', labelKey: 'certificates', color: '#0071e3', bg: '#f5f5f7' },
+  { icon: <Flame size={22} />, value: '14', labelKey: 'dayStreak', color: '#0071e3', bg: '#f5f5f7' },
 ];
 
 const WEEKLY_ACTIVITY: { dayKey: string; hours: number }[] = [

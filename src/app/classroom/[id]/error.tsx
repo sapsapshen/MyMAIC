@@ -1,24 +1,39 @@
 'use client';
 
 import { useEffect } from 'react';
-import { AmbientImageCarousel } from '@/components/ambient-image-carousel';
+import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
+
+const ERROR_COPY = {
+  'zh-CN': {
+    eyebrow: '课堂渲染失败',
+    title: '无法加载课堂内容',
+    desc: '请把下面的错误信息截图发给我，我能据此进一步定位根因。',
+    button: '重新加载',
+  },
+  'en-US': {
+    eyebrow: 'Classroom Error',
+    title: 'Unable to Load Classroom',
+    desc: 'Screenshot the error details below so we can trace the root cause.',
+    button: 'Reload',
+  },
+  'es-ES': {
+    eyebrow: 'Error de Aula',
+    title: 'No se Pudo Cargar el Aula',
+    desc: 'Captura los detalles del error abajo para rastrear la causa.',
+    button: 'Recargar',
+  },
+};
 
 interface ClassroomErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
 }
 
-const ERROR_CAROUSEL = [
-  { src: '/images/campus/images.jpg', alt: '' },
-  { src: '/images/campus/20161004_campus_3773.jpg', alt: '' },
-  { src: '/images/campus/Mansueto Reading Room.jpg', alt: '' },
-];
-
 export default function ClassroomError({ error, reset }: ClassroomErrorProps) {
+  const { language } = useUiPreferences();
+  const copy = ERROR_COPY[language] ?? ERROR_COPY['en-US'];
+
   useEffect(() => {
-    // Surface the actual error to the dev console and to the network so
-    // the next reproduction attempt leaves a trail that does not depend
-    // on a local debug server.
     // eslint-disable-next-line no-console
     console.error('[ClassroomPage] crashed:', error);
     try {
@@ -38,46 +53,35 @@ export default function ClassroomError({ error, reset }: ClassroomErrorProps) {
   }, [error]);
 
   return (
-    <main className="classroom-page classroom-page--runtime">
-      <section className="drexel-empty drexel-empty--visual" style={{ minHeight: '80dvh', position: 'relative', isolation: 'isolate', overflow: 'hidden' }}>
-        <AmbientImageCarousel images={ERROR_CAROUSEL} asBackground overlay="scrim" />
-        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 0, background: 'linear-gradient(180deg, rgba(5,29,58,0.55) 0%, rgba(5,29,58,0.78) 100%)' }} />
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: '760px', margin: '0 auto' }} className="drx-reveal">
-        <span className="drexel-empty__eyebrow">课堂渲染失败</span>
-        <h1 className="drexel-empty__title">无法加载课堂内容</h1>
-        <p className="drexel-empty__text">请把下面的错误信息截图发给我，我能据此进一步定位根因。</p>
-        <pre
-          style={{
-            marginTop: 8,
-            padding: 16,
-            background: 'rgba(7,41,77,0.04)',
-            border: '1px solid var(--drexel-line, rgba(17,17,17,0.10))',
-            borderRadius: 8,
-            fontSize: 12,
-            lineHeight: 1.5,
-            whiteSpace: 'pre-wrap',
-            wordBreak: 'break-word',
-            maxHeight: 240,
-            overflow: 'auto',
-            maxWidth: '100%',
-            textAlign: 'left',
-            color: '#333',
-          }}
-        >
+    <main className="uds-error-state" style={{ minHeight: 'calc(100dvh - 64px)' }}>
+      <span className="uds-eyebrow">{copy.eyebrow}</span>
+      <h1 className="uds-error-state__title">{copy.title}</h1>
+      <p className="uds-error-state__desc">{copy.desc}</p>
+      <pre
+        style={{
+          margin: 0,
+          padding: 16,
+          background: '#f5f5f7',
+          border: '1px solid #e8e8ed',
+          borderRadius: 12,
+          fontSize: 12,
+          lineHeight: 1.5,
+          whiteSpace: 'pre-wrap',
+          wordBreak: 'break-word',
+          maxHeight: 240,
+          overflow: 'auto',
+          maxWidth: 'min(640px, 100%)',
+          textAlign: 'left',
+          color: '#1d1d1f',
+        }}
+      >
 {`message: ${error?.message || 'unknown'}
 digest: ${error?.digest || '(none)'}
 stack: ${(error?.stack || '').split('\n').slice(0, 8).join('\n')}`}
-        </pre>
-        <button
-          type="button"
-          onClick={() => reset()}
-          className="drexel-empty__cta"
-          style={{ marginTop: 8, border: 'none' }}
-        >
-          重新加载
-        </button>
-        </div>
-      </section>
+      </pre>
+      <button type="button" onClick={() => reset()} className="uds-btn uds-btn--primary uds-btn--lg">
+        {copy.button}
+      </button>
     </main>
   );
 }

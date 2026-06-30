@@ -18,14 +18,14 @@ const THEMES: Array<{
   {
     id: 'vivid',
     labels: {
-      'zh-CN': '鲜艳活泼',
-      'en-US': 'Vivid & Lively',
-      'es-ES': 'Vivo y dinamico',
+      'zh-CN': '温暖',
+      'en-US': 'Warm',
+      'es-ES': 'Calido',
     },
     description: {
       'zh-CN': '明亮高饱和，适合活力课堂。',
-      'en-US': 'Bright and saturated for lively classes.',
-      'es-ES': 'Brillante y saturado para clases vivas.',
+      'en-US': 'Bright and warm for lively classes.',
+      'es-ES': 'Brillante y calido para clases vivas.',
     },
     colors: ['#ff7a45', '#facc15', '#2dd4bf'],
   },
@@ -258,61 +258,61 @@ export default function SettingsPage() {
         }
 
         [data-theme="vivid"] .settings-page {
-          background: linear-gradient(135deg, #fff7e8 0%, #ffe8ad 48%, #dcfce7 100%);
-          color: #2f1e10;
-          --text: #2f1e10;
-          --text-secondary: #5f3b1e;
-          --text-tertiary: #7a552c;
-          --surface: rgba(255, 253, 247, 0.92);
-          --surface-tint: rgba(255, 246, 218, 0.96);
-          --line: rgba(180, 83, 9, 0.2);
-          --line-strong: rgba(249, 115, 22, 0.38);
-          --brand: #f97316;
-          --brand-soft: rgba(249, 115, 22, 0.16);
-          --brand-press: #c2410c;
-          --shadow-soft: 0 18px 42px rgba(180, 83, 9, 0.12);
+          background: linear-gradient(180deg, #fffefb 0%, #f7fafd 54%, #eff4fb 100%);
+          color: #14161a;
+          --text: #14161a;
+          --text-secondary: #596171;
+          --text-tertiary: #70788a;
+          --surface: rgba(255, 255, 255, 0.88);
+          --surface-tint: rgba(244, 247, 252, 0.94);
+          --line: rgba(20, 22, 26, 0.1);
+          --line-strong: rgba(0, 113, 227, 0.22);
+          --brand: #0071e3;
+          --brand-soft: rgba(0, 113, 227, 0.12);
+          --brand-press: #005ecb;
+          --shadow-soft: 0 18px 42px rgba(15, 23, 42, 0.08);
         }
 
         [data-theme="vivid"] .settings-header-left h1 {
-          color: #b45309;
+          color: #14161a;
         }
 
         [data-theme="vivid"] .settings-header-left p {
-          color: #5f3b1e;
+          color: #596171;
         }
 
         [data-theme="vivid"] .theme-card,
         [data-theme="vivid"] .settings-preview-card {
-          border-color: rgba(249, 115, 22, 0.22);
-          background: rgba(255, 253, 247, 0.9);
-          box-shadow: 0 18px 40px rgba(180, 83, 9, 0.12);
+          border-color: rgba(0, 113, 227, 0.12);
+          background: rgba(255, 255, 255, 0.88);
+          box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
         }
 
         [data-theme="vivid"] .theme-card--active {
-          border-color: #f97316;
-          box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.18), 0 18px 40px rgba(180, 83, 9, 0.14);
+          border-color: #0071e3;
+          box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.16), 0 18px 40px rgba(15, 23, 42, 0.1);
         }
 
         [data-theme="vivid"] .settings-preview-label,
         [data-theme="vivid"] .sample-text strong {
-          color: #7c2d12;
+          color: #14161a;
         }
 
         [data-theme="vivid"] .sample-text p,
         [data-theme="vivid"] .theme-card__desc {
-          color: #5f3b1e;
+          color: #596171;
         }
 
         [data-theme="vivid"] .sample-avatar {
-          background: rgba(250, 204, 21, 0.28);
-          color: #7c2d12;
-          border-color: rgba(249, 115, 22, 0.32);
+          background: rgba(0, 113, 227, 0.12);
+          color: #005ecb;
+          border-color: rgba(0, 113, 227, 0.24);
         }
 
         [data-theme="vivid"] .sample-btn--primary {
-          background: #3b1b05;
-          border-color: #3b1b05;
-          color: #fff7e8;
+          background: #0071e3;
+          border-color: #0071e3;
+          color: #ffffff;
         }
 
         [data-theme="high-contrast"] .settings-page {
@@ -358,10 +358,18 @@ export default function SettingsPage() {
           color: #000;
         }
 
-        [data-theme="high-contrast"] .sample-avatar {
-          background: #ffff00;
+        [data-theme="high-contrast"] .theme-card--active .theme-card__name-zh,
+        [data-theme="high-contrast"] .theme-card--active .theme-card__check {
           color: #000;
-          border-color: #ffff00;
+          background: rgba(255, 255, 255, 0.4);
+          border-color: rgba(0, 0, 0, 0.18);
+        }
+
+        [data-theme="high-contrast"] .sample-avatar {
+          background: #ffff00 !important;
+          color: #000 !important;
+          -webkit-text-fill-color: #000 !important;
+          border: 2px solid #000 !important;
         }
 
         [data-theme="high-contrast"] .sample-btn--primary {

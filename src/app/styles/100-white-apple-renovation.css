@@ -254,7 +254,6 @@ html[data-theme] .plat-chrome .plat-nav__search-input::placeholder,
 html[data-theme="vivid"] .plat-chrome .plat-nav__search-input::placeholder,
 html[data-theme="classic"] .plat-chrome .plat-nav__search-input::placeholder,
 html[data-theme="dark"] .plat-chrome .plat-nav__search-input::placeholder,
-html[data-theme="high-contrast"] .plat-chrome .plat-nav__search-input::placeholder,
 html[data-theme] .plat-nav__search-input::placeholder {
   color: rgba(7, 41, 77, 0.48) !important;
   -webkit-text-fill-color: rgba(7, 41, 77, 0.48) !important;
@@ -269,24 +268,6 @@ html[data-theme] .plat-nav__search-input:focus {
   border: none !important;
   box-shadow: none !important;
   outline: none !important;
-}
-html[data-theme="high-contrast"] .plat-chrome .plat-nav__search::after,
-html[data-theme="high-contrast"] .plat-nav__search::after {
-  background:
-    linear-gradient(
-      168deg,
-      rgba(224, 242, 254, 0.78) 0%,
-      rgba(186, 230, 253, 0.55) 50%,
-      rgba(125, 211, 252, 0.42) 100%
-    ) !important;
-  backdrop-filter: saturate(195%) blur(var(--w-nav-search-blur)) !important;
-  -webkit-backdrop-filter: saturate(195%) blur(var(--w-nav-search-blur)) !important;
-  border-color: rgba(0, 113, 227, 0.42) !important;
-}
-html[data-theme="high-contrast"] .plat-chrome .plat-nav__search-input,
-html[data-theme="high-contrast"] .plat-nav__search-input {
-  color: var(--w-text) !important;
-  -webkit-text-fill-color: var(--w-text) !important;
 }
 /* Active nav link: navy pill */
 html[data-theme] .plat-nav__link--active,
@@ -370,27 +351,23 @@ html[data-theme] .plat-nav__menu-item--active,
 html[data-theme="vivid"] .plat-chrome .plat-nav__menu-item:hover,
 html[data-theme="dark"] .plat-chrome .plat-nav__menu-item:hover,
 html[data-theme="classic"] .plat-chrome .plat-nav__menu-item:hover,
-html[data-theme="high-contrast"] .plat-chrome .plat-nav__menu-item:hover,
 html[data-theme="vivid"] .plat-chrome .plat-nav__menu-item--active,
 html[data-theme="dark"] .plat-chrome .plat-nav__menu-item--active,
-html[data-theme="classic"] .plat-chrome .plat-nav__menu-item--active,
-html[data-theme="high-contrast"] .plat-chrome .plat-nav__menu-item--active {
+html[data-theme="classic"] .plat-chrome .plat-nav__menu-item--active {
   background: var(--w-gold-soft) !important;
   color: var(--w-navy) !important;
   -webkit-text-fill-color: var(--w-navy) !important;
 }
-/* All four theme variants — white menu panel */
+/* Warm/classic/dark — white menu panel (HC uses black menu in v4/v6 overrides) */
 html[data-theme="vivid"] .plat-chrome .plat-nav__menu,
 html[data-theme="dark"] .plat-chrome .plat-nav__menu,
-html[data-theme="classic"] .plat-chrome .plat-nav__menu,
-html[data-theme="high-contrast"] .plat-chrome .plat-nav__menu {
+html[data-theme="classic"] .plat-chrome .plat-nav__menu {
   background: #ffffff !important;
   border-color: var(--w-border) !important;
 }
 html[data-theme="vivid"] .plat-chrome .plat-nav__menu-item,
 html[data-theme="dark"] .plat-chrome .plat-nav__menu-item,
-html[data-theme="classic"] .plat-chrome .plat-nav__menu-item,
-html[data-theme="high-contrast"] .plat-chrome .plat-nav__menu-item {
+html[data-theme="classic"] .plat-chrome .plat-nav__menu-item {
   color: var(--w-text) !important;
   -webkit-text-fill-color: var(--w-text) !important;
 }
@@ -931,7 +908,7 @@ html[data-theme] :is(
   .pricing-page,
   .guide-page,
   .drexel-auth-shell__form,
-  main > section:not(.home-hero):not(.home-cta-banner):not(.home-stats):not(.drexel-page-hero)
+  main > section:not(.home-hero):not(.home-cta-banner):not(.home-stats):not(.drexel-page-hero):not([data-guide-dark])
 ) h1,
 html[data-theme] :is(
   .home-section,
@@ -944,7 +921,7 @@ html[data-theme] :is(
   .pricing-page,
   .guide-page,
   .drexel-auth-shell__form,
-  main > section:not(.home-hero):not(.home-cta-banner):not(.home-stats):not(.drexel-page-hero)
+  main > section:not(.home-hero):not(.home-cta-banner):not(.home-stats):not(.drexel-page-hero):not([data-guide-dark])
 ) h2,
 html[data-theme] :is(
   .home-section,
@@ -1162,7 +1139,7 @@ html[data-theme] .page-frame {
   background-image: none !important;
   color: var(--w-text) !important;
 }
-[class*="pricing_shell"] {
+html:not([data-theme="high-contrast"]) [class*="pricing_shell"] {
   --pricing-bg: #ffffff !important;
   --pricing-panel: #ffffff !important;
   --pricing-panel-strong: #ffffff !important;
@@ -1526,8 +1503,7 @@ html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell-
 html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice p.composer-empty-note,
 html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice p.composer-empty-note,
 html[data-theme="classic"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice p.composer-empty-note,
-html[data-theme="dark"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice p.composer-empty-note,
-html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice p.composer-empty-note {
+html[data-theme="dark"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice p.composer-empty-note {
   background: rgba(255, 255, 255, 0.94) !important;
   background-color: rgba(255, 255, 255, 0.94) !important;
   border: 1px solid rgba(184, 147, 31, 0.38) !important;
@@ -1682,10 +1658,10 @@ html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.ap
 }
 
 /* ============ PPTX-PREVIEW: bg image inside slide panel frame (not whole page) ============ */
-html[data-theme] .pptx-preview-page,
-html[data-theme] .preview-page.pptx-preview-page,
-html[data-theme] .pptx-preview-page--minimal,
-html[data-theme] .preview-page:not(.preview-page--pro):not(.preview-page--no-scroll) {
+html:not([data-theme="high-contrast"]) .pptx-preview-page,
+html:not([data-theme="high-contrast"]) .preview-page.pptx-preview-page,
+html:not([data-theme="high-contrast"]) .pptx-preview-page--minimal,
+html:not([data-theme="high-contrast"]) .preview-page:not(.preview-page--pro):not(.preview-page--no-scroll) {
   background: #ffffff !important;
 }
 /* No page-level bg */
@@ -1696,9 +1672,9 @@ html[data-theme] .preview-page:not(.preview-page--pro):not(.preview-page--no-scr
   content: none !important;
 }
 /* Card stays white; bg goes inside the slide preview frame */
-html[data-theme] .pptx-preview-card,
-html[data-theme] .pptx-preview-page .pptx-preview-card,
-html[data-theme] .pptx-preview-page--minimal .pptx-preview-card {
+html:not([data-theme="high-contrast"])[data-theme] .pptx-preview-card,
+html:not([data-theme="high-contrast"])[data-theme] .pptx-preview-page .pptx-preview-card,
+html:not([data-theme="high-contrast"])[data-theme] .pptx-preview-page--minimal .pptx-preview-card {
   position: relative;
   background: #ffffff !important;
   border: 1px solid var(--w-border) !important;
@@ -1734,7 +1710,7 @@ html[data-theme] .pptx-page-stage::before {
   pointer-events: none;
   animation: w-kenburns 28s ease-in-out infinite alternate;
 }
-html[data-theme] .pptx-page-slide {
+html:not([data-theme="high-contrast"])[data-theme] .pptx-page-slide {
   position: relative;
   z-index: 1;
   background: rgba(255, 255, 255, 0.88) !important;
@@ -1742,8 +1718,8 @@ html[data-theme] .pptx-page-slide {
   -webkit-backdrop-filter: blur(6px);
 }
 /* Empty-state card: bg inside the panel box */
-html[data-theme] .preview-page:not(.preview-page--pro):not(.preview-page--no-scroll) .preview-card,
-html[data-theme] .preview-page:not(.preview-page--pro):not(.preview-page--no-scroll) .preview-card--empty {
+html:not([data-theme="high-contrast"])[data-theme] .preview-page:not(.preview-page--pro):not(.preview-page--no-scroll) .preview-card,
+html:not([data-theme="high-contrast"])[data-theme] .preview-page:not(.preview-page--pro):not(.preview-page--no-scroll) .preview-card--empty {
   position: relative;
   background: #ffffff !important;
   border: 1px solid var(--w-border) !important;
@@ -1752,8 +1728,8 @@ html[data-theme] .preview-page:not(.preview-page--pro):not(.preview-page--no-scr
   overflow: hidden;
   isolation: isolate;
 }
-html[data-theme] .preview-page:not(.preview-page--pro):not(.preview-page--no-scroll) .preview-card::before,
-html[data-theme] .preview-page:not(.preview-page--pro):not(.preview-page--no-scroll) .preview-card--empty::before {
+html:not([data-theme="high-contrast"])[data-theme] .preview-page:not(.preview-page--pro):not(.preview-page--no-scroll) .preview-card::before,
+html:not([data-theme="high-contrast"])[data-theme] .preview-page:not(.preview-page--pro):not(.preview-page--no-scroll) .preview-card--empty::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -1770,13 +1746,13 @@ html[data-theme] .preview-page:not(.preview-page--pro):not(.preview-page--no-scr
   position: relative;
   z-index: 1;
 }
-html[data-theme] .pptx-preview-card .eyebrow,
-html[data-theme] .preview-card .eyebrow {
+html:not([data-theme="high-contrast"])[data-theme] .pptx-preview-card .eyebrow,
+html:not([data-theme="high-contrast"])[data-theme] .preview-card .eyebrow {
   color: var(--w-gold-deep) !important;
   -webkit-text-fill-color: var(--w-gold-deep) !important;
 }
-html[data-theme] .pptx-preview-card h1,
-html[data-theme] .preview-card h1 {
+html:not([data-theme="high-contrast"])[data-theme] .pptx-preview-card h1,
+html:not([data-theme="high-contrast"])[data-theme] .preview-card h1 {
   color: var(--w-navy) !important;
   -webkit-text-fill-color: var(--w-navy) !important;
 }
@@ -2153,27 +2129,21 @@ html[data-theme] .auth-card__link:hover {
 html[data-theme="vivid"] [class*="tutor_page"],
 html[data-theme="vivid"] [class*="tutor_main"],
 html[data-theme="classic"] [class*="tutor_page"],
-html[data-theme="classic"] [class*="tutor_main"],
-html[data-theme="high-contrast"] [class*="tutor_page"],
-html[data-theme="high-contrast"] [class*="tutor_main"] {
+html[data-theme="classic"] [class*="tutor_main"] {
   color: var(--w-text) !important;
   background: #ffffff !important;
 }
 html[data-theme="vivid"] [class*="tutor_page"] *,
 html[data-theme="vivid"] [class*="tutor_main"] *,
 html[data-theme="classic"] [class*="tutor_page"] *,
-html[data-theme="classic"] [class*="tutor_main"] *,
-html[data-theme="high-contrast"] [class*="tutor_page"] *,
-html[data-theme="high-contrast"] [class*="tutor_main"] * {
+html[data-theme="classic"] [class*="tutor_main"] * {
   color: var(--w-text) !important;
 }
 /* Keep headings navy for brand accent on tutor/mentor */
 html[data-theme="vivid"] [class*="tutor_page"] h1,
 html[data-theme="vivid"] [class*="tutor_page"] h2,
 html[data-theme="classic"] [class*="tutor_page"] h1,
-html[data-theme="classic"] [class*="tutor_page"] h2,
-html[data-theme="high-contrast"] [class*="tutor_page"] h1,
-html[data-theme="high-contrast"] [class*="tutor_page"] h2 {
+html[data-theme="classic"] [class*="tutor_page"] h2 {
   color: var(--w-navy) !important;
   -webkit-text-fill-color: var(--w-navy) !important;
 }
@@ -2181,9 +2151,7 @@ html[data-theme="high-contrast"] [class*="tutor_page"] h2 {
 html[data-theme="vivid"] [class*="tutor_page"] .eyebrow,
 html[data-theme="vivid"] [class*="tutor_main"] label,
 html[data-theme="classic"] [class*="tutor_page"] .eyebrow,
-html[data-theme="classic"] [class*="tutor_main"] label,
-html[data-theme="high-contrast"] [class*="tutor_page"] .eyebrow,
-html[data-theme="high-contrast"] [class*="tutor_main"] label {
+html[data-theme="classic"] [class*="tutor_main"] label {
   color: var(--w-gold-deep) !important;
   -webkit-text-fill-color: var(--w-gold-deep) !important;
 }
@@ -2339,4 +2307,801 @@ html[data-theme] .auth-form__input:focus,
 html[data-theme] .drexel-auth-shell__form .auth-form__input:focus {
   border-color: var(--w-cta) !important;
   box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.15) !important;
+}
+
+/* ================================================================
+   v4 — THEME-AWARE CONTRAST FIXES + NAV SEARCH REDESIGN
+   High-contrast: restore black bg + white text across all pages
+   Vivid/Warm: ensure readable contrast on warm backgrounds
+   Nav search: remove blue glass, keep glow, blend naturally
+   ================================================================ */
+
+/* =================================================================
+   HIGH-CONTRAST THEME — restore black backgrounds + white text
+   ================================================================= */
+
+/* --- Body & root page background --- */
+html[data-theme="high-contrast"],
+html[data-theme="high-contrast"] body,
+html[data-theme="high-contrast"] .mymaic-redesign-body {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+/* --- Platform Nav: black chrome, white text, yellow active --- */
+html[data-theme="high-contrast"] .plat-chrome,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav,
+html[data-theme="high-contrast"] .plat-nav {
+  background: #000000 !important;
+  background-image: none !important;
+  border-bottom-color: rgba(255, 255, 255, 0.35) !important;
+}
+html[data-theme="high-contrast"] .plat-nav a,
+html[data-theme="high-contrast"] .plat-nav button:not(.plat-nav__cta),
+html[data-theme="high-contrast"] .plat-nav__link,
+html[data-theme="high-contrast"] .plat-nav__select-trigger,
+html[data-theme="high-contrast"] .plat-nav__select-trigger span,
+html[data-theme="high-contrast"] .plat-nav__select-trigger svg {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+}
+html[data-theme="high-contrast"] .plat-nav__link--active,
+html[data-theme="high-contrast"] .plat-nav__link[aria-current="page"] {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html[data-theme="high-contrast"] .plat-nav__link--active svg,
+html[data-theme="high-contrast"] .plat-nav__link[aria-current="page"] svg {
+  color: #000000 !important;
+  stroke: #000000 !important;
+}
+html[data-theme="high-contrast"] .plat-nav__link:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .plat-nav__select-trigger--theme,
+html[data-theme="high-contrast"] .plat-nav__select-trigger--theme span,
+html[data-theme="high-contrast"] .plat-nav__select-trigger--theme svg {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .plat-nav__select-trigger--theme:hover,
+html[data-theme="high-contrast"] .plat-nav__select-trigger--theme:focus-visible {
+  background: #fff36a !important;
+  border-color: #fff36a !important;
+}
+html[data-theme="high-contrast"] .plat-nav__cta {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #ffff00 !important;
+}
+
+/* --- Progress Rail: black, white steps, yellow active --- */
+html[data-theme="high-contrast"] .plat-progress,
+html[data-theme="high-contrast"] .plat-progress__rail {
+  background: #000000 !important;
+  background-image: none !important;
+}
+html[data-theme="high-contrast"] .plat-progress__step {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+}
+html[data-theme="high-contrast"] .plat-progress__step:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+html[data-theme="high-contrast"] .plat-progress__step--active {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .plat-progress__step--active span {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  background: rgba(255, 255, 255, 0.42) !important;
+  border-radius: 999px !important;
+  padding: 0 6px !important;
+  font-weight: 900 !important;
+}
+
+/* --- Dropdown menus: black, white text --- */
+html[data-theme="high-contrast"] .plat-nav__menu,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__menu {
+  background: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+}
+html[data-theme="high-contrast"] .plat-nav__menu-item,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__menu-item {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .plat-nav__menu-item:hover,
+html[data-theme="high-contrast"] .plat-nav__menu-item--active {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html[data-theme="high-contrast"] .plat-nav__menu-item--active * {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* --- Mobile Drawer: black --- */
+html[data-theme="high-contrast"] .plat-mobile-drawer {
+  background: #000000 !important;
+}
+html[data-theme="high-contrast"] .plat-mobile-drawer__link {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .plat-mobile-drawer__link--active {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html[data-theme="high-contrast"] :is(
+  .plat-nav__link--active,
+  .plat-nav__cta,
+  .plat-nav__menu-item--active,
+  .plat-progress__step--active,
+  .plat-mobile-drawer__link--active,
+  .theme-card--active,
+  .sample-btn--primary,
+  .auth-tab--active,
+  .preview-status-drawer__live-pill,
+  .preview-journey__active-kicker,
+  .preview-journey__live-pill,
+  .preview-stage-rail__item--active
+) * {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* =================================================================
+   HIGH-CONTRAST — EXPLORE PAGE (black bg, white text, yellow accents)
+   ================================================================= */
+html[data-theme="high-contrast"] .explore-page {
+  --explore-page-bg: #000000 !important;
+  --explore-page-glow-left: transparent !important;
+  --explore-page-glow-right: transparent !important;
+  --explore-panel-bg: #000000 !important;
+  --explore-panel-muted-bg: #0a0a0a !important;
+  --explore-card-bg: #000000 !important;
+  --explore-card-strong-bg: #0d0d0d !important;
+  --explore-input-bg: #000000 !important;
+  --explore-line-color: rgba(255, 255, 255, 0.55) !important;
+  --explore-text-color: #ffffff !important;
+  --explore-text-muted: #e0e0e0 !important;
+  --explore-choice-zone-bg: rgba(255, 255, 0, 0.08) !important;
+  --explore-choice-zone-strong-bg: rgba(255, 255, 0, 0.12) !important;
+  --explore-choice-border: rgba(255, 255, 0, 0.55) !important;
+  --explore-choice-active-bg: #ffff00 !important;
+  --explore-choice-active-border: #ffff00 !important;
+  --explore-choice-active-text: #000000 !important;
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .explore-shell,
+html[data-theme="high-contrast"] .explore-shell .explore-panel,
+html[data-theme="high-contrast"] .explore-shell .explore-card,
+html[data-theme="high-contrast"] .explore-shell .explore-choice,
+html[data-theme="high-contrast"] .explore-shell .explore-workbench {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+html[data-theme="high-contrast"] .explore-hero,
+html[data-theme="high-contrast"] .explore-shell .explore-hero {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.55) !important;
+}
+html[data-theme="high-contrast"] .explore-hero *,
+html[data-theme="high-contrast"] .explore-hero h1,
+html[data-theme="high-contrast"] .explore-hero h2,
+html[data-theme="high-contrast"] .explore-hero h3,
+html[data-theme="high-contrast"] .explore-hero p,
+html[data-theme="high-contrast"] .explore-hero span {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .explore-hero .eyebrow {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .explore-hero .explore-metrics,
+html[data-theme="high-contrast"] .explore-hero .explore-metrics * {
+  color: #e0e0e0 !important;
+}
+html[data-theme="high-contrast"] .explore-btn--primary,
+html[data-theme="high-contrast"] .explore-shell .explore-btn--primary {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .explore-btn:not(.explore-btn--primary) {
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* =================================================================
+   HIGH-CONTRAST — SETTINGS PAGE
+   ================================================================= */
+html[data-theme="high-contrast"] .settings-page,
+html[data-theme="high-contrast"] .settings-container,
+html[data-theme="high-contrast"] .settings-main,
+html[data-theme="high-contrast"] .settings-editor {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .settings-page .theme-card,
+html[data-theme="high-contrast"] .settings-page .settings-preview-card {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.55) !important;
+}
+html[data-theme="high-contrast"] .settings-page .theme-card--active {
+  border-color: #ffff00 !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 0, 0.4) !important;
+}
+html[data-theme="high-contrast"] .settings-page .theme-card__name,
+html[data-theme="high-contrast"] .settings-page .theme-card__desc {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .settings-page .sample-btn--primary {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* =================================================================
+   HIGH-CONTRAST — CLASSROOM SHELL
+   ================================================================= */
+html[data-theme="high-contrast"] .cr-shell,
+html[data-theme="high-contrast"] .cr-shell--support,
+html[data-theme="high-contrast"] .cr-shell--focus,
+html[data-theme="high-contrast"] .cr-nav,
+html[data-theme="high-contrast"] .cr-topbar,
+html[data-theme="high-contrast"] .cr-ctrl,
+html[data-theme="high-contrast"] .cr-canvas,
+html[data-theme="high-contrast"] .cr-chat,
+html[data-theme="high-contrast"] .cr-canvas__slide,
+html[data-theme="high-contrast"] .cr-ppt-slide,
+html[data-theme="high-contrast"] .cr-focus-note,
+html[data-theme="high-contrast"] .cr-stage,
+html[data-theme="high-contrast"] .cr-panel {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+html[data-theme="high-contrast"] .cr-shell *,
+html[data-theme="high-contrast"] .cr-canvas * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* =================================================================
+   HIGH-CONTRAST — TUTOR / MENTOR PAGES
+   ================================================================= */
+html[data-theme="high-contrast"] [class*="tutor_page"],
+html[data-theme="high-contrast"] [class*="tutor_main"] {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+html[data-theme="high-contrast"] [class*="tutor_page"] *,
+html[data-theme="high-contrast"] [class*="tutor_main"] * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] [class*="tutor_page"] h1,
+html[data-theme="high-contrast"] [class*="tutor_page"] h2 {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] [class*="tutor_page"] .eyebrow,
+html[data-theme="high-contrast"] [class*="tutor_main"] label {
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+
+/* =================================================================
+   HIGH-CONTRAST — AUTH PAGES
+   ================================================================= */
+html[data-theme="high-contrast"] .drexel-auth-shell__form,
+html[data-theme="high-contrast"] .drexel-auth-shell__form * {
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .drexel-auth-shell__brand {
+  background: #000000 !important;
+}
+html[data-theme="high-contrast"] .auth-form__input {
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.55) !important;
+}
+html[data-theme="high-contrast"] .auth-form__input:focus {
+  border-color: #ffff00 !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 0, 0.3) !important;
+}
+html[data-theme="high-contrast"] .auth-form__input::placeholder {
+  color: #bdbdbd !important;
+  -webkit-text-fill-color: #bdbdbd !important;
+}
+html[data-theme="high-contrast"] .auth-form__submit {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .auth-tabs {
+  background: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+}
+html[data-theme="high-contrast"] .auth-tab {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .auth-tab--active {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html[data-theme="high-contrast"] .auth-tab:not(.auth-tab--active):hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+html[data-theme="high-contrast"] .auth-card__context {
+  background: #0a0a0a !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+html[data-theme="high-contrast"] .auth-card__context-value,
+html[data-theme="high-contrast"] .auth-card__link {
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+html[data-theme="high-contrast"] .auth-card__title {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .auth-card__eyebrow {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .auth-card__subtitle {
+  color: #e0e0e0 !important;
+  -webkit-text-fill-color: #e0e0e0 !important;
+}
+
+/* =================================================================
+   HIGH-CONTRAST — HOMEPAGE
+   ================================================================= */
+html[data-theme="high-contrast"] .home-hero {
+  background: #000000 !important;
+}
+html[data-theme="high-contrast"] .home-hero__bg,
+html[data-theme="high-contrast"] .home-hero__scrim {
+  display: none !important;
+}
+html[data-theme="high-contrast"] .home-hero__inner,
+html[data-theme="high-contrast"] .home-hero__inner * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .home-hero__badge {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .home-hero__cta--primary {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .home-hero__cta--secondary {
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+}
+html[data-theme="high-contrast"] .home-section--warm {
+  background: #000000 !important;
+}
+
+/* =================================================================
+   HIGH-CONTRAST — PRACTICE PAGE
+   ================================================================= */
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--practice {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--practice::before {
+  display: none !important;
+}
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--brand,
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--composer,
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .composer-card {
+  background: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+}
+
+/* =================================================================
+   HIGH-CONTRAST — PRICING / DASHBOARD / GENERIC CARDS
+   ================================================================= */
+html[data-theme="high-contrast"] .drexel-page-hero,
+html[data-theme="high-contrast"] .plat-hero,
+html[data-theme="high-contrast"] section[style*="plat-brand"] {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .drexel-page-hero h1,
+html[data-theme="high-contrast"] .plat-hero h1 {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .plat-footer {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-top-color: rgba(255, 255, 255, 0.3) !important;
+}
+html[data-theme="high-contrast"] .plat-footer a {
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+html[data-theme="high-contrast"] .plat-footer h4,
+html[data-theme="high-contrast"] .plat-footer .plat-footer__heading {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .drexel-cta-banner {
+  background: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+html[data-theme="high-contrast"] .drexel-cta-banner::after {
+  background: #000000 !important;
+}
+
+/* =================================================================
+   VIVID / WARM THEME — fix muted-on-muted contrast issues
+   ================================================================= */
+/* Restore warm page backgrounds for vivid theme (not forced white) */
+html[data-theme="vivid"] body,
+html[data-theme="vivid"] .mymaic-redesign-body {
+  background:
+    radial-gradient(circle at 12% -12%, rgba(0, 113, 227, 0.1), transparent 34%),
+    radial-gradient(circle at 100% 120%, rgba(242, 138, 72, 0.08), transparent 28%),
+    radial-gradient(circle at 56% 100%, rgba(196, 185, 236, 0.12), transparent 34%),
+    #fbfbfd !important;
+  color: #14161a !important;
+}
+/* Vivid nav: pearl shell + cobalt active states */
+html[data-theme="vivid"] .plat-chrome,
+html[data-theme="vivid"] .plat-nav {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border-bottom-color: rgba(0, 113, 227, 0.1) !important;
+}
+html[data-theme="vivid"] .plat-nav a,
+html[data-theme="vivid"] .plat-nav__link {
+  color: #14161a !important;
+  -webkit-text-fill-color: #14161a !important;
+}
+html[data-theme="vivid"] .plat-nav__link--active,
+html[data-theme="vivid"] .plat-nav__link[aria-current="page"] {
+  background: #0071e3 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: #0071e3 !important;
+}
+html[data-theme="vivid"] .plat-nav__link--active svg,
+html[data-theme="vivid"] .plat-nav__link[aria-current="page"] svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+/* Vivid explore: apple-like pearl/sky surfaces with cobalt selection */
+html[data-theme="vivid"] .explore-page {
+  --explore-page-bg: linear-gradient(180deg, #fffefb 0%, #f7fafd 55%, #eff4fb 100%) !important;
+  --explore-panel-bg: rgba(255, 255, 255, 0.84) !important;
+  --explore-panel-muted-bg: rgba(244, 247, 252, 0.92) !important;
+  --explore-card-bg: rgba(255, 255, 255, 0.92) !important;
+  --explore-card-strong-bg: rgba(245, 248, 252, 0.96) !important;
+  --explore-input-bg: rgba(255, 255, 255, 0.97) !important;
+  --explore-line-color: rgba(20, 22, 26, 0.1) !important;
+  --explore-text-color: #14161a !important;
+  --explore-text-muted: #616a78 !important;
+  --explore-choice-active-bg: linear-gradient(135deg, #0071e3 0%, #44a0ff 100%) !important;
+  --explore-choice-active-border: #0071e3 !important;
+  --explore-choice-active-text: #ffffff !important;
+  background: linear-gradient(180deg, #fffefb 0%, #f7fafd 55%, #eff4fb 100%) !important;
+  color: #14161a !important;
+}
+html[data-theme="vivid"] .explore-shell,
+html[data-theme="vivid"] .explore-shell .explore-panel,
+html[data-theme="vivid"] .explore-shell .explore-card,
+html[data-theme="vivid"] .explore-shell .explore-choice,
+html[data-theme="vivid"] .explore-shell .explore-workbench {
+  background: transparent !important;
+  background-image: none !important;
+  color: #14161a !important;
+  border-color: rgba(0, 113, 227, 0.12) !important;
+}
+html[data-theme="vivid"] .explore-hero,
+html[data-theme="vivid"] .explore-shell .explore-hero {
+  background: rgba(255, 255, 255, 0.82) !important;
+  color: #14161a !important;
+  border-color: rgba(0, 113, 227, 0.12) !important;
+}
+html[data-theme="vivid"] .explore-hero *,
+html[data-theme="vivid"] .explore-hero h1,
+html[data-theme="vivid"] .explore-hero h2,
+html[data-theme="vivid"] .explore-hero p,
+html[data-theme="vivid"] .explore-hero span {
+  color: #14161a !important;
+  -webkit-text-fill-color: #14161a !important;
+}
+html[data-theme="vivid"] .explore-hero .eyebrow {
+  color: #f28a48 !important;
+  -webkit-text-fill-color: #f28a48 !important;
+}
+html[data-theme="vivid"] .explore-hero .explore-metrics,
+html[data-theme="vivid"] .explore-hero .explore-metrics * {
+  color: #616a78 !important;
+}
+html[data-theme="vivid"] .explore-btn--primary {
+  background: linear-gradient(135deg, #0071e3 0%, #44a0ff 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: #0071e3 !important;
+}
+html[data-theme="vivid"] .explore-btn:not(.explore-btn--primary) {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #14161a !important;
+  -webkit-text-fill-color: #14161a !important;
+  border-color: rgba(20, 22, 26, 0.14) !important;
+}
+
+/* Vivid settings: pearl cards with cobalt emphasis */
+html[data-theme="vivid"] .settings-page,
+html[data-theme="vivid"] .settings-container,
+html[data-theme="vivid"] .settings-main {
+  background: #fbfbfd !important;
+  color: #14161a !important;
+}
+html[data-theme="vivid"] .settings-page .theme-card,
+html[data-theme="vivid"] .settings-page .settings-preview-card {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #14161a !important;
+  border-color: rgba(0, 113, 227, 0.12) !important;
+}
+
+/* Vivid progress rail: cobalt active + crisp white number */
+html[data-theme="vivid"] .plat-progress,
+html[data-theme="vivid"] .plat-progress__rail {
+  background: #fbfbfd !important;
+}
+html[data-theme="vivid"] .plat-progress__step {
+  color: #596171 !important;
+  -webkit-text-fill-color: #596171 !important;
+}
+html[data-theme="vivid"] .plat-progress__step:hover {
+  color: #0071e3 !important;
+  -webkit-text-fill-color: #0071e3 !important;
+}
+html[data-theme="vivid"] .plat-progress__step--active {
+  background: linear-gradient(135deg, #0071e3 0%, #44a0ff 100%) !important;
+  border-color: #0071e3 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="vivid"] .plat-progress__step--active span {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-radius: 999px !important;
+  padding: 0 6px !important;
+}
+
+/* =================================================================
+   NAV SEARCH REDESIGN — remove blue glass, keep glow, blend naturally
+   ================================================================= */
+/* Reset the heavy blue frosted-glass ::after pseudo-element */
+html[data-theme] .plat-chrome .plat-nav__search::after,
+html[data-theme] .plat-nav__search::after {
+  background:
+    linear-gradient(
+      168deg,
+      rgba(255, 255, 255, 0.06) 0%,
+      rgba(255, 255, 255, 0.03) 50%,
+      rgba(255, 255, 255, 0.06) 100%
+    ) !important;
+  backdrop-filter: saturate(140%) blur(12px) !important;
+  -webkit-backdrop-filter: saturate(140%) blur(12px) !important;
+  border: 1px solid rgba(128, 128, 128, 0.18) !important;
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.03),
+    0 4px 12px rgba(0, 113, 227, 0.10),
+    0 2px 4px rgba(0, 0, 0, 0.04) !important;
+}
+html[data-theme] .plat-chrome .plat-nav__search:focus-within::after,
+html[data-theme] .plat-nav__search:focus-within::after {
+  background:
+    linear-gradient(
+      168deg,
+      rgba(255, 255, 255, 0.10) 0%,
+      rgba(255, 255, 255, 0.05) 50%,
+      rgba(255, 255, 255, 0.10) 100%
+    ) !important;
+  border-color: rgba(0, 113, 227, 0.30) !important;
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.04),
+    0 0 0 3px rgba(0, 113, 227, 0.08),
+    0 6px 18px rgba(0, 113, 227, 0.16),
+    0 2px 6px rgba(0, 0, 0, 0.06) !important;
+}
+/* Search icon: muted, blends in */
+html[data-theme] .plat-nav__search-icon {
+  color: rgba(128, 128, 128, 0.5) !important;
+  -webkit-text-fill-color: rgba(128, 128, 128, 0.5) !important;
+  filter: none !important;
+}
+html[data-theme] .plat-nav__search:focus-within .plat-nav__search-icon {
+  color: rgba(0, 113, 227, 0.55) !important;
+  -webkit-text-fill-color: rgba(0, 113, 227, 0.55) !important;
+}
+/* Input text: charcoal, natural */
+html[data-theme] .plat-nav__search-input {
+  color: var(--w-text, #1d1d1f) !important;
+  -webkit-text-fill-color: var(--w-text, #1d1d1f) !important;
+}
+html[data-theme] .plat-nav__search-input::placeholder {
+  color: rgba(128, 128, 128, 0.45) !important;
+  -webkit-text-fill-color: rgba(128, 128, 128, 0.45) !important;
+}
+
+/* ---- Vivid/Warm search: warm glow ---- */
+html[data-theme="vivid"] .plat-chrome .plat-nav__search::after,
+html[data-theme="vivid"] .plat-nav__search::after {
+  border-color: rgba(0, 113, 227, 0.14) !important;
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.02),
+    0 4px 14px rgba(0, 113, 227, 0.12),
+    0 2px 4px rgba(0, 0, 0, 0.03) !important;
+}
+html[data-theme="vivid"] .plat-chrome .plat-nav__search:focus-within::after,
+html[data-theme="vivid"] .plat-nav__search:focus-within::after {
+  border-color: rgba(0, 113, 227, 0.34) !important;
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.03),
+    0 0 0 3px rgba(0, 113, 227, 0.08),
+    0 6px 20px rgba(0, 113, 227, 0.16),
+    0 2px 6px rgba(0, 0, 0, 0.04) !important;
+}
+html[data-theme="vivid"] .plat-nav__search-icon {
+  color: rgba(89, 97, 113, 0.5) !important;
+  -webkit-text-fill-color: rgba(89, 97, 113, 0.5) !important;
+}
+html[data-theme="vivid"] .plat-nav__search:focus-within .plat-nav__search-icon {
+  color: rgba(0, 113, 227, 0.55) !important;
+  -webkit-text-fill-color: rgba(0, 113, 227, 0.55) !important;
+}
+html[data-theme="vivid"] .plat-nav__search-input {
+  color: #14161a !important;
+  -webkit-text-fill-color: #14161a !important;
+}
+html[data-theme="vivid"] .plat-nav__search-input::placeholder {
+  color: rgba(89, 97, 113, 0.46) !important;
+  -webkit-text-fill-color: rgba(89, 97, 113, 0.46) !important;
+}
+
+/* ---- High-contrast search: black, white border, yellow glow ---- */
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__search::after,
+html[data-theme="high-contrast"] .plat-nav__search::after {
+  background: #000000 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 2px solid rgba(255, 255, 255, 0.6) !important;
+  box-shadow:
+    0 4px 14px rgba(255, 255, 0, 0.18),
+    0 2px 4px rgba(0, 0, 0, 0.06) !important;
+}
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__search:focus-within::after,
+html[data-theme="high-contrast"] .plat-nav__search:focus-within::after {
+  border-color: #ffff00 !important;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 0, 0.2),
+    0 6px 20px rgba(255, 255, 0, 0.28),
+    0 2px 6px rgba(0, 0, 0, 0.08) !important;
+}
+html[data-theme="high-contrast"] .plat-nav__search-icon {
+  color: rgba(255, 255, 255, 0.55) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.55) !important;
+}
+html[data-theme="high-contrast"] .plat-nav__search:focus-within .plat-nav__search-icon {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .plat-nav__search-input {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .plat-nav__search-input::placeholder {
+  color: rgba(255, 255, 255, 0.45) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Final high-contrast lock: selected theme trigger must be yellow with black text. */
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__select-trigger--theme,
+html[data-theme="high-contrast"] .plat-nav__select-trigger--theme {
+  background: #ffff00 !important;
+  border: 2px solid #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__select-trigger--theme:hover,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__select-trigger--theme:focus,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__select-trigger--theme:focus-visible,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__select-trigger--theme[aria-expanded="true"],
+html[data-theme="high-contrast"] .plat-nav__select-trigger--theme:hover,
+html[data-theme="high-contrast"] .plat-nav__select-trigger--theme:focus,
+html[data-theme="high-contrast"] .plat-nav__select-trigger--theme:focus-visible,
+html[data-theme="high-contrast"] .plat-nav__select-trigger--theme[aria-expanded="true"] {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.16) !important;
+}
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__select-trigger--theme span,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__select-trigger--theme svg,
+html[data-theme="high-contrast"] .plat-nav__select-trigger--theme span,
+html[data-theme="high-contrast"] .plat-nav__select-trigger--theme svg {
+  background: transparent !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+html[data-theme="high-contrast"] .plat-chrome a.plat-nav__cta,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__actions .plat-nav__cta,
+html[data-theme="high-contrast"] .plat-nav a.plat-nav__cta,
+html[data-theme="high-contrast"] .plat-nav__cta,
+html[data-theme="high-contrast"] .plat-mobile-drawer__cta,
+html[data-theme="high-contrast"] .subscribe-footer .drexel-cta-banner__btn--primary,
+html[data-theme="high-contrast"] .drexel-cta-banner .drexel-cta-banner__btn--primary {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+html[data-theme="high-contrast"] .explore-page .scenario-chip.scenario-chip--active .scenario-chip__body small {
+  background: transparent !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
 }

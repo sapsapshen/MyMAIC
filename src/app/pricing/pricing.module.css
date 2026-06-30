@@ -859,13 +859,13 @@
 
 .shell.themeHighContrast {
   --pricing-bg: #000000;
-  --pricing-panel: #000000;
-  --pricing-panel-strong: #050505;
-  --pricing-outline: rgba(255, 255, 255, 0.92);
-  --pricing-outline-strong: #ffff00;
-  --pricing-text: #ffffff;
-  --pricing-text-secondary: #ffffff;
-  --pricing-button-text: #000000;
+  --pricing-panel: #ffffff;
+  --pricing-panel-strong: #f5f5f7;
+  --pricing-outline: #e8e8ed;
+  --pricing-outline-strong: #0071e3;
+  --pricing-text: #1d1d1f;
+  --pricing-text-secondary: #6e6e73;
+  --pricing-button-text: #ffffff;
   --pricing-shadow: none;
   --pricing-shadow-strong: none;
 }

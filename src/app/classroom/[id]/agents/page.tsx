@@ -9,15 +9,23 @@ import { loadClassroomSnapshot } from '@/lib/storage';
 import type { AgentTraceEventType, ClassroomPayload, GeneratedAgent } from '@/lib/types';
 import { ChevronLeft } from '@/components/ui/icons';
 
-const EVENT_LABELS: Record<AgentTraceEventType, string> = {
-  thinking: 'Thinking',
-  tool_use: 'Tool use',
-  tool_result: 'Tool result',
-  text: 'Final reply',
-  error: 'Error',
-  completed: 'Completed',
-  failed: 'Failed',
+const EVENT_LABELS_I18N: Record<AgentTraceEventType, Record<'zh-CN' | 'en-US' | 'es-ES', string>> = {
+  thinking: { 'zh-CN': '思考', 'en-US': 'Thinking', 'es-ES': 'Pensando' },
+  tool_use: { 'zh-CN': '工具调用', 'en-US': 'Tool use', 'es-ES': 'Uso de herramienta' },
+  tool_result: { 'zh-CN': '工具结果', 'en-US': 'Tool result', 'es-ES': 'Resultado de herramienta' },
+  text: { 'zh-CN': '最终回复', 'en-US': 'Final reply', 'es-ES': 'Respuesta final' },
+  error: { 'zh-CN': '错误', 'en-US': 'Error', 'es-ES': 'Error' },
+  completed: { 'zh-CN': '已完成', 'en-US': 'Completed', 'es-ES': 'Completado' },
+  failed: { 'zh-CN': '失败', 'en-US': 'Failed', 'es-ES': 'Fallido' },
 };
+
+function resolveEventLabels(lang: 'zh-CN' | 'en-US' | 'es-ES'): Record<AgentTraceEventType, string> {
+  const result = {} as Record<AgentTraceEventType, string>;
+  for (const key of Object.keys(EVENT_LABELS_I18N) as AgentTraceEventType[]) {
+    result[key] = EVENT_LABELS_I18N[key][lang] ?? EVENT_LABELS_I18N[key]['en-US'];
+  }
+  return result;
+}
 
 function resolveAgentById(runAgentId: string, agents: GeneratedAgent[]): GeneratedAgent | undefined {
   return agents.find((a) => a.id === runAgentId);
@@ -36,6 +44,7 @@ export default function AgentReviewPage() {
   }, [params.id]);
 
   const loading = !params.id;
+  const eventLabels = useMemo(() => resolveEventLabels(language), [language]);
 
   const agents = useMemo(() => classroom?.agents || [], [classroom]);
   const turns = useMemo(() => classroom?.interaction?.turns || [], [classroom]);
@@ -126,13 +135,12 @@ export default function AgentReviewPage() {
 
   if (!isReady || loading) {
     return (
-      <main className="cr-review-page">
-        <div className="cr-review-page__loading">
-          <p className="eyebrow">{text === 'zh-CN' ? '加载中' : 'Loading'}</p>
-          <h1>{text.loadingTitle}</h1>
-        </div>
+      <main className="uds-loading" style={{ minHeight: 'calc(100dvh - 64px)' }}>
+        <div className="uds-loading__spinner uds-loading__spinner--lg" aria-hidden="true" />
+        <h2 className="uds-loading__title">{text.loadingTitle}</h2>
       </main>
     );
+  }
   }
 
   if (!classroom) {
@@ -215,11 +223,11 @@ export default function AgentReviewPage() {
             <section key={group.turnId} className="cr-review-page__turn-group">
               <h2 className="cr-review-page__turn-header">
                 <span className="cr-review-page__turn-badge">
-                  {text === 'zh-CN' ? `第 ${group.turnIndex + 1} 轮` : `Turn ${group.turnIndex + 1}`}
+                  {language === 'zh-CN' ? `第 ${group.turnIndex + 1} 轮` : language === 'es-ES' ? `Turno ${group.turnIndex + 1}` : `Turn ${group.turnIndex + 1}`}
                 </span>
                 {group.sceneTitle && (
                   <span className="cr-review-page__scene">
-                    {text === 'zh-CN' ? '场景' : 'Scene'}: {group.sceneTitle}
+                    {language === 'zh-CN' ? '场景' : language === 'es-ES' ? 'Escena' : 'Scene'}: {group.sceneTitle}
                   </span>
                 )}
               </h2>
@@ -231,7 +239,7 @@ export default function AgentReviewPage() {
                     agent={resolveAgentById(run.agentId, agents)}
                     expanded
                     language={language}
-                    eventLabels={EVENT_LABELS}
+                    eventLabels={eventLabels}
                   />
                 ))}
               </div>

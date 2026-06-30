@@ -437,7 +437,7 @@ function PricingPageContent() {
   }
 
   if (!isReady) {
-    return <main className={styles.shell} aria-hidden="true" />;
+    return <main className="uds-page-skeleton" aria-busy="true" aria-label="Loading" />;
   }
 
   const methodOrder: PaymentMethodId[] = ['paypal', 'alipay', 'wechat'];

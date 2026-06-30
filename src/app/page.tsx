@@ -54,8 +54,6 @@ const HOME_COPY: Record<UiLanguage, {
   ctaEyebrow: string;
   ctaTitle: string;
   ctaText: string;
-  ctaPrimary: string;
-  ctaSecondary: string;
   stat1Value: string;
   stat1Label: string;
   stat2Value: string;
@@ -112,8 +110,6 @@ const HOME_COPY: Record<UiLanguage, {
     ctaEyebrow: '立即开始',
     ctaTitle: '开启你的第一堂 AI 课堂',
     ctaText: '描述你的学习目标，让多智能体系统为你生成专属课堂。',
-    ctaPrimary: '开始练习',
-    ctaSecondary: '探索课堂',
     stat1Value: '3',
     stat1Label: 'AI 智能体角色',
     stat2Value: '1-Click',
@@ -170,8 +166,6 @@ const HOME_COPY: Record<UiLanguage, {
     ctaEyebrow: 'Get started',
     ctaTitle: 'Start your first AI classroom',
     ctaText: 'Describe your learning goal and let the multi-agent system build a classroom for you.',
-    ctaPrimary: 'Start Practicing',
-    ctaSecondary: 'Explore Classes',
     stat1Value: '3',
     stat1Label: 'AI agent roles',
     stat2Value: '1-Click',
@@ -228,8 +222,6 @@ const HOME_COPY: Record<UiLanguage, {
     ctaEyebrow: 'Comienza ya',
     ctaTitle: 'Inicia tu primera aula con IA',
     ctaText: 'Describe tu objetivo de aprendizaje y deja que el sistema multiagente construya un aula para ti.',
-    ctaPrimary: 'Empezar a Practicar',
-    ctaSecondary: 'Explorar Clases',
     stat1Value: '3',
     stat1Label: 'Roles de agentes IA',
     stat2Value: '1-Click',
@@ -249,7 +241,7 @@ export default function HomePage() {
     return (
       <>
         <PlatformNav locale={uiLanguage} onLanguageChange={setLanguage} />
-        <main className="home-landing" />
+        <main className="uds-page-skeleton" aria-busy="true" aria-label="Loading" />
         <SubscribeFooter locale={uiLanguage} />
       </>
     );

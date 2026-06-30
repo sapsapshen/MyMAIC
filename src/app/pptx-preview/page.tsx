@@ -121,9 +121,22 @@ function getOrCreatePptSubmitAttempt(descriptor: PptSubmissionDescriptor) {
   return attemptPromise;
 }
 
+function getStoredLanguage(): 'zh-CN' | 'en-US' | 'es-ES' {
+  if (typeof window === 'undefined') return 'en-US';
+  const stored = window.localStorage.getItem('mymaic:ui-language');
+  if (stored === 'zh-CN' || stored === 'en-US' || stored === 'es-ES') return stored;
+  return 'en-US';
+}
+
+function PptxLoadingFallback() {
+  const lang = getStoredLanguage();
+  const label = lang === 'zh-CN' ? '加载中…' : lang === 'es-ES' ? 'Cargando…' : 'Loading…';
+  return <div className="pptx-preview-loading">{label}</div>;
+}
+
 export default function PptxPreviewPage() {
   return (
-    <Suspense fallback={<div className="pptx-preview-loading">Loading...</div>}>
+    <Suspense fallback={<PptxLoadingFallback />}>
       <PptxPreviewContent />
     </Suspense>
   );
@@ -314,7 +327,7 @@ function PptxPreviewContent() {
         setError(null);
         const attemptResult = await getOrCreatePptSubmitAttempt(submissionDescriptor);
         if (!attemptResult.task) {
-          throw new Error(attemptResult.error || 'PPTX generation failed.');
+          throw new Error(attemptResult.error || text.generationFailed);
         }
 
         const submittedTask = attemptResult.task;
@@ -357,7 +370,7 @@ function PptxPreviewContent() {
         submitFingerprintRef.current = null;
         submitStartedRef.current = null;
         clearPptSubmitLock(submissionFingerprint);
-        setError(generationError instanceof Error ? generationError.message : 'PPTX generation failed.');
+        setError(generationError instanceof Error ? generationError.message : text.generationFailed);
         setIsLoading(false);
       }
     };
@@ -389,7 +402,7 @@ function PptxPreviewContent() {
         const payload = (await response.json().catch(() => ({}))) as Partial<PptTaskQueryResponse>;
 
         if (!response.ok || !payload.task) {
-          throw new Error(payload.error || 'Failed to fetch PPT generation task.');
+          throw new Error(payload.error || text.fetchTaskFailed);
         }
 
         if (cancelled) return;
@@ -402,7 +415,7 @@ function PptxPreviewContent() {
           if (!currentSession) {
             // Session was lost (e.g. storage cleared); surface an error instead of freezing.
             setIsLoading(false);
-            setError('Session expired. Please reload the page and try again.');
+            setError(text.sessionExpired);
             return;
           }
           applyTaskResult(currentSession, nextTask);
@@ -411,21 +424,21 @@ function PptxPreviewContent() {
 
         if (nextTask.status === 'failed') {
           cancelled = true;
-          const message = nextTask.error || 'PPTX generation failed.';
+          const message = nextTask.error || text.generationFailed;
           clearPollingState(message);
           return;
         }
 
         if (Date.now() - startedAt > 300000) {
           cancelled = true;
-          throw new Error('PPTX generation status polling timed out. Please retry.');
+          throw new Error(text.pollingTimeout);
         }
       } catch (pollError) {
         if (cancelled) return;
         cancelled = true;
         clearPptSubmitLock();
         setError(
-          pollError instanceof Error ? pollError.message : 'Failed to fetch PPT generation task.',
+          pollError instanceof Error ? pollError.message : text.fetchTaskFailed,
         );
         setIsLoading(false);
       }
@@ -502,6 +515,10 @@ function PptxPreviewContent() {
         extractedPreview: '以下为上传 PPTX 的文本预览。',
         narration: '讲解旁白',
         bulletFallback: '本页暂无要点',
+        generationFailed: 'PPTX 生成失败。',
+        fetchTaskFailed: '获取 PPT 生成任务失败。',
+        sessionExpired: '会话已过期，请刷新页面后重试。',
+        pollingTimeout: 'PPTX 生成状态轮询超时，请重试。',
       }
     : language === 'es-ES'
       ? {
@@ -534,6 +551,10 @@ function PptxPreviewContent() {
           extractedPreview: 'Vista previa de texto del PPTX subido.',
           narration: 'Narracion',
           bulletFallback: 'No hay puntos clave en esta diapositiva',
+          generationFailed: 'Fallo la generacion del PPTX.',
+          fetchTaskFailed: 'No se pudo obtener la tarea de generacion de PPT.',
+          sessionExpired: 'La sesion expiro. Recarga la pagina e intenta de nuevo.',
+          pollingTimeout: 'El seguimiento del estado de generacion PPTX expiro. Intenta de nuevo.',
         }
     : {
         missingEyebrow: 'Session missing',
@@ -565,6 +586,10 @@ function PptxPreviewContent() {
         extractedPreview: 'Text-only preview from the uploaded PPTX.',
         narration: 'Narration',
         bulletFallback: 'No bullet points on this slide',
+        generationFailed: 'PPTX generation failed.',
+        fetchTaskFailed: 'Failed to fetch PPT generation task.',
+        sessionExpired: 'Session expired. Please reload the page and try again.',
+        pollingTimeout: 'PPTX generation status polling timed out. Please retry.',
       };
 
   const stageMessage = useMemo(() => {
@@ -639,7 +664,12 @@ function PptxPreviewContent() {
   const pptProgressValue = task?.progress ?? Math.min(100, Math.round(((phaseIndex + 1) / text.processSteps.length) * 100));
 
   if (!isReady) {
-    return (<><main className="preview-page settings-page pptx-preview-page" /><SubscribeFooter locale={language} /></>);
+    return (
+      <>
+        <main className="uds-page-skeleton" aria-busy="true" aria-label="Loading" />
+        <SubscribeFooter locale={language} />
+      </>
+    );
   }
 
   if (!session) {

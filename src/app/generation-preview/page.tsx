@@ -1347,7 +1347,12 @@ export default function GenerationPreviewPage() {
         : 'gen-video-console__status--queued';
 
   if (!isReady) {
-    return (<><main className="preview-page preview-page--pro preview-page--no-scroll" /><SubscribeFooter locale={language} /></>);
+    return (
+      <>
+        <main className="uds-page-skeleton" aria-busy="true" aria-label="Loading" />
+        <SubscribeFooter locale={language} />
+      </>
+    );
   }
 
   return (

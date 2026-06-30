@@ -15,10 +15,7 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 14% 4%, color-mix(in srgb, var(--color-primary-soft) 64%, transparent), transparent 34%),
-    radial-gradient(circle at 88% 98%, color-mix(in srgb, var(--color-accent-soft, var(--color-primary-soft)) 54%, transparent), transparent 32%),
-    linear-gradient(180deg, color-mix(in srgb, var(--color-bg) 88%, #f3ecff 12%), color-mix(in srgb, var(--color-surface-strong) 84%, #ede6ff 16%));
+  background: #f5f5f7;
 }
 
 .veil {
@@ -49,12 +46,12 @@
   gap: 20px;
   overflow: visible;
   padding: 26px;
-  border: 1px solid var(--color-line);
-  border-radius: 34px;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 94%, white 6%) 0%, color-mix(in srgb, var(--color-surface-overlay) 88%, transparent 12%) 100%);
-  box-shadow: 0 28px 72px rgba(15, 23, 42, 0.08);
-  backdrop-filter: blur(18px);
+  border: 1px solid #e8e8ed;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: #1d1d1f;
 }
 
 .sidebarHeader {
@@ -82,10 +79,10 @@
   font-size: 18px;
   font-weight: 700;
   line-height: 1.05;
-  letter-spacing: -0.04em;
-  color: var(--color-text);
-  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  color: #1d1d1f;
+  font-family: "Montserrat", "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+  text-transform: none;
 }
 
 .sidebarIntro {
@@ -103,21 +100,22 @@
   width: 100%;
   min-height: 42px;
   padding: 0 16px;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 94%, white 6%), color-mix(in srgb, var(--color-surface-strong) 94%, transparent 6%));
-  color: var(--color-text);
+  border: 1px solid #d2d2d7;
+  border-radius: 980px;
+  background: #f5f5f7;
+  color: #1d1d1f;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
 }
 
 .sidebarAction:hover:not(:disabled),
 .sidebarAction:focus-visible {
-  border-color: var(--color-line-hover);
-  background: color-mix(in srgb, var(--color-surface) 88%, var(--color-primary-soft));
-  box-shadow: var(--shadow-card-interactive);
+  border-color: #c7c7cc;
+  background: #ebebed;
+  box-shadow: none;
+  transform: translateY(-1px);
 }
 
 .sidebarAction:disabled {
@@ -138,6 +136,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
+  overflow: visible;
 }
 
 .sidebarTargetInputRow {
@@ -152,24 +151,25 @@
   width: 100%;
   min-height: 42px;
   padding: 0 14px;
-  border: 1px solid var(--color-line);
-  border-radius: 16px;
-  background: var(--color-bg-elevated);
-  color: var(--color-text);
+  border: 1px solid #d2d2d7;
+  border-radius: 980px;
+  background: #ffffff;
+  color: #1d1d1f;
   font-size: 14px;
 }
 
 .sidebarTargetInput::placeholder {
-  color: var(--color-text-tertiary);
+  color: #86868b;
 }
 
 .exploreFingerprintCard {
   display: grid;
   gap: 10px;
   padding: 12px 14px;
-  border: 1px solid var(--color-line);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--color-surface) 88%, var(--tutor-surface, var(--color-primary-soft)) 12%);
+  border: 1px solid #e8e8ed;
+  border-radius: 14px;
+  background: #f5f5f7;
+  overflow: visible;
 }
 
 .exploreFingerprintRow {
@@ -209,13 +209,17 @@
 .exploreFingerprintHint {
   margin: 0;
   font-size: 12px;
-  line-height: 1.5;
-  color: var(--color-text-secondary);
+  line-height: 1.55;
+  color: #6e6e73;
+  background: transparent;
+  border: none;
+  overflow: visible;
 }
 
 .sidebarTargetInput:focus {
-  border-color: var(--input-border-focus);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--input-border-focus) 55%, transparent);
+  border-color: #0071e3;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.18);
+  outline: none;
 }
 
 .sidebarSuggestionList {
@@ -286,26 +290,27 @@
 .menuButton {
   width: 100%;
   padding: 14px 15px;
-  border: 1px solid var(--color-line);
-  border-radius: 22px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 92%, white 8%), color-mix(in srgb, var(--color-surface-overlay) 72%, transparent 28%));
-  color: var(--color-text);
+  border: 1px solid #d2d2d7;
+  border-radius: 980px;
+  background: #f5f5f7;
+  color: #1d1d1f;
   text-align: left;
   cursor: pointer;
-  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
 }
 
 .menuButton:hover,
 .menuButton:focus-visible {
-  border-color: var(--color-line-hover);
-  background: var(--color-surface);
+  border-color: #c7c7cc;
+  background: #ebebed;
   transform: translateY(-1px);
 }
 
 .menuButtonActive {
-  border-color: var(--tutor-outline, var(--color-primary));
-  background: color-mix(in srgb, var(--tutor-surface, var(--color-primary-soft)) 72%, white 28%);
-  box-shadow: var(--shadow-card-interactive);
+  border-color: #0071e3;
+  background: rgba(0, 113, 227, 0.08);
+  color: #0071e3;
+  box-shadow: none;
 }
 
 .ghostAction {
@@ -314,12 +319,12 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 48px;
+  min-height: 44px;
   padding: 12px 14px;
-  border: 1px solid var(--color-line);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--color-surface) 86%, transparent);
-  color: var(--color-text);
+  border: 1px solid #d2d2d7;
+  border-radius: 980px;
+  background: #ffffff;
+  color: #1d1d1f;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -327,8 +332,8 @@
 
 .ghostAction:hover:not(:disabled),
 .ghostAction:focus-visible {
-  border-color: var(--color-line-hover);
-  background: var(--color-surface);
+  border-color: #c7c7cc;
+  background: #f5f5f7;
 }
 
 .ghostAction:disabled {
@@ -343,19 +348,26 @@
 }
 
 .menuTooltip::before {
-  left: calc(100% + 4px);
-  top: 50%;
-  border-color: transparent color-mix(in srgb, var(--color-surface-overlay) 96%, black 4%) transparent transparent;
-  transform: translate(6px, -50%);
+  left: 50%;
+  bottom: calc(100% + 4px);
+  top: auto;
+  border-color: #ffffff transparent transparent transparent;
+  transform: translate(-50%, 6px);
   z-index: 121;
+  filter: drop-shadow(0 -1px 0 #e8e8ed);
 }
 
 .menuTooltip::after {
-  left: calc(100% + 16px);
-  top: 50%;
+  left: 50%;
+  bottom: calc(100% + 14px);
+  top: auto;
   width: min(240px, calc(100vw - 64px));
-  transform: translate(6px, -50%);
+  transform: translate(-50%, 6px);
   z-index: 120;
+  background: #ffffff;
+  border: 1px solid #e8e8ed;
+  color: #1d1d1f;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.10);
 }
 
 .menuTooltip:hover::before,
@@ -364,7 +376,7 @@
 .menuTooltip:focus-visible::after,
 .menuTooltip:focus-within::before,
 .menuTooltip:focus-within::after {
-  transform: translate(0, -50%);
+  transform: translate(-50%, 0);
 }
 
 .menuButtonHeader {
@@ -496,29 +508,23 @@
 .routeCard {
   position: relative;
   overflow: hidden;
-  padding: 18px;
-  border: 1px solid var(--color-line);
-  border-radius: 28px;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 94%, white 6%) 0%, color-mix(in srgb, var(--color-surface-overlay) 82%, transparent 18%) 100%);
-  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.07);
+  padding: 20px;
+  border: 1px solid #e8e8ed;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: none;
 }
 
 .routeCard::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tutor-accent, var(--color-primary)) 40%, white 60%), transparent);
+  display: none;
 }
 
 .sectionKicker {
   margin: 0;
   font-size: 11px;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-text-tertiary);
+  color: #86868b;
 }
 
 .hoverHint {
@@ -590,8 +596,8 @@
 .routeDetail {
   margin: 10px 0 0;
   font-size: 14px;
-  line-height: 1.8;
-  color: var(--color-text-secondary);
+  line-height: 1.65;
+  color: #6e6e73;
 }
 
 .surfaceStack {
@@ -662,23 +668,23 @@
 
 .statCard {
   padding: 12px 14px;
-  border: 1px solid var(--color-line);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--color-surface) 84%, transparent);
+  border: 1px solid #e8e8ed;
+  border-radius: 14px;
+  background: #f5f5f7;
 }
 
 .statLabel {
   font-size: 11px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-text-tertiary);
+  color: #86868b;
 }
 
 .statValue {
   margin-top: 6px;
   font-size: 22px;
   font-weight: 700;
-  color: var(--color-text);
+  color: #1d1d1f;
 }
 
 .actionGrid {
@@ -690,7 +696,7 @@
   margin: 12px 0 0;
   font-size: 12px;
   line-height: 1.7;
-  color: var(--color-text-secondary);
+  color: #6e6e73;
 }
 
 .bulletList {
@@ -719,18 +725,19 @@
 .inlineQuestionInput {
   width: 100%;
   padding: 14px 16px;
-  border: 1px solid var(--color-line);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
-  color: var(--color-text);
+  border: 1px solid #d2d2d7;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #1d1d1f;
   font: inherit;
   line-height: 1.7;
-  resize: vertical;
+  resize: none;
 }
 
 .inlineQuestionInput:focus {
-  border-color: var(--input-border-focus);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--input-border-focus) 55%, transparent);
+  border-color: #0071e3;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.18);
+  outline: none;
 }
 
 .panelSearchInput {
@@ -805,9 +812,10 @@
 }
 
 .optionButtonActive {
-  border-color: var(--tutor-outline, var(--color-primary));
-  background: color-mix(in srgb, var(--tutor-surface, var(--color-primary-soft)) 72%, white 28%);
-  box-shadow: var(--shadow-card);
+  border-color: #0071e3;
+  background: rgba(0, 113, 227, 0.08);
+  color: #0071e3;
+  box-shadow: none;
 }
 
 .inlineAnswerCard {
@@ -1057,11 +1065,11 @@
 
 .landingHero,
 .sessionHero {
-  padding: 28px;
-  border: 1px solid var(--color-line);
-  border-radius: 36px;
-  background-color: var(--color-surface);
-  box-shadow: var(--shadow-float);
+  padding: 24px;
+  border: 1px solid #e8e8ed;
+  border-radius: 20px;
+  background-color: #ffffff;
+  box-shadow: none;
 }
 
 .landingLead {
@@ -1194,14 +1202,15 @@
 
 .workspaceCard,
 .transcriptCard {
-  border-radius: 30px;
-  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
-  box-shadow: var(--shadow-soft);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: none;
+  border: 1px solid #e8e8ed;
 }
 
 .workspaceCard {
   padding: 22px;
-  border: 1px solid var(--tutor-outline, #cfab84);
+  border: 1px solid #e8e8ed;
 }
 
 .workspaceHeader {
@@ -1260,9 +1269,9 @@
   display: block;
   margin: 0;
   font-size: 11px;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-text-tertiary);
+  color: #86868b;
 }
 
 .fieldInput,
@@ -1368,12 +1377,27 @@
   background: var(--color-surface-strong);
 }
 
-.laneTitle,
-.asideHeading {
+.laneTitle {
   margin: 12px 0 0;
   font-size: 16px;
   font-weight: 700;
-  color: var(--color-text);
+  color: #1d1d1f;
+}
+
+.asideHeading {
+  margin: 8px 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #1d1d1f;
+}
+
+.routeDetail {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #6e6e73;
 }
 
 .laneBody,
@@ -1429,13 +1453,14 @@
 
 .primaryButton {
   flex: 1 1 220px;
-  border: 1px solid var(--tutor-accent, var(--color-primary));
-  background: var(--tutor-accent, var(--color-primary));
-  color: var(--color-text-inverse);
+  border: none;
+  background: #0071e3;
+  color: #ffffff;
+  border-radius: 980px;
 }
 
 .primaryButton:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--tutor-accent, var(--color-primary)) 86%, black);
+  background: #0077ed;
 }
 
 .secondaryButton {
@@ -1517,7 +1542,9 @@
 .continuityCard,
 .visualCard,
 .sessionsCard {
-  background: color-mix(in srgb, var(--color-surface) 84%, transparent);
+  background: #ffffff;
+  border: 1px solid #e8e8ed;
+  border-radius: 20px;
   width: 100%;
 }
 
@@ -1654,21 +1681,125 @@
   min-width: 0;
   padding: 14px 16px;
   text-align: left;
-  border-color: var(--color-line);
-  background: var(--color-surface);
+  border: 1px solid #e8e8ed;
+  border-radius: 14px;
+  background: #f5f5f7;
   cursor: pointer;
   overflow: hidden;
 }
 
 .sessionButton:hover:not(:disabled) {
-  border-color: var(--color-line-hover);
-  background: var(--color-bg-elevated);
+  border-color: #d2d2d7;
+  background: #ebebed;
 }
 
 .sessionButtonActive {
-  border-color: var(--tutor-accent, var(--color-primary));
-  background: var(--tutor-surface, var(--color-primary-soft));
-  box-shadow: var(--shadow-card);
+  border-color: #0071e3;
+  background: rgba(0, 113, 227, 0.08);
+  box-shadow: none;
+}
+
+:global([data-theme="high-contrast"]) .page::before {
+  background: #000000 !important;
+}
+
+:global([data-theme="high-contrast"]) .page {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+:global([data-theme="high-contrast"]) .veil {
+  display: none !important;
+}
+
+:global([data-theme="high-contrast"]) .sidebar {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+:global([data-theme="high-contrast"]) .sidebarTitle,
+:global([data-theme="high-contrast"]) .sidebarIntro,
+:global([data-theme="high-contrast"]) .sidebar :is(h1, h2, h3, h4, p, span, label, li, strong, div, button) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+:global([data-theme="high-contrast"]) .sidebarAction,
+:global([data-theme="high-contrast"]) .menuButton:not(.menuButtonActive) {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+:global([data-theme="high-contrast"]) .sidebarAction:hover:not(:disabled),
+:global([data-theme="high-contrast"]) .menuButton:not(.menuButtonActive):hover,
+:global([data-theme="high-contrast"]) .menuButton:not(.menuButtonActive):focus-visible {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+:global([data-theme="high-contrast"]) .menuButtonActive {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  box-shadow: none !important;
+}
+
+:global([data-theme="high-contrast"]) .menuButtonActive :is(span, svg, .menuLabel, .menuIcon) {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+:global([data-theme="high-contrast"]) .menuButtonActive .menuIcon {
+  background: transparent !important;
+  border: 1px solid rgba(0, 0, 0, 0.35) !important;
+}
+
+:global([data-theme="high-contrast"]) .menuButton:not(.menuButtonActive) .menuIcon {
+  background: transparent !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+}
+
+:global([data-theme="high-contrast"]) .sidebarTargetInput,
+:global([data-theme="high-contrast"]) .sidebar input,
+:global([data-theme="high-contrast"]) .sidebar textarea {
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+}
+
+:global([data-theme="high-contrast"]) .sidebarTargetInput::placeholder,
+:global([data-theme="high-contrast"]) .sidebar input::placeholder {
+  color: rgba(255, 255, 255, 0.55) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.55) !important;
+  opacity: 1 !important;
+}
+
+:global([data-theme="high-contrast"]) .exploreFingerprintCard {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+}
+
+:global([data-theme="high-contrast"]) .exploreFingerprintChip {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+:global([data-theme="high-contrast"]) .sessionButton {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 
 :global([data-theme="high-contrast"]) .sessionButtonActive {
@@ -1680,6 +1811,7 @@
 
 :global([data-theme="high-contrast"]) .sessionButtonActive :is(.sessionName, .sessionSnippet, .sessionTime) {
   color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
 }
 
 .sessionMetaRow {
@@ -1795,31 +1927,40 @@
   align-items: center;
   justify-content: center;
   padding: 10px 16px;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-surface) 76%, transparent);
-  color: var(--color-text-secondary);
+  border: 1px solid #d2d2d7;
+  border-radius: 980px;
+  background: #f5f5f7;
+  color: #6e6e73;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .modePill:hover:not(:disabled) {
-  border-color: var(--color-line-hover);
-  color: var(--color-text);
+  border-color: #c7c7cc;
+  color: #1d1d1f;
+  background: #ebebed;
 }
 
 .modePillActive {
-  border-color: var(--tutor-accent, var(--color-primary));
-  background: var(--tutor-surface, var(--color-primary-soft));
-  color: var(--tutor-accent, var(--color-primary));
+  border-color: #0071e3;
+  background: rgba(0, 113, 227, 0.08);
+  color: #0071e3;
 }
 
 :global([data-theme="high-contrast"]) .modePillActive {
   border-color: #ffff00 !important;
   background: #ffff00 !important;
   color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
   box-shadow: none !important;
+}
+
+:global([data-theme="high-contrast"]) .modePill {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 
 .workspaceLayout {
@@ -1868,31 +2009,168 @@
 }
 
 :global([data-theme="high-contrast"]) :is(.workspaceBadge, .transcriptBadge, .quizCount) {
-  background: #000000;
-  color: #ffff00;
-  border: 1px solid #ffff00;
+  background: #000000 !important;
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+  border: 2px solid #ffff00 !important;
 }
 
-:global([data-theme="high-contrast"]) :is(.sessionHero, .transcriptCard, .sessionStatus, .emptyCard, .visualItem) {
-  border-color: rgba(255, 255, 255, 0.9);
-  background: #000000;
-  color: #ffffff;
-  box-shadow: none;
-}
-
-:global([data-theme="high-contrast"]) .headerActionButton {
-  border-color: rgba(255, 255, 255, 0.9) !important;
+:global([data-theme="high-contrast"]) :is(
+  .sessionHero,
+  .transcriptCard,
+  .sessionStatus,
+  .emptyCard,
+  .visualItem,
+  .routeCard,
+  .workspaceCard,
+  .statCard,
+  .sessionsCard,
+  .coWriterEditorCard,
+  .coWriterContextBox,
+  .inlineAnswerCard,
+  .navigatorRoleCard,
+  .navigatorNodeCard,
+  .navigatorMetaCard,
+  .continuityCard,
+  .quizCard,
+  .visualCard,
+  .actionCard,
+  .composerBar,
+  .promptCard
+) {
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
   background: #000000 !important;
   color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
   box-shadow: none !important;
 }
 
-:global([data-theme="high-contrast"]) .headerActionButton:hover,
-:global([data-theme="high-contrast"]) .headerActionButton:focus-visible {
+:global([data-theme="high-contrast"]) :is(
+  .sessionHero,
+  .transcriptCard,
+  .routeCard,
+  .workspaceCard,
+  .statCard,
+  .sessionsCard,
+  .coWriterEditorCard,
+  .coWriterContextBox,
+  .emptyCard,
+  .visualItem
+) :is(h1, h2, h3, h4) {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+
+:global([data-theme="high-contrast"]) :is(
+  .sessionHero,
+  .transcriptCard,
+  .routeCard,
+  .workspaceCard,
+  .statCard,
+  .sessionsCard,
+  .coWriterEditorCard,
+  .coWriterContextBox
+) :is(p, span, label, li, strong, div) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+:global([data-theme="high-contrast"]) :is(.routeCard, .workspaceCard, .sessionHero) [class*="sectionKicker"],
+:global([data-theme="high-contrast"]) .statLabel,
+:global([data-theme="high-contrast"]) .sectionKicker {
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+
+:global([data-theme="high-contrast"]) .helperText,
+:global([data-theme="high-contrast"]) .routeDetail,
+:global([data-theme="high-contrast"]) .emptyState,
+:global([data-theme="high-contrast"]) .sessionSnippet,
+:global([data-theme="high-contrast"]) .sessionTime {
+  color: rgba(255, 255, 255, 0.72) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.72) !important;
+}
+
+:global([data-theme="high-contrast"]) .emptyCard,
+:global([data-theme="high-contrast"]) .emptyState {
+  background: #000000 !important;
+  color: rgba(255, 255, 255, 0.72) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.72) !important;
+  border: 2px dashed rgba(255, 255, 255, 0.35) !important;
+}
+
+:global([data-theme="high-contrast"]) .headerActionButton,
+:global([data-theme="high-contrast"]) .ghostAction,
+:global([data-theme="high-contrast"]) .optionButton {
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+:global([data-theme="high-contrast"]) .headerActionButton:hover:not(:disabled),
+:global([data-theme="high-contrast"]) .headerActionButton:focus-visible,
+:global([data-theme="high-contrast"]) .ghostAction:hover:not(:disabled),
+:global([data-theme="high-contrast"]) .ghostAction:focus-visible,
+:global([data-theme="high-contrast"]) .optionButton:hover:not(:disabled),
+:global([data-theme="high-contrast"]) .optionButtonActive {
   border-color: #ffff00 !important;
   background: #ffff00 !important;
   color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
   box-shadow: none !important;
+}
+
+:global([data-theme="high-contrast"]) .inlineQuestionInput,
+:global([data-theme="high-contrast"]) .coWriterGoalInput,
+:global([data-theme="high-contrast"]) .coWriterEditor,
+:global([data-theme="high-contrast"]) .panelSearchInput,
+:global([data-theme="high-contrast"]) .composerInput {
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+  resize: none !important;
+}
+
+:global([data-theme="high-contrast"]) :is(
+  .inlineQuestionInput,
+  .coWriterGoalInput,
+  .coWriterEditor,
+  .panelSearchInput,
+  .composerInput
+)::placeholder {
+  color: rgba(255, 255, 255, 0.55) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.55) !important;
+  opacity: 1 !important;
+}
+
+:global([data-theme="high-contrast"]) .menuButton:not(.menuButtonActive).menuTooltip::after,
+:global([data-theme="high-contrast"]) .menuButton:not(.menuButtonActive).hoverHint::after {
+  content: attr(data-tooltip) !important;
+  background: #ffff00 !important;
+  border: 2px solid #000000 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  padding: 12px 16px !important;
+  line-height: 1.55 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+}
+
+:global([data-theme="high-contrast"]) .menuButton:not(.menuButtonActive).menuTooltip::before {
+  border-color: #ffff00 transparent transparent transparent !important;
+}
+
+:global([data-theme="high-contrast"]) .menuButtonActive.menuTooltip::after,
+:global([data-theme="high-contrast"]) .menuButtonActive.hoverHint::after,
+:global([data-theme="high-contrast"]) .menuButtonActive.menuTooltip::before,
+:global([data-theme="high-contrast"]) .menuButtonActive.hoverHint::before {
+  display: none !important;
+  content: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 .compactHeaderLead {
@@ -2179,13 +2457,13 @@
 .coWriterGoalInput,
 .coWriterEditor {
   width: 100%;
-  border: 1px solid var(--color-line);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
-  color: var(--color-text);
+  border: 1px solid #d2d2d7;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #1d1d1f;
   font: inherit;
   line-height: 1.7;
-  resize: vertical;
+  resize: none;
 }
 
 .coWriterGoalInput {
@@ -2204,9 +2482,10 @@
   max-height: 320px;
   overflow: auto;
   padding: 14px 16px;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--color-surface-strong) 78%, transparent);
-  color: var(--color-text-secondary);
+  border-radius: 14px;
+  border: 1px solid #e8e8ed;
+  background: #f5f5f7;
+  color: #6e6e73;
   font-size: 13px;
   line-height: 1.7;
   white-space: pre-wrap;
@@ -2217,15 +2496,15 @@
   flex-direction: column;
   min-height: 640px;
   overflow: hidden;
-  border: 1px solid var(--tutor-outline, #cfab84);
-  border-radius: 28px;
-  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  border: 1px solid #e8e8ed;
+  border-radius: 20px;
+  background: #ffffff;
 }
 
 .coWriterEditorBody {
   flex: 1;
   padding: 18px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-bg-elevated) 94%, transparent), color-mix(in srgb, var(--color-surface-strong) 82%, transparent));
+  background: #ffffff;
   position: relative;
 }
 
@@ -2348,6 +2627,14 @@
 
 .textList {
   padding-left: 18px;
+  margin: 0;
+}
+
+.textList p {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #6e6e73;
 }
 
 .previewText {
@@ -2539,6 +2826,11 @@
     linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 96%, #fbf5eb 4%), color-mix(in srgb, var(--color-bg) 90%, #efe5d6 10%));
 }
 
+:global([data-theme="high-contrast"]) .page {
+  background: #000000 !important;
+  background-image: none !important;
+}
+
 .veil {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 18%),
@@ -2606,6 +2898,98 @@
 .composerBar {
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 95%, #fffdf8 5%), color-mix(in srgb, var(--color-surface-overlay) 82%, #f6ecdd 18%));
+}
+
+:global([data-theme="high-contrast"]) :is(
+  .sidebar,
+  .routeCard,
+  .surfaceHeroCard,
+  .settingsCard,
+  .transcriptCard,
+  .sessionHero,
+  .workspaceCard,
+  .continuityCard,
+  .quizCard,
+  .sessionsCard,
+  .visualCard,
+  .actionCard,
+  .asideCard,
+  .promptCard,
+  .promptCardMuted,
+  .statusCard,
+  .sessionStatus,
+  .composerBar,
+  .statCard,
+  .emptyCard,
+  .visualItem,
+  .coWriterEditorCard,
+  .coWriterContextBox,
+  .coWriterSidebar,
+  .navigatorRoleCard,
+  .navigatorNodeCard,
+  .navigatorMetaCard,
+  .exploreFingerprintCard
+) {
+  background: #000000 !important;
+  background-image: none !important;
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+:global([data-theme="high-contrast"]) .menuButton:not(.menuButtonActive),
+:global([data-theme="high-contrast"]) .ghostAction,
+:global([data-theme="high-contrast"]) .sidebarAction,
+:global([data-theme="high-contrast"]) .optionButton,
+:global([data-theme="high-contrast"]) .headerActionButton {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+:global([data-theme="high-contrast"]) .menuButtonActive {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  box-shadow: none !important;
+}
+
+:global([data-theme="high-contrast"]) .menuButtonActive :is(span, svg, .menuLabel, .menuIcon) {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+:global([data-theme="high-contrast"]) .menuButtonActive .menuIcon {
+  background: transparent !important;
+  border: 1px solid rgba(0, 0, 0, 0.35) !important;
+}
+
+:global([data-theme="high-contrast"]) .exploreFingerprintRow strong {
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+
+:global([data-theme="high-contrast"]) .exploreFingerprintRow span,
+:global([data-theme="high-contrast"]) .exploreFingerprintHint {
+  color: rgba(255, 255, 255, 0.72) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.72) !important;
+}
+
+:global([data-theme="high-contrast"]) .sectionKicker {
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+
+:global([data-theme="high-contrast"]) .coWriterEditorCard {
+  background: #000000 !important;
+}
+
+:global([data-theme="high-contrast"]) .coWriterEditorBody {
+  background: #000000 !important;
 }
 
 .sidebarTitle,

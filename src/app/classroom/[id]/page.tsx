@@ -330,7 +330,7 @@ export default function ClassroomPage() {
   if (!isReady) {
     return (
       <>
-        <main className="classroom-page classroom-page--runtime" />
+        <main className="uds-page-skeleton" aria-busy="true" aria-label="Loading" />
         <SubscribeFooter locale={language} />
       </>
     );

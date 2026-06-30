@@ -1,0 +1,3097 @@
+/* ================================================================
+   101-unified-design-system.css
+   Unified Design System (UDS) — loaded LAST, overrides all prior layers.
+   
+   Establishes:
+   - Final color tokens with guaranteed WCAG AA contrast
+   - Typography scale (display, heading, body, caption)
+   - Spacing, radius, shadow scales
+   - Shared component classes: .uds-btn, .uds-card, .uds-input, etc.
+   - Panel/section primitives: .uds-section, .uds-container, .uds-hero
+   - State components: .uds-loading, .uds-empty, .uds-error
+   - Animation utilities with prefers-reduced-motion
+   - Theme overrides for vivid and high-contrast
+   
+   UI-only: no DOM/JS/business-logic changes.
+   ================================================================ */
+
+/* ────────────────────────────────────────────
+   1. DESIGN TOKENS
+   ──────────────────────────────────────────── */
+:root,
+html[data-theme] {
+  /* Brand palette */
+  --uds-navy: #07294d;
+  --uds-navy-deep: #051d3a;
+  --uds-navy-light: #1a3d6b;
+  --uds-gold: #b8931f;
+  --uds-gold-bright: #ffc600;
+  --uds-gold-deep: #8a6f1a;
+  --uds-cta: #0071e3;
+  --uds-cta-hover: #0058b8;
+
+  /* Semantic colors — all AA-compliant on white */
+  --uds-success: #15803d;
+  --uds-success-bg: #f0fdf4;
+  --uds-success-border: #bbf7d0;
+  --uds-warning: #b45309;
+  --uds-warning-bg: #fffbeb;
+  --uds-warning-border: #fde68a;
+  --uds-error: #dc2626;
+  --uds-error-bg: #fef2f2;
+  --uds-error-border: #fecaca;
+  --uds-info: #1d4ed8;
+  --uds-info-bg: #eff6ff;
+  --uds-info-border: #bfdbfe;
+
+  /* Surfaces — pure white first */
+  --uds-bg: #ffffff;
+  --uds-surface: #ffffff;
+  --uds-surface-2: #f7f7f9;
+  --uds-surface-3: #f0f0f3;
+  --uds-surface-elevated: #ffffff;
+  --uds-surface-overlay: rgba(255, 255, 255, 0.96);
+
+  /* Text — high contrast on white */
+  --uds-text: #1a1a1a;
+  --uds-text-2: #4a4a4a;
+  --uds-text-3: #6b6b6b;
+  --uds-text-disabled: #a0a0a0;
+  --uds-text-inverse: #ffffff;
+  --uds-text-link: #0058b8;
+  --uds-text-link-hover: #003d80;
+
+  /* Borders */
+  --uds-border: #e2e2e6;
+  --uds-border-strong: #d0d0d4;
+  --uds-border-focus: #0071e3;
+
+  /* Typography */
+  --uds-font-display: "Montserrat", "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --uds-font-body: "Inter", "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --uds-font-mono: "JetBrains Mono", "SF Mono", "Fira Code", monospace;
+
+  /* Spacing scale */
+  --uds-space-1: 4px;
+  --uds-space-2: 8px;
+  --uds-space-3: 12px;
+  --uds-space-4: 16px;
+  --uds-space-5: 20px;
+  --uds-space-6: 24px;
+  --uds-space-8: 32px;
+  --uds-space-10: 40px;
+  --uds-space-12: 48px;
+  --uds-space-16: 64px;
+  --uds-space-20: 80px;
+
+  /* Radius scale */
+  --uds-radius-sm: 6px;
+  --uds-radius-md: 10px;
+  --uds-radius-lg: 14px;
+  --uds-radius-xl: 20px;
+  --uds-radius-2xl: 24px;
+  --uds-radius-full: 9999px;
+
+  /* Shadow scale */
+  --uds-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --uds-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --uds-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --uds-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.10), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --uds-shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.08);
+  --uds-shadow-glow: 0 0 0 4px rgba(0, 113, 227, 0.12);
+
+  /* Motion */
+  --uds-motion-fast: 160ms;
+  --uds-motion-base: 220ms;
+  --uds-motion-slow: 380ms;
+  --uds-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --uds-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --uds-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Layout */
+  --uds-max-width: 1280px;
+  --uds-nav-height: 64px;
+
+  /* Gradients */
+  --uds-gradient-navy: linear-gradient(135deg, #07294d 0%, #051d3a 100%);
+  --uds-gradient-gold: linear-gradient(135deg, #ffc600 0%, #b8931f 100%);
+  --uds-gradient-cta: linear-gradient(135deg, #0071e3 0%, #0058b8 100%);
+}
+
+/* ────────────────────────────────────────────
+   2. GLOBAL BASE — ensure body and main are correct
+   ──────────────────────────────────────────── */
+html[data-theme] body.mymaic-redesign-body {
+  background: var(--uds-bg) !important;
+  color: var(--uds-text) !important;
+  font-family: var(--uds-font-body) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html[data-theme] #main-content {
+  min-height: calc(100dvh - var(--uds-nav-height));
+}
+
+/* ────────────────────────────────────────────
+   3. LAYOUT PRIMITIVES
+   ──────────────────────────────────────────── */
+.uds-container {
+  width: 100%;
+  max-width: var(--uds-max-width);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.uds-section {
+  padding: var(--uds-space-16) 0;
+}
+
+.uds-section--tight {
+  padding: var(--uds-space-12) 0;
+}
+
+.uds-section--spacious {
+  padding: var(--uds-space-20) 0;
+}
+
+.uds-section--warm {
+  background: var(--uds-surface-2);
+}
+
+.uds-section--navy {
+  background: var(--uds-gradient-navy);
+  color: var(--uds-text-inverse);
+}
+
+.uds-section--stone {
+  background: var(--uds-surface-3);
+}
+
+.uds-section-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uds-space-3);
+  margin-bottom: var(--uds-space-10);
+  max-width: 720px;
+}
+
+.uds-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--uds-gold-deep);
+}
+
+.uds-section-title {
+  margin: 0;
+  font-family: var(--uds-font-display);
+  font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--uds-text);
+}
+
+.uds-section-lede {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--uds-text-2);
+  max-width: 60ch;
+}
+
+/* ────────────────────────────────────────────
+   4. BUTTON SYSTEM
+   ──────────────────────────────────────────── */
+.uds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: var(--uds-radius-md);
+  font-family: var(--uds-font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: all var(--uds-motion-base) var(--uds-ease);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.uds-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.uds-btn--primary {
+  background: var(--uds-cta);
+  color: var(--uds-text-inverse);
+  box-shadow: 0 2px 8px rgba(0, 113, 227, 0.25);
+}
+
+.uds-btn--primary:hover {
+  background: var(--uds-cta-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0, 113, 227, 0.30);
+}
+
+.uds-btn--primary:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(0, 113, 227, 0.20);
+}
+
+.uds-btn--secondary {
+  background: var(--uds-navy);
+  color: var(--uds-text-inverse);
+}
+
+.uds-btn--secondary:hover {
+  background: var(--uds-navy-deep);
+  transform: translateY(-1px);
+}
+
+.uds-btn--ghost {
+  background: transparent;
+  color: var(--uds-text);
+  border: 1.5px solid var(--uds-border-strong);
+}
+
+.uds-btn--ghost:hover {
+  background: var(--uds-surface-2);
+  border-color: var(--uds-text-3);
+}
+
+.uds-btn--gold {
+  background: var(--uds-gold-bright);
+  color: var(--uds-navy-deep);
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(255, 198, 0, 0.30);
+}
+
+.uds-btn--gold:hover {
+  background: #ffd633;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(255, 198, 0, 0.40);
+}
+
+.uds-btn--danger {
+  background: var(--uds-error);
+  color: var(--uds-text-inverse);
+}
+
+.uds-btn--danger:hover {
+  background: #b91c1c;
+  transform: translateY(-1px);
+}
+
+.uds-btn--sm {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 0.82rem;
+  border-radius: var(--uds-radius-sm);
+}
+
+.uds-btn--lg {
+  height: 52px;
+  padding: 0 32px;
+  font-size: 1rem;
+}
+
+.uds-btn--block {
+  width: 100%;
+}
+
+.uds-btn--loading {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none;
+}
+
+.uds-btn--loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: uds-spin 0.6s linear infinite;
+  color: var(--uds-text-inverse);
+}
+
+.uds-btn:focus-visible {
+  outline: 3px solid rgba(0, 113, 227, 0.4);
+  outline-offset: 2px;
+}
+
+/* ────────────────────────────────────────────
+   5. CARD SYSTEM
+   ──────────────────────────────────────────── */
+.uds-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--uds-space-4);
+  padding: var(--uds-space-6);
+  background: var(--uds-surface);
+  border: 1px solid var(--uds-border);
+  border-radius: var(--uds-radius-md);
+  box-shadow: var(--uds-shadow-sm);
+  transition: transform var(--uds-motion-base) var(--uds-ease),
+              box-shadow var(--uds-motion-base) var(--uds-ease),
+              border-color var(--uds-motion-base) var(--uds-ease);
+}
+
+.uds-card--interactive {
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+.uds-card--interactive:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--uds-shadow-lg);
+  border-color: var(--uds-border-strong);
+}
+
+.uds-card--elevated {
+  box-shadow: var(--uds-shadow-md);
+}
+
+.uds-card--flat {
+  box-shadow: none;
+  border: 1px solid var(--uds-border);
+}
+
+.uds-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--uds-space-3);
+}
+
+.uds-card__icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--uds-radius-sm);
+  background: rgba(0, 113, 227, 0.08);
+  color: var(--uds-cta);
+  flex-shrink: 0;
+}
+
+.uds-card__title {
+  margin: 0;
+  font-family: var(--uds-font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--uds-text);
+}
+
+.uds-card__desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--uds-text-2);
+  flex: 1;
+}
+
+.uds-card__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--uds-space-2);
+  padding-top: var(--uds-space-3);
+  border-top: 1px solid var(--uds-border);
+}
+
+/* ────────────────────────────────────────────
+   6. FORM SYSTEM
+   ──────────────────────────────────────────── */
+.uds-input,
+.uds-textarea,
+.uds-select {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  font-family: var(--uds-font-body);
+  font-size: 0.92rem;
+  color: var(--uds-text);
+  background: var(--uds-surface);
+  border: 1.5px solid var(--uds-border);
+  border-radius: var(--uds-radius-sm);
+  transition: border-color var(--uds-motion-fast) var(--uds-ease),
+              box-shadow var(--uds-motion-fast) var(--uds-ease);
+  outline: none;
+}
+
+.uds-textarea {
+  height: auto;
+  min-height: 100px;
+  padding: 12px 14px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.uds-input::placeholder,
+.uds-textarea::placeholder {
+  color: var(--uds-text-3);
+}
+
+.uds-input:focus,
+.uds-textarea:focus,
+.uds-select:focus {
+  border-color: var(--uds-border-focus);
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.12);
+}
+
+.uds-input:disabled,
+.uds-textarea:disabled,
+.uds-select:disabled {
+  background: var(--uds-surface-3);
+  color: var(--uds-text-disabled);
+  cursor: not-allowed;
+}
+
+.uds-input--error {
+  border-color: var(--uds-error);
+}
+
+.uds-input--error:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.uds-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.uds-field__label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--uds-text);
+}
+
+.uds-field__hint {
+  font-size: 0.78rem;
+  color: var(--uds-text-3);
+}
+
+.uds-field__error {
+  font-size: 0.78rem;
+  color: var(--uds-error);
+  font-weight: 500;
+}
+
+/* ────────────────────────────────────────────
+   7. BADGE / TAG SYSTEM
+   ──────────────────────────────────────────── */
+.uds-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--uds-radius-sm);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: rgba(0, 113, 227, 0.08);
+  color: var(--uds-cta);
+}
+
+.uds-badge--success {
+  background: var(--uds-success-bg);
+  color: var(--uds-success);
+  border: 1px solid var(--uds-success-border);
+}
+
+.uds-badge--warning {
+  background: var(--uds-warning-bg);
+  color: var(--uds-warning);
+  border: 1px solid var(--uds-warning-border);
+}
+
+.uds-badge--error {
+  background: var(--uds-error-bg);
+  color: var(--uds-error);
+  border: 1px solid var(--uds-error-border);
+}
+
+.uds-badge--info {
+  background: var(--uds-info-bg);
+  color: var(--uds-info);
+  border: 1px solid var(--uds-info-border);
+}
+
+.uds-badge--gold {
+  background: rgba(184, 147, 31, 0.10);
+  color: var(--uds-gold-deep);
+  border: 1px solid rgba(184, 147, 31, 0.20);
+}
+
+.uds-badge--navy {
+  background: rgba(7, 41, 77, 0.08);
+  color: var(--uds-navy);
+  border: 1px solid rgba(7, 41, 77, 0.15);
+}
+
+/* ────────────────────────────────────────────
+   8. STATE COMPONENTS — Loading, Empty, Error
+   ──────────────────────────────────────────── */
+.uds-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--uds-space-4);
+  padding: var(--uds-space-16) var(--uds-space-6);
+  text-align: center;
+}
+
+.uds-loading__spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--uds-border);
+  border-top-color: var(--uds-cta);
+  border-radius: 50%;
+  animation: uds-spin 0.7s linear infinite;
+}
+
+.uds-loading__spinner--lg {
+  width: 56px;
+  height: 56px;
+  border-width: 4px;
+}
+
+.uds-loading__spinner--gold {
+  border-color: rgba(184, 147, 31, 0.20);
+  border-top-color: var(--uds-gold);
+}
+
+.uds-loading__title {
+  margin: 0;
+  font-family: var(--uds-font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--uds-text);
+}
+
+.uds-loading__desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--uds-text-2);
+  max-width: 40ch;
+}
+
+.uds-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--uds-space-4);
+  padding: var(--uds-space-16) var(--uds-space-6);
+  text-align: center;
+}
+
+.uds-empty__icon {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--uds-surface-2);
+  color: var(--uds-text-3);
+}
+
+.uds-empty__title {
+  margin: 0;
+  font-family: var(--uds-font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--uds-text);
+}
+
+.uds-empty__desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--uds-text-2);
+  max-width: 40ch;
+}
+
+.uds-error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--uds-space-4);
+  padding: var(--uds-space-16) var(--uds-space-6);
+  text-align: center;
+}
+
+.uds-error-state__icon {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--uds-error-bg);
+  color: var(--uds-error);
+}
+
+.uds-error-state__title {
+  margin: 0;
+  font-family: var(--uds-font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--uds-text);
+}
+
+.uds-error-state__desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--uds-text-2);
+  max-width: 44ch;
+}
+
+/* ────────────────────────────────────────────
+   9. PROGRESS SYSTEM
+   ──────────────────────────────────────────── */
+.uds-progress {
+  width: 100%;
+  height: 8px;
+  background: var(--uds-surface-3);
+  border-radius: var(--uds-radius-full);
+  overflow: hidden;
+}
+
+.uds-progress__bar {
+  height: 100%;
+  background: var(--uds-gradient-cta);
+  border-radius: inherit;
+  transition: width var(--uds-motion-slow) var(--uds-ease-out);
+  position: relative;
+  overflow: hidden;
+}
+
+.uds-progress__bar--gold {
+  background: var(--uds-gradient-gold);
+}
+
+.uds-progress__bar--striped::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.15) 25%,
+    transparent 25%,
+    transparent 50%,
+    rgba(255, 255, 255, 0.15) 50%,
+    rgba(255, 255, 255, 0.15) 75%,
+    transparent 75%,
+    transparent
+  );
+  background-size: 20px 20px;
+  animation: uds-progress-stripes 0.8s linear infinite;
+}
+
+.uds-progress-circle {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.uds-progress-circle__svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.uds-progress-circle__track {
+  fill: none;
+  stroke: var(--uds-surface-3);
+  stroke-width: 8;
+}
+
+.uds-progress-circle__fill {
+  fill: none;
+  stroke: var(--uds-cta);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--uds-motion-slow) var(--uds-ease-out);
+}
+
+.uds-progress-circle__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.uds-progress-circle__value {
+  font-family: var(--uds-font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--uds-text);
+}
+
+.uds-progress-circle__caption {
+  font-size: 0.72rem;
+  color: var(--uds-text-3);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ────────────────────────────────────────────
+   10. STEP / TIMELINE SYSTEM
+   ──────────────────────────────────────────── */
+.uds-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.uds-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: var(--uds-space-4);
+  text-decoration: none;
+  color: inherit;
+}
+
+.uds-step__marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.uds-step__dot {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--uds-surface-2);
+  border: 2px solid var(--uds-border);
+  color: var(--uds-text-3);
+  font-weight: 700;
+  font-size: 0.82rem;
+  flex-shrink: 0;
+  transition: all var(--uds-motion-base) var(--uds-ease);
+  z-index: 2;
+  position: relative;
+}
+
+.uds-step--active .uds-step__dot {
+  background: var(--uds-cta);
+  border-color: var(--uds-cta);
+  color: var(--uds-text-inverse);
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.15);
+}
+
+.uds-step--completed .uds-step__dot {
+  background: var(--uds-success);
+  border-color: var(--uds-success);
+  color: var(--uds-text-inverse);
+}
+
+.uds-step__line {
+  width: 2px;
+  flex: 1;
+  min-height: 16px;
+  background: var(--uds-border);
+  margin: 4px 0;
+}
+
+.uds-step__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uds-space-2);
+  padding: var(--uds-space-5);
+  background: var(--uds-surface);
+  border: 1px solid var(--uds-border);
+  border-radius: var(--uds-radius-md);
+  box-shadow: var(--uds-shadow-xs);
+  margin-bottom: var(--uds-space-3);
+  transition: box-shadow var(--uds-motion-base) var(--uds-ease),
+              border-color var(--uds-motion-base) var(--uds-ease);
+}
+
+.uds-step:hover .uds-step__card {
+  box-shadow: var(--uds-shadow-md);
+  border-color: var(--uds-border-strong);
+}
+
+/* ────────────────────────────────────────────
+   11. HERO SYSTEM
+   ──────────────────────────────────────────── */
+.uds-hero {
+  position: relative;
+  width: 100%;
+  min-height: clamp(360px, 52dvh, 560px);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: var(--uds-gradient-navy);
+  isolation: isolate;
+}
+
+.uds-hero__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--uds-max-width);
+  margin: 0 auto;
+  padding: 0 24px clamp(40px, 6dvh, 72px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--uds-space-4);
+  color: var(--uds-text-inverse);
+}
+
+.uds-hero__title {
+  margin: 0;
+  font-family: var(--uds-font-display);
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  max-width: 18ch;
+  color: #ffffff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.30);
+}
+
+.uds-hero__subtitle {
+  margin: 0;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.86);
+  max-width: 54ch;
+  font-weight: 500;
+}
+
+.uds-hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 6px 14px;
+  border-radius: var(--uds-radius-sm);
+  background: var(--uds-gold-bright);
+  color: var(--uds-navy-deep);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.uds-hero__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: var(--uds-space-2);
+}
+
+/* ────────────────────────────────────────────
+   12. GRID UTILITIES
+   ──────────────────────────────────────────── */
+.uds-grid {
+  display: grid;
+  gap: var(--uds-space-6);
+}
+
+.uds-grid--2 { grid-template-columns: repeat(2, 1fr); }
+.uds-grid--3 { grid-template-columns: repeat(3, 1fr); }
+.uds-grid--4 { grid-template-columns: repeat(4, 1fr); }
+
+@media (max-width: 1024px) {
+  .uds-grid--4 { grid-template-columns: repeat(2, 1fr); }
+  .uds-grid--3 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .uds-grid--2,
+  .uds-grid--3,
+  .uds-grid--4 { grid-template-columns: 1fr; }
+  
+  .uds-hero__title { font-size: clamp(1.6rem, 7vw, 2.4rem); }
+  .uds-hero__inner { padding: 0 20px clamp(32px, 5dvh, 56px); }
+  .uds-section { padding: var(--uds-space-10) 0; }
+  .uds-container { padding: 0 20px; }
+  .uds-btn { width: 100%; }
+  .uds-btn--inline { width: auto; }
+  .uds-step { grid-template-columns: 44px 1fr; gap: 10px; }
+  .uds-step__dot { width: 36px; height: 36px; font-size: 0.74rem; }
+  .uds-step__card { padding: var(--uds-space-4); }
+}
+
+@media (max-width: 480px) {
+  .uds-section-title { font-size: clamp(1.3rem, 5vw, 1.8rem); }
+  .uds-card { padding: var(--uds-space-4); }
+}
+
+/* ────────────────────────────────────────────
+   13. ANIMATION UTILITIES
+   ──────────────────────────────────────────── */
+@keyframes uds-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes uds-progress-stripes {
+  from { background-position: 0 0; }
+  to { background-position: 20px 0; }
+}
+
+@keyframes uds-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes uds-slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes uds-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes uds-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.uds-fade-in {
+  animation: uds-fade-in var(--uds-motion-slow) var(--uds-ease-out) both;
+}
+
+.uds-slide-up {
+  animation: uds-slide-up var(--uds-motion-slow) var(--uds-ease-out) both;
+}
+
+.uds-pulse {
+  animation: uds-pulse 1.5s ease-in-out infinite;
+}
+
+.uds-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--uds-surface-2) 25%,
+    var(--uds-surface-3) 50%,
+    var(--uds-surface-2) 75%
+  );
+  background-size: 200% 100%;
+  animation: uds-shimmer 1.2s ease-in-out infinite;
+  border-radius: var(--uds-radius-sm);
+}
+
+/* ────────────────────────────────────────────
+   14. CONTRAST FIXES — ensure all panels are readable
+   ──────────────────────────────────────────── */
+
+/* Force readable text on all surfaces */
+html[data-theme] .plat-nav,
+html[data-theme] .plat-nav *,
+html[data-theme] .plat-chrome,
+html[data-theme] .plat-chrome * {
+  color: var(--uds-text);
+}
+
+html[data-theme] .plat-nav__link--active,
+html[data-theme] .plat-nav__link[aria-current="page"] {
+  color: var(--uds-text-inverse) !important;
+  -webkit-text-fill-color: var(--uds-text-inverse) !important;
+}
+
+/* Footer text readable */
+html[data-theme] .subscribe-footer,
+html[data-theme] .subscribe-footer * {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+html[data-theme] .subscribe-footer .subscribe-footer__title,
+html[data-theme] .subscribe-footer h2,
+html[data-theme] .subscribe-footer h3 {
+  color: #ffffff;
+}
+
+/* Auth form readable */
+html[data-theme] .auth-card,
+html[data-theme] .auth-card * {
+  color: var(--uds-text);
+}
+
+html[data-theme] .auth-card__eyebrow {
+  color: var(--uds-gold-deep);
+}
+
+html[data-theme] .auth-card__title {
+  color: var(--uds-text);
+}
+
+html[data-theme] .auth-card__subtitle {
+  color: var(--uds-text-2);
+}
+
+html[data-theme] .auth-form__input {
+  color: var(--uds-text) !important;
+  background: var(--uds-surface) !important;
+  border-color: var(--uds-border) !important;
+}
+
+html[data-theme] .auth-form__input::placeholder {
+  color: var(--uds-text-3) !important;
+}
+
+html[data-theme] .auth-form__input:focus {
+  border-color: var(--uds-border-focus) !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.12) !important;
+}
+
+html[data-theme] .auth-form__submit {
+  background: var(--uds-cta) !important;
+  color: var(--uds-text-inverse) !important;
+}
+
+html[data-theme] .auth-form__submit:hover:not(:disabled) {
+  background: var(--uds-cta-hover) !important;
+}
+
+html[data-theme] .auth-tab--active {
+  background: var(--uds-navy) !important;
+  color: var(--uds-text-inverse) !important;
+}
+
+/* Ensure all h1-h6 on white surfaces use dark text */
+html[data-theme] .home-landing h1,
+html[data-theme] .home-landing h2,
+html[data-theme] .home-landing h3,
+html[data-theme] .home-landing h4,
+html[data-theme] .guidePage h1:not([class*="hero"]),
+html[data-theme] .guidePage h2:not([class*="hero"]),
+html[data-theme] .guidePage h3,
+html[data-theme] .guidePage h4 {
+  color: var(--uds-text);
+}
+
+/* ────────────────────────────────────────────
+   15. THEME OVERRIDES — High Contrast
+   ──────────────────────────────────────────── */
+html[data-theme="high-contrast"] {
+  --uds-bg: #000000;
+  --uds-surface: #000000;
+  --uds-surface-2: #0a0a0a;
+  --uds-surface-3: #141414;
+  --uds-text: #ffffff;
+  --uds-text-2: #f0f0f0;
+  --uds-text-3: #e0e0e0;
+  --uds-text-disabled: #808080;
+  --uds-border: #444444;
+  --uds-border-strong: #666666;
+  --uds-border-focus: #ffff00;
+  --uds-cta: #ffff00;
+  --uds-cta-hover: #ffea00;
+  --uds-navy: #ffffff;
+  --uds-navy-deep: #e0e0e0;
+  --uds-gold: #ffff00;
+  --uds-gold-bright: #ffff00;
+  --uds-gold-deep: #ffff00;
+  --uds-success: #00ff7f;
+  --uds-success-bg: #001a0d;
+  --uds-warning: #ffff00;
+  --uds-warning-bg: #1a1a00;
+  --uds-error: #ff6b6b;
+  --uds-error-bg: #1a0000;
+  --uds-info: #00ffff;
+  --uds-info-bg: #001a1a;
+  --uds-shadow-xs: none;
+  --uds-shadow-sm: none;
+  --uds-shadow-md: none;
+  --uds-shadow-lg: none;
+  --uds-shadow-xl: none;
+  --uds-shadow-glow: 0 0 0 3px #ffff00;
+  --uds-radius-sm: 0;
+  --uds-radius-md: 0;
+  --uds-radius-lg: 0;
+  --uds-radius-xl: 0;
+  --uds-radius-2xl: 0;
+}
+
+html[data-theme="high-contrast"] .uds-btn {
+  border: 2px solid #fff;
+}
+
+html[data-theme="high-contrast"] .uds-btn--primary {
+  background: #ffff00;
+  color: #000;
+  border-color: #ffff00;
+}
+
+html[data-theme="high-contrast"] .uds-card {
+  border: 2px solid #fff;
+  background: #000;
+}
+
+html[data-theme="high-contrast"] .uds-hero {
+  background: #000;
+  border-bottom: 2px solid #fff;
+}
+
+html[data-theme="high-contrast"] .uds-input,
+html[data-theme="high-contrast"] .uds-textarea,
+html[data-theme="high-contrast"] .uds-select {
+  background: #000;
+  color: #fff;
+  border: 2px solid #fff;
+}
+
+/* ────────────────────────────────────────────
+   16. PAGE-SPECIFIC CONTRAST & CONSISTENCY OVERRIDES
+   ──────────────────────────────────────────── */
+
+/* ── Generation Preview Page ── */
+html[data-theme] .preview-page,
+html[data-theme] .preview-page--pro {
+  background: var(--uds-bg) !important;
+  color: var(--uds-text) !important;
+}
+
+html[data-theme] .preview-page h1,
+html[data-theme] .preview-page h2,
+html[data-theme] .gen-workflow-overview__title,
+html[data-theme] .gen-video-console__title {
+  color: var(--uds-text) !important;
+}
+
+html[data-theme] .preview-page .eyebrow,
+html[data-theme] .gen-workflow-overview__subtitle,
+html[data-theme] .gen-video-console__subtitle,
+html[data-theme] .preview-page p {
+  color: var(--uds-text-2) !important;
+}
+
+html[data-theme] .gen-status-card {
+  background: var(--uds-surface) !important;
+  border: 1px solid var(--uds-border) !important;
+  border-radius: var(--uds-radius-md) !important;
+  box-shadow: var(--uds-shadow-xs) !important;
+  padding: var(--uds-space-4) var(--uds-space-5) !important;
+}
+
+html[data-theme] .gen-status-card__label {
+  color: var(--uds-text-3) !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+}
+
+html[data-theme] .gen-status-card__value {
+  color: var(--uds-text) !important;
+  font-size: 1.4rem !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme] .gen-status-card--brand {
+  background: var(--uds-navy) !important;
+  border-color: var(--uds-navy) !important;
+}
+
+html[data-theme] .gen-status-card--brand .gen-status-card__label,
+html[data-theme] .gen-status-card--brand .gen-status-card__value {
+  color: #ffffff !important;
+}
+
+html[data-theme] .gen-status-card--success .gen-status-card__value {
+  color: var(--uds-success) !important;
+}
+
+html[data-theme] .gen-status-card--warning .gen-status-card__value {
+  color: var(--uds-warning) !important;
+}
+
+html[data-theme] .gen-video-console {
+  background: var(--uds-surface) !important;
+  border: 1px solid var(--uds-border) !important;
+  border-radius: var(--uds-radius-lg) !important;
+  box-shadow: var(--uds-shadow-sm) !important;
+}
+
+html[data-theme] .gen-video-console__status {
+  background: var(--uds-surface-2) !important;
+  border-radius: var(--uds-radius-md) !important;
+  padding: var(--uds-space-5) !important;
+}
+
+html[data-theme] .gen-video-console__status--running {
+  background: var(--uds-info-bg) !important;
+  border: 1px solid var(--uds-info-border) !important;
+}
+
+html[data-theme] .gen-video-console__status--completed {
+  background: var(--uds-success-bg) !important;
+  border: 1px solid var(--uds-success-border) !important;
+}
+
+html[data-theme] .gen-video-console__status--failed {
+  background: var(--uds-error-bg) !important;
+  border: 1px solid var(--uds-error-border) !important;
+}
+
+html[data-theme] .gen-video-console__status--queued {
+  background: var(--uds-surface-2) !important;
+  border: 1px solid var(--uds-border) !important;
+}
+
+html[data-theme] .gen-video-console__status-label,
+html[data-theme] .gen-video-console__meta-grid dt {
+  color: var(--uds-text-3) !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+}
+
+html[data-theme] .gen-video-console__percent-value {
+  color: var(--uds-text) !important;
+  font-size: 1.8rem !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme] .gen-video-console__status-value,
+html[data-theme] .gen-video-console__meta-grid dd {
+  color: var(--uds-text-2) !important;
+}
+
+html[data-theme] .gen-video-console__progress-track {
+  background: var(--uds-surface-3) !important;
+  border-radius: var(--uds-radius-full) !important;
+  height: 8px !important;
+  overflow: hidden !important;
+}
+
+html[data-theme] .gen-video-console__progress-fill {
+  background: var(--uds-gradient-cta) !important;
+  border-radius: inherit !important;
+}
+
+html[data-theme] .gen-step-badge {
+  background: var(--uds-surface) !important;
+  border: 1px solid var(--uds-border) !important;
+  border-radius: var(--uds-radius-full) !important;
+  box-shadow: var(--uds-shadow-sm) !important;
+  padding: 8px 16px !important;
+}
+
+html[data-theme] .gen-step-badge__label {
+  color: var(--uds-text) !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme] .gen-step-badge__meta {
+  color: var(--uds-text-2) !important;
+}
+
+html[data-theme] .preview-card--empty {
+  background: var(--uds-surface) !important;
+  border: 1px solid var(--uds-border) !important;
+  border-radius: var(--uds-radius-lg) !important;
+  box-shadow: var(--uds-shadow-md) !important;
+  padding: var(--uds-space-12) !important;
+  text-align: center !important;
+  max-width: 560px !important;
+  margin: var(--uds-space-16) auto !important;
+}
+
+html[data-theme] .preview-card--empty h1 {
+  color: var(--uds-text) !important;
+  font-size: 1.6rem !important;
+  font-weight: 800 !important;
+  margin: 8px 0 !important;
+}
+
+html[data-theme] .preview-card--empty p {
+  color: var(--uds-text-2) !important;
+  line-height: 1.6 !important;
+}
+
+html[data-theme] .preview-card--empty .eyebrow {
+  color: var(--uds-gold-deep) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  font-size: 0.78rem !important;
+}
+
+html[data-theme] .preview-card--empty .composer-hint {
+  color: var(--uds-text-3) !important;
+  font-size: 0.86rem !important;
+}
+
+/* Error state in generation preview */
+html[data-theme] .preview-page .error-banner,
+html[data-theme] .preview-page [class*="error"] {
+  background: var(--uds-error-bg) !important;
+  border: 1px solid var(--uds-error-border) !important;
+  color: var(--uds-error) !important;
+  border-radius: var(--uds-radius-md) !important;
+  padding: var(--uds-space-4) !important;
+}
+
+/* ── Practice / Composer Page ── */
+html[data-theme] .composer-card,
+html[data-theme] .composer-textarea,
+html[data-theme] .composer-input {
+  background: var(--uds-surface) !important;
+  border-color: var(--uds-border) !important;
+  color: var(--uds-text) !important;
+}
+
+html[data-theme] .composer-textarea:focus,
+html[data-theme] .composer-input:focus {
+  border-color: var(--uds-border-focus) !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.12) !important;
+}
+
+html[data-theme] .composer-textarea::placeholder,
+html[data-theme] .composer-input::placeholder {
+  color: var(--uds-text-3) !important;
+}
+
+html[data-theme] .primary-action {
+  background: var(--uds-cta) !important;
+  color: var(--uds-text-inverse) !important;
+  border: none !important;
+  border-radius: var(--uds-radius-md) !important;
+  font-weight: 600 !important;
+  height: 44px !important;
+  padding: 0 24px !important;
+  cursor: pointer !important;
+  transition: all var(--uds-motion-base) var(--uds-ease) !important;
+}
+
+html[data-theme] .primary-action:hover:not(:disabled) {
+  background: var(--uds-cta-hover) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 20px rgba(0, 113, 227, 0.25) !important;
+}
+
+html[data-theme] .primary-action:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+}
+
+html[data-theme] .roundtable-button {
+  background: var(--uds-surface) !important;
+  color: var(--uds-text) !important;
+  border: 1.5px solid var(--uds-border-strong) !important;
+  border-radius: var(--uds-radius-md) !important;
+  font-weight: 600 !important;
+  height: 44px !important;
+  padding: 0 24px !important;
+  cursor: pointer !important;
+  transition: all var(--uds-motion-base) var(--uds-ease) !important;
+}
+
+html[data-theme] .roundtable-button:hover {
+  background: var(--uds-surface-2) !important;
+  border-color: var(--uds-text-3) !important;
+}
+
+html[data-theme] .back-button {
+  background: transparent !important;
+  color: var(--uds-text-2) !important;
+  border: 1px solid var(--uds-border) !important;
+  border-radius: var(--uds-radius-sm) !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all var(--uds-motion-fast) var(--uds-ease) !important;
+}
+
+html[data-theme] .back-button:hover {
+  background: var(--uds-surface-2) !important;
+  color: var(--uds-text) !important;
+}
+
+/* ── Preset chips ── */
+html[data-theme] .preset-chip {
+  background: var(--uds-surface) !important;
+  color: var(--uds-text-2) !important;
+  border: 1px solid var(--uds-border) !important;
+  border-radius: var(--uds-radius-full) !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  padding: 6px 14px !important;
+  cursor: pointer !important;
+  transition: all var(--uds-motion-fast) var(--uds-ease) !important;
+}
+
+html[data-theme] .preset-chip:hover,
+html[data-theme] .preset-chip--active {
+  background: var(--uds-navy) !important;
+  color: #ffffff !important;
+  border-color: var(--uds-navy) !important;
+}
+
+/* ── Dashboard Page ── */
+html[data-theme] .dashboard-hero h1,
+html[data-theme] .dashboard-hero h2 {
+  color: #ffffff !important;
+}
+
+html[data-theme] .dashboard-hero p {
+  color: rgba(255, 255, 255, 0.86) !important;
+}
+
+html[data-theme] .dashboard-stat-card,
+html[data-theme] .stat-card {
+  background: var(--uds-surface) !important;
+  border: 1px solid var(--uds-border) !important;
+  border-radius: var(--uds-radius-lg) !important;
+  box-shadow: var(--uds-shadow-sm) !important;
+  padding: var(--uds-space-5) !important;
+  transition: box-shadow var(--uds-motion-base) var(--uds-ease) !important;
+}
+
+html[data-theme] .dashboard-stat-card:hover,
+html[data-theme] .stat-card:hover {
+  box-shadow: var(--uds-shadow-md) !important;
+}
+
+html[data-theme] .dashboard-stat-card__value,
+html[data-theme] .stat-card__value {
+  color: var(--uds-text) !important;
+  font-size: 1.8rem !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme] .dashboard-stat-card__label,
+html[data-theme] .stat-card__label {
+  color: var(--uds-text-3) !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+}
+
+/* ── Courses Page ── */
+html[data-theme] .course-card,
+html[data-theme] .course-item {
+  background: var(--uds-surface) !important;
+  border: 1px solid var(--uds-border) !important;
+  border-radius: var(--uds-radius-lg) !important;
+  box-shadow: var(--uds-shadow-sm) !important;
+  overflow: hidden;
+  transition: transform var(--uds-motion-base) var(--uds-ease),
+              box-shadow var(--uds-motion-base) var(--uds-ease) !important;
+}
+
+html[data-theme] .course-card:hover,
+html[data-theme] .course-item:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--uds-shadow-lg) !important;
+}
+
+html[data-theme] .course-card__title,
+html[data-theme] .course-item__title {
+  color: var(--uds-text) !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme] .course-card__desc,
+html[data-theme] .course-item__desc {
+  color: var(--uds-text-2) !important;
+}
+
+/* ── Pricing Page ── */
+html[data-theme] .pricing-card,
+html[data-theme] .plan-card {
+  background: var(--uds-surface) !important;
+  border: 1px solid var(--uds-border) !important;
+  border-radius: var(--uds-radius-lg) !important;
+  box-shadow: var(--uds-shadow-sm) !important;
+  padding: var(--uds-space-6) !important;
+  transition: box-shadow var(--uds-motion-base) var(--uds-ease),
+              border-color var(--uds-motion-base) var(--uds-ease) !important;
+}
+
+html[data-theme] .pricing-card--featured,
+html[data-theme] .plan-card--featured {
+  border: 2px solid var(--uds-cta) !important;
+  box-shadow: var(--uds-shadow-md) !important;
+  position: relative;
+}
+
+html[data-theme] .pricing-card__title,
+html[data-theme] .plan-card__title {
+  color: var(--uds-text) !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme] .pricing-card__price,
+html[data-theme] .plan-card__price {
+  color: var(--uds-text) !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme] .pricing-card__feature,
+html[data-theme] .plan-card__feature {
+  color: var(--uds-text-2) !important;
+}
+
+/* ── Settings Page ── */
+html[data-theme] .settings-card,
+html[data-theme] .settings-section {
+  background: var(--uds-surface) !important;
+  border: 1px solid var(--uds-border) !important;
+  border-radius: var(--uds-radius-lg) !important;
+  box-shadow: var(--uds-shadow-xs) !important;
+  padding: var(--uds-space-6) !important;
+}
+
+html[data-theme] .settings-card h2,
+html[data-theme] .settings-section h2,
+html[data-theme] .settings-card h3,
+html[data-theme] .settings-section h3 {
+  color: var(--uds-text) !important;
+}
+
+/* ── Explore Page ── */
+html[data-theme] .explore-page,
+html[data-theme] .explore-workbench {
+  background: var(--uds-bg) !important;
+  color: var(--uds-text) !important;
+}
+
+html[data-theme] .explore-page h1,
+html[data-theme] .explore-page h2,
+html[data-theme] .explore-page h3 {
+  color: var(--uds-text) !important;
+}
+
+html[data-theme] .explore-page p,
+html[data-theme] .explore-workbench p {
+  color: var(--uds-text-2) !important;
+}
+
+/* ── General panel/card contrast ── */
+html[data-theme] .agent-config-card,
+html[data-theme] .scene-card,
+html[data-theme] .hero-panel,
+html[data-theme] .preview-journey,
+html[data-theme] .pptx-thumbnail {
+  color: var(--uds-text);
+}
+
+html[data-theme] .agent-config-card h3,
+html[data-theme] .scene-card h3,
+html[data-theme] .hero-panel h1,
+html[data-theme] .hero-panel h2,
+html[data-theme] .hero-panel h3 {
+  color: var(--uds-text);
+}
+
+html[data-theme] .agent-config-card p,
+html[data-theme] .scene-card p,
+html[data-theme] .hero-panel p {
+  color: var(--uds-text-2);
+}
+
+/* ── Nav CTA button ── */
+html[data-theme] .plat-nav__cta {
+  background: var(--uds-cta) !important;
+  color: var(--uds-text-inverse) !important;
+  -webkit-text-fill-color: var(--uds-text-inverse) !important;
+  border-radius: var(--uds-radius-full) !important;
+  font-weight: 600 !important;
+  padding: 8px 18px !important;
+  font-size: 0.85rem !important;
+  border: none !important;
+  transition: background var(--uds-motion-fast) var(--uds-ease) !important;
+}
+
+html[data-theme] .plat-nav__cta:hover {
+  background: var(--uds-cta-hover) !important;
+}
+
+/* ── Mobile drawer ── */
+html[data-theme] .plat-mobile-drawer {
+  background: var(--uds-surface) !important;
+  color: var(--uds-text) !important;
+}
+
+html[data-theme] .plat-mobile-drawer a,
+html[data-theme] .plat-mobile-drawer button {
+  color: var(--uds-text) !important;
+}
+
+html[data-theme] .plat-mobile-drawer__overlay {
+  background: rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+/* ── Progress rail ── */
+html[data-theme] .plat-progress {
+  background: var(--uds-surface-2) !important;
+  border-top: 1px solid var(--uds-border-soft) !important;
+  border-bottom: 1px solid var(--uds-border-soft) !important;
+}
+
+html[data-theme] .plat-progress__step {
+  color: var(--uds-text-3) !important;
+}
+
+html[data-theme] .plat-progress__step--active,
+html[data-theme] .plat-progress__step[aria-current="true"] {
+  color: var(--uds-cta) !important;
+  font-weight: 700 !important;
+}
+
+/* ── Dropdown menus ── */
+html[data-theme] .plat-nav__dropdown-menu,
+html[data-theme] .plat-nav__select-menu {
+  background: var(--uds-surface) !important;
+  border: 1px solid var(--uds-border) !important;
+  border-radius: var(--uds-radius-md) !important;
+  box-shadow: var(--uds-shadow-lg) !important;
+}
+
+html[data-theme] .plat-nav__dropdown-menu button,
+html[data-theme] .plat-nav__select-menu button,
+html[data-theme] .plat-nav__dropdown-menu a,
+html[data-theme] .plat-nav__select-menu a {
+  color: var(--uds-text) !important;
+}
+
+html[data-theme] .plat-nav__dropdown-menu button:hover,
+html[data-theme] .plat-nav__select-menu button:hover,
+html[data-theme] .plat-nav__dropdown-menu a:hover,
+html[data-theme] .plat-nav__select-menu a:hover {
+  background: var(--uds-surface-2) !important;
+}
+
+/* ── Ensure all eyebrow text has sufficient contrast ── */
+html[data-theme] .eyebrow,
+html[data-theme] .preview-page .eyebrow {
+  color: var(--uds-gold-deep) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  font-size: 0.75rem !important;
+}
+
+/* ── Ensure links are visible ── */
+html[data-theme] a:not(.plat-nav__cta):not(.uds-btn):not(.home-hero__cta):not(.heroCtaPrimary):not(.heroCtaGhost):not(.ctaPrimary):not(.auth-card__link) {
+  color: var(--uds-text-link);
+}
+
+html[data-theme] a:not(.plat-nav__cta):not(.uds-btn):not(.home-hero__cta):not(.heroCtaPrimary):not(.heroCtaGhost):not(.ctaPrimary):not(.auth-card__link):hover {
+  color: var(--uds-text-link-hover);
+}
+
+/* ── Agent activity cards ── */
+html[data-theme] .agent-activity-card {
+  background: var(--uds-surface) !important;
+  border: 1px solid var(--uds-border) !important;
+  border-radius: var(--uds-radius-md) !important;
+  color: var(--uds-text) !important;
+}
+
+html[data-theme] .agent-activity-card__header,
+html[data-theme] .agent-activity-card__title {
+  color: var(--uds-text) !important;
+}
+
+html[data-theme] .agent-activity-card__body,
+html[data-theme] .agent-activity-card__meta {
+  color: var(--uds-text-2) !important;
+}
+
+/* ── Subscribe footer contrast ── */
+html[data-theme] .subscribe-footer {
+  background: var(--uds-gradient-navy) !important;
+}
+
+html[data-theme] .subscribe-footer h2,
+html[data-theme] .subscribe-footer h3 {
+  color: #ffffff !important;
+}
+
+html[data-theme] .subscribe-footer p {
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
+html[data-theme] .subscribe-footer a,
+html[data-theme] .subscribe-footer button {
+  color: #ffffff !important;
+}
+
+html[data-theme] .subscribe-footer .subscribe-footer__copyright,
+html[data-theme] .subscribe-footer .copyright {
+  color: rgba(255, 255, 255, 0.6) !important;
+  font-size: 0.82rem !important;
+}
+
+/* ── High-contrast theme: generation preview ── */
+html[data-theme="high-contrast"] .gen-status-card,
+html[data-theme="high-contrast"] .gen-video-console,
+html[data-theme="high-contrast"] .gen-step-badge,
+html[data-theme="high-contrast"] .preview-card--empty {
+  background: #000 !important;
+  border: 2px solid #fff !important;
+  color: #fff !important;
+}
+
+html[data-theme="high-contrast"] .gen-status-card__value,
+html[data-theme="high-contrast"] .gen-video-console__percent-value,
+html[data-theme="high-contrast"] .gen-video-console__title,
+html[data-theme="high-contrast"] .preview-card--empty h1 {
+  color: #fff !important;
+}
+
+html[data-theme="high-contrast"] .gen-video-console__progress-track {
+  background: #333 !important;
+}
+
+html[data-theme="high-contrast"] .gen-video-console__progress-fill {
+  background: #ffff00 !important;
+}
+
+html[data-theme="high-contrast"] .gen-status-card--brand {
+  background: #fff !important;
+  border-color: #fff !important;
+}
+
+html[data-theme="high-contrast"] .gen-status-card--brand .gen-status-card__label,
+html[data-theme="high-contrast"] .gen-status-card--brand .gen-status-card__value {
+  color: #000 !important;
+}
+
+/* ────────────────────────────────────────────
+   17. REDUCED MOTION
+   ──────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .uds-loading__spinner,
+  .uds-progress__bar--striped::after,
+  .uds-skeleton {
+    animation: none !important;
+  }
+
+  .uds-card--interactive:hover,
+  .uds-btn:hover {
+    transform: none !important;
+  }
+}
+
+/* ================================================================
+   v4 — CONTRAST FIXES for nav + progress rail + HC general
+   Must live in 101 (loaded LAST) to beat earlier html[data-theme] rules
+   ================================================================ */
+
+/* ---- HC: nav active link — yellow bg + BLACK text (not white) ---- */
+html[data-theme="high-contrast"] .plat-nav__link--active,
+html[data-theme="high-contrast"] .plat-nav__link[aria-current="page"] {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .plat-nav__link--active svg,
+html[data-theme="high-contrast"] .plat-nav__link[aria-current="page"] svg {
+  color: #000000 !important;
+  stroke: #000000 !important;
+}
+html[data-theme="high-contrast"] .plat-nav__link:hover {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+  background: rgba(255, 255, 255, 0.10) !important;
+}
+
+/* ---- HC: progress rail active — black text on yellow bg ---- */
+html[data-theme="high-contrast"] .plat-progress__step--active,
+html[data-theme="high-contrast"] .plat-progress__step[aria-current="true"] {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #ffff00 !important;
+  font-weight: 700 !important;
+}
+/* Number inside active step must be black on yellow */
+html[data-theme="high-contrast"] .plat-progress__step--active span,
+html[data-theme="high-contrast"] .plat-progress__step[aria-current="true"] span {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+/* HC: inactive progress steps — white text on black bg */
+html[data-theme="high-contrast"] .plat-progress__step {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .plat-progress__step:hover {
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ---- Vivid: progress rail active — white text on navy (not blue-on-navy) ---- */
+html[data-theme="vivid"] .plat-progress__step--active,
+html[data-theme="vivid"] .plat-progress__step[aria-current="true"] {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="vivid"] .plat-progress__step--active span,
+html[data-theme="vivid"] .plat-progress__step[aria-current="true"] span {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+/* Vivid progress rail: ensure inactive steps have readable warm-brown text on cream bg */
+html[data-theme="vivid"] .plat-progress,
+html[data-theme="vivid"] .plat-progress__rail {
+  background: #fffdf7 !important;
+}
+html[data-theme="vivid"] .plat-progress__step {
+  color: #5f3b1e !important;
+  -webkit-text-fill-color: #5f3b1e !important;
+}
+html[data-theme="vivid"] .plat-progress__step:hover {
+  color: #f97316 !important;
+  -webkit-text-fill-color: #f97316 !important;
+}
+
+/* ---- HC: general principle — light surfaces get black text, dark get white ---- */
+/* Cards, panels, drawers, modals on black backgrounds get white text */
+html[data-theme="high-contrast"] .explore-hero *,
+html[data-theme="high-contrast"] .explore-hero h1,
+html[data-theme="high-contrast"] .explore-hero h2,
+html[data-theme="high-contrast"] .explore-hero p,
+html[data-theme="high-contrast"] .explore-hero span {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .explore-hero .eyebrow {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .explore-hero .explore-metrics,
+html[data-theme="high-contrast"] .explore-hero .explore-metrics * {
+  color: #e0e0e0 !important;
+}
+
+/* HC: settings page — white text on black bg */
+html[data-theme="high-contrast"] .settings-page,
+html[data-theme="high-contrast"] .settings-container,
+html[data-theme="high-contrast"] .settings-main,
+html[data-theme="high-contrast"] .settings-editor {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .settings-page .theme-card__name,
+html[data-theme="high-contrast"] .settings-page .theme-card__desc {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* HC: auth pages — black bg, white text */
+html[data-theme="high-contrast"] .drexel-auth-shell__form,
+html[data-theme="high-contrast"] .drexel-auth-shell__form * {
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .auth-card__title,
+html[data-theme="high-contrast"] .auth-card__subtitle {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .auth-card__eyebrow {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .auth-card__link {
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+
+/* HC: dashboard/mentor — black bg, white text */
+html[data-theme="high-contrast"] [class*="tutor_page"],
+html[data-theme="high-contrast"] [class*="tutor_main"] {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+html[data-theme="high-contrast"] [class*="tutor_page"] *,
+html[data-theme="high-contrast"] [class*="tutor_main"] * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] [class*="tutor_page"] h1,
+html[data-theme="high-contrast"] [class*="tutor_page"] h2 {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] [class*="tutor_page"] .eyebrow,
+html[data-theme="high-contrast"] [class*="tutor_main"] label {
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+
+/* HC: footer — black bg, white text */
+html[data-theme="high-contrast"] .plat-footer {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-top-color: rgba(255, 255, 255, 0.3) !important;
+}
+html[data-theme="high-contrast"] .plat-footer a {
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+html[data-theme="high-contrast"] .plat-footer h4,
+html[data-theme="high-contrast"] .plat-footer :is(h3, h4, .plat-footer__column-title) {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+
+/* HC: homepage sections — black bg */
+html[data-theme="high-contrast"] .home-section--warm {
+  background: #000000 !important;
+}
+
+/* HC: classroom shell — black bg */
+html[data-theme="high-contrast"] .cr-shell,
+html[data-theme="high-contrast"] .cr-shell--support,
+html[data-theme="high-contrast"] .cr-shell--focus,
+html[data-theme="high-contrast"] .cr-nav,
+html[data-theme="high-contrast"] .cr-topbar,
+html[data-theme="high-contrast"] .cr-ctrl,
+html[data-theme="high-contrast"] .cr-canvas,
+html[data-theme="high-contrast"] .cr-chat,
+html[data-theme="high-contrast"] .cr-ppt-slide,
+html[data-theme="high-contrast"] .cr-stage,
+html[data-theme="high-contrast"] .cr-panel {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+/* HC: body / root page background (ensure black) */
+html[data-theme="high-contrast"] body,
+html[data-theme="high-contrast"] .mymaic-redesign-body {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+html[data-theme="high-contrast"] {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+/* ================================================================
+   v5 — APPLE THEME + CONTRAST FIXES ( extracted from reference image )
+   - Apple blue accent (#0071e3) for vivid active states
+   - Warm orange/copper tones from iPhone image
+   - High-contrast: yellow active bg = black text universally
+   - High-contrast: light bg = black text, dark bg = white text
+   ================================================================ */
+
+/* ---- Vivid (Warm): progress active — Apple blue bg + white text ---- */
+html[data-theme="vivid"] .plat-progress__step.plat-progress__step--active,
+html[data-theme="vivid"] .plat-progress__step.plat-progress__step--active[aria-current="step"] {
+  background: #0071e3 !important;
+  border-color: #0071e3 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(0, 113, 227, 0.22) !important;
+}
+html[data-theme="vivid"] .plat-progress__step.plat-progress__step--active span,
+html[data-theme="vivid"] .plat-progress__step.plat-progress__step--active[aria-current="step"] span,
+html[data-theme="vivid"] .plat-progress__step.plat-progress__step--active * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Vivid: inactive progress steps — warm brown text on cream bg (readable) */
+html[data-theme="vivid"] .plat-progress__step:not(.plat-progress__step--active) {
+  color: #5f3b1e !important;
+  -webkit-text-fill-color: #5f3b1e !important;
+  background: transparent !important;
+}
+
+/* Vivid: nav active — Apple blue bg + white text (not navy) */
+html[data-theme="vivid"] .plat-nav__link.plat-nav__link--active,
+html[data-theme="vivid"] .plat-nav__link.plat-nav__link--active[aria-current="page"] {
+  background: #0071e3 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: #0071e3 !important;
+}
+html[data-theme="vivid"] .plat-nav__link.plat-nav__link--active svg,
+html[data-theme="vivid"] .plat-nav__link.plat-nav__link--active[aria-current="page"] svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+/* Vivid: mobile drawer active — Apple blue bg + white text (not navy) */
+html[data-theme="vivid"] .plat-mobile-drawer__link.plat-mobile-drawer__link--active,
+html[data-theme="vivid"] .plat-mobile-drawer__link.plat-mobile-drawer__link--active[aria-current="page"] {
+  background: #0071e3 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Vivid: filter chip active — Apple blue bg + white text */
+html[data-theme="vivid"] .plat-filter-chip.plat-filter-chip--active,
+html[data-theme="vivid"] .plat-filter-chip[aria-pressed="true"],
+html[data-theme="vivid"] .plat-filter-chip.is-active {
+  background: #0071e3 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: #0071e3 !important;
+}
+
+/* Vivid: auth tab active — Apple blue bg + white text */
+html[data-theme="vivid"] .auth-tab.auth-tab--active {
+  background: #0071e3 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: #0071e3 !important;
+}
+
+/* Vivid: theme card active — Apple blue border */
+html[data-theme="vivid"] .settings-page .theme-card--active {
+  border-color: #0071e3 !important;
+  box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.18) !important;
+}
+
+/* Vivid: explore choice active — Apple blue bg + white text */
+html[data-theme="vivid"] .explore-shell .explore-choice--active,
+html[data-theme="vivid"] .explore-shell .explore-choice.is-active {
+  background: #0071e3 !important;
+  border-color: #0071e3 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* ---- HC: nav active — black text + black SVG on yellow bg ---- */
+html[data-theme="high-contrast"] .plat-nav__link.plat-nav__link--active,
+html[data-theme="high-contrast"] .plat-nav__link.plat-nav__link--active[aria-current="page"] {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #000000 !important;
+}
+html[data-theme="high-contrast"] .plat-nav__link.plat-nav__link--active svg,
+html[data-theme="high-contrast"] .plat-nav__link.plat-nav__link--active[aria-current="page"] svg,
+html[data-theme="high-contrast"] .plat-nav__link.plat-nav__link--active *,
+html[data-theme="high-contrast"] .plat-nav__link.plat-nav__link--active[aria-current="page"] * {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  stroke: #000000 !important;
+  fill: #000000 !important;
+}
+
+/* HC: nav menu active — black text on yellow bg */
+html[data-theme="high-contrast"] .plat-nav__menu-item.plat-nav__menu-item--active,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__menu-item.plat-nav__menu-item--active {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #000000 !important;
+}
+html[data-theme="high-contrast"] .plat-nav__menu-item.plat-nav__menu-item--active *,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__menu-item.plat-nav__menu-item--active * {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* HC: filter chip active — black text on yellow bg */
+html[data-theme="high-contrast"] .plat-filter-chip.plat-filter-chip--active,
+html[data-theme="high-contrast"] .plat-filter-chip[aria-pressed="true"],
+html[data-theme="high-contrast"] .plat-filter-chip.is-active {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+/* HC: auth tab active — black text on yellow bg */
+html[data-theme="high-contrast"] .auth-tab.auth-tab--active {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+/* HC: theme card active — yellow border */
+html[data-theme="high-contrast"] .settings-page .theme-card--active {
+  border-color: #ffff00 !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 0, 0.3) !important;
+}
+
+/* HC: mobile drawer active — black text on yellow bg */
+html[data-theme="high-contrast"] .plat-mobile-drawer__link.plat-mobile-drawer__link--active,
+html[data-theme="high-contrast"] .plat-mobile-drawer__link.plat-mobile-drawer__link--active[aria-current="page"] {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* ---- HC: progress active — black text + black number on yellow bg ---- */
+html[data-theme="high-contrast"] .plat-progress__step.plat-progress__step--active,
+html[data-theme="high-contrast"] .plat-progress__step.plat-progress__step--active[aria-current="step"] {
+  background: #ffff00 !important;
+  border-color: #000000 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html[data-theme="high-contrast"] .plat-progress__step.plat-progress__step--active span,
+html[data-theme="high-contrast"] .plat-progress__step.plat-progress__step--active[aria-current="step"] span,
+html[data-theme="high-contrast"] .plat-progress__step.plat-progress__step--active * {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* HC: inactive progress steps — white text on black bg */
+html[data-theme="high-contrast"] .plat-progress__step:not(.plat-progress__step--active) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+  border-color: #ffffff !important;
+}
+
+/* ---- HC: global contrast — light bg → black text, dark bg → white text ---- */
+/* Light/yellow backgrounds MUST have black text */
+html[data-theme="high-contrast"] [class*="--active"],
+html[data-theme="high-contrast"] .plat-nav__link--active,
+html[data-theme="high-contrast"] .plat-nav__menu-item--active,
+html[data-theme="high-contrast"] .plat-progress__step--active,
+html[data-theme="high-contrast"] .cr-action-item--active,
+html[data-theme="high-contrast"] .cr-chip--active,
+html[data-theme="high-contrast"] .toolbar-chip--active,
+html[data-theme="high-contrast"] .theme-card--active,
+html[data-theme="high-contrast"] .feature-pill--active,
+html[data-theme="high-contrast"] .preset-chip--active,
+html[data-theme="high-contrast"] .agent-tab--active,
+html[data-theme="high-contrast"] .agent-item--active {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html[data-theme="high-contrast"] [class*="--active"] > *,
+html[data-theme="high-contrast"] [class*="--active"] svg,
+html[data-theme="high-contrast"] .plat-nav__link--active > *,
+html[data-theme="high-contrast"] .plat-nav__link--active svg,
+html[data-theme="high-contrast"] .plat-nav__menu-item--active > *,
+html[data-theme="high-contrast"] .plat-progress__step--active > *,
+html[data-theme="high-contrast"] .plat-progress__step--active svg,
+html[data-theme="high-contrast"] .cr-action-item--active > *,
+html[data-theme="high-contrast"] .cr-chip--active > *,
+html[data-theme="high-contrast"] .toolbar-chip--active > *,
+html[data-theme="high-contrast"] .toolbar-chip--active svg,
+html[data-theme="high-contrast"] .theme-card--active > *,
+html[data-theme="high-contrast"] .feature-pill--active > *,
+html[data-theme="high-contrast"] .preset-chip--active > *,
+html[data-theme="high-contrast"] .agent-tab--active > *,
+html[data-theme="high-contrast"] .agent-item--active > * {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  stroke: #000000 !important;
+  fill: #000000 !important;
+}
+
+/* Dark/black backgrounds MUST have white text */
+html[data-theme="high-contrast"] body,
+html[data-theme="high-contrast"] .plat-chrome,
+html[data-theme="high-contrast"] .plat-nav,
+html[data-theme="high-contrast"] .plat-progress,
+html[data-theme="high-contrast"] .plat-progress__rail,
+html[data-theme="high-contrast"] .plat-footer,
+html[data-theme="high-contrast"] .plat-section,
+html[data-theme="high-contrast"] .plat-course-card,
+html[data-theme="high-contrast"] .plat-category-card,
+html[data-theme="high-contrast"] .plat-instructor-card,
+html[data-theme="high-contrast"] .plat-testimonial-card,
+html[data-theme="high-contrast"] .plat-faq-item,
+html[data-theme="high-contrast"] .how-step-card,
+html[data-theme="high-contrast"] .plat-dash-stat,
+html[data-theme="high-contrast"] .cr-shell,
+html[data-theme="high-contrast"] .cr-nav,
+html[data-theme="high-contrast"] .cr-topbar,
+html[data-theme="high-contrast"] .cr-ctrl,
+html[data-theme="high-contrast"] .cr-chat,
+html[data-theme="high-contrast"] .cr-canvas,
+html[data-theme="high-contrast"] .cr-panel,
+html[data-theme="high-contrast"] .floating-toolbar,
+html[data-theme="high-contrast"] .settings-preview-card,
+html[data-theme="high-contrast"] .theme-card,
+html[data-theme="high-contrast"] .sidebar,
+html[data-theme="high-contrast"] .settingsCard,
+html[data-theme="high-contrast"] .routeCard,
+html[data-theme="high-contrast"] .railItem,
+html[data-theme="high-contrast"] .resourceItem,
+html[data-theme="high-contrast"] .timelineItem,
+html[data-theme="high-contrast"] .optionButton,
+html[data-theme="high-contrast"] .inlineAnswerCard,
+html[data-theme="high-contrast"] .menuButton,
+html[data-theme="high-contrast"] .video-lab-panel,
+html[data-theme="high-contrast"] .preview-status-drawer,
+html[data-theme="high-contrast"] .page-media-card,
+html[data-theme="high-contrast"] .gen-hero,
+html[data-theme="high-contrast"] .gen-panel,
+html[data-theme="high-contrast"] .gen-stage-detail,
+html[data-theme="high-contrast"] .gen-pipeline-track,
+html[data-theme="high-contrast"] .gen-pipeline-node,
+html[data-theme="high-contrast"] .cr-chip,
+html[data-theme="high-contrast"] .cr-avatar-chip,
+html[data-theme="high-contrast"] .cr-panel-toggle,
+html[data-theme="high-contrast"] .cr-lesson-visual-card,
+html[data-theme="high-contrast"] .cr-ppt-slide,
+html[data-theme="high-contrast"] .cr-ppt-slide--zoom,
+html[data-theme="high-contrast"] .cr-visual-lightbox__dialog,
+html[data-theme="high-contrast"] .pptx-page-slide,
+html[data-theme="high-contrast"] .pptx-thumbnail,
+html[data-theme="high-contrast"] .visualItem,
+html[data-theme="high-contrast"] .visualCard,
+html[data-theme="high-contrast"] .explore-hero {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+/* Exception: active states on dark backgrounds keep their black text */
+html[data-theme="high-contrast"] .plat-chrome [class*="--active"] *,
+html[data-theme="high-contrast"] .cr-shell [class*="--active"] *,
+html[data-theme="high-contrast"] .plat-nav [class*="--active"] * {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  stroke: #000000 !important;
+  fill: #000000 !important;
+}
+
+/* Exception: links on dark backgrounds stay cyan */
+html[data-theme="high-contrast"] a,
+html[data-theme="high-contrast"] a:hover,
+html[data-theme="high-contrast"] a:focus-visible {
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+
+/* Exception: error states stay red */
+html[data-theme="high-contrast"] .cr-status--error,
+html[data-theme="high-contrast"] .cr-status--error p,
+html[data-theme="high-contrast"] p.cr-status--error {
+  color: #ff6b6b !important;
+  -webkit-text-fill-color: #ff6b6b !important;
+}
+
+/* Exception: success/done states stay green */
+html[data-theme="high-contrast"] .cr-action-item--done .cr-action-item__num,
+html[data-theme="high-contrast"] .preview-stage-rail__item--done .preview-stage-rail__dot,
+html[data-theme="high-contrast"] .preview-stage-rail__item--done .preview-stage-rail__copy strong {
+  color: #00ff7f !important;
+  -webkit-text-fill-color: #00ff7f !important;
+  stroke: #00ff7f !important;
+  fill: #00ff7f !important;
+}
+
+/* High-contrast explore audit pass: remove low-contrast fades and enforce
+   black text on light surfaces, white text on dark surfaces. */
+html[data-theme="high-contrast"] {
+  --w-text: #ffffff !important;
+  --w-text-2: #f3f3f3 !important;
+  --w-navy: #ffffff !important;
+  --w-navy-deep: #ffffff !important;
+  --w-gold-deep: #ffff00 !important;
+}
+
+html[data-theme="high-contrast"] .plat-nav__search-input::placeholder {
+  color: rgba(255, 255, 255, 0.72) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.72) !important;
+}
+html[data-theme="high-contrast"] .plat-nav__search-icon {
+  color: rgba(255, 255, 255, 0.78) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.78) !important;
+}
+
+html[data-theme="high-contrast"] .explore-page,
+html[data-theme="high-contrast"] .explore-page .explore-shell,
+html[data-theme="high-contrast"] .explore-page .selection-stage,
+html[data-theme="high-contrast"] .explore-page .result-stage {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme="high-contrast"] .explore-page .explore-hero {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.6) 100%),
+    linear-gradient(108deg, rgba(0, 0, 0, 0.8) 0%, rgba(8, 8, 8, 0.48) 58%, rgba(0, 0, 0, 0.72) 100%),
+    url('/images/campus/Mansueto Reading Room.jpg') center/cover no-repeat !important;
+  border-color: rgba(255, 255, 255, 0.58) !important;
+}
+html[data-theme="high-contrast"] .explore-page .explore-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(0, 0, 0, 0.18), transparent 34%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0%, transparent 24%, transparent 76%, rgba(0, 0, 0, 0.34) 100%);
+  pointer-events: none;
+}
+html[data-theme="high-contrast"] .explore-page .explore-hero > * {
+  position: relative;
+  z-index: 1;
+}
+html[data-theme="high-contrast"] .explore-page .explore-hero .explore-hero__copy h1 {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.92) !important;
+}
+html[data-theme="high-contrast"] .explore-page .explore-hero .explore-hero__copy p {
+  color: #f4f4f4 !important;
+  -webkit-text-fill-color: #f4f4f4 !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.88) !important;
+}
+html[data-theme="high-contrast"] .explore-page .explore-hero .eyebrow {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.84) !important;
+}
+
+html[data-theme="high-contrast"] .explore-page .explore-metric {
+  background: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: none !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html[data-theme="high-contrast"] .explore-page .explore-metric span,
+html[data-theme="high-contrast"] .explore-page .explore-metric strong {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+html[data-theme="high-contrast"] .explore-page .selection-stage__head h2,
+html[data-theme="high-contrast"] .explore-page .result-stage__head h2,
+html[data-theme="high-contrast"] .explore-page .lab-card h3,
+html[data-theme="high-contrast"] .explore-page .prediction-option strong,
+html[data-theme="high-contrast"] .explore-page .collision-card strong,
+html[data-theme="high-contrast"] .explore-page .blindspot-chip,
+html[data-theme="high-contrast"] .explore-page .mentor-input-label,
+html[data-theme="high-contrast"] .explore-page .collision-result strong {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .explore-page .selection-stage__head p,
+html[data-theme="high-contrast"] .explore-page .scenario-chip__body small,
+html[data-theme="high-contrast"] .explore-page .prediction-option span,
+html[data-theme="high-contrast"] .explore-page .collision-card p,
+html[data-theme="high-contrast"] .explore-page .lab-card > p,
+html[data-theme="high-contrast"] .explore-page .mentor-prompt-box span,
+html[data-theme="high-contrast"] .explore-page .selection-derivation__meta,
+html[data-theme="high-contrast"] .explore-page .blindspot-empty {
+  color: #ededed !important;
+  -webkit-text-fill-color: #ededed !important;
+}
+html[data-theme="high-contrast"] .explore-page .selection-stage .eyebrow,
+html[data-theme="high-contrast"] .explore-page .result-stage .eyebrow {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+
+html[data-theme="high-contrast"] .explore-page .selection-pill,
+html[data-theme="high-contrast"] .explore-page .result-chip,
+html[data-theme="high-contrast"] .explore-page .lab-card__trace {
+  background: #090909 !important;
+  border-color: #ffff00 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme="high-contrast"] .explore-page .selection-derivation,
+html[data-theme="high-contrast"] .explore-page .scenario-chip,
+html[data-theme="high-contrast"] .explore-page .prediction-option,
+html[data-theme="high-contrast"] .explore-page .lab-card,
+html[data-theme="high-contrast"] .explore-page .collision-card,
+html[data-theme="high-contrast"] .explore-page .collision-result,
+html[data-theme="high-contrast"] .explore-page .mentor-prompt-box,
+html[data-theme="high-contrast"] .explore-page .blindspot-chip,
+html[data-theme="high-contrast"] .explore-page .mentor-input {
+  background: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .explore-page .mentor-input::placeholder {
+  color: rgba(255, 255, 255, 0.76) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.76) !important;
+}
+html[data-theme="high-contrast"] .explore-page .selection-derivation__track {
+  background: rgba(255, 255, 255, 0.2) !important;
+}
+html[data-theme="high-contrast"] .explore-page .selection-step {
+  background: #090909 !important;
+  border-color: rgba(255, 255, 255, 0.64) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .explore-page .scenario-chip__index {
+  background: #111111 !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme="high-contrast"] .explore-page .selection-step--active,
+html[data-theme="high-contrast"] .explore-page .selection-step--complete,
+html[data-theme="high-contrast"] .explore-page .scenario-chip--active,
+html[data-theme="high-contrast"] .explore-page .prediction-option--active,
+html[data-theme="high-contrast"] .explore-page .explore-btn--primary {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html[data-theme="high-contrast"] .explore-page .selection-step--active *,
+html[data-theme="high-contrast"] .explore-page .selection-step--complete *,
+html[data-theme="high-contrast"] .explore-page .scenario-chip--active *,
+html[data-theme="high-contrast"] .explore-page .prediction-option--active *,
+html[data-theme="high-contrast"] .explore-page .explore-btn--primary * {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html[data-theme="high-contrast"] .explore-page .scenario-chip--active .scenario-chip__index {
+  background: rgba(0, 0, 0, 0.08) !important;
+  border-color: rgba(0, 0, 0, 0.3) !important;
+}
+html[data-theme="high-contrast"] .explore-page .scenario-chip--active .scenario-chip__body small {
+  background: transparent !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+html[data-theme="high-contrast"] .explore-page .explore-btn:not(.explore-btn--primary) {
+  background: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.82) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme="high-contrast"] .explore-page .lab-card--pending {
+  opacity: 0.96 !important;
+  transform: translateY(10px) scale(0.992) !important;
+}
+html[data-theme="high-contrast"] .explore-page .lab-card--current,
+html[data-theme="high-contrast"] .explore-page .lab-card--linked {
+  background: #000000 !important;
+}
+
+html[data-theme="high-contrast"] .plat-nav__cta,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__cta,
+html[data-theme="high-contrast"] .plat-mobile-drawer__cta,
+html[data-theme="high-contrast"] .drexel-cta-banner__btn--primary {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+html[data-theme="high-contrast"] .plat-nav__cta *,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__cta *,
+html[data-theme="high-contrast"] .plat-mobile-drawer__cta *,
+html[data-theme="high-contrast"] .drexel-cta-banner__btn--primary * {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* ================================================================
+   v6 — HIGH-CONTRAST surface-aware contrast (final authority)
+   Root cause: 100-white-apple applies html[data-theme] white surfaces
+   to ALL themes; prior v5 used body * { color:#fff } which made
+   white panels unreadable. This block wins on specificity + load order.
+   ================================================================ */
+
+/* Sync --w-* tokens consumed by 100-white-apple (HC must not stay "white-first") */
+html[data-theme="high-contrast"] {
+  --w-bg: #000000 !important;
+  --w-surface: #000000 !important;
+  --w-surface-2: #0a0a0a !important;
+  --w-text: #ffffff !important;
+  --w-text-2: #f0f0f0 !important;
+  --w-text-3: #e0e0e0 !important;
+  --w-border: rgba(255, 255, 255, 0.55) !important;
+  --w-border-soft: rgba(255, 255, 255, 0.35) !important;
+  --w-navy: #ffffff !important;
+  --w-navy-deep: #ffffff !important;
+  --w-gold-deep: #ffff00 !important;
+  --color-bg: #000000 !important;
+  --color-surface: #000000 !important;
+  --color-surface-strong: #0a0a0a !important;
+  --color-surface-overlay: rgba(0, 0, 0, 0.98) !important;
+  --color-text: #ffffff !important;
+  --color-text-secondary: #f0f0f0 !important;
+  --drexel-paper: #000000 !important;
+  --drexel-paper-warm: #000000 !important;
+  --drexel-paper-stone: #000000 !important;
+  --uni-paper: #000000 !important;
+}
+
+/* ---- Nav search: beat 100 L253 navy placeholder (0,3,2 specificity) ---- */
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__search::after,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__search:focus-within::after {
+  background: #000000 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 2px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: 0 4px 14px rgba(255, 255, 0, 0.16) !important;
+}
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__search:focus-within::after {
+  border-color: #ffff00 !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 0, 0.22) !important;
+}
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__search-input {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+  border: none !important;
+}
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__search-input::placeholder {
+  color: rgba(255, 255, 255, 0.55) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.55) !important;
+  opacity: 1 !important;
+}
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__search-icon {
+  color: rgba(255, 255, 255, 0.65) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.65) !important;
+  filter: none !important;
+}
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__search:focus-within .plat-nav__search-icon {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+
+/* ---- Lang/theme triggers: beat 100 L136 white surface (0,3,1) ---- */
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__select-trigger:not(.plat-nav__select-trigger--theme),
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__select-trigger:not(.plat-nav__select-trigger--theme) span,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__select-trigger:not(.plat-nav__select-trigger--theme) svg {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.65) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__select-trigger:not(.plat-nav__select-trigger--theme):hover,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__select-trigger:not(.plat-nav__select-trigger--theme):focus-visible,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__select-trigger:not(.plat-nav__select-trigger--theme)[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border-color: #ffff00 !important;
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__select-trigger--theme,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__select-trigger--theme span,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__select-trigger--theme svg {
+  background: #ffff00 !important;
+  border: 2px solid #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* ---- Dropdown menus: beat 100 L346 white panel ---- */
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__dropdown .plat-nav__menu,
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__menu,
+html[data-theme="high-contrast"] .plat-nav__dropdown .plat-nav__menu,
+html[data-theme="high-contrast"] .plat-nav__menu {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72) !important;
+}
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__menu-item,
+html[data-theme="high-contrast"] .plat-nav__menu-item {
+  background: transparent !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: none !important;
+}
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__menu-item:hover,
+html[data-theme="high-contrast"] .plat-nav__menu-item:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__menu-item--active,
+html[data-theme="high-contrast"] .plat-nav__menu-item--active {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border: 2px solid #000000 !important;
+}
+
+/* ---- Logo on dark nav (00-foundation .site-logo--on-dark is white) ---- */
+html[data-theme="high-contrast"] .site-logo--on-dark,
+html[data-theme="high-contrast"] .plat-nav__brand .site-logo--on-dark {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+}
+
+/* ---- Progress rail: black shell (100 forces white for all themes) ---- */
+html[data-theme="high-contrast"] .plat-progress,
+html[data-theme="high-contrast"] .plat-progress__rail {
+  background: #000000 !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  box-shadow: none !important;
+}
+
+/* ---- PPTX preview / generation preview pages ---- */
+html[data-theme="high-contrast"] .pptx-preview-page,
+html[data-theme="high-contrast"] .preview-page.pptx-preview-page,
+html[data-theme="high-contrast"] .preview-page:not(.preview-page--pro):not(.preview-page--no-scroll),
+html[data-theme="high-contrast"] .preview-page {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .pptx-preview-card,
+html[data-theme="high-contrast"] .preview-card,
+html[data-theme="high-contrast"] .preview-card--empty,
+html[data-theme="high-contrast"] .pptx-preview-header,
+html[data-theme="high-contrast"] .pptx-preview-toolbar {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+html[data-theme="high-contrast"] .pptx-preview-card :is(h1, h2, h3, h4, p, li, span, label, dt, dd),
+html[data-theme="high-contrast"] .preview-card :is(h1, h2, h3, h4, p, li, span, label),
+html[data-theme="high-contrast"] .pptx-page-slide :is(h1, h2, h3, h4, p, li, span, footer, footer *) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .pptx-preview-card .eyebrow,
+html[data-theme="high-contrast"] .preview-card .eyebrow,
+html[data-theme="high-contrast"] .pptx-preview-header .eyebrow {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .pptx-page-stage::before {
+  opacity: 0.10 !important;
+}
+html[data-theme="high-contrast"] .pptx-page-slide {
+  background: rgba(0, 0, 0, 0.88) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* ---- Pricing / subscribe checkout ---- */
+html[data-theme="high-contrast"] [class*="pricing_shell"] {
+  --pricing-bg: #000000 !important;
+  --pricing-panel: #000000 !important;
+  --pricing-panel-strong: #0a0a0a !important;
+  --pricing-outline: rgba(255, 255, 255, 0.45) !important;
+  --pricing-outline-strong: #ffff00 !important;
+  --pricing-text: #ffffff !important;
+  --pricing-text-secondary: #f0f0f0 !important;
+  --pricing-button-text: #000000 !important;
+  background: #000000 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  border: 2px solid rgba(255, 255, 255, 0.35) !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] :is(
+  [class*="accountBar"],
+  [class*="accountSignedIn"],
+  [class*="accountSignedOut"],
+  [class*="accountText"],
+  [class*="planSection"],
+  [class*="planCard"],
+  [class*="planGrid"],
+  [class*="checkoutPanel"],
+  [class*="paymentPanel"],
+  [class*="heroIntro"],
+  [class*="stepNav"],
+  [class*="stepItem"],
+  [class*="methodCard"],
+  [class*="summaryCard"],
+  [class*="qrPanel"],
+  [class*="checkoutStatus"]
+) {
+  background: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] :is(
+  h1, h2, h3, h4, p, span, li, label, strong, dt, dd
+) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="heroEyebrow"],
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="stepActive"] {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="accountLink"] {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="stepNumber"] {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="stepActive"] [class*="stepNumber"] {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] :is(
+  [class*="planCta"],
+  [class*="checkoutButton"],
+  [class*="secondaryButton"],
+  [class*="planCardActive"]
+) {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCardActive"],
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCtaSelected"] {
+  border-color: #ffff00 !important;
+  background: #0a0a0a !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planIcon"] {
+  background: rgba(255, 255, 0, 0.14) !important;
+  color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planBadge"] {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] :is(
+  [class*="planHeader"],
+  [class*="planPriceBlock"],
+  [class*="planHeaderText"],
+  [class*="planName"],
+  [class*="planPrice"]
+) {
+  background: transparent !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planPrice"] span {
+  color: #f0f0f0 !important;
+  -webkit-text-fill-color: #f0f0f0 !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCta"] {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCtaSelected"] {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* ---- Practice / composer empty-state ---- */
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--practice,
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--practice::before,
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice::before {
+  display: none !important;
+}
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--composer,
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .composer-card,
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--brand {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+}
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice p.composer-empty-note {
+  background: #0a0a0a !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
+  .composer-textarea, .preset-select, input, textarea, select
+) {
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+}
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
+  .composer-textarea, .preset-select
+)::placeholder {
+  color: rgba(255, 255, 255, 0.50) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.50) !important;
+}
+
+/* ---- Mentor / Tutor (CSS modules: tutor_page__, tutor_sidebar__) ---- */
+html[data-theme="high-contrast"] [class*="tutor_page"],
+html[data-theme="high-contrast"] [class*="tutor_page"]::before,
+html[data-theme="high-contrast"] [class*="tutor_main"] {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+html[data-theme="high-contrast"] [class*="tutor_sidebar"],
+html[data-theme="high-contrast"] [class*="tutor_routeCard"],
+html[data-theme="high-contrast"] [class*="tutor_surfaceHeroCard"],
+html[data-theme="high-contrast"] [class*="tutor_settingsCard"],
+html[data-theme="high-contrast"] [class*="tutor_sessionHero"],
+html[data-theme="high-contrast"] [class*="tutor_workspaceCard"],
+html[data-theme="high-contrast"] [class*="tutor_composerBar"],
+html[data-theme="high-contrast"] [class*="tutor_promptCard"] {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-theme="high-contrast"] [class*="tutor_page"] :is(h1, h2, h3, h4, p, span, label, li, strong),
+html[data-theme="high-contrast"] [class*="tutor_main"] :is(h1, h2, h3, h4, p, span, label, li, strong),
+html[data-theme="high-contrast"] [class*="tutor_sidebar"] :is(h1, h2, h3, h4, p, span, label, li, strong) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] [class*="tutor_page"] [class*="sectionKicker"],
+html[data-theme="high-contrast"] [class*="tutor_sidebar"] [class*="sectionKicker"] {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] [class*="tutor_sidebarAction"],
+html[data-theme="high-contrast"] [class*="tutor_menuButton"] {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] [class*="tutor_sidebarTargetInput"],
+html[data-theme="high-contrast"] [class*="tutor_sidebar"] input,
+html[data-theme="high-contrast"] [class*="tutor_sidebar"] textarea {
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+}
+html[data-theme="high-contrast"] [class*="tutor_sidebarTargetInput"]::placeholder {
+  color: rgba(255, 255, 255, 0.50) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.50) !important;
+}
+html[data-theme="high-contrast"] [class*="tutor_topbar"],
+html[data-theme="high-contrast"] [class*="tutor_sessionStatus"] {
+  background: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+}
+
+/* ---- Ghost login link on nav ---- */
+html[data-theme="high-contrast"] .plat-nav__cta--ghost,
+html[data-theme="high-contrast"] a.plat-nav__cta--ghost {
+  background: transparent !important;
+  border: 2px solid rgba(255, 255, 255, 0.65) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* ================================================================
+   v6.1 — HC fixes: PPTX minimal, settings preview avatar, pricing badge
+   Beats 99-generation-preview transparent override (0,3,1) and
+   inherited -webkit-text-fill-color from parent surfaces.
+   ================================================================ */
+
+/* ---- PPTX minimal preview: restore dark surfaces (99 forces transparent) ---- */
+html[data-theme="high-contrast"] body.mymaic-redesign-body .pptx-preview-page--minimal,
+html[data-theme="high-contrast"] .pptx-preview-page--minimal {
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .pptx-preview-page--minimal :is(
+  .pptx-preview-card,
+  .pptx-preview-card--minimal,
+  .pptx-preview-header,
+  .pptx-minimal-header,
+  .pptx-preview-toolbar,
+  .pptx-minimal-toolbar,
+  .pptx-page-preview,
+  .pptx-page-stage,
+  .page-topbar,
+  .page-topbar__title
+) {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-theme="high-contrast"] .pptx-preview-page--minimal .pptx-page-slide {
+  background: rgba(0, 0, 0, 0.92) !important;
+  border: 2px solid rgba(255, 255, 255, 0.35) !important;
+}
+html[data-theme="high-contrast"] .pptx-preview-page--minimal .pptx-page-stage::before {
+  opacity: 0.08 !important;
+}
+html[data-theme="high-contrast"] .pptx-preview-page--minimal .page-topbar__title h1,
+html[data-theme="high-contrast"] .pptx-preview-page--minimal .pptx-preview-card h1 {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .pptx-preview-page--minimal :is(
+  .pptx-page-slide,
+  .pptx-preview-card,
+  .pptx-process-state,
+  .pptx-generation-focus
+) :is(h1, h2, h3, h4, p, li, span, strong, label, footer, footer *) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .pptx-preview-page--minimal .eyebrow,
+html[data-theme="high-contrast"] .pptx-preview-page--minimal .pptx-preview-card .eyebrow {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .pptx-preview-page--minimal .pptx-process-state__header :is(.eyebrow, h3, p),
+html[data-theme="high-contrast"] .pptx-preview-page--minimal .pptx-process-list li strong,
+html[data-theme="high-contrast"] .pptx-preview-page--minimal .pptx-generation-focus__summary strong {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .pptx-preview-page--minimal .pptx-thumbnail {
+  background: #0a0a0a !important;
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .pptx-preview-page--minimal .pptx-thumbnail.is-active {
+  border-color: #ffff00 !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 0, 0.35) !important;
+}
+html[data-theme="high-contrast"] .pptx-preview-page--minimal .composer-hint {
+  color: #f0f0f0 !important;
+  -webkit-text-fill-color: #f0f0f0 !important;
+}
+
+/* ---- Settings preview: yellow avatar needs black glyph (WebKit fill) ---- */
+html[data-theme="high-contrast"] .settings-page .sample-avatar {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border: 2px solid #000000 !important;
+}
+html[data-theme="high-contrast"] .settings-page .sample-text strong {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .settings-page .theme-card__name-zh {
+  background: #000000 !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .settings-page .theme-card--active .theme-card__name-zh {
+  background: rgba(0, 0, 0, 0.22) !important;
+  border-color: rgba(0, 0, 0, 0.35) !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html[data-theme="high-contrast"] .settings-page .sample-btn--primary,
+html[data-theme="high-contrast"] .settings-page .sample-btn--primary * {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* ---- Pricing: kill light gradient wash; badge readable on black ---- */
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCardActive"]::before {
+  display: none !important;
+  content: none !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planBadge"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 8px !important;
+  border-radius: 6px !important;
+  background: #000000 !important;
+  border: 1px solid #ffff00 !important;
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCtaSelected"],
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCtaSelected"] * {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* ---- PPTX empty-state preview card (beats 100-white 0,4,2 white panel) ---- */
+html[data-theme="high-contrast"] .preview-page:not(.preview-page--pro):not(.preview-page--no-scroll) .preview-card,
+html[data-theme="high-contrast"] .preview-page:not(.preview-page--pro):not(.preview-page--no-scroll) .preview-card--empty,
+html[data-theme="high-contrast"] .pptx-preview-page:not(.pptx-preview-page--minimal) .preview-card,
+html[data-theme="high-contrast"] .pptx-preview-page:not(.pptx-preview-page--minimal) .preview-card--empty {
+  background: #000000 !important;
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .preview-page:not(.preview-page--pro):not(.preview-page--no-scroll) .preview-card::before,
+html[data-theme="high-contrast"] .preview-page:not(.preview-page--pro):not(.preview-page--no-scroll) .preview-card--empty::before,
+html[data-theme="high-contrast"] .pptx-preview-page .preview-card::before,
+html[data-theme="high-contrast"] .pptx-preview-page .preview-card--empty::before {
+  display: none !important;
+  content: none !important;
+  background-image: none !important;
+}
+html[data-theme="high-contrast"] .preview-page .preview-card :is(h1, h2, h3, h4, p, li, span, label, strong),
+html[data-theme="high-contrast"] .pptx-preview-page .preview-card :is(h1, h2, h3, h4, p, li, span, label, strong) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="high-contrast"] .preview-page .preview-card .eyebrow,
+html[data-theme="high-contrast"] .pptx-preview-page .preview-card .eyebrow {
+  color: #ffff00 !important;
+  -webkit-text-fill-color: #ffff00 !important;
+}
+html[data-theme="high-contrast"] .preview-page .preview-card .composer-hint,
+html[data-theme="high-contrast"] .pptx-preview-page .preview-card .composer-hint {
+  color: #f0f0f0 !important;
+  -webkit-text-fill-color: #f0f0f0 !important;
+}
