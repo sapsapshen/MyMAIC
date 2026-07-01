@@ -9,6 +9,12 @@
   background: var(--uni-paper, #ffffff);
   color: var(--uni-ink, #111111);
   font-family: var(--uni-font-display, "Montserrat", "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif);
+  --guide-hero-grid: rgba(255, 255, 255, 0.14);
+  --guide-hero-trace: rgba(255, 198, 0, 0.34);
+  --guide-hero-sweep: rgba(255, 168, 92, 0.22);
+  --guide-hero-panel: linear-gradient(155deg, rgba(4, 19, 40, 0.84), rgba(4, 16, 34, 0.68));
+  --guide-hero-panel-line: rgba(255, 255, 255, 0.16);
+  --guide-hero-panel-glow: rgba(255, 198, 0, 0.18);
 }
 
 /* ── A. HERO ── */
@@ -23,13 +29,28 @@
   isolation: isolate;
 }
 
+.hero :global(.amb-carousel--bg) {
+  z-index: -3;
+}
+
+.hero :global(.amb-carousel__slide) {
+  filter: sepia(0.14) saturate(0.9) contrast(1.08) brightness(0.5);
+}
+
+.hero :global(.amb-carousel__scrim) {
+  background:
+    linear-gradient(112deg, rgba(3, 13, 28, 0.92) 0%, rgba(4, 21, 44, 0.74) 52%, rgba(10, 36, 61, 0.56) 100%),
+    linear-gradient(180deg, rgba(4, 18, 38, 0.16) 0%, rgba(3, 14, 32, 0.46) 100%);
+}
+
 .heroOverlay {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   background:
-    linear-gradient(180deg, rgba(7, 41, 77, 0.60) 0%, rgba(5, 29, 58, 0.35) 40%, rgba(5, 29, 58, 0.82) 100%),
-    linear-gradient(90deg, rgba(5, 29, 58, 0.70) 0%, rgba(5, 29, 58, 0.10) 60%);
+    radial-gradient(circle at 18% 72%, rgba(255, 198, 0, 0.14) 0%, transparent 34%),
+    radial-gradient(circle at 82% 18%, rgba(255, 224, 163, 0.12) 0%, transparent 30%),
+    linear-gradient(180deg, rgba(7, 41, 77, 0.20) 0%, rgba(5, 29, 58, 0.16) 40%, rgba(5, 29, 58, 0.42) 100%);
 }
 
 .heroOverlay::before {
@@ -37,8 +58,28 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 60% 50% at 20% 80%, rgba(255, 198, 0, 0.08) 0%, transparent 70%),
-    radial-gradient(ellipse 40% 40% at 80% 20%, rgba(255, 198, 0, 0.05) 0%, transparent 60%);
+    linear-gradient(var(--guide-hero-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--guide-hero-grid) 1px, transparent 1px);
+  background-size: 112px 112px;
+  mask-image: linear-gradient(110deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.34) 55%, transparent 100%);
+  opacity: 0.58;
+  animation: guideGridDrift 22s linear infinite;
+  pointer-events: none;
+}
+
+.heroOverlay::after {
+  content: '';
+  position: absolute;
+  inset: auto -12% 14% 14%;
+  height: clamp(170px, 28vw, 280px);
+  background:
+    linear-gradient(90deg, transparent 0%, var(--guide-hero-trace) 18%, var(--guide-hero-sweep) 48%, transparent 82%);
+  border-radius: 999px;
+  filter: blur(18px);
+  opacity: 0.85;
+  transform: skewX(-18deg);
+  transform-origin: center;
+  animation: guideSignalSweep 13s cubic-bezier(0.16, 1, 0.3, 1) infinite;
   pointer-events: none;
 }
 
@@ -53,6 +94,45 @@
   color: #fff;
 }
 
+.heroPanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: min(720px, 100%);
+  padding: clamp(24px, 3.8vw, 36px);
+  border: 1px solid var(--guide-hero-panel-line);
+  border-radius: 30px;
+  background: var(--guide-hero-panel);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 28px 70px rgba(3, 12, 28, 0.34);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+.heroPanel::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.72) 50%, transparent 100%);
+  opacity: 0.7;
+}
+
+.heroPanel::after {
+  content: '';
+  position: absolute;
+  inset: auto -12% -32% auto;
+  width: clamp(180px, 24vw, 280px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--guide-hero-panel-glow) 0%, transparent 72%);
+  animation: guidePulseFloat 10s ease-in-out infinite;
+  pointer-events: none;
+}
+
 .heroBadge {
   display: inline-flex;
   align-items: center;
@@ -60,13 +140,14 @@
   width: fit-content;
   padding: 6px 14px;
   border-radius: 980px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.10em;
   text-transform: uppercase;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
 
 .heroTitle {
@@ -109,15 +190,16 @@
   text-decoration: none;
   cursor: pointer;
   border: none;
-  background: #0071e3;
+  background: linear-gradient(135deg, #0077ed 0%, #15b8ff 100%);
   color: #ffffff;
-  box-shadow: none;
-  transition: transform 0.2s ease, background 0.2s ease;
+  box-shadow: 0 12px 32px rgba(0, 113, 227, 0.24);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, filter 180ms ease;
 }
 
 .heroCtaPrimary:hover {
-  background: #0077ed;
   transform: translateY(-1px);
+  box-shadow: 0 18px 36px rgba(0, 113, 227, 0.3);
+  filter: saturate(1.08);
 }
 
 .heroCtaGhost {
@@ -131,16 +213,57 @@
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  background: transparent;
+  background: rgba(255, 255, 255, 0.04);
   color: #fff;
   border: 1.5px solid rgba(255, 255, 255, 0.45);
-  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease, border-color 180ms ease;
 }
 
 .heroCtaGhost:hover {
   background: rgba(255, 255, 255, 0.10);
   border-color: rgba(255, 255, 255, 0.65);
   transform: translateY(-1px);
+}
+
+@keyframes guideGridDrift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-56px, -28px, 0);
+  }
+}
+
+@keyframes guideSignalSweep {
+  0%,
+  100% {
+    transform: translate3d(-8%, 0, 0) skewX(-18deg);
+    opacity: 0.26;
+  }
+
+  45% {
+    transform: translate3d(10%, -4%, 0) skewX(-18deg);
+    opacity: 0.95;
+  }
+
+  70% {
+    transform: translate3d(20%, 3%, 0) skewX(-18deg);
+    opacity: 0.42;
+  }
+}
+
+@keyframes guidePulseFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.58;
+  }
+
+  50% {
+    transform: translate3d(-8px, -10px, 0) scale(1.08);
+    opacity: 0.92;
+  }
 }
 
 /* ── Shared section primitives ── */
@@ -730,6 +853,11 @@
     padding: 0 22px clamp(40px, 6dvh, 64px);
   }
 
+  .heroPanel {
+    padding: 22px 20px;
+    border-radius: 24px;
+  }
+
   .quickInner,
   .coreInner,
   .branchInner,
@@ -887,11 +1015,35 @@
 :global([data-theme="high-contrast"]) .guidePage {
   background: #000;
   color: #fff;
+  --guide-hero-grid: rgba(255, 255, 255, 0.18);
+  --guide-hero-trace: rgba(255, 232, 84, 0.46);
+  --guide-hero-sweep: rgba(255, 196, 80, 0.22);
+  --guide-hero-panel: linear-gradient(155deg, rgba(0, 0, 0, 0.9), rgba(8, 8, 8, 0.82));
+  --guide-hero-panel-line: rgba(255, 255, 255, 0.42);
+  --guide-hero-panel-glow: rgba(255, 255, 0, 0.24);
 }
 
 :global([data-theme="high-contrast"]) .hero {
   background: #000;
   border-bottom: 2px solid #fff;
+}
+
+:global([data-theme="high-contrast"]) .hero :global(.amb-carousel__slide) {
+  filter: sepia(0.1) grayscale(0.08) contrast(1.22) brightness(0.46);
+}
+
+:global([data-theme="high-contrast"]) .hero :global(.amb-carousel__scrim) {
+  background:
+    linear-gradient(110deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.74) 44%, rgba(18, 18, 18, 0.56) 100%),
+    linear-gradient(180deg, rgba(255, 255, 0, 0.05) 0%, rgba(0, 0, 0, 0.18) 100%);
+}
+
+:global([data-theme="high-contrast"]) .heroPanel {
+  border-width: 2px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(255, 255, 0, 0.18),
+    0 28px 64px rgba(0, 0, 0, 0.4);
 }
 
 :global([data-theme="high-contrast"]) .heroBadge {
@@ -913,11 +1065,13 @@
   background: #ffff00;
   color: #000;
   border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 14px 28px rgba(255, 255, 0, 0.18);
 }
 
 :global([data-theme="high-contrast"]) .heroCtaGhost {
   border-color: #fff;
   color: #fff;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 :global([data-theme="high-contrast"]) .quickSection,
@@ -989,6 +1143,9 @@
 
 /* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
+  .heroOverlay::before,
+  .heroOverlay::after,
+  .heroPanel::after,
   .quickCard,
   .branchCard,
   .timelineItem,
@@ -996,6 +1153,7 @@
   .heroCtaPrimary,
   .heroCtaGhost,
   .ctaPrimary {
+    animation: none !important;
     transition: none;
   }
 

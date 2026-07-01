@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useMemo } from 'react';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { getGuideCopy } from '@/lib/guide-rails';
+import { AmbientImageCarousel } from '@/components/ambient-image-carousel';
 import { SubscribeFooter } from '@/components/subscribe-footer';
 import {
   LogIn,
@@ -31,6 +32,12 @@ const NODE_ICONS: Record<string, React.ComponentType<{ size?: number; strokeWidt
   theme: Palette,
 };
 
+const GUIDE_HERO_CAROUSEL = [
+  { src: '/images/home-slides/presentation-workspace.jpg', alt: 'Teaching workspace' },
+  { src: '/images/home-slides/agent-collaboration.jpg', alt: 'Collaborative lesson planning' },
+  { src: '/images/home-slides/interactive-classroom.jpg', alt: 'Interactive classroom flow' },
+];
+
 export default function GuidePage() {
   const { isReady, language } = useUiPreferences();
   const copy = useMemo(() => getGuideCopy(language), [language]);
@@ -49,25 +56,28 @@ export default function GuidePage() {
       <main className={styles.guidePage}>
         {/* ─── A. HERO ─── */}
         <section className={styles.hero} data-guide-dark>
+          <AmbientImageCarousel images={GUIDE_HERO_CAROUSEL} asBackground overlay="scrim" />
           <div className={styles.heroOverlay} aria-hidden="true" />
           <div className={styles.heroInner}>
-            <span className={styles.heroBadge}>
-              <Sparkles size={14} strokeWidth={2.2} />
-              {copy.eyebrow}
-            </span>
-            <h1 className={styles.heroTitle}>{copy.boardTitle}</h1>
-            <p className={styles.heroSubtitle}>{copy.boardBody}</p>
-            <div className={styles.heroActions}>
-              <Link
-                href={ctaNode?.href ?? '/practice'}
-                className={styles.heroCtaPrimary}
-              >
-                {copy.legendCore}
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-              <a href={`#${styles.coreSection}`} className={styles.heroCtaGhost}>
-                {copy.legendBranch}
-              </a>
+            <div className={styles.heroPanel}>
+              <span className={styles.heroBadge}>
+                <Sparkles size={14} strokeWidth={2.2} />
+                {copy.eyebrow}
+              </span>
+              <h1 className={styles.heroTitle}>{copy.boardTitle}</h1>
+              <p className={styles.heroSubtitle}>{copy.boardBody}</p>
+              <div className={styles.heroActions}>
+                <Link
+                  href={ctaNode?.href ?? '/practice'}
+                  className={styles.heroCtaPrimary}
+                >
+                  {copy.legendCore}
+                  <ArrowRight size={17} aria-hidden="true" />
+                </Link>
+                <a href={`#${styles.coreSection}`} className={styles.heroCtaGhost}>
+                  {copy.legendBranch}
+                </a>
+              </div>
             </div>
           </div>
         </section>
