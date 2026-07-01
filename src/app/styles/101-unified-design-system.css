@@ -2755,16 +2755,16 @@ html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="accountLink"]
   -webkit-text-fill-color: #00ffff !important;
 }
 html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="stepNumber"] {
-  background: #000000 !important;
-  border: 2px solid rgba(255, 255, 255, 0.55) !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="stepActive"] [class*="stepNumber"] {
-  background: #ffff00 !important;
-  border-color: #ffff00 !important;
+  background: #ffffff !important;
+  border: 2px solid #000000 !important;
   color: #000000 !important;
   -webkit-text-fill-color: #000000 !important;
+}
+html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="stepActive"] [class*="stepNumber"] {
+  background: #000000 !important;
+  border-color: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 html[data-theme="high-contrast"] [class*="pricing_shell"] :is(
   [class*="planCta"],

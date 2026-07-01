@@ -1480,15 +1480,17 @@
 }
 
 .shell.themeHighContrast[class*="pricing_shell"] .stepNumber {
-  background: var(--pricing-text) !important;
-  color: var(--pricing-panel) !important;
-  border: 1px solid var(--pricing-outline) !important;
+  background: #ffffff !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border: 1px solid #000000 !important;
 }
 
 .shell.themeHighContrast[class*="pricing_shell"] .stepActive .stepNumber {
-  background: var(--pricing-button-text) !important;
-  color: var(--pricing-outline-strong) !important;
-  border-color: var(--pricing-button-text) !important;
+  background: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: #000000 !important;
 }
 
 .shell.themeHighContrast[class*="pricing_shell"] .checkoutStatus {

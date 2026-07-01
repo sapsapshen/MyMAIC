@@ -255,8 +255,8 @@ html[data-theme="vivid"] .plat-chrome .plat-nav__search-input::placeholder,
 html[data-theme="classic"] .plat-chrome .plat-nav__search-input::placeholder,
 html[data-theme="dark"] .plat-chrome .plat-nav__search-input::placeholder,
 html[data-theme] .plat-nav__search-input::placeholder {
-  color: rgba(7, 41, 77, 0.48) !important;
-  -webkit-text-fill-color: rgba(7, 41, 77, 0.48) !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
 }
 html[data-theme] .plat-chrome .plat-nav__search-input:focus,
 html[data-theme="vivid"] .plat-chrome .plat-nav__search-input:focus,
