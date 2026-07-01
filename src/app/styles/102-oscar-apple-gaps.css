@@ -1225,3 +1225,48 @@ html[data-theme] [class*="pricing_shell"] .drexel-page-hero__title .rb-shiny-tex
   animation: none !important;
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85) !important;
 }
+
+/* ================================================================
+   v7.6 — HC progress rail: unselected → black bg + white text
+         HC search input: white bg + black text
+   ================================================================ */
+
+/* HC: unselected progress steps — black bg, white text (override osc-ink-2 dark gray) */
+html[data-theme="high-contrast"] .plat-progress__step:not(.plat-progress__step--active) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+/* Also cover the base class without :not() to beat 102 L166 */
+html[data-theme="high-contrast"] .plat-progress__step {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: #000000 !important;
+}
+html[data-theme="high-contrast"] .plat-progress__step:hover {
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+  background: #0a0a0a !important;
+}
+
+/* HC: search input — white background + black text (was black bg + dim white text) */
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__search-input {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  background: #ffffff !important;
+  border-radius: 999px !important;
+}
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__search-input::placeholder {
+  color: rgba(0, 0, 0, 0.45) !important;
+  -webkit-text-fill-color: rgba(0, 0, 0, 0.45) !important;
+  opacity: 1 !important;
+}
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__search-icon {
+  color: rgba(0, 0, 0, 0.55) !important;
+  -webkit-text-fill-color: rgba(0, 0, 0, 0.55) !important;
+}
+html[data-theme="high-contrast"] .plat-chrome .plat-nav__search:focus-within .plat-nav__search-icon {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
