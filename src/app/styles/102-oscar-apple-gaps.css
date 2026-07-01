@@ -1167,3 +1167,29 @@ html[data-theme="high-contrast"] [class*="tutor_page"] [class*="sidebarSuggestio
   color: #000000 !important;
   -webkit-text-fill-color: #000000 !important;
 }
+
+/* ================================================================
+   v7.5 — Pricing page: force ALL panel backgrounds to white
+   ================================================================ */
+html[data-theme] [class*="pricing_shell"] {
+  --pricing-bg: #ffffff !important;
+  --pricing-panel: #ffffff !important;
+  --pricing-panel-strong: #ffffff !important;
+  background: #ffffff !important;
+  background-image: none !important;
+}
+html[data-theme] [class*="pricing_shell"] [class*="planCard"],
+html[data-theme] [class*="pricing_shell"] [class*="planCardActive"],
+html[data-theme] [class*="pricing_shell"] [class*="accountSignedIn"],
+html[data-theme] [class*="pricing_shell"] [class*="accountSignedOut"],
+html[data-theme] [class*="pricing_shell"] [class*="stepItem"],
+html[data-theme] [class*="pricing_shell"] [class*="planHeader"],
+html[data-theme] [class*="pricing_shell"] [class*="planHeaderText"],
+html[data-theme] [class*="pricing_shell"] [class*="planPriceBlock"],
+html[data-theme] [class*="pricing_shell"] [class*="hero"],
+html[data-theme] [class*="pricing_shell"] [class*="heroIntro"],
+html[data-theme] [class*="pricing_shell"] [class*="checkoutPanel"],
+html[data-theme] [class*="pricing_shell"] [class*="summaryPanel"] {
+  background: #ffffff !important;
+  background-image: none !important;
+}
