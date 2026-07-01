@@ -20,6 +20,7 @@ import {
   Globe2,
 } from 'lucide-react';
 import { SiteLogo } from '@/components/site-logo';
+import { LiquidGlass } from '@/components/liquid-glass';
 import { useThemeStore, type ThemeId } from '@/lib/store/theme';
 import { useUiPreferences, type UiLanguage } from '@/lib/hooks/use-ui-preferences';
 
@@ -233,7 +234,16 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
             <SiteLogo variant="full" surface="default" withLink={false} className="plat-nav__logo" />
           </Link>
 
-          <div className="plat-nav__search">
+          <LiquidGlass
+            backdropSelector=".plat-nav__inner"
+            shape="pill"
+            scale={35}
+            blur={2}
+            tint="linear-gradient(168deg, rgba(224, 242, 254, 0.5), rgba(186, 230, 253, 0.35), rgba(255, 255, 255, 0.2), rgba(125, 211, 252, 0.3))"
+            highlightOpacity={0.4}
+            className="plat-nav__search"
+            contentClassName="plat-nav__search-field"
+          >
             <Search className="plat-nav__search-icon" />
             <input
               className="plat-nav__search-input"
@@ -242,7 +252,7 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
               aria-label={copy.search}
               style={searchInputStyle}
             />
-          </div>
+          </LiquidGlass>
 
           <ul className="plat-nav__links">
             {navItems.map((item) => (
@@ -359,7 +369,16 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
       </nav>
 
       <div className="plat-progress" aria-label="Workflow progress">
-        <div className="plat-progress__rail">
+        <LiquidGlass
+          backdropSelector=".plat-chrome"
+          shape="capsule"
+          scale={28}
+          blur={1}
+          tint="linear-gradient(168deg, rgba(235, 245, 255, 0.5), rgba(210, 230, 250, 0.35), rgba(245, 250, 255, 0.3), rgba(220, 235, 250, 0.35))"
+          highlightOpacity={0.4}
+          className="plat-progress__rail"
+          contentClassName="plat-progress__rail-inner"
+        >
           {PROGRESS_STEPS.map((step, index) => {
             const active = step.id === activeProgressId;
             return (
@@ -375,7 +394,7 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
               </Link>
             );
           })}
-        </div>
+        </LiquidGlass>
       </div>
 
       <div

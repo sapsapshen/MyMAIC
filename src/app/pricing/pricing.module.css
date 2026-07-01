@@ -495,20 +495,20 @@
 .shell.themeVivid .summaryRowLabel,
 .shell.themeVivid .planPrice span,
 .shell.themeVivid .securityNote {
-  color: #3b1b05;
-  -webkit-text-fill-color: #3b1b05;
+  color: #1d1d1f;
+  -webkit-text-fill-color: #1d1d1f;
 }
 
 .shell.themeVivid .accountLink,
 .shell.themeVivid .planCta,
 .shell.themeVivid .checkoutButton {
-  background: rgba(255, 251, 235, 0.94);
-  border-color: rgba(249, 115, 22, 0.32);
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.12);
 }
 
 .shell.themeVivid .planBadge {
-  background: rgba(250, 204, 21, 0.26);
-  border-color: rgba(249, 115, 22, 0.32);
+  background: #f5f5f7;
+  border-color: rgba(0, 0, 0, 0.12);
 }
 
 .methodMark {
@@ -842,32 +842,43 @@
 }
 
 .shell.themeVivid {
-  --pricing-bg:
-    radial-gradient(circle at top left, rgba(255, 138, 61, 0.26), transparent 30%),
-    radial-gradient(circle at bottom right, rgba(45, 212, 191, 0.18), transparent 26%),
-    linear-gradient(180deg, #fff7e8 0%, #ffe8ad 52%, #e7fff0 100%);
-  --pricing-panel: rgba(255, 253, 247, 0.92);
-  --pricing-panel-strong: rgba(255, 246, 218, 0.96);
-  --pricing-outline: rgba(180, 83, 9, 0.2);
+  --pricing-bg: #ffffff;
+  --pricing-panel: #ffffff;
+  --pricing-panel-strong: #ffffff;
+  --pricing-outline: rgba(0, 0, 0, 0.12);
   --pricing-outline-strong: #f97316;
-  --pricing-text: #2f1e10;
-  --pricing-text-secondary: #5f3b1e;
-  --pricing-button-text: #3b1b05;
-  --pricing-shadow: 0 14px 34px rgba(180, 83, 9, 0.12);
-  --pricing-shadow-strong: 0 20px 56px rgba(249, 115, 22, 0.18);
+  --pricing-text: #1d1d1f;
+  --pricing-text-secondary: #6e6e73;
+  --pricing-button-text: #1d1d1f;
+  --pricing-shadow: 0 14px 34px rgba(0, 0, 0, 0.06);
+  --pricing-shadow-strong: 0 20px 56px rgba(0, 0, 0, 0.08);
 }
 
 .shell.themeHighContrast {
   --pricing-bg: #000000;
-  --pricing-panel: #ffffff;
-  --pricing-panel-strong: #f5f5f7;
-  --pricing-outline: #e8e8ed;
-  --pricing-outline-strong: #0071e3;
-  --pricing-text: #1d1d1f;
-  --pricing-text-secondary: #6e6e73;
-  --pricing-button-text: #ffffff;
+  --pricing-panel: #000000;
+  --pricing-panel-strong: #050505;
+  --pricing-outline: rgba(255, 255, 255, 0.92);
+  --pricing-outline-strong: #ffff00;
+  --pricing-text: #ffffff;
+  --pricing-text-secondary: #ffffff;
+  --pricing-button-text: #000000;
   --pricing-shadow: none;
   --pricing-shadow-strong: none;
+}
+
+/* HC: force all container backgrounds to white — global rules set black on these */
+.shell.themeHighContrast[class*="pricing_shell"] .planSection,
+.shell.themeHighContrast[class*="pricing_shell"] .planGrid,
+.shell.themeHighContrast[class*="pricing_shell"] .stepNav,
+.shell.themeHighContrast[class*="pricing_shell"] .accountBar,
+.shell.themeHighContrast[class*="pricing_shell"] .paymentSection,
+.shell.themeHighContrast[class*="pricing_shell"] .paymentBoard,
+.shell.themeHighContrast[class*="pricing_shell"] .heroIntro,
+.shell.themeHighContrast[class*="pricing_shell"] .checkoutPanel,
+.shell.themeHighContrast[class*="pricing_shell"] .summaryPanel {
+  background: transparent !important;
+  background-image: none !important;
 }
 
 .shell.themeVivid .planBadge,
@@ -875,20 +886,20 @@
 .shell.themeVivid .planCta,
 .shell.themeVivid .checkoutButton,
 .shell.themeVivid .secondaryButton {
-  color: #7c2d12;
-  -webkit-text-fill-color: #7c2d12;
+  color: #1d1d1f;
+  -webkit-text-fill-color: #1d1d1f;
 }
 
 .shell.themeVivid .accountLink,
 .shell.themeVivid .planCta,
 .shell.themeVivid .checkoutButton {
-  background: rgba(255, 251, 235, 0.94);
-  border-color: rgba(249, 115, 22, 0.32);
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.12);
 }
 
 .shell.themeVivid .planBadge {
-  background: rgba(250, 204, 21, 0.26);
-  border-color: rgba(249, 115, 22, 0.32);
+  background: #f5f5f7;
+  border-color: rgba(0, 0, 0, 0.12);
 }
 
 /* Pricing hero panel — rounded corners */
@@ -900,6 +911,51 @@
 .shell .drexel-page-hero--image {
   border-radius: 24px !important;
   border-bottom: none !important;
+}
+
+/* Hero scrim — ensure strong contrast for title legibility */
+.shell.themeVivid .drexel-page-hero--image .amb-carousel__scrim,
+.shell .drexel-page-hero--image .amb-carousel__scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.82) 0%,
+    rgba(0, 0, 0, 0.92) 100%
+  ) !important;
+}
+
+/* Remove white band: hero, inner, title, subtitle must NOT have own background */
+.shell .drexel-page-hero--image {
+  background: transparent !important;
+  background-image: none !important;
+}
+.shell .drexel-page-hero__inner {
+  background: transparent !important;
+}
+.shell .drexel-page-hero__title,
+.shell .drexel-page-hero__title .rb-shiny-text {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: none !important;
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  animation: none !important;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85) !important;
+}
+.shell .drexel-page-hero__subtitle {
+  background: transparent !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: 0 1px 16px rgba(0, 0, 0, 0.7) !important;
+}
+
+/* High contrast theme: hero text must be dark on the light background */
+.shell.themeHighContrast .drexel-page-hero__title,
+.shell.themeHighContrast .drexel-page-hero__title .rb-shiny-text,
+.shell.themeHighContrast .drexel-page-hero__subtitle {
+  color: var(--pricing-text) !important;
+  -webkit-text-fill-color: var(--pricing-text) !important;
+  text-shadow: none !important;
 }
 .heroIntro,
 .accountBar,
@@ -1033,7 +1089,7 @@
 .qrPanel,
 .accountSignedIn,
 .accountSignedOut {
-  background: linear-gradient(180deg, var(--pricing-panel), color-mix(in srgb, var(--pricing-panel-strong) 92%, #fff8ef 8%));
+  background: #ffffff;
 }
 
 .summaryCard {
@@ -1052,18 +1108,419 @@
 .shell.themeVivid .planCta,
 .shell.themeVivid .checkoutButton,
 .shell.themeVivid .secondaryButton {
-  color: #7c2d12;
-  -webkit-text-fill-color: #7c2d12;
+  color: #1d1d1f;
+  -webkit-text-fill-color: #1d1d1f;
 }
 
 .shell.themeVivid .accountLink,
 .shell.themeVivid .planCta,
 .shell.themeVivid .checkoutButton {
-  background: rgba(255, 251, 235, 0.94);
-  border-color: rgba(249, 115, 22, 0.32);
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.12);
 }
 
 .shell.themeVivid .planBadge {
-  background: rgba(250, 204, 21, 0.26);
-  border-color: rgba(249, 115, 22, 0.32);
+  background: #f5f5f7;
+  border-color: rgba(0, 0, 0, 0.12);
+}
+
+/* ============================================
+   High-contrast & forced-colors fixes
+   ============================================ */
+
+/* App themeHighContrast: remove decorative gradient pseudo-border */
+.shell.themeHighContrast .planCardActive::before {
+  display: none;
+}
+
+/* Ensure the app high-contrast theme uses consistent light background */
+.shell.themeHighContrast {
+  --pricing-bg: #000000;
+}
+
+/* Forced-colors (Windows High Contrast) comprehensive fixes */
+@media (forced-colors: active) {
+  /* Remove decorative gradient border on active cards */
+  .shell .planCardActive::before,
+  .shell .planCard::before {
+    display: none !important;
+  }
+
+  /* Ensure all interactive cards have visible borders */
+  .shell .planCard,
+  .shell .planCardActive,
+  .shell .methodCard,
+  .shell .methodCardActive,
+  .shell .summaryCard,
+  .shell .qrPanel,
+  .shell .accountSignedIn,
+  .shell .accountSignedOut,
+  .shell .checkoutStatus,
+  .shell .stepItem {
+    border: 2px solid CanvasText !important;
+    box-shadow: none !important;
+    background: Canvas !important;
+    forced-color-adjust: none;
+  }
+
+  .shell .planCardActive,
+  .shell .methodCardActive {
+    border-color: Highlight !important;
+    border-width: 3px !important;
+  }
+
+  .shell .stepActive {
+    border-color: Highlight !important;
+  }
+
+  .shell .stepActive .stepNumber {
+    background: Canvas !important;
+    color: CanvasText !important;
+    border: 1px solid CanvasText !important;
+  }
+
+  /* Ensure text is readable */
+  .shell .planBadge,
+  .shell .planName,
+  .shell .planPrice,
+  .shell .planPrice span,
+  .shell .featureList li,
+  .shell .featureList li span,
+  .shell .summaryRowLabel,
+  .shell .summaryRowValue,
+  .shell .summaryRowValue strong,
+  .shell .selectionPrice,
+  .shell .selectionPrice span,
+  .shell .heroEyebrow,
+  .shell .heroSubtitle,
+  .shell .checkoutStatus,
+  .shell .accountMeta strong,
+  .shell .accountMeta span,
+  .shell .accountChip,
+  .shell .stepItem,
+  .shell .stepLabel,
+  .shell .methodBody strong,
+  .shell .qrCaption,
+  .shell .qrPanelHeader strong,
+  .shell .qrPanelHeader span,
+  .shell .rawQrLink {
+    color: CanvasText !important;
+    -webkit-text-fill-color: CanvasText !important;
+  }
+
+  /* Ensure buttons are visible and readable */
+  .shell .planCta,
+  .shell .planCtaSelected,
+  .shell .checkoutButton,
+  .shell .secondaryButton,
+  .shell .accountLink {
+    border: 2px solid ButtonBorder !important;
+    background: ButtonFace !important;
+    color: ButtonText !important;
+    -webkit-text-fill-color: ButtonText !important;
+  }
+
+  .shell .planCtaSelected,
+  .shell .secondaryButton {
+    border-color: Highlight !important;
+    background: Canvas !important;
+    color: CanvasText !important;
+  }
+
+  /* Ensure icons are visible */
+  .shell .planIcon,
+  .shell .methodMark,
+  .shell .featureList li svg,
+  .shell .summaryHeader svg {
+    color: Highlight !important;
+    forced-color-adjust: auto;
+  }
+
+  /* Shell background - remove shadow */
+  .shell {
+    background: Canvas !important;
+    box-shadow: none !important;
+  }
+
+  /* Hero section: ensure text remains readable if image/scrim is lost */
+  .shell .drexel-page-hero--image .amb-carousel__scrim {
+    background: Canvas !important;
+    opacity: 1 !important;
+  }
+
+  .shell .drexel-page-hero__title,
+  .shell .drexel-page-hero__title .rb-shiny-text,
+  .shell .drexel-page-hero__subtitle {
+    color: CanvasText !important;
+    -webkit-text-fill-color: CanvasText !important;
+    text-shadow: none !important;
+    background: none !important;
+  }
+
+  /* Plan section backgrounds */
+  .shell .planSection,
+  .shell .planGrid,
+  .shell .stepNav,
+  .shell .accountBar,
+  .shell .paymentSection,
+  .shell .paymentBoard,
+  .shell .heroIntro,
+  .shell .checkoutPanel,
+  .shell .summaryPanel {
+    background: Canvas !important;
+    background-image: none !important;
+  }
+
+  /* Summary dividers */
+  .shell .summaryDivider,
+  .shell .stepDivider {
+    background: CanvasText !important;
+  }
+
+  /* QR figure */
+  .shell .qrFigure {
+    background: Canvas !important;
+    border: 1px solid CanvasText !important;
+  }
+
+  /* Step number circles */
+  .shell .stepNumber {
+    background: CanvasText !important;
+    color: Canvas !important;
+  }
+
+  .shell .stepActive .stepNumber {
+    background: Highlight !important;
+    color: HighlightText !important;
+    border: 1px solid HighlightText !important;
+  }
+
+  /* Account chips */
+  .shell .accountChip {
+    border: 1px solid CanvasText !important;
+  }
+
+  .shell .accountChipActive {
+    border-color: Highlight !important;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+}
+
+/* ============================================
+   App themeHighContrast: enforce readability
+   ============================================ */
+
+/* Override the theme token values for maximum contrast on the pricing page */
+.shell.themeHighContrast[class*="pricing_shell"] {
+  --pricing-panel: #000000;
+  --pricing-panel-strong: #050505;
+  --pricing-outline: rgba(255, 255, 255, 0.92);
+  --pricing-outline-strong: #ffff00;
+  --pricing-text: #ffffff;
+  --pricing-text-secondary: #ffffff;
+  --pricing-button-text: #000000;
+  background: #000000 !important;
+  box-shadow: none !important;
+}
+
+/* Keep wrapper bands neutral so card boundaries do the work */
+.shell.themeHighContrast[class*="pricing_shell"] .planSection,
+.shell.themeHighContrast[class*="pricing_shell"] .planGrid,
+.shell.themeHighContrast[class*="pricing_shell"] .stepNav,
+.shell.themeHighContrast[class*="pricing_shell"] .accountBar,
+.shell.themeHighContrast[class*="pricing_shell"] .paymentSection,
+.shell.themeHighContrast[class*="pricing_shell"] .paymentBoard,
+.shell.themeHighContrast[class*="pricing_shell"] .heroIntro,
+.shell.themeHighContrast[class*="pricing_shell"] .checkoutPanel,
+.shell.themeHighContrast[class*="pricing_shell"] .summaryPanel {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+/* Dark surfaces with strong borders */
+.shell.themeHighContrast[class*="pricing_shell"] .planCard,
+.shell.themeHighContrast[class*="pricing_shell"] .methodCard,
+.shell.themeHighContrast[class*="pricing_shell"] .summaryCard,
+.shell.themeHighContrast[class*="pricing_shell"] .qrPanel,
+.shell.themeHighContrast[class*="pricing_shell"] .accountSignedIn,
+.shell.themeHighContrast[class*="pricing_shell"] .accountSignedOut,
+.shell.themeHighContrast[class*="pricing_shell"] .checkoutStatus,
+.shell.themeHighContrast[class*="pricing_shell"] .stepItem,
+.shell.themeHighContrast[class*="pricing_shell"] .accountText {
+  background: var(--pricing-panel) !important;
+  border-color: var(--pricing-outline) !important;
+  box-shadow: none !important;
+}
+
+/* Ensure all text elements use the readable bright color */
+.shell.themeHighContrast[class*="pricing_shell"] .stepItem,
+.shell.themeHighContrast[class*="pricing_shell"] .stepLabel,
+.shell.themeHighContrast[class*="pricing_shell"] .accountText,
+.shell.themeHighContrast[class*="pricing_shell"] .accountMeta strong,
+.shell.themeHighContrast[class*="pricing_shell"] .accountMeta span,
+.shell.themeHighContrast[class*="pricing_shell"] .heroEyebrow,
+.shell.themeHighContrast[class*="pricing_shell"] .heroSubtitle,
+.shell.themeHighContrast[class*="pricing_shell"] .planName,
+.shell.themeHighContrast[class*="pricing_shell"] .planPrice,
+.shell.themeHighContrast[class*="pricing_shell"] .planPrice span,
+.shell.themeHighContrast[class*="pricing_shell"] .featureList li,
+.shell.themeHighContrast[class*="pricing_shell"] .featureList li span,
+.shell.themeHighContrast[class*="pricing_shell"] .methodBody strong,
+.shell.themeHighContrast[class*="pricing_shell"] .summaryHeader,
+.shell.themeHighContrast[class*="pricing_shell"] .summaryRowLabel,
+.shell.themeHighContrast[class*="pricing_shell"] .summaryRowValue,
+.shell.themeHighContrast[class*="pricing_shell"] .summaryRowValue strong,
+.shell.themeHighContrast[class*="pricing_shell"] .summaryTotal > span,
+.shell.themeHighContrast[class*="pricing_shell"] .selectionPrice,
+.shell.themeHighContrast[class*="pricing_shell"] .selectionPrice span,
+.shell.themeHighContrast[class*="pricing_shell"] .qrCaption,
+.shell.themeHighContrast[class*="pricing_shell"] .qrPanelHeader strong,
+.shell.themeHighContrast[class*="pricing_shell"] .qrPanelHeader span {
+  color: var(--pricing-text) !important;
+  -webkit-text-fill-color: var(--pricing-text) !important;
+}
+
+/* Ensure dividers are visible */
+.shell.themeHighContrast[class*="pricing_shell"] .stepDivider,
+.shell.themeHighContrast[class*="pricing_shell"] .summaryDivider {
+  background: var(--pricing-outline) !important;
+}
+
+/* Ensure all card/container borders are visible on dark background */
+.shell.themeHighContrast[class*="pricing_shell"] .planCard,
+.shell.themeHighContrast[class*="pricing_shell"] .methodCard,
+.shell.themeHighContrast[class*="pricing_shell"] .summaryCard,
+.shell.themeHighContrast[class*="pricing_shell"] .qrPanel,
+.shell.themeHighContrast[class*="pricing_shell"] .accountSignedIn,
+.shell.themeHighContrast[class*="pricing_shell"] .accountSignedOut,
+.shell.themeHighContrast[class*="pricing_shell"] .checkoutStatus,
+.shell.themeHighContrast[class*="pricing_shell"] .stepItem {
+  border-color: var(--pricing-outline) !important;
+}
+
+/* Accent treatments */
+.shell.themeHighContrast[class*="pricing_shell"] .planBadge {
+  color: var(--pricing-outline-strong) !important;
+  -webkit-text-fill-color: var(--pricing-outline-strong) !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] .accountChip {
+  background: transparent !important;
+  border-color: var(--pricing-outline) !important;
+  color: var(--pricing-text) !important;
+  -webkit-text-fill-color: var(--pricing-text) !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] .accountChipActive {
+  border-color: var(--pricing-outline-strong) !important;
+  background: var(--pricing-outline-strong) !important;
+  color: var(--pricing-button-text) !important;
+  -webkit-text-fill-color: var(--pricing-button-text) !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] .accountLink,
+.shell.themeHighContrast[class*="pricing_shell"] .planCta,
+.shell.themeHighContrast[class*="pricing_shell"] .checkoutButton {
+  background: var(--pricing-outline-strong) !important;
+  border-color: var(--pricing-outline-strong) !important;
+  color: var(--pricing-button-text) !important;
+  -webkit-text-fill-color: var(--pricing-button-text) !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] :is(.accountLink, .planCta, .checkoutButton) :is(span, strong, p, svg) {
+  color: var(--pricing-button-text) !important;
+  -webkit-text-fill-color: var(--pricing-button-text) !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] .planCtaSelected {
+  color: var(--pricing-text) !important;
+  -webkit-text-fill-color: var(--pricing-text) !important;
+  border-color: var(--pricing-outline-strong) !important;
+  background: transparent !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] .secondaryButton {
+  color: var(--pricing-text) !important;
+  -webkit-text-fill-color: var(--pricing-text) !important;
+  border-color: var(--pricing-outline) !important;
+  background: transparent !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] :is(.planCtaSelected, .secondaryButton) :is(span, strong, p, svg) {
+  color: var(--pricing-text) !important;
+  -webkit-text-fill-color: var(--pricing-text) !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] .rawQrLink {
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] .planCardActive {
+  border-color: var(--pricing-outline-strong) !important;
+  background: var(--pricing-panel-strong) !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] .methodCardActive {
+  border-color: var(--pricing-outline-strong) !important;
+  background: var(--pricing-panel-strong) !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] .stepActive {
+  border-color: var(--pricing-outline-strong) !important;
+  background: var(--pricing-outline-strong) !important;
+  color: var(--pricing-button-text) !important;
+  -webkit-text-fill-color: var(--pricing-button-text) !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] .stepActive .stepLabel {
+  color: var(--pricing-button-text) !important;
+  -webkit-text-fill-color: var(--pricing-button-text) !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] .stepNumber {
+  background: var(--pricing-text) !important;
+  color: var(--pricing-panel) !important;
+  border: 1px solid var(--pricing-outline) !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] .stepActive .stepNumber {
+  background: var(--pricing-button-text) !important;
+  color: var(--pricing-outline-strong) !important;
+  border-color: var(--pricing-button-text) !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] .checkoutStatus {
+  color: var(--pricing-text) !important;
+  -webkit-text-fill-color: var(--pricing-text) !important;
+  border-color: var(--pricing-outline-strong) !important;
+  background: var(--pricing-panel-strong) !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] .planIcon,
+.shell.themeHighContrast[class*="pricing_shell"] .methodMark {
+  background: transparent !important;
+  color: var(--pricing-outline-strong) !important;
+  border: 1px solid var(--pricing-outline) !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] .featureList li svg,
+.shell.themeHighContrast[class*="pricing_shell"] .summaryHeader svg,
+.shell.themeHighContrast[class*="pricing_shell"] .summaryRowValue svg {
+  color: var(--pricing-outline-strong) !important;
+}
+
+.shell.themeHighContrast[class*="pricing_shell"] .qrFigure {
+  background: #ffffff !important;
+  border: 2px solid var(--pricing-outline) !important;
+}
+
+.shell.themeHighContrast .drexel-page-hero--image {
+  background: #000000 !important;
+  border: 2px solid var(--pricing-outline) !important;
+}
+
+.shell.themeHighContrast .drexel-page-hero--image .amb-carousel__scrim {
+  background: rgba(0, 0, 0, 0.96) !important;
 }

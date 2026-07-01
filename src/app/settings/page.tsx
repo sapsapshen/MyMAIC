@@ -212,7 +212,7 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <aside className="settings-preview-section" data-gsap-reveal data-gsap-direction="left">
+          <aside className="settings-preview-section" data-gsap-reveal data-gsap-direction="left" suppressHydrationWarning>
             <span className="eyebrow settings-preview-label">{copy.livePreview}</span>
             <div className="settings-preview-card">
               <div className="preview-card-sample">

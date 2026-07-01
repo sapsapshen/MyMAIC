@@ -12,6 +12,7 @@ import './styles/99-generation-preview-redesign.css';
 import './styles/100-white-apple-renovation.css';
 import './styles/101-unified-design-system.css';
 import './styles/102-oscar-apple-gaps.css';
+import './styles/103-liquid-glass.css';
 import { ConditionalChrome } from '@/components/conditional-chrome';
 import { GuideFocusManager } from '@/components/guide-focus-manager';
 import { ThemeProvider } from '@/components/theme-provider';
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="zh-CN">
-      <body className="mymaic-redesign-body">
+      <body className="mymaic-redesign-body" suppressHydrationWarning>
         <ThemeProvider>
           <ScrollManager />
           <Suspense fallback={null}>

@@ -428,7 +428,7 @@ export default function CourseDetailPage() {
       </section>
 
       {/* Course Body */}
-      <section className="plat-section" style={{ paddingTop: '40px' }} data-gsap-reveal>
+      <section className="plat-section" style={{ paddingTop: '40px' }} data-gsap-reveal suppressHydrationWarning>
         <div style={{ maxWidth: 'var(--plat-max-width)', margin: '0 auto', padding: '0 24px' }}>
           <div className="plat-detail-body__grid">
 
@@ -575,7 +575,7 @@ export default function CourseDetailPage() {
 
           {/* Related Courses */}
           {relatedCourses.length > 0 && (
-            <div style={{ marginTop: '20px' }} data-gsap-reveal>
+            <div style={{ marginTop: '20px' }} data-gsap-reveal suppressHydrationWarning>
               <div className="plat-section__header">
                 <div className="plat-section__title-group">
                   <p className="plat-section__eyebrow">{t.youMayAlsoLike}</p>

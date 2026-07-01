@@ -807,13 +807,22 @@ html[data-theme] .drexel-cta-banner.subscribe-footer {
   color: #ffffff !important;
 }
 
+html[data-theme] .subscribe-footer .drexel-cta-banner__inner,
+html[data-theme] .subscribe-footer .drexel-cta-banner__copy {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
 html[data-theme] .subscribe-footer .drexel-cta-banner__title,
 html[data-theme] .subscribe-footer .drexel-cta-banner__text,
 html[data-theme] .subscribe-footer .subscribe-footer__rights,
-html[data-theme] .subscribe-footer .drexel-cta-banner__inner,
-html[data-theme] .subscribe-footer .drexel-cta-banner__inner * {
+html[data-theme] .subscribe-footer .drexel-cta-banner__inner *,
+html[data-theme] .subscribe-footer .drexel-cta-banner__copy * {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+  background-image: none !important;
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.62) !important;
   opacity: 1 !important;
 }
@@ -1171,25 +1180,48 @@ html[data-theme="high-contrast"] [class*="tutor_page"] [class*="sidebarSuggestio
 /* ================================================================
    v7.5 — Pricing page: force ALL panel backgrounds to white
    ================================================================ */
-html[data-theme] [class*="pricing_shell"] {
+html:not([data-theme="high-contrast"]) [class*="pricing_shell"] {
   --pricing-bg: #ffffff !important;
   --pricing-panel: #ffffff !important;
   --pricing-panel-strong: #ffffff !important;
   background: #ffffff !important;
   background-image: none !important;
 }
-html[data-theme] [class*="pricing_shell"] [class*="planCard"],
-html[data-theme] [class*="pricing_shell"] [class*="planCardActive"],
-html[data-theme] [class*="pricing_shell"] [class*="accountSignedIn"],
-html[data-theme] [class*="pricing_shell"] [class*="accountSignedOut"],
-html[data-theme] [class*="pricing_shell"] [class*="stepItem"],
-html[data-theme] [class*="pricing_shell"] [class*="planHeader"],
-html[data-theme] [class*="pricing_shell"] [class*="planHeaderText"],
-html[data-theme] [class*="pricing_shell"] [class*="planPriceBlock"],
-html[data-theme] [class*="pricing_shell"] [class*="hero"],
-html[data-theme] [class*="pricing_shell"] [class*="heroIntro"],
-html[data-theme] [class*="pricing_shell"] [class*="checkoutPanel"],
-html[data-theme] [class*="pricing_shell"] [class*="summaryPanel"] {
+html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="planCard"],
+html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="planCardActive"],
+html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="accountSignedIn"],
+html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="accountSignedOut"],
+html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="stepItem"],
+html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="planHeader"],
+html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="planHeaderText"],
+html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="planPriceBlock"],
+html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="heroIntro"],
+html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="checkoutPanel"],
+html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="summaryPanel"],
+/* Module hero checkout strip only — NOT drexel-page-hero (substring "hero" false match) */
+html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="hero"]:not([class*="drexel-page-hero"]) {
   background: #ffffff !important;
   background-image: none !important;
+}
+
+/* /pricing image hero — keep carousel visible; v7.5 must not paint white over scrim */
+html[data-theme] [class*="pricing_shell"] > .drexel-page-hero,
+html[data-theme] [class*="pricing_shell"] > .drexel-page-hero--image,
+html[data-theme] [class*="pricing_shell"] .drexel-page-hero__inner,
+html[data-theme] [class*="pricing_shell"] .drexel-page-hero__title,
+html[data-theme] [class*="pricing_shell"] .drexel-page-hero__subtitle {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+html[data-theme] [class*="pricing_shell"] .drexel-page-hero__title .rb-shiny-text {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: none !important;
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  animation: none !important;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85) !important;
 }

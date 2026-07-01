@@ -225,36 +225,34 @@ function PricingPageContent() {
   useEffect(() => {
     const prevHtmlBg = document.documentElement.style.background;
     const prevBodyBg = document.body.style.background;
-    const vividMode = themeId === 'vivid';
-    const shellBg = vividMode ? '#fff7e8' : '#1a1a1e';
-    const bodyBg = vividMode
-      ? 'linear-gradient(135deg, #fff7e8 0%, #ffe8ad 48%, #dcfce7 100%)'
-      : '#1a1a1e';
+    const highContrastMode = themeId === 'high-contrast';
+    const shellBg = highContrastMode ? '#000000' : '#ffffff';
+    const bodyBg = highContrastMode ? '#000000' : '#ffffff';
     document.documentElement.style.background = shellBg;
     document.body.style.background = bodyBg;
 
     function applyRgDark(el: HTMLElement) {
       el.style.setProperty('background', shellBg, 'important');
-      el.style.setProperty('box-shadow', vividMode ? 'inset 0 0 0 1px rgba(180,83,9,0.16)' : 'inset 0 0 0 1px rgba(255,255,255,0.06)', 'important');
+      el.style.setProperty('box-shadow', highContrastMode ? 'inset 0 0 0 1px rgba(255,255,255,0.12)' : 'inset 0 0 0 1px rgba(0,0,0,0.08)', 'important');
       el.style.setProperty('border', '0', 'important');
-      el.style.setProperty('color', vividMode ? '#5f3b1e' : 'rgba(255,255,255,0.8)', 'important');
+      el.style.setProperty('color', highContrastMode ? '#ffffff' : '#1d1d1f', 'important');
       el.querySelectorAll('[class*="board"]').forEach((child) => {
         const c = child as HTMLElement;
-        c.style.setProperty('background', vividMode ? 'rgba(255,253,247,0.94)' : 'rgba(30,30,34,0.98)', 'important');
-        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.22)' : 'rgba(255,255,255,0.1)', 'important');
+        c.style.setProperty('background', highContrastMode ? '#000000' : '#ffffff', 'important');
+        c.style.setProperty('border-color', highContrastMode ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.08)', 'important');
         c.style.setProperty('box-shadow', 'none', 'important');
       });
       el.querySelectorAll('[class*="node"]').forEach((child) => {
         const c = child as HTMLElement;
-        c.style.setProperty('background', vividMode ? 'rgba(255,246,218,0.96)' : 'rgba(38,38,42,0.98)', 'important');
-        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.24)' : 'rgba(255,255,255,0.12)', 'important');
-        c.style.setProperty('color', vividMode ? '#5f3b1e' : 'rgba(255,255,255,0.72)', 'important');
+        c.style.setProperty('background', highContrastMode ? '#050505' : '#ffffff', 'important');
+        c.style.setProperty('border-color', highContrastMode ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.08)', 'important');
+        c.style.setProperty('color', highContrastMode ? '#ffffff' : '#1d1d1f', 'important');
       });
       el.querySelectorAll('[class*="nodeActive"]').forEach((child) => {
         const c = child as HTMLElement;
-        c.style.setProperty('background', vividMode ? 'rgba(250,204,21,0.28)' : 'rgba(201,162,39,0.22)', 'important');
-        c.style.setProperty('border-color', vividMode ? '#f97316' : '#c9a227', 'important');
-        c.style.setProperty('color', vividMode ? '#7c2d12' : '#d4af37', 'important');
+        c.style.setProperty('background', highContrastMode ? 'rgba(255,255,0,0.16)' : '#f5f5f7', 'important');
+        c.style.setProperty('border-color', highContrastMode ? '#ffff00' : 'rgba(0,0,0,0.12)', 'important');
+        c.style.setProperty('color', highContrastMode ? '#ffff00' : '#1d1d1f', 'important');
       });
     }
     function clearRgDark(el: HTMLElement) {
@@ -566,7 +564,7 @@ function PricingPageContent() {
       </section>
 
       {/* Payment console */}
-      <section id="payment-console" className={styles.paymentSection} aria-labelledby="payment-heading" data-gsap-reveal>
+      <section id="payment-console" className={styles.paymentSection} aria-labelledby="payment-heading" data-gsap-reveal suppressHydrationWarning>
         <div className={styles.paymentBoard}>
           {/* Payment methods */}
           <div className={styles.methodGrid} role="radiogroup" aria-label="Payment methods">

@@ -239,7 +239,7 @@ export default function CoursesPage() {
       <section className="plat-section" style={{ paddingTop: '32px' }}>
         <div className="plat-section__inner">
           {/* Filter Bar */}
-          <div className="plat-filter-bar" data-gsap-reveal data-gsap-direction="down">
+          <div className="plat-filter-bar" data-gsap-reveal data-gsap-direction="down" suppressHydrationWarning>
             {/* Category pills */}
             <button
               className={`plat-filter-chip${!categoryFilter ? ' plat-filter-chip--active' : ''}`}
