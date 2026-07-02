@@ -1153,6 +1153,16 @@
   -webkit-text-fill-color: #111111 !important;
 }
 
+:global(html[data-theme="high-contrast"]) .quickInner > :is(.sectionEyebrow, .sectionTitle, .sectionLede),
+:global(html[data-theme="high-contrast"]) .quickInner > :is(h2, p, span) {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  text-shadow: none !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+}
+
 :global([data-theme="high-contrast"]) .quickCard {
   background: #ffffff !important;
   border: 2px solid #111111 !important;
