@@ -1081,6 +1081,12 @@
   color: #000 !important;
   border-color: #fff !important;
   box-shadow: none;
+  -webkit-text-fill-color: #000 !important;
+}
+
+:global([data-theme="high-contrast"]) .heroBadge :where(*) {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
 }
 
 :global([data-theme="high-contrast"]) .heroTitle {
