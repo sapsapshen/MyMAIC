@@ -10,11 +10,11 @@
   color: var(--uni-ink, #111111);
   font-family: var(--uni-font-display, "Montserrat", "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif);
   --guide-hero-grid: rgba(255, 255, 255, 0.14);
-  --guide-hero-trace: rgba(255, 198, 0, 0.34);
-  --guide-hero-sweep: rgba(255, 168, 92, 0.22);
-  --guide-hero-panel: linear-gradient(155deg, rgba(4, 19, 40, 0.84), rgba(4, 16, 34, 0.68));
+  --guide-hero-trace: rgba(255, 226, 156, 0.34);
+  --guide-hero-sweep: rgba(255, 247, 226, 0.2);
+  --guide-hero-panel: linear-gradient(155deg, rgba(20, 14, 10, 0.86), rgba(34, 21, 14, 0.72));
   --guide-hero-panel-line: rgba(255, 255, 255, 0.16);
-  --guide-hero-panel-glow: rgba(255, 198, 0, 0.18);
+  --guide-hero-panel-glow: rgba(255, 229, 171, 0.16);
 }
 
 /* ── A. HERO ── */
@@ -34,13 +34,13 @@
 }
 
 .hero :global(.amb-carousel__slide) {
-  filter: sepia(0.14) saturate(0.9) contrast(1.08) brightness(0.5);
+  filter: sepia(0.18) saturate(0.92) contrast(1.08) brightness(0.5);
 }
 
 .hero :global(.amb-carousel__scrim) {
   background:
-    linear-gradient(112deg, rgba(3, 13, 28, 0.92) 0%, rgba(4, 21, 44, 0.74) 52%, rgba(10, 36, 61, 0.56) 100%),
-    linear-gradient(180deg, rgba(4, 18, 38, 0.16) 0%, rgba(3, 14, 32, 0.46) 100%);
+    linear-gradient(112deg, rgba(20, 11, 7, 0.92) 0%, rgba(16, 19, 30, 0.74) 52%, rgba(49, 33, 21, 0.54) 100%),
+    linear-gradient(180deg, rgba(255, 236, 202, 0.08) 0%, rgba(8, 9, 14, 0.42) 100%);
 }
 
 .heroOverlay {
@@ -48,9 +48,9 @@
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(circle at 18% 72%, rgba(255, 198, 0, 0.14) 0%, transparent 34%),
-    radial-gradient(circle at 82% 18%, rgba(255, 224, 163, 0.12) 0%, transparent 30%),
-    linear-gradient(180deg, rgba(7, 41, 77, 0.20) 0%, rgba(5, 29, 58, 0.16) 40%, rgba(5, 29, 58, 0.42) 100%);
+    radial-gradient(circle at 18% 72%, rgba(255, 220, 155, 0.14) 0%, transparent 34%),
+    radial-gradient(circle at 82% 18%, rgba(255, 247, 226, 0.12) 0%, transparent 30%),
+    linear-gradient(180deg, rgba(52, 28, 17, 0.24) 0%, rgba(17, 17, 25, 0.16) 40%, rgba(10, 10, 14, 0.46) 100%);
 }
 
 .heroOverlay::before {
@@ -1015,12 +1015,12 @@
 :global([data-theme="high-contrast"]) .guidePage {
   background: #000;
   color: #fff;
-  --guide-hero-grid: rgba(255, 255, 255, 0.18);
-  --guide-hero-trace: rgba(255, 232, 84, 0.46);
-  --guide-hero-sweep: rgba(255, 196, 80, 0.22);
-  --guide-hero-panel: linear-gradient(155deg, rgba(0, 0, 0, 0.9), rgba(8, 8, 8, 0.82));
-  --guide-hero-panel-line: rgba(255, 255, 255, 0.42);
-  --guide-hero-panel-glow: rgba(255, 255, 0, 0.24);
+  --guide-hero-grid: rgba(255, 255, 255, 0.22);
+  --guide-hero-trace: rgba(255, 255, 255, 0.58);
+  --guide-hero-sweep: rgba(255, 255, 255, 0.2);
+  --guide-hero-panel: linear-gradient(155deg, rgba(0, 0, 0, 0.94), rgba(10, 10, 10, 0.84));
+  --guide-hero-panel-line: rgba(255, 255, 255, 0.62);
+  --guide-hero-panel-glow: rgba(255, 255, 255, 0.18);
 }
 
 :global([data-theme="high-contrast"]) .hero {
@@ -1029,49 +1029,99 @@
 }
 
 :global([data-theme="high-contrast"]) .hero :global(.amb-carousel__slide) {
-  filter: sepia(0.1) grayscale(0.08) contrast(1.22) brightness(0.46);
+  filter: grayscale(1) contrast(1.38) brightness(0.38) !important;
 }
 
 :global([data-theme="high-contrast"]) .hero :global(.amb-carousel__scrim) {
   background:
-    linear-gradient(110deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.74) 44%, rgba(18, 18, 18, 0.56) 100%),
-    linear-gradient(180deg, rgba(255, 255, 0, 0.05) 0%, rgba(0, 0, 0, 0.18) 100%);
+    linear-gradient(108deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.8) 44%, rgba(18, 18, 18, 0.58) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.2) 100%) !important;
+}
+
+:global([data-theme="high-contrast"]) .heroOverlay {
+  background:
+    radial-gradient(circle at 18% 72%, rgba(255, 255, 255, 0.08) 0%, transparent 32%),
+    radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.06) 0%, transparent 28%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.12) 34%, rgba(0, 0, 0, 0.42) 100%);
+}
+
+:global([data-theme="high-contrast"]) .heroOverlay::before {
+  opacity: 0.72;
+}
+
+:global([data-theme="high-contrast"]) .heroOverlay::after {
+  filter: blur(22px);
+  opacity: 0.92;
 }
 
 :global([data-theme="high-contrast"]) .heroPanel {
   border-width: 2px;
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 0 0 1px rgba(255, 255, 0, 0.18),
+    0 0 0 1px rgba(255, 255, 255, 0.24),
     0 28px 64px rgba(0, 0, 0, 0.4);
 }
 
 :global([data-theme="high-contrast"]) .heroBadge {
-  background: #ffff00;
-  color: #000;
+  background: #fff !important;
+  color: #000 !important;
+  border-color: #fff !important;
+  box-shadow: none;
 }
 
 :global([data-theme="high-contrast"]) .heroTitle {
-  color: #fff;
+  color: #fff !important;
   text-shadow: none;
+  -webkit-text-fill-color: #fff !important;
 }
 
 :global([data-theme="high-contrast"]) .heroSubtitle {
-  color: #fff;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
 }
 
 :global([data-theme="high-contrast"]) .heroCtaPrimary,
 :global([data-theme="high-contrast"]) .ctaPrimary {
-  background: #ffff00;
-  color: #000;
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 14px 28px rgba(255, 255, 0, 0.18);
+  background: #fff !important;
+  color: #000 !important;
+  border: 2px solid #fff !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 14px 28px rgba(255, 255, 255, 0.12) !important;
+  -webkit-text-fill-color: #000 !important;
+}
+
+:global(html[data-theme="high-contrast"]) .hero .heroCtaPrimary,
+:global(html[data-theme="high-contrast"]) .ctaSection .ctaPrimary {
+  background: #fff !important;
+  color: #000 !important;
+  border: 2px solid #fff !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 14px 28px rgba(255, 255, 255, 0.12) !important;
+  -webkit-text-fill-color: #000 !important;
 }
 
 :global([data-theme="high-contrast"]) .heroCtaGhost {
-  border-color: #fff;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.05);
+  border-color: #fff !important;
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+:global(html[data-theme="high-contrast"]) .hero .heroCtaGhost {
+  border-color: #fff !important;
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+:global([data-theme="high-contrast"]) .heroCtaPrimary:hover,
+:global([data-theme="high-contrast"]) .ctaPrimary:hover {
+  background: #fff !important;
+  color: #000 !important;
+  filter: none;
+}
+
+:global([data-theme="high-contrast"]) .heroCtaGhost:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #fff !important;
 }
 
 :global([data-theme="high-contrast"]) .quickSection,
@@ -1081,7 +1131,7 @@
 }
 
 :global([data-theme="high-contrast"]) .sectionEyebrow {
-  color: #ffff00;
+  color: #fff;
 }
 
 :global([data-theme="high-contrast"]) .sectionTitle {
@@ -1100,10 +1150,29 @@
   color: #fff;
 }
 
+:global([data-theme="high-contrast"]) .quickCardIcon,
+:global([data-theme="high-contrast"]) .timelineIcon,
+:global([data-theme="high-contrast"]) .timelineTag,
+:global([data-theme="high-contrast"]) .branchCardTag {
+  background: #fff;
+  color: #000;
+}
+
+:global([data-theme="high-contrast"]) .timelineMetaLabel,
+:global([data-theme="high-contrast"]) .branchCardLabel,
+:global([data-theme="high-contrast"]) .quickCardArrow,
+:global([data-theme="high-contrast"]) .branchCardChevron {
+  color: #fff;
+}
+
+:global([data-theme="high-contrast"]) .timelineItem:hover .timelineDot {
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2), 0 8px 20px rgba(255, 255, 255, 0.12);
+}
+
 :global([data-theme="high-contrast"]) .quickCard:hover,
 :global([data-theme="high-contrast"]) .branchCard:hover {
-  background: #ffff00;
-  border-color: #ffff00;
+  background: #fff;
+  border-color: #fff;
   color: #000;
 }
 
@@ -1113,7 +1182,7 @@
 }
 
 :global([data-theme="high-contrast"]) .timelineDot {
-  background: #ffff00;
+  background: #fff;
   color: #000;
   border: 2px solid #fff;
 }
@@ -1123,7 +1192,7 @@
 }
 
 :global([data-theme="high-contrast"]) .branchCardIcon {
-  background: #ffff00;
+  background: #fff;
   color: #000;
 }
 
@@ -1133,7 +1202,7 @@
 }
 
 :global([data-theme="high-contrast"]) .ctaEyebrow {
-  color: #ffff00;
+  color: #fff;
 }
 
 :global([data-theme="high-contrast"]) .ctaTitle,

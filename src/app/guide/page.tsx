@@ -33,9 +33,8 @@ const NODE_ICONS: Record<string, React.ComponentType<{ size?: number; strokeWidt
 };
 
 const GUIDE_HERO_CAROUSEL = [
-  { src: '/images/home-slides/presentation-workspace.jpg', alt: 'Teaching workspace' },
-  { src: '/images/home-slides/agent-collaboration.jpg', alt: 'Collaborative lesson planning' },
-  { src: '/images/home-slides/interactive-classroom.jpg', alt: 'Interactive classroom flow' },
+  { src: '/images/guide-panel/mansueto-reading-room.jpg', alt: 'Structural reading room interior' },
+  { src: '/images/guide-panel/20161004_campus_3773.jpg', alt: 'Warm library hall' },
 ];
 
 export default function GuidePage() {
