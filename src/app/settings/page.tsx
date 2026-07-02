@@ -103,13 +103,21 @@ export default function SettingsPage() {
   useEffect(() => {
     const prevHtmlBg = document.documentElement.style.background;
     const prevBodyBg = document.body.style.background;
+    const mainContent = document.getElementById('main-content');
+    const prevMainContentBg = mainContent?.style.background ?? '';
     const vividMode = themeId === 'vivid';
-    const shellBg = vividMode ? '#fff7e8' : '#1a1a1e';
+    const highContrastMode = themeId === 'high-contrast';
+    const shellBg = vividMode ? '#fff7e8' : highContrastMode ? '#000000' : '#1a1a1e';
     const bodyBg = vividMode
       ? 'linear-gradient(135deg, #fff7e8 0%, #ffe8ad 48%, #dcfce7 100%)'
-      : '#1a1a1e';
+      : highContrastMode
+        ? '#000000'
+        : '#1a1a1e';
     document.documentElement.style.background = shellBg;
     document.body.style.background = bodyBg;
+    if (mainContent) {
+      mainContent.style.background = bodyBg;
+    }
 
     function applyRgDark(el: HTMLElement) {
       el.style.setProperty('background', shellBg, 'important');
@@ -157,6 +165,9 @@ export default function SettingsPage() {
     return () => {
       document.documentElement.style.background = prevHtmlBg;
       document.body.style.background = prevBodyBg;
+      if (mainContent) {
+        mainContent.style.background = prevMainContentBg;
+      }
       window.clearTimeout(timer);
       const rg = document.querySelector('.global-route-guide-shell') as HTMLElement | null;
       if (rg) clearRgDark(rg);
@@ -376,6 +387,19 @@ export default function SettingsPage() {
           background: #ffff00;
           border-color: #ffff00;
           color: #000;
+        }
+
+        [data-theme="high-contrast"],
+        [data-theme="high-contrast"] body,
+        [data-theme="high-contrast"] #main-content,
+        [data-theme="high-contrast"] .global-route-guide-shell + #main-content,
+        [data-theme="high-contrast"] .global-route-guide-shell + #main-content > .settings-page,
+        [data-theme="high-contrast"] .settings-page,
+        [data-theme="high-contrast"] .settings-container,
+        [data-theme="high-contrast"] .settings-main,
+        [data-theme="high-contrast"] .settings-editor {
+          background: #000 !important;
+          background-image: none !important;
         }
 
         .settings-container {

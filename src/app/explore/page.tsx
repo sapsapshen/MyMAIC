@@ -609,20 +609,28 @@ export default function ExplorePage() {
   useEffect(() => {
     const prevHtmlBg = document.documentElement.style.background;
     const prevBodyBg = document.body.style.background;
+    const mainContent = document.getElementById('main-content');
+    const prevMainContentBg = mainContent?.style.background ?? '';
     const vividMode = themeId === 'vivid';
     const classicMode = (themeId as string) === 'classic';
-    const shellBg = vividMode ? '#fff7e8' : classicMode ? '#efe1c3' : '#1a1a1e';
+    const highContrastMode = themeId === 'high-contrast';
+    const shellBg = vividMode ? '#fff7e8' : classicMode ? '#efe1c3' : highContrastMode ? '#000000' : '#1a1a1e';
     const bodyBg = vividMode
       ? 'linear-gradient(135deg, #fff7e8 0%, #ffe8ad 48%, #dcfce7 100%)'
       : classicMode
         ? 'radial-gradient(ellipse at 8% 0%, rgba(126, 83, 32, 0.12) 0%, transparent 45%), '
           + 'radial-gradient(ellipse at 92% 100%, rgba(77, 106, 89, 0.10) 0%, transparent 38%), '
           + 'linear-gradient(180deg, #f3e6c8 0%, #e8d4aa 100%)'
+        : highContrastMode
+          ? '#000000'
         : 'radial-gradient(ellipse at 8% 0%, rgba(201, 162, 39, 0.06) 0%, transparent 45%), '
         + 'radial-gradient(ellipse at 92% 100%, rgba(212, 175, 55, 0.04) 0%, transparent 38%), '
         + '#1a1a1e';
     document.documentElement.style.background = shellBg;
     document.body.style.background = bodyBg;
+    if (mainContent) {
+      mainContent.style.background = bodyBg;
+    }
 
     function applyRgDark(el: HTMLElement) {
       el.style.setProperty('background', shellBg, 'important');
@@ -671,6 +679,9 @@ export default function ExplorePage() {
     return () => {
       document.documentElement.style.background = prevHtmlBg;
       document.body.style.background = prevBodyBg;
+      if (mainContent) {
+        mainContent.style.background = prevMainContentBg;
+      }
       window.clearTimeout(timer);
       const rg = document.querySelector('.global-route-guide-shell') as HTMLElement | null;
       if (rg) clearRgDark(rg);
@@ -1154,6 +1165,7 @@ export default function ExplorePage() {
       <style jsx>{`
         .explore-page {
           min-height: 100dvh;
+          width: 100%;
           padding: 0 0 48px;
           color: var(--explore-text-color);
           background: var(--explore-page-bg);
@@ -1645,6 +1657,19 @@ export default function ExplorePage() {
         :global(html[data-theme="high-contrast"] .plat-nav__search-input::placeholder) {
           color: #000000 !important;
           -webkit-text-fill-color: #000000 !important;
+        }
+
+        :global(html[data-theme="high-contrast"]),
+        :global(html[data-theme="high-contrast"] body),
+        :global(html[data-theme="high-contrast"] #main-content),
+        :global(html[data-theme="high-contrast"] .global-route-guide-shell + #main-content),
+        :global(html[data-theme="high-contrast"] .global-route-guide-shell + #main-content > .explore-page),
+        :global(html[data-theme="high-contrast"] .explore-page),
+        :global(html[data-theme="high-contrast"] .explore-page .explore-shell),
+        :global(html[data-theme="high-contrast"] .explore-page .selection-stage),
+        :global(html[data-theme="high-contrast"] .explore-page .result-stage) {
+          background: #000000 !important;
+          background-image: none !important;
         }
 
         @media (max-width: 1180px) {
