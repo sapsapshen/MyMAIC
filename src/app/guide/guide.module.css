@@ -1154,13 +1154,13 @@
   color: #fff;
 }
 
-:global(html[data-theme="high-contrast"]) .quickInner :is(.sectionEyebrow, .sectionTitle, .sectionLede) {
+:global([data-theme="high-contrast"]) .quickInner :is(.sectionEyebrow, .sectionTitle, .sectionLede) {
   color: #111111 !important;
   -webkit-text-fill-color: #111111 !important;
 }
 
-:global(html[data-theme="high-contrast"]) .quickInner > :is(.sectionEyebrow, .sectionTitle, .sectionLede),
-:global(html[data-theme="high-contrast"]) .quickInner > :is(h2, p, span) {
+:global([data-theme="high-contrast"]) .quickInner > :is(.sectionEyebrow, .sectionTitle, .sectionLede),
+:global([data-theme="high-contrast"]) .quickInner > :is(h2, p, span) {
   color: #111111 !important;
   -webkit-text-fill-color: #111111 !important;
   text-shadow: none !important;
