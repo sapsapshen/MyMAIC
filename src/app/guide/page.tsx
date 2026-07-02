@@ -55,8 +55,7 @@ export default function GuidePage() {
       <main className={styles.guidePage}>
         {/* ─── A. HERO ─── */}
         <section className={styles.hero} data-guide-dark>
-          <AmbientImageCarousel images={GUIDE_HERO_CAROUSEL} asBackground overlay="scrim" />
-          <div className={styles.heroOverlay} aria-hidden="true" />
+          <AmbientImageCarousel images={GUIDE_HERO_CAROUSEL} asBackground />
           <div className={styles.heroInner}>
             <div className={styles.heroPanel}>
               <span className={styles.heroBadge}>

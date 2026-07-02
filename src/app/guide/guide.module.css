@@ -44,19 +44,16 @@
 }
 
 .hero :global(.amb-carousel__scrim) {
-  background:
-    linear-gradient(112deg, rgba(20, 11, 7, 0.92) 0%, rgba(16, 19, 30, 0.74) 52%, rgba(49, 33, 21, 0.54) 100%),
-    linear-gradient(180deg, rgba(255, 236, 202, 0.08) 0%, rgba(8, 9, 14, 0.42) 100%);
+  display: none !important;
+  background: transparent !important;
 }
 
 .heroOverlay {
+  display: none !important;
   position: absolute;
   inset: 0;
   z-index: -2;
-  background:
-    radial-gradient(circle at 18% 72%, rgba(255, 220, 155, 0.14) 0%, transparent 34%),
-    radial-gradient(circle at 82% 18%, rgba(255, 247, 226, 0.12) 0%, transparent 30%),
-    linear-gradient(180deg, rgba(52, 28, 17, 0.24) 0%, rgba(17, 17, 25, 0.16) 40%, rgba(10, 10, 14, 0.46) 100%);
+  background: none !important;
 }
 
 .heroOverlay::before {
@@ -1047,16 +1044,13 @@
 }
 
 :global([data-theme="high-contrast"]) .hero :global(.amb-carousel__scrim) {
-  background:
-    linear-gradient(108deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.8) 44%, rgba(18, 18, 18, 0.58) 100%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.2) 100%) !important;
+  display: none !important;
+  background: transparent !important;
 }
 
 :global([data-theme="high-contrast"]) .heroOverlay {
-  background:
-    radial-gradient(circle at 18% 72%, rgba(255, 255, 255, 0.08) 0%, transparent 32%),
-    radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.06) 0%, transparent 28%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.12) 34%, rgba(0, 0, 0, 0.42) 100%);
+  display: none !important;
+  background: none !important;
 }
 
 :global([data-theme="high-contrast"]) .heroOverlay::before {
