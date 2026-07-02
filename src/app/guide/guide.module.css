@@ -34,7 +34,7 @@
 }
 
 .hero :global(.amb-carousel__slide) {
-  filter: sepia(0.18) saturate(0.92) contrast(1.08) brightness(0.5);
+  filter: none;
 }
 
 .hero :global(.amb-carousel__scrim) {
@@ -552,8 +552,9 @@
   text-transform: uppercase;
   padding: 4px 10px;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--node-accent, #07294d) 10%, transparent 90%);
-  color: var(--node-accent, var(--uni-navy, #07294d));
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid rgba(17, 17, 17, 0.14);
 }
 
 .timelineTitle {
@@ -688,8 +689,9 @@
   text-transform: uppercase;
   padding: 4px 10px;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--node-accent, #07294d) 10%, transparent 90%);
-  color: var(--node-accent, var(--uni-navy, #07294d));
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid rgba(17, 17, 17, 0.14);
 }
 
 .branchCardTitle {
@@ -1029,7 +1031,7 @@
 }
 
 :global([data-theme="high-contrast"]) .hero :global(.amb-carousel__slide) {
-  filter: grayscale(1) contrast(1.38) brightness(0.38) !important;
+  filter: none !important;
 }
 
 :global([data-theme="high-contrast"]) .hero :global(.amb-carousel__scrim) {
@@ -1204,8 +1206,10 @@
 :global([data-theme="high-contrast"]) .timelineIcon,
 :global([data-theme="high-contrast"]) .timelineTag,
 :global([data-theme="high-contrast"]) .branchCardTag {
-  background: #fff;
-  color: #000;
+  background: #fff !important;
+  color: #000 !important;
+  border-color: rgba(17, 17, 17, 0.24) !important;
+  -webkit-text-fill-color: #000 !important;
 }
 
 :global(html[data-theme="high-contrast"]) .timelineCard :is(.timelineTitle, .timelineDetail, .timelineMetaValue),
