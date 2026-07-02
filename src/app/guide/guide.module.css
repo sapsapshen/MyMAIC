@@ -326,6 +326,12 @@
   margin-bottom: 28px;
 }
 
+.quickEyebrow,
+.quickTitle,
+.quickLede {
+  color: inherit;
+}
+
 .quickGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1161,6 +1167,17 @@
 
 :global([data-theme="high-contrast"]) .quickInner > :is(.sectionEyebrow, .sectionTitle, .sectionLede),
 :global([data-theme="high-contrast"]) .quickInner > :is(h2, p, span) {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  text-shadow: none !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+}
+
+:global([data-theme="high-contrast"]) .guidePage .quickSection .quickInner > .quickEyebrow.quickEyebrow.quickEyebrow,
+:global([data-theme="high-contrast"]) .guidePage .quickSection .quickInner > .quickTitle.quickTitle.quickTitle,
+:global([data-theme="high-contrast"]) .guidePage .quickSection .quickInner > .quickLede.quickLede.quickLede {
   color: #111111 !important;
   -webkit-text-fill-color: #111111 !important;
   text-shadow: none !important;

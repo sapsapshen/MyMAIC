@@ -84,9 +84,9 @@ export default function GuidePage() {
         {/* ─── B. QUICK ENTRY CARDS ─── */}
         <section className={styles.quickSection} aria-label={copy.boardTitle}>
           <div className={styles.quickInner}>
-            <span className={styles.sectionEyebrow}>{copy.boardTitle}</span>
-            <h2 className={styles.sectionTitle}>{copy.rails.core.label}</h2>
-            <p className={styles.sectionLede}>{copy.boardBody}</p>
+            <span className={`${styles.sectionEyebrow} ${styles.quickEyebrow}`}>{copy.boardTitle}</span>
+            <h2 className={`${styles.sectionTitle} ${styles.quickTitle}`}>{copy.rails.core.label}</h2>
+            <p className={`${styles.sectionLede} ${styles.quickLede}`}>{copy.boardBody}</p>
             <div className={styles.quickGrid}>
               {[...coreNodes, ...branchNodes].map((node) => {
                 const Icon = NODE_ICONS[node.id] ?? Sparkles;
