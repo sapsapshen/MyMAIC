@@ -17,6 +17,12 @@
   --guide-hero-panel-glow: rgba(255, 229, 171, 0.16);
 }
 
+.guidePage :where(*, *::before, *::after) {
+  text-decoration: none !important;
+  text-underline-offset: 0 !important;
+  text-decoration-color: currentColor !important;
+}
+
 /* ── A. HERO ── */
 .hero {
   position: relative;
