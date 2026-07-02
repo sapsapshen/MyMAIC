@@ -1250,6 +1250,18 @@ html[data-theme="high-contrast"] .plat-progress__step:hover {
   background: #0a0a0a !important;
 }
 
+/* HC: inactive step sequence numbers must stay white on dark buttons */
+html[data-theme="high-contrast"] .plat-progress__step:not(.plat-progress__step--active) span {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+}
+
+html[data-theme="high-contrast"] .plat-progress__step:hover span {
+  color: #00ffff !important;
+  -webkit-text-fill-color: #00ffff !important;
+}
+
 /* HC: search input — white background + black text (was black bg + dim white text) */
 html[data-theme="high-contrast"] .plat-chrome .plat-nav__search-input {
   color: #000000 !important;
@@ -1258,8 +1270,8 @@ html[data-theme="high-contrast"] .plat-chrome .plat-nav__search-input {
   border-radius: 999px !important;
 }
 html[data-theme="high-contrast"] .plat-chrome .plat-nav__search-input::placeholder {
-  color: rgba(0, 0, 0, 0.45) !important;
-  -webkit-text-fill-color: rgba(0, 0, 0, 0.45) !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
   opacity: 1 !important;
 }
 html[data-theme="high-contrast"] .plat-chrome .plat-nav__search-icon {

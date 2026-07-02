@@ -3,7 +3,6 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import QRCode from 'qrcode';
 import { ArrowRight, BookOpen, Check, GraduationCap, Lock } from 'lucide-react';
 import { useUiPreferences, type UiLanguage } from '@/lib/hooks/use-ui-preferences';
 import { useThemeStore, type ThemeId } from '@/lib/store/theme';
@@ -199,7 +198,7 @@ function PricingPageContent() {
     setSessionLoading(true);
     try {
       const [sessionRes, plansRes] = await Promise.all([
-        fetch('/api/auth/session', { cache: 'no-store' }),
+        fetch('/api/auth/session?lite=1', { cache: 'no-store' }),
         fetch('/api/billing/plans', { cache: 'no-store' }),
       ]);
 
@@ -334,15 +333,18 @@ function PricingPageContent() {
       return;
     }
     let active = true;
-    void QRCode.toDataURL(qrCheckout.qrContent, {
-      width: 220,
-      margin: 1,
-      errorCorrectionLevel: 'M',
-      color: {
-        dark: '#071321',
-        light: '#0000',
-      },
-    })
+    void import('qrcode')
+      .then(({ default: QRCode }) =>
+        QRCode.toDataURL(qrCheckout.qrContent, {
+          width: 220,
+          margin: 1,
+          errorCorrectionLevel: 'M',
+          color: {
+            dark: '#071321',
+            light: '#0000',
+          },
+        }),
+      )
       .then((dataUrl) => {
         if (active) {
           setQrImageUrl(dataUrl);
@@ -445,9 +447,11 @@ function PricingPageContent() {
 
   return (
     <>
-    <main className={shellClassName}>
+    <main className={`pricing-page ${shellClassName}`}>
       <section className="drexel-page-hero drexel-page-hero--image">
-        <AmbientImageCarousel images={CAMPUS_CAROUSEL} asBackground overlay="scrim" />
+        {themeId !== 'high-contrast' ? (
+          <AmbientImageCarousel images={CAMPUS_CAROUSEL} asBackground overlay="scrim" />
+        ) : null}
         <div className="drexel-page-hero__inner drx-reveal">
           <h1 className="drexel-page-hero__title"><ShinyText>{intro.title}</ShinyText></h1>
           <p className="drexel-page-hero__subtitle">{intro.subtitle}</p>

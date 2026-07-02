@@ -11,8 +11,8 @@ type SessionClaims = {
   exp: number;
 };
 
-const AUTH_REQUIRED_PATHS = ['/settings', '/generation-preview', '/pptx-preview', '/video-lab', '/classroom'];
-const PAID_WORKSPACE_PATHS = ['/mentor', '/tutor'];
+const AUTH_REQUIRED_PATHS = ['/video-lab', '/classroom'];
+const PAID_WORKSPACE_PATHS: string[] = [];
 const AUTH_PATH = '/auth';
 const PRICING_PATH = '/pricing';
 

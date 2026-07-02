@@ -180,6 +180,10 @@ function getGuideNodeByRoute(pathname: string, focus: string | null): string | n
     return 'mentor';
   }
 
+  if (pathname.startsWith('/pptx-preview') || pathname.startsWith('/generation-preview')) {
+    return 'preview';
+  }
+
   if (pathname.startsWith('/tutor')) {
     return 'mentor';
   }

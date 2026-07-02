@@ -1643,8 +1643,8 @@ export default function ExplorePage() {
         }
 
         :global(html[data-theme="high-contrast"] .plat-nav__search-input::placeholder) {
-          color: rgba(255, 255, 255, 0.72) !important;
-          -webkit-text-fill-color: rgba(255, 255, 255, 0.72) !important;
+          color: #000000 !important;
+          -webkit-text-fill-color: #000000 !important;
         }
 
         @media (max-width: 1180px) {

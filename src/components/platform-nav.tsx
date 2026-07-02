@@ -148,7 +148,7 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
 
   useEffect(() => {
     let active = true;
-    fetch('/api/auth/session', { cache: 'no-store' })
+    fetch('/api/auth/session?lite=1', { cache: 'no-store' })
       .then((r) => r.json())
       .then((data) => {
         if (active) setAuthed(Boolean(data?.session?.authenticated));
@@ -223,7 +223,7 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
   const activeThemeLabel = THEME_OPTIONS.find((option) => option.value === themeId)?.labels[locale] ?? THEME_OPTIONS[0].labels[locale];
   const activeProgressId = PROGRESS_STEPS.find((step) => step.match(pathname || '/'))?.id;
   const searchInputStyle = themeId === 'high-contrast'
-    ? { color: '#ffffff', WebkitTextFillColor: '#ffffff' }
+    ? { color: '#000000', WebkitTextFillColor: '#000000' }
     : undefined;
 
   return (

@@ -1,8 +1,26 @@
 import type { NextConfig } from 'next';
 
+function getAllowedDevOrigins() {
+	const defaults = ['localhost', '127.0.0.1'];
+	const appUrl = process.env.APP_URL?.trim();
+
+	if (!appUrl) {
+		return defaults;
+	}
+
+	try {
+		const hostname = new URL(appUrl).hostname;
+		return hostname && !defaults.includes(hostname)
+			? [...defaults, hostname]
+			: defaults;
+	} catch {
+		return defaults;
+	}
+}
+
 const nextConfig: NextConfig = {
 	devIndicators: false,
-	allowedDevOrigins: ['localhost', '127.0.0.1'],
+	allowedDevOrigins: getAllowedDevOrigins(),
 	typescript: {
 		ignoreBuildErrors: true,
 	},

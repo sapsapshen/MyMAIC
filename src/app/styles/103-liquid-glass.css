@@ -173,6 +173,13 @@ html[data-theme] .lg--active .plat-nav__search-input::placeholder {
   -webkit-text-fill-color: var(--text-secondary) !important;
 }
 
+html[data-theme="high-contrast"] .lg--active .plat-nav__search-icon,
+html[data-theme="high-contrast"] .lg--active .plat-nav__search-input,
+html[data-theme="high-contrast"] .lg--active .plat-nav__search-input::placeholder {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
 /* ------------------------------------------------------------------ *
  * 集成：进度指示栏（.plat-progress__rail）
  * ------------------------------------------------------------------ */
