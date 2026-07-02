@@ -216,20 +216,29 @@ html[data-theme] .home-stats {
 html[data-theme] .home-stats__title,
 html[data-theme] .home-stats__lede,
 html[data-theme] .home-stats__value,
-html[data-theme] .home-stats__label {
+html[data-theme] .home-stats__label,
+html[data-theme] .home-stat__value,
+html[data-theme] .home-stat__label {
   color: var(--osc-ink) !important;
   -webkit-text-fill-color: var(--osc-ink) !important;
 }
 
 html[data-theme] .home-stats__lede,
-html[data-theme] .home-stats__label {
+html[data-theme] .home-stats__label,
+html[data-theme] .home-stat__label {
   color: var(--osc-ink-2) !important;
   -webkit-text-fill-color: var(--osc-ink-2) !important;
 }
 
-html[data-theme] .home-stats__value {
-  color: var(--osc-cta) !important;
-  -webkit-text-fill-color: var(--osc-cta) !important;
+html[data-theme] .home-stat__value,
+html[data-theme] .home-stat__label {
+  color: var(--w-gold-deep) !important;
+  -webkit-text-fill-color: var(--w-gold-deep) !important;
+}
+
+html[data-theme] .home-stat__label {
+  color: var(--w-gold-deep-soft) !important;
+  -webkit-text-fill-color: var(--w-gold-deep-soft) !important;
 }
 
 html[data-theme] .home-feature {
