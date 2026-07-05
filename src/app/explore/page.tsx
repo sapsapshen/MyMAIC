@@ -1649,6 +1649,28 @@ export default function ExplorePage() {
           -webkit-text-fill-color: #f3f3f3 !important;
         }
 
+        :global(html[data-theme="high-contrast"]) .scenario-chip__body,
+        :global(html[data-theme="high-contrast"]) .scenario-chip__body strong,
+        :global(html[data-theme="high-contrast"]) .scenario-chip__body small {
+          background: transparent !important;
+          background-image: none !important;
+          border: 0 !important;
+          box-shadow: none !important;
+          outline: none !important;
+        }
+
+        :global(html[data-theme="high-contrast"]) .scenario-chip:not(.scenario-chip--active) .scenario-chip__body strong,
+        :global(html[data-theme="high-contrast"]) .scenario-chip:not(.scenario-chip--active) .scenario-chip__body small {
+          color: #ffffff !important;
+          -webkit-text-fill-color: #ffffff !important;
+        }
+
+        :global(html[data-theme="high-contrast"]) .scenario-chip.scenario-chip--active .scenario-chip__body strong,
+        :global(html[data-theme="high-contrast"]) .scenario-chip.scenario-chip--active .scenario-chip__body small {
+          color: #000000 !important;
+          -webkit-text-fill-color: #000000 !important;
+        }
+
         :global(html[data-theme="high-contrast"] .plat-nav__search-input) {
           color: #ffffff !important;
           -webkit-text-fill-color: #ffffff !important;
