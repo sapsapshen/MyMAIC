@@ -495,20 +495,22 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--uni-navy, #07294d);
-  color: var(--uni-gold, #ffc600);
+  background: transparent;
+  color: #ffffff;
   font-weight: 800;
   font-size: 0.82rem;
   letter-spacing: 0.04em;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(7, 41, 77, 0.18);
+  border: 2px solid #111111;
+  box-shadow: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
   transition: box-shadow 0.22s ease, transform 0.22s ease;
   position: relative;
   z-index: 2;
 }
 
 .timelineItem:hover .timelineDot {
-  box-shadow: 0 0 0 4px var(--node-glow, rgba(255, 198, 0, 0.20)), 0 6px 16px rgba(7, 41, 77, 0.22);
+  box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.08);
   transform: scale(1.06);
 }
 
@@ -756,11 +758,25 @@
 
 /* ── E. BOTTOM CTA ── */
 .ctaSection {
-  background: var(--uni-navy-deep, #051d3a);
-  color: #fff;
+  background: #f7f0df;
+  color: #111111;
   padding: clamp(56px, 8dvh, 88px) 0;
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+}
+
+.ctaSection :global(.amb-carousel--bg) {
+  z-index: -3;
+}
+
+.ctaSection :global(.amb-carousel__slide) {
+  filter: none;
+}
+
+.ctaSection :global(.amb-carousel__scrim) {
+  display: none !important;
+  background: transparent !important;
 }
 
 .ctaSection::before {
@@ -768,9 +784,29 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 50% 60% at 80% 100%, rgba(255, 198, 0, 0.06) 0%, transparent 70%),
-    radial-gradient(ellipse 40% 50% at 10% 0%, rgba(255, 198, 0, 0.04) 0%, transparent 60%);
+    linear-gradient(rgba(255, 248, 230, 0.72), rgba(255, 244, 214, 0.76)),
+    linear-gradient(var(--guide-hero-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--guide-hero-grid) 1px, transparent 1px);
+  background-size: auto, 112px 112px, 112px 112px;
   pointer-events: none;
+  z-index: -2;
+}
+
+.ctaSection::after {
+  content: '';
+  position: absolute;
+  inset: auto -12% 10% 14%;
+  height: clamp(170px, 28vw, 280px);
+  background:
+    linear-gradient(90deg, transparent 0%, var(--guide-hero-trace) 18%, var(--guide-hero-sweep) 48%, transparent 82%);
+  border-radius: 999px;
+  filter: blur(18px);
+  opacity: 0.72;
+  transform: skewX(-18deg);
+  transform-origin: center;
+  animation: guideSignalSweep 13s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  pointer-events: none;
+  z-index: -1;
 }
 
 .ctaInner {
@@ -778,11 +814,18 @@
   z-index: 1;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 0 32px;
+  padding: clamp(28px, 4vw, 40px);
   display: flex;
   flex-direction: column;
   gap: 14px;
   align-items: flex-start;
+  background: var(--guide-hero-panel);
+  border: 1px solid var(--guide-hero-panel-line);
+  border-radius: 30px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 24px 56px rgba(72, 49, 18, 0.14);
+  backdrop-filter: blur(8px);
 }
 
 .ctaEyebrow {
@@ -790,7 +833,7 @@
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--uni-gold, #ffc600);
+  color: #111111;
 }
 
 .ctaTitle {
@@ -806,7 +849,7 @@
   margin: 0;
   font-size: 1rem;
   line-height: 1.65;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(17, 17, 17, 0.72);
   max-width: 52ch;
 }
 
@@ -826,17 +869,17 @@
   letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
-  border: none;
-  background: var(--uni-gold, #ffc600);
-  color: var(--uni-navy-deep, #051d3a);
-  box-shadow: 0 6px 18px rgba(255, 198, 0, 0.30);
+  border: 1px solid rgba(17, 17, 17, 0.14);
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 10px 24px rgba(72, 49, 18, 0.10);
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .ctaPrimary:hover {
-  background: #ffd633;
+  background: #fffdf7;
   transform: translateY(-2px);
-  box-shadow: 0 10px 26px rgba(255, 198, 0, 0.40);
+  box-shadow: 0 14px 28px rgba(72, 49, 18, 0.14);
 }
 
 /* ── RESPONSIVE ── */
@@ -871,9 +914,14 @@
 
   .quickInner,
   .coreInner,
-  .branchInner,
-  .ctaInner {
+  .branchInner {
     padding: 0 22px;
+  }
+
+  .ctaInner {
+    margin: 0 22px;
+    padding: 22px 20px;
+    border-radius: 24px;
   }
 
   .quickGrid {
@@ -929,8 +977,8 @@
 
 /* Classic theme */
 :global([data-theme="classic"]) .guidePage {
-  --uni-navy: #1e3a5f;
-  --uni-navy-deep: #152a45;
+  --uni-navy: #2f2619;
+  --uni-navy-deep: #241b12;
   --uni-gold: #c9a84c;
   --uni-paper: #ffffff;
   --uni-paper-warm: #f5f3ee;
@@ -944,8 +992,8 @@
 
 /* Vivid theme */
 :global([data-theme="vivid"]) .guidePage {
-  --uni-navy: #07294d;
-  --uni-navy-deep: #051d3a;
+  --uni-navy: #2b2217;
+  --uni-navy-deep: #1f170f;
   --uni-gold: #ffc600;
   --uni-paper: #ffffff;
   --uni-paper-warm: #f7f5f0;
@@ -954,6 +1002,12 @@
   --uni-muted: #555555;
   --uni-line: rgba(17, 17, 17, 0.10);
   --uni-line-strong: rgba(17, 17, 17, 0.20);
+  --guide-hero-grid: rgba(124, 76, 18, 0.06);
+  --guide-hero-trace: rgba(255, 198, 0, 0.12);
+  --guide-hero-sweep: rgba(255, 247, 224, 0.18);
+  --guide-hero-panel: linear-gradient(160deg, rgba(255, 247, 232, 0.97), rgba(255, 243, 214, 0.94));
+  --guide-hero-panel-line: rgba(107, 72, 24, 0.14);
+  --guide-hero-panel-glow: rgba(255, 198, 0, 0.08);
 }
 
 /* Dark theme */
@@ -994,8 +1048,10 @@
 }
 
 :global([data-theme="dark"]) .timelineDot {
-  background: var(--uni-gold, #ffc600);
-  color: var(--uni-navy-deep, #051d3a);
+  background: transparent;
+  color: #ffffff;
+  border: 2px solid #111111;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
 }
 
 :global([data-theme="dark"]) .branchCardIcon {
@@ -1005,21 +1061,61 @@
 
 /* Vivid theme: override global rule that forces all .guidePage headings to dark brown */
 /* [class*="hero"] boosts specificity above theme-vivid.css (0,3,1) → (0,4,0) */
-.guidePage :global([data-theme="vivid"]) [class*="heroTitle"],
-.guidePage :global([data-theme="vivid"]) [class*="heroSubtitle"],
-.guidePage :global([data-theme="vivid"]) [class*="heroInner"] :is(h1, p) {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+:global([data-theme="vivid"]) .guidePage [class*="heroTitle"],
+:global([data-theme="vivid"]) .guidePage [class*="heroSubtitle"],
+:global([data-theme="vivid"]) .guidePage [class*="heroInner"] :is(h1, p) {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
 }
 
-.guidePage :global([data-theme="vivid"]) [class*="heroBadge"] {
-  color: var(--uni-navy-deep, #051d3a) !important;
-  -webkit-text-fill-color: var(--uni-navy-deep, #051d3a) !important;
+:global([data-theme="vivid"]) .guidePage [class*="heroBadge"] {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
 }
 
-.guidePage :global([data-theme="vivid"]) [class*="heroCtaGhost"] {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+:global([data-theme="vivid"]) .guidePage [class*="heroPanel"] {
+  border-color: rgba(107, 72, 24, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    0 24px 56px rgba(72, 49, 18, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+:global([data-theme="vivid"]) .guidePage [class*="heroBadge"] {
+  background: #ffffff;
+  border-color: rgba(17, 17, 17, 0.10);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+:global([data-theme="vivid"]) .guidePage [class*="heroTitle"] {
+  text-shadow: none;
+}
+
+:global([data-theme="vivid"]) .guidePage [class*="heroSubtitle"] {
+  color: rgba(17, 17, 17, 0.74) !important;
+  -webkit-text-fill-color: rgba(17, 17, 17, 0.74) !important;
+}
+
+:global([data-theme="vivid"]) .guidePage [class*="heroCtaPrimary"],
+:global([data-theme="vivid"]) .guidePage [class*="heroCtaGhost"] {
+  background: #ffffff !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border: 1px solid rgba(17, 17, 17, 0.14) !important;
+  box-shadow: 0 10px 24px rgba(72, 49, 18, 0.10) !important;
+}
+
+:global([data-theme="vivid"]) .guidePage [class*="heroCtaPrimary"]:hover,
+:global([data-theme="vivid"]) .guidePage [class*="heroCtaGhost"]:hover {
+  background: #fffdf7 !important;
+  border-color: rgba(17, 17, 17, 0.22) !important;
+  box-shadow: 0 14px 28px rgba(72, 49, 18, 0.14) !important;
+  filter: none !important;
+}
+
+:global([data-theme="vivid"]) .guidePage [class*="heroCtaGhost"] {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
 }
 
 /* High contrast theme */
@@ -1281,14 +1377,15 @@
 }
 
 :global([data-theme="high-contrast"]) .timelineDot {
-  background: #fff;
-  color: #000;
-  border: 2px solid #fff;
+  background: transparent;
+  color: #ffffff;
+  border: 2px solid #111111;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
 }
 
 :global(html[data-theme="high-contrast"]) .timelineNum {
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 
 :global([data-theme="high-contrast"]) .timelineLine {

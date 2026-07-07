@@ -202,6 +202,7 @@ export default function GuidePage() {
 
         {/* ─── E. BOTTOM CTA ─── */}
         <section className={styles.ctaSection} data-guide-dark aria-label={copy.eyebrow}>
+          <AmbientImageCarousel images={GUIDE_HERO_CAROUSEL} asBackground />
           <div className={styles.ctaInner}>
             <span className={styles.ctaEyebrow}>{copy.eyebrow}</span>
             <h2 className={styles.ctaTitle}>{copy.boardBody}</h2>

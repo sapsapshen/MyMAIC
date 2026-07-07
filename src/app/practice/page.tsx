@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
-import { OnboardingRequirementHighlight } from '@/components/onboarding-requirement-highlight';
 import { PlatformNav } from '@/components/platform-nav';
 import { SubscribeFooter } from '@/components/subscribe-footer';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
@@ -223,6 +222,18 @@ export default function PracticePage() {
     { key: 'video-search', label: text.videoSearch, active: draft.includeVideoSearch },
     { key: 'video-generation', label: text.videoGeneration, active: draft.includeVideoGeneration },
   ];
+  const practiceTextStyle = { color: 'var(--practice-ink)' } as React.CSSProperties;
+  const practiceMutedTextStyle = { color: 'var(--practice-muted)' } as React.CSSProperties;
+  const practiceInputStyle = {
+    background: 'var(--practice-input-bg)',
+    borderColor: 'var(--practice-input-border)',
+    color: 'var(--practice-input-ink)',
+  } as React.CSSProperties;
+  const getPracticeChipStyle = (active: boolean) => ({
+    background: active ? 'var(--practice-chip-active-bg)' : 'var(--practice-chip-bg)',
+    borderColor: active ? 'var(--practice-chip-active-border)' : 'var(--practice-chip-border)',
+    color: active ? 'var(--practice-chip-active-ink)' : 'var(--practice-ink)',
+  }) as React.CSSProperties;
 
   const localizeAgent = (agent: typeof AGENT_PROFILE_LIBRARY[number]) => {
     if (draft.language === 'zh-CN') return agentLocaleZh[agent.id] || { name: agent.name, persona: agent.persona };
@@ -315,22 +326,52 @@ export default function PracticePage() {
         body.mymaic-redesign-body .app-shell--practice { border: 0; border-radius: 0; background: #000; box-shadow: none; overflow: visible; }
         .app-shell .composer-card { background: transparent; border: none; border-radius: 0; box-shadow: none; padding: 0; }
         .brand-agent-row { display: flex; flex-direction: column; gap: 12px; }
-        .brand-agent-row__label { font-size: 13px; font-weight: 700; color: var(--text); }
+        .brand-agent-row__label { font-size: 13px; font-weight: 700; color: var(--practice-ink, var(--text)); }
         .brand-agent-row__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-        .brand-agent-chip { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line); cursor: pointer; font-size: 13px; line-height: 1.3; min-height: 48px; transition: background 0.15s, border-color 0.15s; }
-        .brand-agent-chip:hover { border-color: var(--line-strong); }
-        .brand-agent-chip--active { border-color: var(--chip-color, var(--brand)); background: color-mix(in srgb, var(--chip-color, var(--brand)) 8%, transparent 92%); }
+        .brand-agent-chip { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--practice-chip-border, var(--line)); background: var(--practice-chip-bg, transparent); color: var(--practice-ink, var(--text)); cursor: pointer; font-size: 13px; line-height: 1.3; min-height: 48px; transition: background 0.15s, border-color 0.15s; }
+        .brand-agent-chip:hover { border-color: var(--practice-chip-hover-border, var(--line-strong)); }
+        .brand-agent-chip--active { border-color: var(--practice-chip-active-border, var(--chip-color, var(--brand))); background: var(--practice-chip-active-bg, color-mix(in srgb, var(--chip-color, var(--brand)) 8%, transparent 92%)); color: var(--practice-chip-active-ink, var(--practice-ink, var(--text))); }
         .brand-agent-chip input[type="checkbox"] { display: none; }
-        .brand-agent-chip__name { font-weight: 700; font-size: 13px; color: var(--text); }
-        .brand-agent-chip__role { color: var(--text-tertiary); font-size: 11px; }
+        .brand-agent-chip__name { font-weight: 700; font-size: 13px; color: inherit; }
+        .brand-agent-chip__role { color: var(--practice-muted, var(--text-tertiary)); font-size: 11px; }
         .brand-agent-chip--custom { position: relative; }
         .brand-agent-chip__remove { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-secondary); font-size: 10px; line-height: 16px; text-align: center; cursor: pointer; padding: 0; }
         .brand-agent-chip__remove:hover { background: var(--surface-tint); color: var(--text); }
         .brand-agent-chip--custom-input { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 0; cursor: default; padding: 10px 8px; }
-        .brand-agent-chip__input { flex: 1; min-width: 0; border: none; background: transparent; outline: none; font-size: 13px; font-weight: 600; color: var(--text); text-align: center; padding: 0; }
-        .brand-agent-chip__input::placeholder { color: var(--text-tertiary); font-size: 12px; }
-        .brand-agent-row__rounds { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
-        .brand-agent-row__rounds input { width: 44px; height: 28px; padding: 0 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); text-align: center; font-size: 13px; font-weight: 600; color: var(--text); }
+        .brand-agent-chip__input { flex: 1; min-width: 0; border: none; background: transparent; outline: none; font-size: 13px; font-weight: 600; color: inherit; text-align: center; padding: 0; }
+        .brand-agent-chip__input::placeholder { color: var(--practice-muted, var(--text-tertiary)); font-size: 12px; }
+        .brand-agent-row__rounds { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--practice-muted, var(--text-secondary)); }
+        .brand-agent-row__rounds input { width: 44px; height: 28px; padding: 0 4px; border-radius: 8px; border: 1px solid var(--practice-input-border, var(--line)); background: var(--practice-input-bg, var(--surface)); text-align: center; font-size: 13px; font-weight: 600; color: var(--practice-input-ink, var(--text)); }
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-row,
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-row__label,
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-row__rounds,
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-chip,
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-chip__name,
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-chip__role,
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-chip__input,
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .composer-status-chip,
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .feature-pill {
+          color: #000 !important;
+          -webkit-text-fill-color: #000 !important;
+          border-color: #000 !important;
+          background: #fff !important;
+        }
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-chip--active,
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .composer-status-chip--active,
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .feature-pill--active,
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .feature-pill[aria-pressed="true"] {
+          color: #fff !important;
+          -webkit-text-fill-color: #fff !important;
+          border-color: #000 !important;
+          background: #000 !important;
+        }
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-chip--active *,
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .composer-status-chip--active *,
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .feature-pill--active *,
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .feature-pill[aria-pressed="true"] * {
+          color: #fff !important;
+          -webkit-text-fill-color: #fff !important;
+        }
         @media (max-width: 640px) { .brand-agent-row__grid { grid-template-columns: 1fr; gap: 6px; } .brand-agent-chip { min-height: 40px; padding: 8px 12px; } }
       `}</style>
       <motion.section initial={{ opacity: 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }} className="hero apple-hero-layout apple-hero-layout--focus-requirement">
@@ -353,23 +394,23 @@ export default function PracticePage() {
             </div>
           </div>
           <div className="brand-agent-row">
-            <span className="brand-agent-row__label">{draft.language === 'zh-CN' ? '角色：' : draft.language === 'es-ES' ? 'Roles:' : 'Roles:'}</span>
+            <span className="brand-agent-row__label" style={practiceTextStyle}>{draft.language === 'zh-CN' ? '角色：' : draft.language === 'es-ES' ? 'Roles:' : 'Roles:'}</span>
             <div className="brand-agent-row__grid">
               {visibleAgentProfiles.map((agent) => {
                 const checked = selectedAgentIds.includes(agent.id);
                 const localizedAgent = localizeAgent(agent);
                 return (
-                  <label key={agent.id} className={`brand-agent-chip${checked ? ' brand-agent-chip--active' : ''}`} style={{ '--chip-color': agent.accentColor } as React.CSSProperties}>
+                  <label key={agent.id} className={`brand-agent-chip${checked ? ' brand-agent-chip--active' : ''}`} style={{ '--chip-color': agent.accentColor, ...getPracticeChipStyle(checked) } as React.CSSProperties}>
                     <input type="checkbox" checked={checked} onChange={() => setDraft((current) => { const existing = current.agentConfig?.selectedIds || DEFAULT_SELECTED_AGENT_IDS; if (checked && existing.length <= 1) return current; const next = checked ? existing.filter((id) => id !== agent.id) : [...existing, agent.id]; return { ...current, agentConfig: { mode: current.agentConfig?.mode || 'preset', selectedIds: next, maxDiscussionRounds: current.agentConfig?.maxDiscussionRounds || 10 } }; })} />
                     <span className="brand-agent-chip__name">{localizedAgent.name}</span>
-                    <span className="brand-agent-chip__role">{agent.role === 'teacher' ? text.roleTeacher : agent.role === 'assistant' ? text.roleAssistant : text.roleStudent}</span>
+                    <span className="brand-agent-chip__role" style={checked ? undefined : practiceMutedTextStyle}>{agent.role === 'teacher' ? text.roleTeacher : agent.role === 'assistant' ? text.roleAssistant : text.roleStudent}</span>
                   </label>
                 );
               })}
             </div>
-            <div className="brand-agent-row__rounds">
+            <div className="brand-agent-row__rounds" style={practiceMutedTextStyle}>
               <span>{text.maxRounds}</span>
-              <input type="number" min={1} max={20} value={draft.agentConfig?.maxDiscussionRounds || 10} onChange={(event) => setDraft((current) => ({ ...current, agentConfig: { mode: current.agentConfig?.mode || 'preset', selectedIds: current.agentConfig?.selectedIds || DEFAULT_SELECTED_AGENT_IDS, maxDiscussionRounds: Math.max(1, Math.min(20, Number(event.target.value) || 10)) } }))} />
+              <input type="number" min={1} max={20} value={draft.agentConfig?.maxDiscussionRounds || 10} style={practiceInputStyle} onChange={(event) => setDraft((current) => ({ ...current, agentConfig: { mode: current.agentConfig?.mode || 'preset', selectedIds: current.agentConfig?.selectedIds || DEFAULT_SELECTED_AGENT_IDS, maxDiscussionRounds: Math.max(1, Math.min(20, Number(event.target.value) || 10)) } }))} />
             </div>
           </div>
         </motion.div>
@@ -387,7 +428,7 @@ export default function PracticePage() {
                 <div className="composer-meta"><span>{draft.requirement.trim().length} {text.charUnit}</span><span>{canGenerate ? text.ready : text.needObjective}</span></div>
                 <div className="composer-status-grid" aria-label={draft.language === 'zh-CN' ? '能力状态' : draft.language === 'es-ES' ? 'Estado de capacidades' : 'Capability status'}>
                   {capabilitySignals.map((signal) => (
-                    <div key={signal.key} className={signal.active ? 'composer-status-chip composer-status-chip--active' : 'composer-status-chip'}>
+                    <div key={signal.key} className={signal.active ? 'composer-status-chip composer-status-chip--active' : 'composer-status-chip'} style={getPracticeChipStyle(signal.active)}>
                       <span>{signal.label}</span>
                       <strong>{signal.active ? (draft.language === 'zh-CN' ? '已启用' : draft.language === 'es-ES' ? 'Activo' : 'Active') : (draft.language === 'zh-CN' ? '关闭' : draft.language === 'es-ES' ? 'Desactivado' : 'Off')}</strong>
                     </div>
@@ -400,11 +441,11 @@ export default function PracticePage() {
               <div className="panel-section">
                 <p className="panel-section__label">{draft.language === 'zh-CN' ? '能力开关' : draft.language === 'es-ES' ? 'Capacidades' : 'Capabilities'}</p>
                 <div className="composer-toolbar">
-                  <button type="button" className={draft.webSearch ? 'feature-pill feature-pill--active' : 'feature-pill'} aria-pressed={draft.webSearch} onClick={() => setDraft((current) => ({ ...current, webSearch: !current.webSearch }))}>{text.webSearch}</button>
-                  <button type="button" className={draft.includeVoice ? 'feature-pill feature-pill--active' : 'feature-pill'} aria-pressed={draft.includeVoice} onClick={() => setDraft((current) => ({ ...current, includeVoice: !current.includeVoice }))}>{text.voice}</button>
-                  <button type="button" className={draft.includeVideoSearch ? 'feature-pill feature-pill--active' : 'feature-pill'} aria-pressed={draft.includeVideoSearch} onClick={() => setDraft((current) => ({ ...current, includeVideoSearch: !current.includeVideoSearch }))}>{text.videoSearch}</button>
-                  <button type="button" className={draft.includeVideoGeneration ? 'feature-pill feature-pill--active' : 'feature-pill'} aria-pressed={draft.includeVideoGeneration} onClick={() => setDraft((current) => ({ ...current, includeVideoGeneration: !current.includeVideoGeneration }))}>{text.videoGeneration}</button>
-                  <button type="button" className={attachedSourceName ? 'feature-pill feature-pill--active' : 'feature-pill'} aria-pressed={Boolean(attachedSourceName)} onClick={handleAttachSourceClick} disabled={isUploadingPpt}>{isUploadingPpt ? (draft.language === 'zh-CN' ? '正在上传 PPT...' : draft.language === 'es-ES' ? 'Subiendo PPT...' : 'Uploading PPT...') : (attachedSourceName || text.attachSource)}</button>
+                  <button type="button" className={draft.webSearch ? 'feature-pill feature-pill--active' : 'feature-pill'} style={getPracticeChipStyle(draft.webSearch)} aria-pressed={draft.webSearch} onClick={() => setDraft((current) => ({ ...current, webSearch: !current.webSearch }))}>{text.webSearch}</button>
+                  <button type="button" className={draft.includeVoice ? 'feature-pill feature-pill--active' : 'feature-pill'} style={getPracticeChipStyle(draft.includeVoice)} aria-pressed={draft.includeVoice} onClick={() => setDraft((current) => ({ ...current, includeVoice: !current.includeVoice }))}>{text.voice}</button>
+                  <button type="button" className={draft.includeVideoSearch ? 'feature-pill feature-pill--active' : 'feature-pill'} style={getPracticeChipStyle(draft.includeVideoSearch)} aria-pressed={draft.includeVideoSearch} onClick={() => setDraft((current) => ({ ...current, includeVideoSearch: !current.includeVideoSearch }))}>{text.videoSearch}</button>
+                  <button type="button" className={draft.includeVideoGeneration ? 'feature-pill feature-pill--active' : 'feature-pill'} style={getPracticeChipStyle(draft.includeVideoGeneration)} aria-pressed={draft.includeVideoGeneration} onClick={() => setDraft((current) => ({ ...current, includeVideoGeneration: !current.includeVideoGeneration }))}>{text.videoGeneration}</button>
+                  <button type="button" className={attachedSourceName ? 'feature-pill feature-pill--active' : 'feature-pill'} style={getPracticeChipStyle(Boolean(attachedSourceName))} aria-pressed={Boolean(attachedSourceName)} onClick={handleAttachSourceClick} disabled={isUploadingPpt}>{isUploadingPpt ? (draft.language === 'zh-CN' ? '正在上传 PPT...' : draft.language === 'es-ES' ? 'Subiendo PPT...' : 'Uploading PPT...') : (attachedSourceName || text.attachSource)}</button>
                   <input ref={sourceInputRef} type="file" accept="application/pdf,.pdf,application/vnd.ms-powerpoint,.ppt,application/vnd.openxmlformats-officedocument.presentationml.presentation,.pptx" onChange={handleSourceSelected} style={{ display: 'none' }} />
                 </div>
                 {draft.uploadedPpt?.sourceUrl ? (<p className="composer-hint" style={{ marginTop: 8 }}>{text.strictUploadedPptHint}</p>) : null}
@@ -421,7 +462,6 @@ export default function PracticePage() {
           </div>
         </div>
       </motion.section>
-      <OnboardingRequirementHighlight targetId="requirement-composer-target" localeText={{ hint: text.onboardingHint, skip: text.onboardingSkip }} />
     </main>
     <SubscribeFooter locale={uiLanguage} />
     </>

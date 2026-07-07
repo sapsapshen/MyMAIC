@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import './auth.css';
 
 const AUTH_LABELS = {
@@ -21,6 +22,7 @@ const AUTH_LABELS = {
     successSubtitle: '正在进入工作台',
     successButton: '正在进入',
     continueTo: '登录后将进入',
+    shortcutsLabel: '快捷入口',
     openPricing: '查看订阅方案',
     openHome: '返回首页',
     destinationWorkspace: '工作台',
@@ -46,6 +48,7 @@ const AUTH_LABELS = {
     successSubtitle: 'Opening your workspace',
     successButton: 'Opening',
     continueTo: 'Continue to',
+    shortcutsLabel: 'Quick links',
     openPricing: 'Review plans',
     openHome: 'Back to home',
     destinationWorkspace: 'workspace',
@@ -71,6 +74,7 @@ const AUTH_LABELS = {
     successSubtitle: 'Abriendo tu espacio',
     successButton: 'Abriendo',
     continueTo: 'Despues entraras a',
+    shortcutsLabel: 'Accesos rapidos',
     openPricing: 'Ver planes',
     openHome: 'Volver al inicio',
     destinationWorkspace: 'espacio',
@@ -87,10 +91,10 @@ type AuthMode = 'signin' | 'signup';
 
 export function AuthForm() {
   const searchParams = useSearchParams();
+  const { language } = useUiPreferences();
   const redirect = searchParams.get('redirect') ?? '/pricing';
   const redirectTarget = redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/pricing';
   const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [lang, setLang] = useState<'zh-CN' | 'en-US' | 'es-ES'>('en-US');
   const [mode, setMode] = useState<AuthMode>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -100,11 +104,6 @@ export function AuthForm() {
   const [authSucceeded, setAuthSucceeded] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem('mymaic:ui-language');
-    if (stored === 'zh-CN' || stored === 'en-US' || stored === 'es-ES') {
-      setLang(stored);
-    }
-
     return () => {
       if (redirectTimerRef.current) {
         clearTimeout(redirectTimerRef.current);
@@ -112,7 +111,7 @@ export function AuthForm() {
     };
   }, []);
 
-  const labels = AUTH_LABELS[lang] ?? AUTH_LABELS['en-US'];
+  const labels = AUTH_LABELS[language] ?? AUTH_LABELS['en-US'];
   const canSubmit = useMemo(() => email.trim().length > 0 && password.trim().length >= 8, [email, password]);
   const destinationLabel = useMemo(() => {
     if (redirectTarget.startsWith('/pricing')) return labels.destinationPricing;
@@ -139,7 +138,7 @@ export function AuthForm() {
           email: email.trim(),
           password,
           displayName: displayName.trim() || undefined,
-          language: lang,
+          language,
         }),
       });
       const payload = await res.json().catch(() => null) as { error?: string } | null;
@@ -290,7 +289,7 @@ export function AuthForm() {
         ) : null}
 
         {!authSucceeded ? (
-          <div className="auth-card__links" aria-label="auth shortcuts">
+          <div className="auth-card__links" aria-label={labels.shortcutsLabel}>
             <Link href="/" className="auth-card__link">
               {labels.openHome}
             </Link>

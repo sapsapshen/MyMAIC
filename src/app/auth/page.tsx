@@ -26,28 +26,42 @@ export default function AuthPage() {
         </Suspense>
       </div>
       <style>{`
-        .uds-auth-shell {
+        html[data-theme] .uds-auth-shell {
           display: grid;
-          grid-template-columns: 1.1fr 0.9fr;
+          grid-template-columns: minmax(0, 0.9fr) minmax(440px, 0.82fr);
+          column-gap: clamp(16px, 2vw, 32px);
           min-height: calc(100dvh - 64px);
+          max-width: min(1480px, calc(100vw - 24px));
+          margin: 0 auto;
+          padding-left: clamp(44px, 5vw, 96px);
+          padding-right: clamp(18px, 2vw, 36px);
+          box-sizing: border-box;
           background: var(--uds-bg, #ffffff);
         }
-        .uds-auth-shell__brand {
+        html[data-theme] .uds-auth-shell .uds-auth-shell__brand {
           position: relative;
           overflow: hidden;
           isolation: isolate;
           min-height: 320px;
+          width: auto !important;
+          max-width: none !important;
+          margin: 0 !important;
+          display: flex;
+          align-items: stretch;
+          justify-content: flex-end;
         }
-        .uds-auth-shell__brand-copy {
+        html[data-theme] .uds-auth-shell .uds-auth-shell__brand-copy {
           position: relative;
           z-index: 1;
           display: flex;
           flex-direction: column;
           justify-content: flex-end;
           gap: 14px;
-          padding: clamp(40px, 6dvh, 64px);
+          width: min(100%, 460px);
+          margin-left: auto;
+          margin-right: 0;
+          padding: clamp(36px, 5dvh, 56px) clamp(12px, 1.4vw, 20px) clamp(36px, 5dvh, 56px) clamp(28px, 3vw, 52px);
           color: #fff;
-          max-width: 520px;
         }
         .uds-auth-shell__brand-copy h2 {
           margin: 0;
@@ -65,22 +79,22 @@ export default function AuthPage() {
           color: rgba(255,255,255,0.88);
           max-width: 52ch;
         }
-        .uds-auth-shell__form {
+        html[data-theme] .uds-auth-shell .uds-auth-shell__form {
           display: flex;
           align-items: center;
-          justify-content: center;
-          padding: clamp(32px, 5dvh, 56px) 24px;
+          justify-content: flex-start;
+          padding: clamp(32px, 5dvh, 56px) clamp(20px, 2vw, 32px) clamp(32px, 5dvh, 56px) clamp(12px, 1.2vw, 22px);
         }
-        .uds-auth-shell__form .auth-page {
+        html[data-theme] .uds-auth-shell .uds-auth-shell__form .auth-page {
           min-height: auto !important;
           padding: 0 !important;
           width: 100%;
           max-width: 460px;
         }
-        .uds-auth-shell__form .auth-page::before {
+        html[data-theme] .uds-auth-shell .uds-auth-shell__form .auth-page::before {
           display: none !important;
         }
-        .uds-auth-shell__form .auth-card {
+        html[data-theme] .uds-auth-shell .uds-auth-shell__form .auth-card {
           width: 100%;
           max-width: 460px;
           margin-top: 0;
@@ -90,13 +104,16 @@ export default function AuthPage() {
           box-shadow: var(--uds-shadow-lg, 0 18px 40px rgba(7,41,77,0.12));
         }
         @media (max-width: 900px) {
-          .uds-auth-shell {
+          html[data-theme] .uds-auth-shell {
             grid-template-columns: 1fr;
+            max-width: none;
+            padding-left: 0;
+            padding-right: 0;
           }
-          .uds-auth-shell__brand {
+          html[data-theme] .uds-auth-shell .uds-auth-shell__brand {
             min-height: 200px;
           }
-          .uds-auth-shell__brand-copy {
+          html[data-theme] .uds-auth-shell .uds-auth-shell__brand-copy {
             padding: 32px 24px;
           }
         }

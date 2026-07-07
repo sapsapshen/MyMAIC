@@ -745,6 +745,13 @@ html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.ap
   -webkit-text-fill-color: #6e6e73 !important;
 }
 
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
+  .panel-section__label, .brand-agent-row__label, .composer-meta, .eyebrow
+) {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
 html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice p.composer-hint,
 html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice p.composer-hint {
   color: #86868b !important;
@@ -785,6 +792,24 @@ html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.ap
   border-color: #0071e3 !important;
   color: #0071e3 !important;
   -webkit-text-fill-color: #0071e3 !important;
+}
+
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
+  .composer-status-chip--active, .feature-pill--active, .brand-agent-chip--active
+) {
+  background: #000000 !important;
+  border-color: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
+  .composer-status-chip--active *, .feature-pill--active *, .brand-agent-chip--active *
+) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  stroke: #ffffff !important;
+  fill: #ffffff !important;
 }
 
 /* ---- /settings: image hero + footer legibility ---- */

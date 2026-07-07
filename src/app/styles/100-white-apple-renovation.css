@@ -1635,6 +1635,16 @@ html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell-
   color: var(--w-gold-deep) !important;
   -webkit-text-fill-color: var(--w-gold-deep) !important;
 }
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .brand-agent-chip__name,
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .brand-agent-chip__role {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .brand-agent-chip--active .brand-agent-chip__name,
+html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .brand-agent-chip--active .brand-agent-chip__role {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
 /* Practice: remove legacy inline black bg rule from page.tsx style tag */
 html[data-theme] body.mymaic-redesign-body .app-shell--practice,
 html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice {

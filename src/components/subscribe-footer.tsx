@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AmbientImageCarousel } from '@/components/ambient-image-carousel';
 import { CAMPUS_CAROUSEL_2 } from '@/lib/visual-assets';
+import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 
 interface SubscribeFooterProps {
   locale?: 'zh-CN' | 'en-US' | 'es-ES';
@@ -46,19 +46,8 @@ const FOOTER_COPY: Record<string, {
  * Visual-only; no business logic.
  */
 export function SubscribeFooter({ locale: localeProp }: SubscribeFooterProps) {
-  const [locale, setLocale] = useState<'zh-CN' | 'en-US' | 'es-ES'>(localeProp ?? 'en-US');
-
-  useEffect(() => {
-    if (localeProp) {
-      setLocale(localeProp);
-      return;
-    }
-    const stored = localStorage.getItem('mymaic:ui-language');
-    if (stored === 'zh-CN' || stored === 'en-US' || stored === 'es-ES') {
-      setLocale(stored);
-    }
-  }, [localeProp]);
-
+  const { language } = useUiPreferences();
+  const locale = localeProp ?? language;
   const copy = FOOTER_COPY[locale] ?? FOOTER_COPY['en-US'];
   const year = new Date().getFullYear();
 

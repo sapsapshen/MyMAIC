@@ -29,6 +29,15 @@
   box-shadow: 0 32px 72px rgba(5, 12, 28, 0.10);
 }
 
+.shell > section,
+.shell > nav {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  justify-self: stretch;
+  box-sizing: border-box;
+}
+
 /* ---- Theme overrides ---- */
 .themeVivid {
   --pricing-bg:
@@ -220,18 +229,16 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
-  border-radius: 999px;
+  padding: 0;
+  border-radius: 0;
   font-size: 0.85rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--pricing-text-secondary);
-  background: var(--pricing-panel);
-  border: 1px solid var(--pricing-outline);
+  background: transparent;
+  border: none;
 }
 
 .stepActive {
-  border-color: var(--pricing-outline-strong);
-  background: color-mix(in srgb, var(--brand) 12%, transparent 88%);
   color: var(--pricing-text);
 }
 
@@ -239,18 +246,22 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  font-size: 0.75rem;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  font-size: 0.88rem;
   font-weight: 700;
-  background: var(--pricing-text-secondary);
-  color: var(--pricing-panel);
+  background: transparent;
+  color: inherit;
 }
 
 .stepActive .stepNumber {
-  background: var(--brand);
-  color: var(--pricing-button-text);
+  background: transparent;
+  color: inherit;
+}
+
+.stepActive .stepLabel {
+  font-weight: 700;
 }
 
 .stepDivider {
@@ -445,9 +456,13 @@
 
 .paymentBoard {
   display: grid;
-  grid-template-columns: 1fr minmax(280px, 0.85fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
   gap: 12px;
   align-items: start;
+}
+
+.paymentBoard > * {
+  min-width: 0;
 }
 
 /* ---- Payment methods ---- */
@@ -525,6 +540,21 @@
   flex-shrink: 0;
 }
 
+.shell.themeVivid .methodMark[data-method="paypal"] {
+  background: rgba(0, 48, 135, 0.10);
+  color: #003087 !important;
+}
+
+.shell.themeVivid .methodMark[data-method="alipay"] {
+  background: rgba(22, 119, 255, 0.12);
+  color: #1677ff !important;
+}
+
+.shell.themeVivid .methodMark[data-method="wechat"] {
+  background: rgba(7, 193, 96, 0.12);
+  color: #07c160 !important;
+}
+
 .methodBody {
   display: grid;
   gap: 4px;
@@ -543,6 +573,7 @@
   display: grid;
   gap: 12px;
   padding: 16px 20px;
+  min-width: 0;
   border-radius: 20px;
   border: 1px solid var(--pricing-outline);
   background: var(--pricing-panel);
@@ -584,6 +615,8 @@
   gap: 8px;
   font-size: 0.92rem;
   color: var(--pricing-text);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .summaryRowValue strong {
@@ -615,6 +648,8 @@
   font-weight: 700;
   line-height: 1;
   color: var(--pricing-text);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .selectionPrice span {
@@ -757,6 +792,16 @@
 /* ============================================
    Responsive
    ============================================ */
+@media (max-width: 1080px) {
+  .paymentBoard {
+    grid-template-columns: 1fr;
+  }
+
+  .summaryCard {
+    position: static;
+  }
+}
+
 @media (max-width: 860px) {
   .shell {
     width: var(--chrome-shell-width, min(1540px, calc(100vw - 24px)));
@@ -786,15 +831,6 @@
   .planGrid {
     grid-template-columns: 1fr;
   }
-
-  .paymentBoard {
-    grid-template-columns: 1fr;
-  }
-
-  .summaryCard {
-    position: static;
-  }
-
   .accountSignedIn,
   .accountSignedOut {
     flex-direction: column;
@@ -963,6 +999,10 @@
 .planSection,
 .paymentSection {
   max-width: none;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .hero {
@@ -1023,6 +1063,10 @@
 .planGrid,
 .paymentBoard {
   gap: 18px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .planCard,
@@ -1468,36 +1512,37 @@
 }
 
 .shell.themeHighContrast[class*="pricing-module"] .stepActive {
-  border-color: var(--pricing-outline-strong) !important;
-  background: var(--pricing-outline-strong) !important;
-  color: var(--pricing-button-text) !important;
-  -webkit-text-fill-color: var(--pricing-button-text) !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  color: var(--pricing-text) !important;
+  -webkit-text-fill-color: var(--pricing-text) !important;
 }
 
 .shell.themeHighContrast[class*="pricing-module"] .stepActive .stepLabel {
-  color: var(--pricing-button-text) !important;
-  -webkit-text-fill-color: var(--pricing-button-text) !important;
+  color: var(--pricing-text) !important;
+  -webkit-text-fill-color: var(--pricing-text) !important;
+  font-weight: 700 !important;
 }
 
 .shell.themeHighContrast[class*="pricing-module"] .stepNumber {
   background: transparent !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid #ffffff !important;
+  border: none !important;
 }
 
 .shell.themeHighContrast[class*="pricing-module"] .stepItem:not(.stepActive) .stepNumber {
   background: transparent !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid #ffffff !important;
+  border: none !important;
 }
 
 .shell.themeHighContrast[class*="pricing-module"] .stepActive .stepNumber {
-  background: #000000 !important;
+  background: transparent !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border-color: #000000 !important;
+  border-color: transparent !important;
 }
 
 .shell.themeHighContrast[class*="pricing-module"] .checkoutStatus {

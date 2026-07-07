@@ -1,0 +1,339 @@
+/* ============================================================
+   106-high-contrast-strict.css
+   Strict black/white high-contrast overrides and edge cases.
+   Loaded after all other style layers.
+   Only #000000 and #FFFFFF are allowed.
+   ============================================================ */
+
+/* ---- Ensure no colored shadows / gradients leak through ---- */
+html[data-theme="high-contrast"] *,
+html[data-theme="high-contrast"] *::before,
+html[data-theme="high-contrast"] *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-image: none !important;
+}
+
+/* ---- Force every visible element to black or white ---- */
+html[data-theme="high-contrast"] body,
+html[data-theme="high-contrast"] div,
+html[data-theme="high-contrast"] span,
+html[data-theme="high-contrast"] p,
+html[data-theme="high-contrast"] a,
+html[data-theme="high-contrast"] h1,
+html[data-theme="high-contrast"] h2,
+html[data-theme="high-contrast"] h3,
+html[data-theme="high-contrast"] h4,
+html[data-theme="high-contrast"] h5,
+html[data-theme="high-contrast"] h6,
+html[data-theme="high-contrast"] li,
+html[data-theme="high-contrast"] label,
+html[data-theme="high-contrast"] small,
+html[data-theme="high-contrast"] strong,
+html[data-theme="high-contrast"] em,
+html[data-theme="high-contrast"] button,
+html[data-theme="high-contrast"] input,
+html[data-theme="high-contrast"] textarea,
+html[data-theme="high-contrast"] select,
+html[data-theme="high-contrast"] table,
+html[data-theme="high-contrast"] th,
+html[data-theme="high-contrast"] td {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  text-decoration-color: #000000 !important;
+}
+
+/* Invert text on black backgrounds */
+html[data-theme="high-contrast"] .primary-action,
+html[data-theme="high-contrast"] .auth-form__submit,
+html[data-theme="high-contrast"] .explore-btn--primary,
+html[data-theme="high-contrast"] .plat-nav__cta,
+html[data-theme="high-contrast"] .home-hero__cta--primary,
+html[data-theme="high-contrast"] .feature-pill--active,
+html[data-theme="high-contrast"] .theme-card--active,
+html[data-theme="high-contrast"] .plat-nav__link--active,
+html[data-theme="high-contrast"] .plat-progress__step--active,
+html[data-theme="high-contrast"] [aria-pressed="true"],
+html[data-theme="high-contrast"] .is-active,
+html[data-theme="high-contrast"] .is-selected,
+html[data-theme="high-contrast"] .selected,
+html[data-theme="high-contrast"] .current {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  text-decoration-color: #FFFFFF !important;
+}
+
+/* ---- Links ---- */
+html[data-theme="high-contrast"] a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
+}
+html[data-theme="high-contrast"] a:hover {
+  background: #000000;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* ---- Headings hierarchy via size/weight only ---- */
+html[data-theme="high-contrast"] h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+html[data-theme="high-contrast"] h2 {
+  font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+  font-weight: 800;
+}
+html[data-theme="high-contrast"] h3 {
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  font-weight: 700;
+}
+html[data-theme="high-contrast"] h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* ---- All borders black, backgrounds white by default ---- */
+html[data-theme="high-contrast"] main,
+html[data-theme="high-contrast"] section,
+html[data-theme="high-contrast"] article,
+html[data-theme="high-contrast"] aside,
+html[data-theme="high-contrast"] nav,
+html[data-theme="high-contrast"] header,
+html[data-theme="high-contrast"] footer,
+html[data-theme="high-contrast"] figure,
+html[data-theme="high-contrast"] figcaption {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+/* ---- Override any leftover colored backgrounds/text ---- */
+html[data-theme="high-contrast"] [style*="background"],
+html[data-theme="high-contrast"] [style*="color"] {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+/* Exception for explicit black-background interactive states */
+html[data-theme="high-contrast"] .primary-action[style],
+html[data-theme="high-contrast"] .auth-form__submit[style],
+html[data-theme="high-contrast"] .feature-pill--active[style],
+html[data-theme="high-contrast"] .theme-card--active[style] {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+/* ---- Inputs and form elements ---- */
+html[data-theme="high-contrast"] input,
+html[data-theme="high-contrast"] textarea,
+html[data-theme="high-contrast"] select,
+html[data-theme="high-contrast"] .composer-textarea,
+html[data-theme="high-contrast"] .preset-select,
+html[data-theme="high-contrast"] .auth-form__input,
+html[data-theme="high-contrast"] .mentor-input,
+html[data-theme="high-contrast"] .cr-input {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+  border-radius: 0 !important;
+  font-weight: 600;
+}
+html[data-theme="high-contrast"] input:focus,
+html[data-theme="high-contrast"] textarea:focus,
+html[data-theme="high-contrast"] select:focus {
+  outline: 4px solid #000000;
+  outline-offset: 2px;
+}
+html[data-theme="high-contrast"] input::placeholder,
+html[data-theme="high-contrast"] textarea::placeholder {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  opacity: 1;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+}
+
+/* ---- Disabled states ---- */
+html[data-theme="high-contrast"] button:disabled,
+html[data-theme="high-contrast"] input:disabled,
+html[data-theme="high-contrast"] textarea:disabled,
+html[data-theme="high-contrast"] select:disabled {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  border: 2px dashed #000000 !important;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* ---- Loading states ---- */
+html[data-theme="high-contrast"] .loading-indicator,
+html[data-theme="high-contrast"] .spinner,
+html[data-theme="high-contrast"] .auth-form__spinner,
+html[data-theme="high-contrast"] .skeleton {
+  background: repeating-linear-gradient(
+    90deg,
+    #FFFFFF 0px,
+    #FFFFFF 6px,
+    #000000 6px,
+    #000000 12px
+  ) !important;
+  background-size: 24px 100% !important;
+  animation: hc-stripe-strict 0.8s linear infinite !important;
+  color: #000000 !important;
+}
+@keyframes hc-stripe-strict {
+  0% { background-position: 0 0; }
+  100% { background-position: 24px 0; }
+}
+
+/* Loading text uses animated underline */
+html[data-theme="high-contrast"] .loading-text,
+html[data-theme="high-contrast"] .generating-text {
+  text-decoration: underline;
+  text-decoration-style: wavy;
+  text-underline-offset: 3px;
+  animation: hc-pulse-text 1s steps(2) infinite;
+}
+@keyframes hc-pulse-text {
+  0%, 100% { text-decoration-thickness: 1px; }
+  50% { text-decoration-thickness: 3px; }
+}
+
+/* ---- Error / success / warning ---- */
+html[data-theme="high-contrast"] .error-text,
+html[data-theme="high-contrast"] .success-text,
+html[data-theme="high-contrast"] .warning-text,
+html[data-theme="high-contrast"] .toast--error,
+html[data-theme="high-contrast"] .toast--success,
+html[data-theme="high-contrast"] .gen-status-card--danger,
+html[data-theme="high-contrast"] .gen-status-card--success,
+html[data-theme="high-contrast"] .gen-status-card--warning {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+}
+html[data-theme="high-contrast"] .error-text,
+html[data-theme="high-contrast"] .toast--error,
+html[data-theme="high-contrast"] .gen-status-card--danger {
+  border-style: dashed !important;
+  font-weight: 700;
+}
+html[data-theme="high-contrast"] .success-text,
+html[data-theme="high-contrast"] .toast--success,
+html[data-theme="high-contrast"] .gen-status-card--success {
+  border-width: 4px !important;
+  font-weight: 800;
+}
+html[data-theme="high-contrast"] .warning-text,
+html[data-theme="high-contrast"] .gen-status-card--warning {
+  border-width: 3px !important;
+  text-decoration: underline;
+}
+
+/* ---- Images / media ---- */
+html[data-theme="high-contrast"] img,
+html[data-theme="high-contrast"] video,
+html[data-theme="high-contrast"] picture,
+html[data-theme="high-contrast"] source {
+  filter: grayscale(1) contrast(999) brightness(1) !important;
+  border: 2px solid #000000 !important;
+}
+
+/* ---- Remove decorative elements ---- */
+html[data-theme="high-contrast"] .ambient,
+html[data-theme="high-contrast"] .veil,
+html[data-theme="high-contrast"] .home-hero__bg,
+html[data-theme="high-contrast"] .home-hero__scrim,
+html[data-theme="high-contrast"] .explore-hero::before,
+html[data-theme="high-contrast"] .drexel-page-hero::after,
+html[data-theme="high-contrast"] .page-media-strip,
+html[data-theme="high-contrast"] .gen-hero__media,
+html[data-theme="high-contrast"] .home-slideshow,
+html[data-theme="high-contrast"] .theme-hero-gallery {
+  display: none !important;
+}
+
+/* ---- Progress bars ---- */
+html[data-theme="high-contrast"] .gen-video-console__progress-track,
+html[data-theme="high-contrast"] .quiz-progress-bar,
+html[data-theme="high-contrast"] .preview-journey__bar {
+  background: #FFFFFF !important;
+  border: 2px solid #000000 !important;
+  height: 12px !important;
+}
+html[data-theme="high-contrast"] .gen-video-console__progress-fill,
+html[data-theme="high-contrast"] .quiz-progress-bar__fill,
+html[data-theme="high-contrast"] .preview-journey__bar-fill {
+  background: #000000 !important;
+}
+
+/* ---- SVG / icons ---- */
+html[data-theme="high-contrast"] svg,
+html[data-theme="high-contrast"] svg * {
+  stroke: #000000 !important;
+  fill: currentColor !important;
+}
+
+/* ---- Focus ring everywhere ---- */
+html[data-theme="high-contrast"] *:focus-visible {
+  outline: 4px solid #000000 !important;
+  outline-offset: 2px !important;
+}
+
+/* ---- Page layout padding ---- */
+html[data-theme="high-contrast"] .home-landing,
+html[data-theme="high-contrast"] .explore-page,
+html[data-theme="high-contrast"] .settings-page,
+html[data-theme="high-contrast"] .pricing-page,
+html[data-theme="high-contrast"] .preview-page--pro,
+html[data-theme="high-contrast"] .pptx-preview-page,
+html[data-theme="high-contrast"] .classroom-page--runtime {
+  padding-inline: clamp(16px, 4vw, 48px);
+}
+
+html[data-theme="high-contrast"] .home-landing,
+html[data-theme="high-contrast"] .explore-page,
+html[data-theme="high-contrast"] .settings-page,
+html[data-theme="high-contrast"] .pricing-page {
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---- Cards padding ---- */
+html[data-theme="high-contrast"] .composer-card,
+html[data-theme="high-contrast"] .preview-card,
+html[data-theme="high-contrast"] .agent-config-card,
+html[data-theme="high-contrast"] .settings-card,
+html[data-theme="high-contrast"] .settings-panel,
+html[data-theme="high-contrast"] .hero-panel,
+html[data-theme="high-contrast"] .video-stage-card,
+html[data-theme="high-contrast"] .scene-card,
+html[data-theme="high-contrast"] .home-landing .feature-card,
+html[data-theme="high-contrast"] .home-landing .stat-card,
+html[data-theme="high-contrast"] .home-landing .news-card,
+html[data-theme="high-contrast"] .gen-status-card,
+html[data-theme="high-contrast"] .gen-video-console {
+  padding: clamp(16px, 2.5vw, 24px);
+}
+
+/* ---- Mobile ---- */
+@media (max-width: 768px) {
+  html[data-theme="high-contrast"] .home-landing,
+  html[data-theme="high-contrast"] .explore-page,
+  html[data-theme="high-contrast"] .settings-page,
+  html[data-theme="high-contrast"] .pricing-page {
+    padding-inline: 16px;
+  }
+
+  html[data-theme="high-contrast"] .preview-page--pro .gen-status-row {
+    flex-direction: column;
+  }
+}
