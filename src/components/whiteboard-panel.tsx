@@ -28,7 +28,7 @@ export function WhiteboardPanel({
   themeId = 'vivid',
 }: WhiteboardPanelProps) {
   const labels = UI_LABELS[language] ?? UI_LABELS['en-US'];
-  const excalidrawTheme = themeId === 'high-contrast' ? 'dark' : 'light';
+  const highContrastMode = themeId === 'high-contrast';
 
   if (!visible) return null;
 
@@ -52,12 +52,19 @@ export function WhiteboardPanel({
       </div>
 
       <div className="whiteboard-panel__canvas">
-        <Excalidraw
-          initialData={{ elements: [] }}
-          theme={excalidrawTheme}
-          zenModeEnabled={false}
-          viewModeEnabled={false}
-        />
+        {highContrastMode ? (
+          <div className="whiteboard-panel__monochrome-notice" role="status">
+            <strong>高对比度模式已隐藏画布</strong>
+            <span>切换到标准主题后可继续编辑白板。</span>
+          </div>
+        ) : (
+          <Excalidraw
+            initialData={{ elements: [] }}
+            theme="light"
+            zenModeEnabled={false}
+            viewModeEnabled={false}
+          />
+        )}
       </div>
 
       <style>{`
@@ -119,6 +126,22 @@ export function WhiteboardPanel({
           min-height: 0;
           overflow: hidden;
           background: var(--color-bg);
+        }
+
+        .whiteboard-panel__monochrome-notice {
+          display: grid;
+          min-height: 14rem;
+          place-content: center;
+          gap: 0.5rem;
+          padding: 2rem;
+          background: #fff;
+          color: #000;
+          text-align: center;
+        }
+
+        .whiteboard-panel__monochrome-notice strong,
+        .whiteboard-panel__monochrome-notice span {
+          color: inherit;
         }
 
         .whiteboard-panel__canvas .excalidraw {

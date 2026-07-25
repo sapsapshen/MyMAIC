@@ -4,6 +4,17 @@ export type ConflictTag =
   | 'speed-bias'
   | 'engagement-illusion';
 
+const CONFLICT_TAGS = new Set<ConflictTag>([
+  'model-overtrust',
+  'single-path-bias',
+  'speed-bias',
+  'engagement-illusion',
+]);
+
+export function isConflictTag(value: unknown): value is ConflictTag {
+  return typeof value === 'string' && CONFLICT_TAGS.has(value as ConflictTag);
+}
+
 export type ClassroomLoopStage = 'entered' | 'engaged' | 'validated';
 export type BlindspotHealingVerdict = 'pending' | 'progress' | 'corrected' | 'followup';
 export type ExploreRecommendationKey =

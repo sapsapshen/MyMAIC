@@ -1,0 +1,25 @@
+/* ================================================================
+   layers.css — Cascade Layer Ordering
+   ================================================================
+   Establishes the cascade layer order for the entire application.
+   This file MUST be imported first (before all other stylesheets)
+   so that the layer order is declared before any layered styles.
+
+   Layer priority (lowest → highest):
+     1. tokens      — Design tokens / custom properties
+     2. base        — Resets, element defaults, global element styles
+     3. components  — Reusable component styles
+     4. pages       — Page-specific styles
+     5. overrides   — High-specificity overrides, theme patches, !important fixes
+
+   Styles NOT wrapped in a @layer block are "unlayered" and have
+   HIGHER priority than any layered style per the CSS spec. This means
+   all existing numeric-prefix files (00–114) continue to work exactly
+   as before — they are unlayered and will always beat layered styles.
+
+   Future CSS should be added INTO the appropriate layer to benefit
+   from predictable cascade ordering.
+   ================================================================ */
+
+/* Establish cascade layer ordering - lowest to highest priority */
+@layer tokens, base, components, pages, overrides;

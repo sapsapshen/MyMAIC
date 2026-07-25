@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 interface SpeakOptions {
   language?: 'zh-CN' | 'en-US' | 'es-ES';
@@ -24,9 +24,14 @@ export function useBrowserTTS(): TTSState {
     [],
   );
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const stop = useCallback(() => {
     if (!isSupported) return;
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
     window.speechSynthesis.cancel();
     setIsSpeaking(false);
   }, [isSupported]);
@@ -45,26 +50,44 @@ export function useBrowserTTS(): TTSState {
       } = options;
 
       stop();
-      const utterance = new SpeechSynthesisUtterance(text.trim());
-      utterance.lang = language;
-      utterance.rate = Math.min(2, Math.max(0.5, rate));
-      utterance.volume = Math.min(1, Math.max(0, volume));
-      utterance.pitch = 1;
 
-      utterance.onstart = () => {
-        setIsSpeaking(true);
-        onStart?.();
-      };
-      utterance.onend = () => {
-        setIsSpeaking(false);
-        onEnd?.();
-      };
-      utterance.onerror = () => {
-        setIsSpeaking(false);
-        onError?.();
-      };
+      // 100ms debounce before speaking
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
 
-      window.speechSynthesis.speak(utterance);
+      debounceTimerRef.current = setTimeout(() => {
+        debounceTimerRef.current = null;
+
+        const utterance = new SpeechSynthesisUtterance(text.trim());
+        utterance.lang = language;
+        utterance.rate = Math.min(2, Math.max(0.5, rate));
+        utterance.volume = Math.min(1, Math.max(0, volume));
+        utterance.pitch = 1;
+
+        // Voice selection: match by lang from available voices
+        const voices = window.speechSynthesis.getVoices();
+        const matchedVoice = voices.find((v) => v.lang === language)
+          ?? voices.find((v) => v.lang.startsWith(language.split('-')[0]));
+        if (matchedVoice) {
+          utterance.voice = matchedVoice;
+        }
+
+        utterance.onstart = () => {
+          setIsSpeaking(true);
+          onStart?.();
+        };
+        utterance.onend = () => {
+          setIsSpeaking(false);
+          onEnd?.();
+        };
+        utterance.onerror = () => {
+          setIsSpeaking(false);
+          onError?.();
+        };
+
+        window.speechSynthesis.speak(utterance);
+      }, 100);
     },
     [isSupported, stop],
   );

@@ -37,7 +37,7 @@ const PALETTE = {
   blueSoft: "rgba(0, 113, 227, 0.22)",
 } as const;
 
-const ALLOWED = new Set(Object.values(PALETTE));
+const ALLOWED: ReadonlySet<string> = new Set(Object.values(PALETTE));
 
 const VISIBLE_SELECTOR = [
   "main",
@@ -194,12 +194,6 @@ function shouldSkip(el: HTMLElement): boolean {
 }
 
 function applyWhitelist(root: ParentNode): void {
-  // Strict black/white high-contrast theme is handled entirely by CSS;
-  // skip runtime palette enforcement so it cannot re-introduce colors.
-  if (document.documentElement.getAttribute('data-theme') === 'high-contrast') {
-    return;
-  }
-
   const elements = Array.from(root.querySelectorAll<HTMLElement>(VISIBLE_SELECTOR));
 
   elements.forEach((el) => {

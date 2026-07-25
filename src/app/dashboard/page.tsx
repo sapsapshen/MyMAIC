@@ -1,70 +1,75 @@
 'use client';
 
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
-  BookOpen, Clock, Award, Flame,
-  TrendingUp, Target,
+  ArrowRight,
+  BookOpen,
+  Clock,
+  Award,
+  Flame,
+  TrendingUp,
+  Target,
 } from 'lucide-react';
 import { PlatformNav } from '@/components/platform-nav';
 import { SubscribeFooter } from '@/components/subscribe-footer';
-import { AmbientImageCarousel } from '@/components/ambient-image-carousel';
-import { ShinyText } from '@/components/rb-effects';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 
 type Lang = 'zh-CN' | 'en-US' | 'es-ES';
 
-const DASH_HERO_CAROUSEL = [
-  { src: '/images/campus/Mansueto Reading Room.jpg', alt: 'University library reading room' },
-  { src: '/images/campus/20161004_campus_3773.jpg', alt: 'University campus walkway' },
-  { src: '/images/campus/chicago-usa-april-scenic-view-university-campus-featuring-gothic-architecture-pathways-trees-line-grassy-area-385212043.webp', alt: 'Gothic university campus' },
-  { src: '/images/campus/images.jpg', alt: 'Campus academic atmosphere' },
-];
-
 const DASH_COPY: Record<Lang, Record<string, string>> = {
   'zh-CN': {
-    welcome: '欢迎回来！',
-    streak: '你已连续学习 14 天，继续保持！',
+    kicker: '学习仪表盘',
+    welcome: '欢迎回来',
+    streak: '你已连续学习 14 天。下一步：继续一堂课，或回到工作台复盘。',
     coursesEnrolled: '已报名课程',
     learningHours: '学习时长',
     certificates: '证书',
     dayStreak: '连续天数',
-    activity: '学习活动',
-    thisWeek: '本周',
+    activity: '本周活动',
+    thisWeek: '把时间花在可回到的课堂路径上',
     totalThisWeek: '本周总计',
     weeklyGoal: '每周目标',
+    primary: '继续创建课堂',
+    secondary: '打开工作台',
   },
   'en-US': {
-    welcome: 'Welcome back, Student!',
-    streak: "You're on a 14-day streak. Keep it up!",
-    coursesEnrolled: 'Courses Enrolled',
-    learningHours: 'Learning Hours',
+    kicker: 'Learning dashboard',
+    welcome: 'Welcome back',
+    streak: "You're on a 14-day streak. Next: continue a class, or return to the workspace.",
+    coursesEnrolled: 'Courses enrolled',
+    learningHours: 'Learning hours',
     certificates: 'Certificates',
-    dayStreak: 'Day Streak',
-    activity: 'Activity',
-    thisWeek: 'This Week',
+    dayStreak: 'Day streak',
+    activity: 'This week',
+    thisWeek: 'Spend time on classroom paths you can return to',
     totalThisWeek: 'Total this week',
     weeklyGoal: 'Weekly goal',
+    primary: 'Create a classroom',
+    secondary: 'Open workspace',
   },
   'es-ES': {
-    welcome: '¡Bienvenido de nuevo!',
-    streak: '¡Llevas 14 días seguidos! ¡Sigue así!',
-    coursesEnrolled: 'Cursos Inscritos',
-    learningHours: 'Horas de Estudio',
+    kicker: 'Panel de aprendizaje',
+    welcome: 'Bienvenido de nuevo',
+    streak: 'Llevas 14 días seguidos. Siguiente: continúa una clase o vuelve al espacio de trabajo.',
+    coursesEnrolled: 'Cursos inscritos',
+    learningHours: 'Horas de estudio',
     certificates: 'Certificados',
-    dayStreak: 'Racha de Días',
-    activity: 'Actividad',
-    thisWeek: 'Esta Semana',
+    dayStreak: 'Racha de días',
+    activity: 'Esta semana',
+    thisWeek: 'Invierte tiempo en rutas de aula a las que puedas volver',
     totalThisWeek: 'Total esta semana',
     weeklyGoal: 'Meta semanal',
+    primary: 'Crear un aula',
+    secondary: 'Abrir espacio de trabajo',
   },
 };
 
-
 const STATS_DATA = [
-  { icon: <BookOpen size={22} />, value: '8', labelKey: 'coursesEnrolled', color: '#0071e3', bg: '#f5f5f7' },
-  { icon: <Clock size={22} />, value: '142h', labelKey: 'learningHours', color: '#0071e3', bg: '#f5f5f7' },
-  { icon: <Award size={22} />, value: '3', labelKey: 'certificates', color: '#0071e3', bg: '#f5f5f7' },
-  { icon: <Flame size={22} />, value: '14', labelKey: 'dayStreak', color: '#0071e3', bg: '#f5f5f7' },
+  { icon: <BookOpen size={20} />, value: '8', labelKey: 'coursesEnrolled' },
+  { icon: <Clock size={20} />, value: '142h', labelKey: 'learningHours' },
+  { icon: <Award size={20} />, value: '3', labelKey: 'certificates' },
+  { icon: <Flame size={20} />, value: '14', labelKey: 'dayStreak' },
 ];
 
 const WEEKLY_ACTIVITY: { dayKey: string; hours: number }[] = [
@@ -91,172 +96,101 @@ export default function DashboardPage() {
 
   return (
     <motion.div
+      className="dashboard-page ss-page"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.4 }}
+      transition={{ duration: 0.35 }}
     >
       <PlatformNav locale={language} />
 
-      <motion.section
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.1 }}
-        style={{
-          background: 'var(--plat-brand)',
-          color: 'var(--plat-hero-ink, #fff)',
-          padding: '40px 0 32px',
-          position: 'relative',
-          overflow: 'hidden',
-          isolation: 'isolate',
-        }}
-      >
-        <AmbientImageCarousel images={DASH_HERO_CAROUSEL} asBackground overlay="scrim" />
-        <div aria-hidden="true" style={{
-          position: 'absolute', inset: 0, zIndex: 0,
-          background: 'linear-gradient(110deg, rgba(5,29,58,0.78) 0%, rgba(7,41,77,0.4) 60%, rgba(7,41,77,0.2) 100%)',
-        }} />
-        <div style={{ maxWidth: 'var(--plat-max-width)', margin: '0 auto', padding: '0 24px', position: 'relative', zIndex: 1 }} className="drx-reveal">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '8px' }}>
-            <div style={{
-              width: '52px',
-              height: '52px',
-              borderRadius: 'var(--plat-radius-full)',
-              background: 'linear-gradient(135deg, var(--plat-accent), var(--plat-gold))',
-              display: 'grid',
-              placeItems: 'center',
-              fontSize: '1.3rem',
-              fontWeight: 700,
-              color: 'var(--plat-hero-ink, #fff)',
-            }}>
-              M
-            </div>
-            <div>
-              <h1 style={{
-                fontFamily: 'var(--plat-font-display)',
-                fontSize: 'clamp(1.5rem, 2.5vw, 2rem)',
-                fontWeight: 800,
-                margin: 0,
-                letterSpacing: '-0.02em',
-              }}>
-                <ShinyText>{t.welcome}</ShinyText>
-              </h1>
-              <p style={{ margin: 0, opacity: 0.7, fontSize: '0.9rem' }}>
-                {t.streak}
-              </p>
-            </div>
+      <section className="ss-hero">
+        <div className="ss-container">
+          <span className="ss-kicker">{t.kicker}</span>
+          <h1 className="ss-title">{t.welcome}</h1>
+          <p className="ss-lead">{t.streak}</p>
+          <div className="ss-actions">
+            <Link href="/practice" className="ss-btn ss-btn--primary">
+              {t.primary}
+              <ArrowRight size={16} />
+            </Link>
+            <Link href="/mentor" className="ss-btn ss-btn--quiet">
+              {t.secondary}
+            </Link>
           </div>
         </div>
-      </motion.section>
+      </section>
 
-      <section className="plat-section" style={{ paddingTop: '32px' }}>
-        <div className="plat-section__inner">
-          {/* Stats */}
-          <motion.div
-            className="plat-dash-stats"
-            style={{ marginBottom: '40px' }}
-            initial="hidden"
-            animate="visible"
-            variants={{
-              hidden: {},
-              visible: { transition: { staggerChildren: 0.08 } },
-            }}
-          >
-            {STATS_DATA.map((stat, i) => (
-              <motion.div
-                key={i}
-                className="plat-dash-stat drexel-hover-lift"
-                variants={{
-                  hidden: { opacity: 0, y: 16 },
-                  visible: { opacity: 1, y: 0 },
-                }}
-                transition={{ duration: 0.35 }}
-              >
-                <div className="plat-dash-stat__icon" style={{ background: stat.bg, color: stat.color }}>
+      <section className="ss-section ss-section--tight">
+        <div className="ss-container">
+          <div className="ss-grid-2" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', marginBottom: 28 }}>
+            {STATS_DATA.map((stat) => (
+              <article className="ss-card plat-dash-stat" key={stat.labelKey}>
+                <div style={{ display: 'inline-flex', marginBottom: 14, color: 'var(--ss-coral)' }}>
                   {stat.icon}
                 </div>
-                <div className="plat-dash-stat__value">{stat.value}</div>
-                <div className="plat-dash-stat__label">{t[stat.labelKey as keyof typeof t]}</div>
-              </motion.div>
+                <div style={{ fontSize: '1.8rem', fontWeight: 750, letterSpacing: '-0.04em' }}>{stat.value}</div>
+                <div style={{ marginTop: 6, color: 'var(--ss-muted)', fontSize: 13 }}>
+                  {t[stat.labelKey as keyof typeof t]}
+                </div>
+              </article>
             ))}
-          </motion.div>
+          </div>
 
-          {/* Weekly Activity */}
-          <motion.div
-            style={{ marginBottom: '48px' }}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            <div className="plat-section__header" style={{ marginBottom: '24px' }}>
-              <div className="plat-section__title-group">
-                <p className="plat-section__eyebrow">{t.activity}</p>
-                <h2 className="plat-section__title" style={{ fontSize: '1.4rem' }}>{t.thisWeek}</h2>
-              </div>
-            </div>
-            <div style={{
-              padding: '28px',
-              borderRadius: 'var(--plat-radius-lg)',
-              border: '1px solid var(--plat-border)',
-              background: '#fff',
-            }}>
-              <div style={{
-                display: 'flex',
-                alignItems: 'flex-end',
-                gap: '12px',
-                height: '160px',
-              }}>
-                {WEEKLY_ACTIVITY.map((day) => (
+          <div className="ss-panel" style={{ padding: 28 }}>
+            <span className="ss-section-label">{t.activity}</span>
+            <h2 style={{ fontSize: '1.35rem', margin: '0 0 22px' }}>{t.thisWeek}</h2>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, height: 160 }}>
+              {WEEKLY_ACTIVITY.map((day) => (
+                <div
+                  key={day.dayKey}
+                  style={{
+                    flex: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 8,
+                  }}
+                >
+                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ss-ink)' }}>{day.hours}h</span>
                   <div
-                    key={day.dayKey}
                     style={{
-                      flex: 1,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: '8px',
-                    }}
-                  >
-                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--plat-brand)' }}>
-                      {day.hours}h
-                    </span>
-                    <div style={{
                       width: '100%',
-                      maxWidth: '48px',
+                      maxWidth: 44,
                       height: `${(day.hours / maxHours) * 100}%`,
-                      borderRadius: 'var(--plat-radius-sm)',
-                      background: day.hours >= 3
-                        ? 'linear-gradient(180deg, var(--plat-accent), var(--plat-gold))'
-                        : 'var(--plat-surface-alt)',
-                      transition: 'height 350ms ease',
-                      minHeight: '8px',
-                    }} />
-                    <span style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)', fontWeight: 600 }}>
-                      {days[day.dayKey]}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <div style={{
+                      minHeight: 8,
+                      borderRadius: 6,
+                      background: day.hours >= 3 ? 'var(--ss-coral)' : 'var(--ss-paper-2)',
+                    }}
+                  />
+                  <span style={{ fontSize: 12, color: 'var(--ss-muted)', fontWeight: 600 }}>
+                    {days[day.dayKey]}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div
+              style={{
                 display: 'flex',
                 justifyContent: 'space-between',
-                marginTop: '16px',
-                paddingTop: '16px',
-                borderTop: '1px solid var(--plat-border)',
-                fontSize: '0.85rem',
-                color: 'var(--text-secondary)',
-              }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <TrendingUp size={14} style={{ color: 'var(--plat-green)' }} />
-                  {t.totalThisWeek}: <strong style={{ color: 'var(--plat-brand)' }}>15.6h</strong>
-                </span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Target size={14} style={{ color: 'var(--plat-accent)' }} />
-                  {t.weeklyGoal}: 20h
-                </span>
-              </div>
+                gap: 16,
+                flexWrap: 'wrap',
+                marginTop: 18,
+                paddingTop: 16,
+                borderTop: '1px solid var(--ss-line)',
+                fontSize: 14,
+                color: 'var(--ss-muted)',
+              }}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <TrendingUp size={14} style={{ color: 'var(--ss-mint)' }} />
+                {t.totalThisWeek}: <strong style={{ color: 'var(--ss-ink)' }}>15.6h</strong>
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <Target size={14} style={{ color: 'var(--ss-coral)' }} />
+                {t.weeklyGoal}: 20h
+              </span>
             </div>
-          </motion.div>
-
+          </div>
         </div>
       </section>
 

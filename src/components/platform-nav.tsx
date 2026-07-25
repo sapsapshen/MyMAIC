@@ -225,13 +225,15 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
   const searchInputStyle = themeId === 'high-contrast'
     ? { color: '#000000', WebkitTextFillColor: '#000000' }
     : undefined;
+  const darkChrome = false; // Apple design: light frosted glass chrome
+  const logoSurface = 'default' as const;
 
   return (
-    <header className={`plat-chrome${scrolled ? ' plat-chrome--scrolled' : ''}`}>
+    <header className={`plat-chrome${scrolled ? ' plat-chrome--scrolled' : ''}${darkChrome ? ' plat-chrome--dark' : ''}`}>
       <nav className="plat-nav">
         <div className="plat-nav__inner">
           <Link href="/" className="plat-nav__brand" aria-label="MyMAIC" onClick={closeOverlays}>
-            <SiteLogo variant="full" surface="default" withLink={false} className="plat-nav__logo" />
+            <SiteLogo variant="full" surface={logoSurface} withLink={false} className="plat-nav__logo" />
           </Link>
 
           <LiquidGlass
@@ -239,7 +241,7 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
             shape="pill"
             scale={35}
             blur={2}
-            tint="linear-gradient(168deg, rgba(224, 242, 254, 0.5), rgba(186, 230, 253, 0.35), rgba(255, 255, 255, 0.2), rgba(125, 211, 252, 0.3))"
+            tint="linear-gradient(168deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7), rgba(255,255,255,0.5), rgba(255,255,255,0.6))"
             highlightOpacity={0.4}
             className="plat-nav__search"
             contentClassName="plat-nav__search-field"
@@ -369,32 +371,25 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
       </nav>
 
       <div className="plat-progress" aria-label="Workflow progress">
-        <LiquidGlass
-          backdropSelector=".plat-chrome"
-          shape="capsule"
-          scale={28}
-          blur={1}
-          tint="linear-gradient(168deg, rgba(235, 245, 255, 0.5), rgba(210, 230, 250, 0.35), rgba(245, 250, 255, 0.3), rgba(220, 235, 250, 0.35))"
-          highlightOpacity={0.4}
-          className="plat-progress__rail"
-          contentClassName="plat-progress__rail-inner"
-        >
-          {PROGRESS_STEPS.map((step, index) => {
-            const active = step.id === activeProgressId;
-            return (
-              <Link
-                key={step.id}
-                href={step.href}
-                className={`plat-progress__step${active ? ' plat-progress__step--active' : ''}`}
-                aria-current={active ? 'step' : undefined}
-                onClick={closeOverlays}
-              >
-                <span>{String(index + 1).padStart(2, '0')}</span>
-                {step.labels[locale]}
-              </Link>
-            );
-          })}
-        </LiquidGlass>
+        <div className="plat-progress__rail">
+          <div className="plat-progress__rail-inner">
+            {PROGRESS_STEPS.map((step, index) => {
+              const active = step.id === activeProgressId;
+              return (
+                <Link
+                  key={step.id}
+                  href={step.href}
+                  className={`plat-progress__step${active ? ' plat-progress__step--active' : ''}`}
+                  aria-current={active ? 'step' : undefined}
+                  onClick={closeOverlays}
+                >
+                  <span>{String(index + 1).padStart(2, '0')}</span>
+                  {step.labels[locale]}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       <div
@@ -406,7 +401,7 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
       <aside className={`plat-mobile-drawer${mobileOpen ? ' plat-mobile-drawer--open' : ''}`}>
         <div className="plat-mobile-drawer__header">
           <Link href="/" className="plat-nav__brand" aria-label="MyMAIC" onClick={() => setMobileOpen(false)}>
-            <SiteLogo variant="full" surface="default" withLink={false} className="plat-nav__logo" />
+            <SiteLogo variant="full" surface={logoSurface} withLink={false} className="plat-nav__logo" />
           </Link>
           <button className="plat-mobile-drawer__close" onClick={() => setMobileOpen(false)} aria-label={copy.close}>
             <X size={20} />

@@ -171,13 +171,14 @@ export default function AgentReviewPage() {
   });
 
   return (
-    <main className="cr-review-page">
-      <header className="cr-review-page__header">
-        <button type="button" className="cr-review-page__back" onClick={() => router.back()}>
+    <main className="cr-review-page ss-page">
+      <header className="cr-review-page__header ss-hero" style={{ padding: '36px 0 28px' }}>
+        <div className="ss-container">
+        <button type="button" className="cr-review-page__back ss-btn ss-btn--quiet" onClick={() => router.back()}>
           <ChevronLeft />
           {text.backToClassroom}
         </button>
-        <h1>{text.title}</h1>
+        <h1 className="ss-title">{text.title}</h1>
         <p className="cr-review-page__subtitle">{classroom.title}</p>
         <div className="cr-review-page__stats" aria-label="review overview">
           <div className="cr-review-page__stat">
@@ -196,6 +197,7 @@ export default function AgentReviewPage() {
             <span>{text.statsScene}</span>
             <strong>{scenes.find((scene) => scene.id === selectedSceneId)?.title ?? text.allScenes}</strong>
           </div>
+        </div>
         </div>
       </header>
 

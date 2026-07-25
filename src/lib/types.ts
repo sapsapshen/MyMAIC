@@ -347,6 +347,7 @@ export interface ClassroomPayload {
   agents: GeneratedAgent[];
   sources: ResearchSource[];
   interaction?: ClassroomInteractionSession;
+  generatedVideo?: GeneratedClassroomVideo;
 }
 
 export interface DemoClassroom {

@@ -8,10 +8,7 @@ import { useUiPreferences, type UiLanguage } from '@/lib/hooks/use-ui-preference
 import { useThemeStore, type ThemeId } from '@/lib/store/theme';
 import type { AuthSessionView, BillingPlanSummary } from '@/lib/account';
 import { getPricingContent, type PaymentMethodId, type PricingPlanId } from './pricing-content';
-import { AmbientImageCarousel } from '@/components/ambient-image-carousel';
-import { ShinyText } from '@/components/rb-effects';
 import { SubscribeFooter } from '@/components/subscribe-footer';
-import { CAMPUS_CAROUSEL } from '@/lib/visual-assets';
 import styles from './pricing.module.css';
 
 const PLAN_ICONS = {
@@ -243,26 +240,26 @@ function PricingPageContent() {
 
     function applyRgDark(el: HTMLElement) {
       el.style.setProperty('background', shellBg, 'important');
-      el.style.setProperty('box-shadow', highContrastMode ? 'inset 0 0 0 1px rgba(255,255,255,0.12)' : 'inset 0 0 0 1px rgba(0,0,0,0.08)', 'important');
+      el.style.setProperty('box-shadow', highContrastMode ? 'none' : 'inset 0 0 0 1px rgba(0,0,0,0.08)', 'important');
       el.style.setProperty('border', '0', 'important');
-      el.style.setProperty('color', highContrastMode ? '#ffffff' : '#1d1d1f', 'important');
+      el.style.setProperty('color', highContrastMode ? '#000000' : '#1d1d1f', 'important');
       el.querySelectorAll('[class*="board"]').forEach((child) => {
         const c = child as HTMLElement;
-        c.style.setProperty('background', highContrastMode ? '#000000' : '#ffffff', 'important');
-        c.style.setProperty('border-color', highContrastMode ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.08)', 'important');
+        c.style.setProperty('background', highContrastMode ? '#ffffff' : '#ffffff', 'important');
+        c.style.setProperty('border-color', highContrastMode ? '#000000' : 'rgba(0,0,0,0.08)', 'important');
         c.style.setProperty('box-shadow', 'none', 'important');
       });
       el.querySelectorAll('[class*="node"]').forEach((child) => {
         const c = child as HTMLElement;
-        c.style.setProperty('background', highContrastMode ? '#050505' : '#ffffff', 'important');
-        c.style.setProperty('border-color', highContrastMode ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.08)', 'important');
-        c.style.setProperty('color', highContrastMode ? '#ffffff' : '#1d1d1f', 'important');
+        c.style.setProperty('background', highContrastMode ? '#ffffff' : '#ffffff', 'important');
+        c.style.setProperty('border-color', highContrastMode ? '#000000' : 'rgba(0,0,0,0.08)', 'important');
+        c.style.setProperty('color', highContrastMode ? '#000000' : '#1d1d1f', 'important');
       });
       el.querySelectorAll('[class*="nodeActive"]').forEach((child) => {
         const c = child as HTMLElement;
-        c.style.setProperty('background', highContrastMode ? 'rgba(255,255,0,0.16)' : '#f5f5f7', 'important');
-        c.style.setProperty('border-color', highContrastMode ? '#ffff00' : 'rgba(0,0,0,0.12)', 'important');
-        c.style.setProperty('color', highContrastMode ? '#ffff00' : '#1d1d1f', 'important');
+        c.style.setProperty('background', highContrastMode ? '#000000' : '#f5f5f7', 'important');
+        c.style.setProperty('border-color', highContrastMode ? '#000000' : 'rgba(0,0,0,0.12)', 'important');
+        c.style.setProperty('color', highContrastMode ? '#ffffff' : '#1d1d1f', 'important');
       });
     }
     function clearRgDark(el: HTMLElement) {
@@ -459,13 +456,11 @@ function PricingPageContent() {
   return (
     <>
     <main className={`pricing-page ${shellClassName}`}>
-      <section className="drexel-page-hero drexel-page-hero--image">
-        {themeId !== 'high-contrast' ? (
-          <AmbientImageCarousel images={CAMPUS_CAROUSEL} asBackground overlay="scrim" />
-        ) : null}
-        <div className="drexel-page-hero__inner drx-reveal">
-          <h1 className="drexel-page-hero__title"><ShinyText>{intro.title}</ShinyText></h1>
-          <p className="drexel-page-hero__subtitle">{intro.subtitle}</p>
+      <section className="ss-hero">
+        <div className="ss-container">
+          <span className="ss-kicker">MyMAIC / Pricing</span>
+          <h1 className="ss-title">{intro.title}</h1>
+          <p className="ss-lead">{intro.subtitle}</p>
         </div>
       </section>
 

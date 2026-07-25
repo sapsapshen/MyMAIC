@@ -8,6 +8,37 @@
 import { loadIndex, type KnowledgeIndex } from './indexer';
 import { extractKeywords } from './chunker';
 
+// BM25 parameters
+const BM25_K1 = 1.2;
+const BM25_B = 0.75;
+
+// In-memory index cache with TTL
+const INDEX_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const indexCache = new Map<string, { data: KnowledgeIndex; loadedAt: number }>();
+
+async function getCachedIndex(baseId: string): Promise<KnowledgeIndex | null> {
+  const cached = indexCache.get(baseId);
+  if (cached && Date.now() - cached.loadedAt < INDEX_CACHE_TTL_MS) {
+    return cached.data;
+  }
+  const index = await loadIndex(baseId);
+  if (index) {
+    indexCache.set(baseId, { data: index, loadedAt: Date.now() });
+  } else {
+    indexCache.delete(baseId);
+  }
+  return index;
+}
+
+/** Tokenize text into terms (same logic as extractKeywords but returns all tokens). */
+function tokenize(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^\w\u4e00-\u9fff\s]/g, ' ')
+    .split(/[\s，。！？；：、]+/)
+    .filter((w) => w.length >= 2);
+}
+
 export interface RetrievalResult {
   chunkId: string;
   docId: string;
@@ -27,18 +58,56 @@ export interface RetrieveOptions {
 }
 
 /**
- * Keyword-based retrieval using the inverted index.
+ * Keyword-based retrieval using BM25 scoring over the inverted index.
+ * BM25: score = IDF * (tf * (k1 + 1)) / (tf + k1 * (1 - b + b * dl/avgdl))
+ * IDF = log((N - n + 0.5) / (n + 0.5) + 1)
  */
 function retrieveByKeywords(
   index: KnowledgeIndex,
   queryKeywords: string[],
 ): Map<string, number> {
   const scores = new Map<string, number>();
+  const N = index.chunks.length; // total number of chunks
+  if (N === 0) return scores;
+
+  // Pre-compute term frequencies and document lengths for all chunks
+  const chunkTermFreqs = new Map<string, Map<string, number>>();
+  const chunkLengths = new Map<string, number>();
+  let totalLength = 0;
+
+  for (const chunk of index.chunks) {
+    const tokens = tokenize(chunk.text);
+    const freq = new Map<string, number>();
+    for (const t of tokens) {
+      freq.set(t, (freq.get(t) || 0) + 1);
+    }
+    chunkTermFreqs.set(chunk.chunkId, freq);
+    chunkLengths.set(chunk.chunkId, tokens.length);
+    totalLength += tokens.length;
+  }
+
+  const avgdl = totalLength / N;
 
   for (const kw of queryKeywords) {
     const chunkIds = index.invertedIndex[kw] || [];
+    const n = chunkIds.length; // chunks containing this term
+    if (n === 0) continue;
+
+    // IDF component: log((N - n + 0.5) / (n + 0.5) + 1)
+    const idf = Math.log((N - n + 0.5) / (n + 0.5) + 1);
+
     for (const cid of chunkIds) {
-      scores.set(cid, (scores.get(cid) || 0) + 1);
+      const freq = chunkTermFreqs.get(cid);
+      if (!freq) continue;
+      const tf = freq.get(kw) || 0;
+      if (tf === 0) continue;
+
+      const dl = chunkLengths.get(cid) || 1;
+      // BM25 term score
+      const tfNorm = (tf * (BM25_K1 + 1)) / (tf + BM25_K1 * (1 - BM25_B + BM25_B * (dl / avgdl)));
+      const termScore = idf * tfNorm;
+
+      scores.set(cid, (scores.get(cid) || 0) + termScore);
     }
   }
 
@@ -55,7 +124,7 @@ export async function retrieveFromKnowledgeBase(
 ): Promise<RetrievalResult[]> {
   const { topK = 5, keywordWeight = 1.0, semanticWeight = 0.0, filterDocIds } = options;
 
-  const index = await loadIndex(baseId);
+  const index = await getCachedIndex(baseId);
   if (!index || index.chunks.length === 0) {
     return [];
   }

@@ -22,6 +22,7 @@ import { PBLSessionPanel } from '@/components/pbl-session-panel';
 import {
   deriveExploreHealingStatus,
   EXPLORE_FINGERPRINT_STORAGE_KEY,
+  isConflictTag,
   isSameClassroomStatus,
   isSameHealingStatus,
   type ExploreFingerprintSummary,
@@ -45,6 +46,14 @@ import type {
   ResearchSource,
   TTSProviderId,
 } from '@/lib/types';
+
+// --- Decomposition: extracted sub-components (migration in progress) ---
+// These controllers will progressively replace inline state in ClassroomShell.
+// See voice-controller.tsx: owns TTS playback + voiceEnabled state.
+// See scene-playback-controller.tsx: owns scene navigation + auto-play timer.
+import { VoiceController, type VoiceControllerHandle } from '@/components/classroom/voice-controller';
+import { ScenePlaybackController, type ScenePlaybackControllerHandle } from '@/components/classroom/scene-playback-controller';
+// --- End decomposition imports ---
 
 interface ClassroomShellProps {
   classroomId: string;
@@ -135,6 +144,8 @@ export function ClassroomShell({
   const [isPblPanelOpen, setIsPblPanelOpen] = useState(false);
   const [supportMode, setSupportMode] = useState(loadInitialSupportMode);
   const [focusMode, setFocusMode] = useState(loadInitialFocusMode);
+  // TODO(migration): Scene navigation state below will be replaced by <ScenePlaybackController />
+  // See @/components/classroom/scene-playback-controller.tsx — owns activeSceneIndex, auto-play timer.
   const [activeSceneIndex, setActiveSceneIndex] = useState(0);
   const [isPptPreviewLightboxOpen, setIsPptPreviewLightboxOpen] = useState(false);
   const [lightboxPptSlideIndex, setLightboxPptSlideIndex] = useState(0);
@@ -1008,6 +1019,8 @@ export function ClassroomShell({
     }
   };
   const [composer, setComposer] = useState('');
+  // TODO(migration): The voice/TTS state below will be replaced by <VoiceController />
+  // See @/components/classroom/voice-controller.tsx — owns voiceEnabled, TTS playback, provider config.
   const [voiceLanguage, setVoiceLanguage] = useState<'zh-CN' | 'en-US' | 'es-ES'>(language);
   const [ttsRate, setTtsRate] = useState(1);
   const [ttsVolume, setTtsVolume] = useState(1);
@@ -1961,7 +1974,7 @@ export function ClassroomShell({
         setExploreFingerprint({
           scenarioId: parsed.scenarioId,
           scenarioTopic: parsed.scenarioTopic,
-          blindspots: parsed.blindspots.filter((item): item is string => typeof item === 'string'),
+          blindspots: parsed.blindspots.filter(isConflictTag),
           mentorPrompt: parsed.mentorPrompt,
           linkedClassroomId: typeof parsed.linkedClassroomId === 'string' ? parsed.linkedClassroomId : null,
           classroomStatus: parsed.classroomStatus,

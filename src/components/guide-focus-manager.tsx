@@ -24,7 +24,9 @@ function ensureFocusable(target: HTMLElement) {
   }
 }
 
-function supportsTextSelection(target: HTMLElement) {
+function supportsTextSelection(
+  target: HTMLElement,
+): target is HTMLInputElement | HTMLTextAreaElement {
   if (target instanceof HTMLTextAreaElement) {
     return true;
   }

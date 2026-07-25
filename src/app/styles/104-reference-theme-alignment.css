@@ -106,12 +106,52 @@ html[data-theme] :where(h1, h2, h3, h4, .routeTitle, .panel-title, .page-topbar_
   text-wrap: balance;
 }
 
+/* Dark heroes/footers keep light copy — exclude high-contrast (B/W only). */
+html[data-theme]:not([data-theme="high-contrast"]) :where(
+  .ss-hero h1, .ss-hero h2, .ss-hero h3, .ss-hero p, .ss-hero .ss-title, .ss-hero .ss-lead, .ss-hero .ss-kicker,
+  .command-hero h1, .command-hero h2, .command-hero p,
+  .command-final h1, .command-final h2, .command-final p,
+  .composer-panel h2, .composer-panel__title, .command-final__title,
+  .guide-hero h1, .guide-hero p,
+  .guide-system-section h2, .guide-close-section h2, .guide-close-section p,
+  .subscribe-footer .drexel-cta-banner__title, .subscribe-footer .drexel-cta-banner__text,
+  .drexel-cta-banner__title, .drexel-cta-banner__text,
+  .home-command-footer, .redesign-guide-dark-title
+) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme]:not([data-theme="high-contrast"]) :where(
+  .ss-hero p, .ss-hero .ss-lead, .ss-hero .ss-kicker,
+  .command-hero p, .command-final p, .guide-hero p, .guide-close-section p,
+  .subscribe-footer .drexel-cta-banner__text, .subscribe-footer .subscribe-footer__rights,
+  .drexel-cta-banner__text
+) {
+  color: #c5d2e0 !important;
+  -webkit-text-fill-color: #c5d2e0 !important;
+}
+
 html[data-theme] :where(p, li, label, small, .panel-section__label, .composer-meta, .composer-hint, .gen-status-card__desc, .theme-card__desc, .selection-stage__head p, .result-stage__head p) {
   color: var(--color-text-secondary) !important;
   -webkit-text-fill-color: var(--color-text-secondary) !important;
 }
 
-html[data-theme] :where(a, .plat-nav__link, .practice-video-library__cta) {
+html[data-theme] :where(a, .plat-nav__link, .practice-video-library__cta):not(
+  .command-button,
+  .command-button--primary,
+  .command-button--quiet,
+  .ss-btn,
+  .ss-btn--primary,
+  .ss-btn--quiet,
+  .drexel-cta-banner__btn,
+  .drexel-cta-banner__btn--primary,
+  .drexel-cta-banner__btn--ghost,
+  .composer-generate,
+  .cta,
+  .plat-nav__cta,
+  .plat-nav__brand
+) {
   color: var(--color-text-link) !important;
   -webkit-text-fill-color: var(--color-text-link) !important;
 }
@@ -324,14 +364,6 @@ html[data-theme] .plat-progress__step[aria-current="step"] * {
 
 html[data-theme] :is(
   button,
-  .plat-nav__link,
-  .plat-nav__cta,
-  .plat-nav__select-trigger,
-  .plat-nav__menu-item,
-  .plat-mobile-drawer__link,
-  .plat-mobile-drawer__cta,
-  .plat-mobile-drawer__close,
-  .plat-progress__step,
   .primary-action,
   .roundtable-button,
   .feature-pill,
@@ -350,7 +382,7 @@ html[data-theme] :is(
   .cr-btn,
   .plat-classroom-topbar__back,
   .classroom-card__delete
-) {
+):not(.plat-nav__link):not(.plat-nav__cta):not(.plat-nav__select-trigger):not(.plat-nav__menu-item):not(.plat-nav__hamburger):not(.plat-mobile-drawer__link):not(.plat-mobile-drawer__cta):not(.plat-mobile-drawer__close):not(.plat-progress__step) {
   background: rgba(255, 255, 255, 0.91) !important;
   color: rgb(0, 0, 0) !important;
   -webkit-text-fill-color: rgb(0, 0, 0) !important;
@@ -359,13 +391,6 @@ html[data-theme] :is(
 }
 
 html[data-theme] :is(
-  .plat-nav__link,
-  .plat-nav__cta,
-  .plat-nav__select-trigger,
-  .plat-nav__menu-item,
-  .plat-mobile-drawer__link,
-  .plat-mobile-drawer__cta,
-  .plat-progress__step,
   .primary-action,
   .roundtable-button,
   .feature-pill,
@@ -392,13 +417,6 @@ html[data-theme] :is(
 }
 
 html[data-theme] :is(
-  .plat-nav__link--active,
-  .plat-nav__link[aria-current="page"],
-  .plat-nav__menu-item--active,
-  .plat-mobile-drawer__link--active,
-  .plat-mobile-drawer__link[aria-current="page"],
-  .plat-progress__step--active,
-  .plat-progress__step[aria-current="step"],
   .feature-pill--active,
   .brand-agent-chip--active,
   .composer-status-chip--active,
@@ -413,7 +431,7 @@ html[data-theme] :is(
   .is-selected,
   .selected,
   .current
-) {
+):not(.plat-nav__link--active):not(.plat-progress__step--active) {
   background: rgba(246, 255, 0, 0.22) !important;
   color: rgb(0, 0, 0) !important;
   -webkit-text-fill-color: rgb(0, 0, 0) !important;
@@ -422,13 +440,6 @@ html[data-theme] :is(
 }
 
 html[data-theme] :is(
-  .plat-nav__link--active *,
-  .plat-nav__link[aria-current="page"] *,
-  .plat-nav__menu-item--active *,
-  .plat-mobile-drawer__link--active *,
-  .plat-mobile-drawer__link[aria-current="page"] *,
-  .plat-progress__step--active *,
-  .plat-progress__step[aria-current="step"] *,
   .feature-pill--active *,
   .brand-agent-chip--active *,
   .composer-status-chip--active *,
@@ -462,7 +473,7 @@ html[data-theme] .plat-progress__step[aria-current="step"] .plat-progress__label
 }
 
 
-html[data-theme] :is(.plat-nav__cta, .primary-action, .sample-btn--primary, .auth-form__submit, .explore-btn--primary, .uds-btn--primary, .home-hero__cta--primary) {
+html[data-theme] :is(.primary-action, .sample-btn--primary, .auth-form__submit, .explore-btn--primary, .uds-btn--primary, .home-hero__cta--primary) {
   background: rgba(255, 255, 255, 0.91) !important;
   color: rgb(0, 0, 0) !important;
   -webkit-text-fill-color: rgb(0, 0, 0) !important;
@@ -470,7 +481,7 @@ html[data-theme] :is(.plat-nav__cta, .primary-action, .sample-btn--primary, .aut
   box-shadow: none !important;
 }
 
-html[data-theme] :is(.plat-nav__cta, .primary-action, .sample-btn--primary, .auth-form__submit, .explore-btn--primary, .uds-btn--primary, .home-hero__cta--primary):hover {
+html[data-theme] :is(.primary-action, .sample-btn--primary, .auth-form__submit, .explore-btn--primary, .uds-btn--primary, .home-hero__cta--primary):hover {
   background: rgb(245, 245, 247) !important;
   color: rgb(0, 0, 0) !important;
   -webkit-text-fill-color: rgb(0, 0, 0) !important;
@@ -479,14 +490,6 @@ html[data-theme] :is(.plat-nav__cta, .primary-action, .sample-btn--primary, .aut
 
 
 html[data-theme] body.mymaic-redesign-body :is(
-  .plat-nav__link,
-  .plat-nav__cta,
-  .plat-nav__select-trigger,
-  .plat-nav__menu-item,
-  .plat-mobile-drawer__link,
-  .plat-mobile-drawer__cta,
-  .plat-mobile-drawer__close,
-  .plat-progress__step,
   .primary-action,
   .roundtable-button,
   .feature-pill,
@@ -508,7 +511,7 @@ html[data-theme] body.mymaic-redesign-body :is(
   .plat-classroom-topbar__back,
   .classroom-card__delete,
   button
-):not(.plat-nav__hamburger) {
+):not(.plat-nav__link):not(.plat-nav__cta):not(.plat-nav__select-trigger):not(.plat-nav__menu-item):not(.plat-nav__hamburger):not(.plat-mobile-drawer__link):not(.plat-mobile-drawer__cta):not(.plat-mobile-drawer__close):not(.plat-progress__step):not(.plat-progress__step--active) {
   background: rgba(255, 255, 255, 0.91) !important;
   background-color: rgba(255, 255, 255, 0.91) !important;
   background-image: none !important;
@@ -519,14 +522,6 @@ html[data-theme] body.mymaic-redesign-body :is(
 }
 
 html[data-theme] body.mymaic-redesign-body :is(
-  .plat-nav__link,
-  .plat-nav__cta,
-  .plat-nav__select-trigger,
-  .plat-nav__menu-item,
-  .plat-mobile-drawer__link,
-  .plat-mobile-drawer__cta,
-  .plat-mobile-drawer__close,
-  .plat-progress__step,
   .primary-action,
   .roundtable-button,
   .feature-pill,
@@ -548,20 +543,13 @@ html[data-theme] body.mymaic-redesign-body :is(
   .plat-classroom-topbar__back,
   .classroom-card__delete,
   button
-):not(.plat-nav__hamburger) * {
+):not(.plat-nav__link):not(.plat-nav__cta):not(.plat-nav__select-trigger):not(.plat-nav__menu-item):not(.plat-nav__hamburger):not(.plat-mobile-drawer__link):not(.plat-mobile-drawer__cta):not(.plat-mobile-drawer__close):not(.plat-progress__step) * {
   color: rgb(0, 0, 0) !important;
   -webkit-text-fill-color: rgb(0, 0, 0) !important;
   stroke: rgb(0, 0, 0) !important;
 }
 
 html[data-theme] body.mymaic-redesign-body :is(
-  .plat-nav__link--active,
-  .plat-nav__link[aria-current="page"],
-  .plat-nav__menu-item--active,
-  .plat-mobile-drawer__link--active,
-  .plat-mobile-drawer__link[aria-current="page"],
-  .plat-progress__step--active,
-  .plat-progress__step[aria-current="step"],
   .feature-pill--active,
   .brand-agent-chip--active,
   .composer-status-chip--active,
@@ -576,7 +564,7 @@ html[data-theme] body.mymaic-redesign-body :is(
   .is-selected,
   .selected,
   .current
-) {
+):not(.plat-nav__link--active):not(.plat-progress__step--active):not(.plat-nav__menu-item--active):not(.plat-mobile-drawer__link--active) {
   background: rgba(246, 255, 0, 0.22) !important;
   background-color: rgba(246, 255, 0, 0.22) !important;
   background-image: none !important;
@@ -1046,14 +1034,6 @@ html[data-theme="high-contrast"] :is(
 }
 
 html[data-theme="high-contrast"] :is(
-  .plat-nav__link,
-  .plat-nav__cta,
-  .plat-nav__select-trigger,
-  .plat-nav__menu-item,
-  .plat-mobile-drawer__link,
-  .plat-mobile-drawer__cta,
-  .plat-mobile-drawer__close,
-  .plat-progress__step,
   .primary-action,
   .roundtable-button,
   .feature-pill,
@@ -1075,7 +1055,7 @@ html[data-theme="high-contrast"] :is(
   .plat-classroom-topbar__back,
   .classroom-card__delete,
   button
-):not(.plat-nav__hamburger) {
+):not(.plat-nav__link):not(.plat-nav__cta):not(.plat-nav__select-trigger):not(.plat-nav__menu-item):not(.plat-nav__hamburger):not(.plat-mobile-drawer__link):not(.plat-mobile-drawer__cta):not(.plat-mobile-drawer__close):not(.plat-progress__step) {
   background: #ffffff !important;
   background-color: #ffffff !important;
   background-image: none !important;
@@ -1086,13 +1066,6 @@ html[data-theme="high-contrast"] :is(
 }
 
 html[data-theme="high-contrast"] :is(
-  .plat-nav__link--active,
-  .plat-nav__link[aria-current="page"],
-  .plat-nav__menu-item--active,
-  .plat-mobile-drawer__link--active,
-  .plat-mobile-drawer__link[aria-current="page"],
-  .plat-progress__step--active,
-  .plat-progress__step[aria-current="step"],
   .feature-pill--active,
   .brand-agent-chip--active,
   .composer-status-chip--active,
@@ -1107,7 +1080,7 @@ html[data-theme="high-contrast"] :is(
   .is-selected,
   .selected,
   .current
-) {
+):not(.plat-nav__link--active):not(.plat-progress__step--active) {
   background: #000000 !important;
   background-color: #000000 !important;
   color: #ffffff !important;
@@ -1116,13 +1089,6 @@ html[data-theme="high-contrast"] :is(
 }
 
 html[data-theme="high-contrast"] :is(
-  .plat-nav__link--active *,
-  .plat-nav__link[aria-current="page"] *,
-  .plat-nav__menu-item--active *,
-  .plat-mobile-drawer__link--active *,
-  .plat-mobile-drawer__link[aria-current="page"] *,
-  .plat-progress__step--active *,
-  .plat-progress__step[aria-current="step"] *,
   .feature-pill--active *,
   .brand-agent-chip--active *,
   .composer-status-chip--active *,

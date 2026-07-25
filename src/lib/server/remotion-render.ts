@@ -8,7 +8,7 @@
 
 import path from 'node:path';
 import fs from 'node:fs';
-import { bundle } from '@remotion/bundler';
+import { bundle, type WebpackConfiguration } from '@remotion/bundler';
 import { renderMedia, getCompositions } from '@remotion/renderer';
 import { REMOTION_COMPOSITION_DIR } from '@/lib/server/server-paths';
 import type { SlideshowProps } from '@/components/remotion-composition/src/types';
@@ -16,6 +16,24 @@ import type { SlideshowProps } from '@/components/remotion-composition/src/types
 const DEFAULT_CONCAT_TIMEOUT_MS = 30 * 60_000;
 const MAX_RENDER_ATTEMPTS = 2;
 const DEBUG_ENV_PATH = path.join(process.cwd(), '.dbg', 'video-84-failure.env');
+
+type CopyPluginPattern = {
+  from?: unknown;
+  globOptions?: {
+    ignore?: string[];
+    [key: string]: unknown;
+  };
+  [key: string]: unknown;
+};
+
+type CopyPluginLike = {
+  patterns?: CopyPluginPattern[];
+  constructor?: { name?: string };
+};
+
+function isCopyPluginLike(plugin: unknown): plugin is CopyPluginLike {
+  return typeof plugin === 'object' && plugin !== null;
+}
 
 // #region debug-point B:remotion-helper
 function reportVideo84Debug(
@@ -187,17 +205,18 @@ export async function renderRemotionComposition(
       const bundleLocation = await bundle({
         entryPoint: compositionEntry,
         // Disable persistent webpack cache to avoid corrupted pack files crashing/retrying forever.
-        webpackOverride: (config) => {
-          const nextConfig = {
+        webpackOverride: (config: WebpackConfiguration) => {
+          const nextConfig: WebpackConfiguration = {
             ...config,
             cache: false,
           };
 
           if (nextConfig.plugins && Array.isArray(nextConfig.plugins)) {
-            nextConfig.plugins = nextConfig.plugins.map((plugin: any) => {
-              if (plugin.constructor?.name === 'CopyPlugin' || plugin.patterns) {
+            nextConfig.plugins = nextConfig.plugins.map((plugin) => {
+              if (isCopyPluginLike(plugin) && (plugin.constructor?.name === 'CopyPlugin' || plugin.patterns)) {
                 if (plugin.patterns && Array.isArray(plugin.patterns)) {
-                  plugin.patterns = plugin.patterns.map((pattern: any) => {
+                  plugin.patterns = plugin.patterns.map((pattern) => {
+                    if (!pattern || typeof pattern !== 'object') return pattern;
                     if (typeof pattern === 'object' && pattern.from) {
                       return {
                         ...pattern,

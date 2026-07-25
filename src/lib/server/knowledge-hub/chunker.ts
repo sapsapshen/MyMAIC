@@ -77,25 +77,36 @@ export function chunkText(documentId: string, rawText: string, options: ChunkerO
     if (seg.type === 'heading') {
       // Flush existing buffer
       if (buffer.length >= minChunkLength) {
+        const flushedText = buffer.trim();
         chunks.push({
           chunkId: `${documentId}-chunk-${chunkIndex++}`,
-          text: buffer.trim(),
+          text: flushedText,
           heading: activeHeading,
           index: chunkIndex,
         });
+        // 10% overlap: carry last 10% of previous chunk into next
+        const overlapLen = Math.floor(flushedText.length * 0.1);
+        const overlap = overlapLen > 0 ? flushedText.slice(-overlapLen) + '\n' : '';
+        activeHeading = seg.text;
+        buffer = preserveHeadings ? `${seg.text}\n${overlap}` : overlap;
+      } else {
+        activeHeading = seg.text;
+        buffer = preserveHeadings ? `${seg.text}\n` : '';
       }
-      activeHeading = seg.text;
-      buffer = preserveHeadings ? `${seg.text}\n` : '';
     } else {
       const candidate = buffer + seg.text;
       if (candidate.length > maxChunkLength && buffer.length >= minChunkLength) {
+        const flushedText = buffer.trim();
         chunks.push({
           chunkId: `${documentId}-chunk-${chunkIndex++}`,
-          text: buffer.trim(),
+          text: flushedText,
           heading: activeHeading,
           index: chunkIndex,
         });
-        buffer = preserveHeadings && activeHeading ? `${activeHeading}\n${seg.text}` : seg.text;
+        // 10% overlap: carry last 10% of previous chunk into next
+        const overlapLen = Math.floor(flushedText.length * 0.1);
+        const overlap = overlapLen > 0 ? flushedText.slice(-overlapLen) + ' ' : '';
+        buffer = preserveHeadings && activeHeading ? `${activeHeading}\n${overlap}${seg.text}` : `${overlap}${seg.text}`;
       } else {
         buffer = candidate.length > 0 ? candidate + '\n' : seg.text + '\n';
       }
@@ -148,7 +159,7 @@ export function extractKeywords(text: string, topK = 10): string[] {
   const words = text
     .toLowerCase()
     .replace(/[^\w\u4e00-\u9fff\s]/g, ' ')
-    .split(/\s+/)
+    .split(/[\s，。！？；：、]+/)
     .filter((w) => w.length >= 2 && !stopWords.has(w));
 
   const freq = new Map<string, number>();

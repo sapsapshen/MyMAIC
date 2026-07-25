@@ -23,19 +23,34 @@ interface DeepSeekChatResponse {
 
 export class DeepSeekProviderError extends Error {
   code: string;
+  retryable: boolean;
 
-  constructor(message: string, code: string) {
+  constructor(message: string, code: string, retryable = false) {
     super(message);
     this.code = code;
+    this.retryable = retryable;
   }
 }
 
-function readApiKey(overrideKey?: string) {
-  const key = (overrideKey || process.env.DEEPSEEK_API_KEY || '').trim();
+const RETRYABLE_STATUS_CODES = new Set([429, 502, 503]);
+const MAX_RETRIES = 2;
+const BASE_RETRY_DELAY_MS = 1000;
+
+function readApiKey() {
+  const key = (process.env.DEEPSEEK_API_KEY || '').trim();
   if (!key) {
     throw new DeepSeekProviderError('DEEPSEEK_API_KEY is missing', 'DEEPSEEK_API_KEY_MISSING');
   }
   return key;
+}
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function getRetryDelay(attempt: number): number {
+  // Exponential backoff with jitter: 1s, 3s (+ random 0-500ms)
+  return BASE_RETRY_DELAY_MS * Math.pow(3, attempt) + Math.random() * 500;
 }
 
 function normalizeJsonCandidate(value: string | null | undefined) {
@@ -204,14 +219,13 @@ function tryParseDeepSeekJson<T>(content: string) {
 }
 
 export async function callDeepSeekChat(messages: DeepSeekChatMessage[], options?: {
-  apiKey?: string;
   model?: string;
   temperature?: number;
   maxTokens?: number;
   requireJson?: boolean;
   timeoutMs?: number;
 }) {
-  const apiKey = readApiKey(options?.apiKey);
+  const apiKey = readApiKey();
   const endpoint = `${(process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com/v1').replace(/\/$/, '')}/chat/completions`;
 
   const payload: DeepSeekChatRequest = {
@@ -222,53 +236,72 @@ export async function callDeepSeekChat(messages: DeepSeekChatMessage[], options?
     response_format: options?.requireJson ? { type: 'json_object' } : { type: 'text' },
   };
 
-  const controller = new AbortController();
-  const fetchTimeoutMs = options?.timeoutMs ?? 240_000;
-  const fetchTimer = setTimeout(() => controller.abort(), fetchTimeoutMs);
+  const fetchTimeoutMs = options?.timeoutMs ?? 60_000;
+  let lastError: Error | null = null;
 
-  let response: Response;
-  try {
-    response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify(payload),
-      cache: 'no-store',
-      signal: controller.signal,
-    });
-  } catch (err) {
-    if ((err as { name?: string }).name === 'AbortError') {
-      throw new DeepSeekProviderError(
-        `DeepSeek request aborted after ${fetchTimeoutMs}ms`,
-        'DEEPSEEK_REQUEST_TIMEOUT',
-      );
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    if (attempt > 0) {
+      await sleep(getRetryDelay(attempt - 1));
     }
-    throw err;
-  } finally {
-    clearTimeout(fetchTimer);
+
+    const controller = new AbortController();
+    const fetchTimer = setTimeout(() => controller.abort(), fetchTimeoutMs);
+
+    let response: Response;
+    try {
+      response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify(payload),
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+    } catch (err) {
+      clearTimeout(fetchTimer);
+      if ((err as { name?: string }).name === 'AbortError') {
+        lastError = new DeepSeekProviderError(
+          `DeepSeek request aborted after ${fetchTimeoutMs}ms`,
+          'DEEPSEEK_REQUEST_TIMEOUT',
+          attempt < MAX_RETRIES,
+        );
+        continue;
+      }
+      throw err;
+    } finally {
+      clearTimeout(fetchTimer);
+    }
+
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      const retryable = RETRYABLE_STATUS_CODES.has(response.status);
+      lastError = new DeepSeekProviderError(
+        `DeepSeek request failed (${response.status}): ${detail.slice(0, 220)}`,
+        'DEEPSEEK_REQUEST_FAILED',
+        retryable,
+      );
+
+      if (retryable && attempt < MAX_RETRIES) {
+        continue;
+      }
+      throw lastError;
+    }
+
+    const data = (await response.json()) as DeepSeekChatResponse;
+    const content = data.choices?.[0]?.message?.content?.trim();
+    if (!content) {
+      throw new DeepSeekProviderError('DeepSeek returned empty content', 'DEEPSEEK_EMPTY_CONTENT');
+    }
+
+    return content;
   }
 
-  if (!response.ok) {
-    const detail = await response.text().catch(() => '');
-    throw new DeepSeekProviderError(
-      `DeepSeek request failed (${response.status}): ${detail.slice(0, 220)}`,
-      'DEEPSEEK_REQUEST_FAILED',
-    );
-  }
-
-  const data = (await response.json()) as DeepSeekChatResponse;
-  const content = data.choices?.[0]?.message?.content?.trim();
-  if (!content) {
-    throw new DeepSeekProviderError('DeepSeek returned empty content', 'DEEPSEEK_EMPTY_CONTENT');
-  }
-
-  return content;
+  throw lastError ?? new DeepSeekProviderError('DeepSeek request failed after retries', 'DEEPSEEK_RETRIES_EXHAUSTED');
 }
 
 export async function callDeepSeekJson<T>(messages: DeepSeekChatMessage[], options?: {
-  apiKey?: string;
   model?: string;
   temperature?: number;
   maxTokens?: number;

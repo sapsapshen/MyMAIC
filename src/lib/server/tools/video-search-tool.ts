@@ -12,7 +12,10 @@ function wait(ms: number) {
 
 /* ── External Video Search ── */
 
-export const ExternalVideoSearchInputSchema = z.any();
+export const ExternalVideoSearchInputSchema = z.object({
+  query: z.string().optional(),
+  draft: z.any().optional(),
+});
 
 export type ExternalVideoSearchInput = z.infer<typeof ExternalVideoSearchInputSchema>;
 
@@ -32,7 +35,10 @@ registerTool(externalVideoSearchTool);
 
 /* ── Internal Video Chunk Search ── */
 
-export const InternalVideoSearchInputSchema = z.any();
+export const InternalVideoSearchInputSchema = z.object({
+  query: z.string().optional(),
+  draft: z.any().optional(),
+});
 
 export type InternalVideoSearchInput = z.infer<typeof InternalVideoSearchInputSchema>;
 

@@ -514,6 +514,39 @@
   -webkit-text-fill-color: #1d1d1f;
 }
 
+/* Dark ss-hero must keep light copy for vivid; HC is pure black/white. */
+.shell .ss-hero,
+.shell.themeVivid .ss-hero {
+  background: #07111f !important;
+  color: #f7fbff !important;
+}
+
+.shell .ss-hero :is(h1, h2, h3, .ss-title),
+.shell.themeVivid .ss-hero :is(h1, h2, h3, .ss-title) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+  text-shadow: none !important;
+}
+
+.shell .ss-hero :is(p, .ss-lead, .ss-kicker),
+.shell.themeVivid .ss-hero :is(p, .ss-lead, .ss-kicker) {
+  color: #c5d2e0 !important;
+  -webkit-text-fill-color: #c5d2e0 !important;
+}
+
+.shell.themeHighContrast .ss-hero {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+.shell.themeHighContrast .ss-hero :is(h1, h2, h3, .ss-title, p, .ss-lead, .ss-kicker) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+  text-shadow: none !important;
+}
+
 .shell.themeVivid .accountLink,
 .shell.themeVivid .planCta,
 .shell.themeVivid .checkoutButton {
@@ -891,14 +924,14 @@
 }
 
 .shell.themeHighContrast {
-  --pricing-bg: #000000;
-  --pricing-panel: #000000;
-  --pricing-panel-strong: #050505;
-  --pricing-outline: rgba(255, 255, 255, 0.92);
-  --pricing-outline-strong: #ffff00;
-  --pricing-text: #ffffff;
-  --pricing-text-secondary: #ffffff;
-  --pricing-button-text: #000000;
+  --pricing-bg: #ffffff;
+  --pricing-panel: #ffffff;
+  --pricing-panel-strong: #ffffff;
+  --pricing-outline: #000000;
+  --pricing-outline-strong: #000000;
+  --pricing-text: #000000;
+  --pricing-text-secondary: #000000;
+  --pricing-button-text: #ffffff;
   --pricing-shadow: none;
   --pricing-shadow-strong: none;
 }
@@ -1357,14 +1390,14 @@
 
 /* Override the theme token values for maximum contrast on the pricing page */
 .shell.themeHighContrast[class*="pricing-module"] {
-  --pricing-panel: #000000;
-  --pricing-panel-strong: #050505;
-  --pricing-outline: rgba(255, 255, 255, 0.92);
-  --pricing-outline-strong: #ffff00;
-  --pricing-text: #ffffff;
-  --pricing-text-secondary: #ffffff;
-  --pricing-button-text: #000000;
-  background: #000000 !important;
+  --pricing-panel: #ffffff;
+  --pricing-panel-strong: #ffffff;
+  --pricing-outline: #000000;
+  --pricing-outline-strong: #000000;
+  --pricing-text: #000000;
+  --pricing-text-secondary: #000000;
+  --pricing-button-text: #ffffff;
+  background: #ffffff !important;
   box-shadow: none !important;
 }
 

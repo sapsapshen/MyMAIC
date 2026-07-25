@@ -514,23 +514,23 @@ const EXPLORE_THEME_BACKGROUNDS: Record<ThemeId | 'dark' | 'classic', {
     choiceActiveText: '#fbf2dc',
   },
   'high-contrast': {
-    page: 'linear-gradient(180deg, #000000 0%, #000000 100%)',
-    glowLeft: 'rgba(255, 255, 0, 0.08)',
-    glowRight: 'rgba(255, 255, 255, 0.04)',
-    panel: '#000000',
-    panelMuted: '#050505',
-    card: '#000000',
-    cardStrong: '#050505',
-    input: '#000000',
-    line: 'rgba(255, 255, 255, 0.9)',
-    text: '#ffffff',
-    textMuted: '#ffffff',
-    choiceZone: 'rgba(255, 255, 0, 0.08)',
-    choiceZoneStrong: 'rgba(255, 255, 0, 0.12)',
-    choiceBorder: 'rgba(255, 255, 0, 0.92)',
-    choiceActive: 'linear-gradient(180deg, #ffff00 0%, #e5d200 100%)',
-    choiceActiveBorder: '#ffff00',
-    choiceActiveText: '#000000',
+    page: '#ffffff',
+    glowLeft: 'transparent',
+    glowRight: 'transparent',
+    panel: '#ffffff',
+    panelMuted: '#ffffff',
+    card: '#ffffff',
+    cardStrong: '#ffffff',
+    input: '#ffffff',
+    line: '#000000',
+    text: '#000000',
+    textMuted: '#000000',
+    choiceZone: '#ffffff',
+    choiceZoneStrong: '#ffffff',
+    choiceBorder: '#000000',
+    choiceActive: '#000000',
+    choiceActiveBorder: '#000000',
+    choiceActiveText: '#ffffff',
   },
 };
 
@@ -891,16 +891,16 @@ export default function ExplorePage() {
   } as CSSProperties;
   const highContrastMode = themeId === 'high-contrast';
   const highContrastHeroTitleStyle: CSSProperties | undefined = highContrastMode
-    ? { color: '#ffffff', WebkitTextFillColor: '#ffffff', textShadow: '0 3px 18px rgba(0, 0, 0, 0.92)' }
+    ? { color: '#000000', WebkitTextFillColor: '#000000' }
     : undefined;
   const highContrastWhiteTextStyle: CSSProperties | undefined = highContrastMode
-    ? { color: '#ffffff', WebkitTextFillColor: '#ffffff' }
+    ? { color: '#000000', WebkitTextFillColor: '#000000' }
     : undefined;
   const highContrastMutedTextStyle: CSSProperties | undefined = highContrastMode
-    ? { color: '#f3f3f3', WebkitTextFillColor: '#f3f3f3' }
+    ? { color: '#000000', WebkitTextFillColor: '#000000' }
     : undefined;
   const highContrastEyebrowStyle: CSSProperties | undefined = highContrastMode
-    ? { color: '#ffff00', WebkitTextFillColor: '#ffff00', textShadow: '0 2px 12px rgba(0, 0, 0, 0.84)' }
+    ? { color: '#000000', WebkitTextFillColor: '#000000' }
     : undefined;
   const highContrastActiveTextStyle: CSSProperties | undefined = highContrastMode
     ? { color: '#000000', WebkitTextFillColor: '#000000' }
@@ -962,28 +962,29 @@ export default function ExplorePage() {
   };
 
   return (
-    <div className="explore-page" style={explorePageStyle}>
+    <div className="explore-page ss-page" style={explorePageStyle}>
       <div className="explore-shell">
-        <header className="explore-hero">
+        <header className="explore-hero ss-hero" style={{ padding: '48px 0 36px' }}>
+          <div className="ss-container" style={{ display: 'grid', gap: 24 }}>
           <div className="explore-hero__copy">
-            <span className="eyebrow" style={highContrastEyebrowStyle}>{copy.eyebrow}</span>
-            <h1 style={highContrastHeroTitleStyle}>{copy.title}</h1>
-            <p style={highContrastMutedTextStyle}>{copy.subtitle}</p>
+            <span className="ss-kicker" style={highContrastEyebrowStyle}>{copy.eyebrow}</span>
+            <h1 className="ss-title" style={highContrastHeroTitleStyle}>{copy.title}</h1>
+            <p className="ss-lead" style={highContrastMutedTextStyle}>{copy.subtitle}</p>
           </div>
-          <div className="explore-hero__actions" data-guide-focus="explore-workbench">
-            <Link href={classroomHref} className="explore-btn explore-btn--primary">
+          <div className="explore-hero__actions ss-actions" data-guide-focus="explore-workbench">
+            <Link href={classroomHref} className="ss-btn ss-btn--primary explore-btn explore-btn--primary">
               {activeClassroomId ? copy.continueClassroom : copy.createClassroom}
             </Link>
-            <Link href="/mentor" className="explore-btn">
+            <Link href="/mentor" className="ss-btn ss-btn--quiet explore-btn">
               {copy.launchMentor}
             </Link>
           </div>
-          <div className="explore-metrics">
-            <article className="explore-metric"><span>{copy.scenarioCount}</span><strong>{scenarios.length}</strong></article>
-            <article className="explore-metric"><span>{copy.answeredCount}</span><strong>{answeredCount}</strong></article>
-            <article className="explore-metric"><span>{copy.recentCount}</span><strong>{recentClassrooms.length}</strong></article>
+          <div className="explore-metrics" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
+            <article className="ss-card explore-metric"><span>{copy.scenarioCount}</span><strong>{scenarios.length}</strong></article>
+            <article className="ss-card explore-metric"><span>{copy.answeredCount}</span><strong>{answeredCount}</strong></article>
+            <article className="ss-card explore-metric"><span>{copy.recentCount}</span><strong>{recentClassrooms.length}</strong></article>
           </div>
-
+          </div>
         </header>
 
         {activeScenario ? (
@@ -1070,7 +1071,7 @@ export default function ExplorePage() {
               </div>
 
               <div className="lab-grid lab-grid--results">
-                <section className={`lab-card${visibleDerivationCardIndex < 1 ? ' lab-card--pending' : ''}${visibleDerivationCardIndex === 1 ? ' lab-card--current' : ''}${visibleDerivationCardIndex > 1 ? ' lab-card--linked' : ''}`}>
+                <section className={`lab-card lab-card--collision${visibleDerivationCardIndex < 1 ? ' lab-card--pending' : ''}${visibleDerivationCardIndex === 1 ? ' lab-card--current' : ''}${visibleDerivationCardIndex > 1 ? ' lab-card--linked' : ''}`}>
                     <div className="lab-card__trace">{copy.linkedResultLabel} · {activeScenario.topic}</div>
                     <h3 style={highContrastWhiteTextStyle}>{copy.stepCollision}</h3>
                     <p style={highContrastMutedTextStyle}>{copy.collisionLabel}</p>
@@ -1087,7 +1088,7 @@ export default function ExplorePage() {
                     </div>
                   </section>
 
-                <section className={`lab-card${visibleDerivationCardIndex < 2 ? ' lab-card--pending' : ''}${visibleDerivationCardIndex === 2 ? ' lab-card--current' : ''}${visibleDerivationCardIndex > 2 ? ' lab-card--linked' : ''}`}>
+                <section className={`lab-card lab-card--route${visibleDerivationCardIndex < 2 ? ' lab-card--pending' : ''}${visibleDerivationCardIndex === 2 ? ' lab-card--current' : ''}${visibleDerivationCardIndex > 2 ? ' lab-card--linked' : ''}`}>
                     <div className="lab-card__trace">{copy.linkedResultLabel} · {activeScenario.topic}</div>
                     <h3 style={highContrastWhiteTextStyle}>{copy.stepRoute}</h3>
                     <p style={highContrastMutedTextStyle}>{copy.blindspotLabel}</p>
@@ -1099,15 +1100,17 @@ export default function ExplorePage() {
                       ))}
                     </div>
 
-                    <label className="mentor-input-label" htmlFor="counter-hypothesis">{copy.challengeInputLabel}</label>
-                    <textarea
-                      id="counter-hypothesis"
-                      className="mentor-input"
-                      value={counterHypothesis}
-                      onChange={(event) => setCounterHypothesis(event.target.value)}
-                      placeholder={copy.challengeInputHint}
-                      rows={3}
-                    />
+                    <div className="route-input-block">
+                      <label className="mentor-input-label" htmlFor="counter-hypothesis">{copy.challengeInputLabel}</label>
+                      <textarea
+                        id="counter-hypothesis"
+                        className="mentor-input"
+                        value={counterHypothesis}
+                        onChange={(event) => setCounterHypothesis(event.target.value)}
+                        placeholder={copy.challengeInputHint}
+                        rows={3}
+                      />
+                    </div>
 
                     <div className="mentor-prompt-box">
                       <span>{copy.mentorPromptLabel}</span>
@@ -1406,18 +1409,18 @@ export default function ExplorePage() {
         }
 
         .scenario-chip--active {
-          border-color: var(--explore-choice-active-border);
+          border: 2px solid var(--explore-choice-active-border);
           background: var(--explore-choice-active-bg);
           color: var(--explore-choice-active-text);
-          box-shadow: 0 0 0 1px color-mix(in srgb, var(--explore-choice-active-border) 22%, transparent), 0 18px 36px color-mix(in srgb, var(--explore-choice-active-border) 22%, transparent);
+          box-shadow: 0 0 0 3px color-mix(in srgb, var(--explore-choice-active-border) 12%, transparent), 0 2px 8px rgba(0, 0, 0, 0.06);
           transform: translateY(-2px);
         }
 
         .scenario-chip--active .scenario-chip__body small,
         .scenario-chip--active .scenario-chip__index {
-          color: color-mix(in srgb, var(--explore-choice-active-text) 78%, black 22%);
-          border-color: color-mix(in srgb, var(--explore-choice-active-text) 24%, transparent);
-          background: color-mix(in srgb, white 20%, transparent);
+          color: var(--explore-choice-active-border);
+          border-color: color-mix(in srgb, var(--explore-choice-active-border) 30%, transparent);
+          background: color-mix(in srgb, var(--explore-choice-active-border) 10%, transparent);
         }
 
         .scenario-chip--animating {
@@ -1470,6 +1473,8 @@ export default function ExplorePage() {
 
         .lab-grid--results {
           grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+          align-items: stretch;
+          --result-block-height: 132px;
         }
 
         .lab-card {
@@ -1482,6 +1487,37 @@ export default function ExplorePage() {
           min-height: 100%;
           color: var(--explore-text-color);
           transition: transform 320ms ease, opacity 320ms ease, border-color 320ms ease, box-shadow 320ms ease, background 320ms ease;
+        }
+
+        .lab-grid--results > .lab-card {
+          min-height: 0;
+          align-content: start;
+        }
+
+        .lab-grid--results > .lab-card > h3,
+        .lab-grid--results > .lab-card > p {
+          min-height: 1.55em;
+        }
+
+        .lab-card--collision .collision-stack {
+          grid-template-rows: repeat(3, minmax(var(--result-block-height), 1fr));
+        }
+
+        .lab-card--collision .collision-card,
+        .lab-card--collision .collision-result,
+        .lab-card--route .blindspot-list,
+        .lab-card--route .route-input-block,
+        .lab-card--route .mentor-prompt-box {
+          box-sizing: border-box;
+          min-height: var(--result-block-height);
+        }
+
+        .lab-card--route > :is(.blindspot-list, .route-input-block, .mentor-prompt-box) {
+          margin-bottom: 2px;
+        }
+
+        .lab-card--route > .mentor-prompt-box {
+          margin-bottom: 0;
         }
 
         .lab-card--pending {
@@ -1575,6 +1611,15 @@ export default function ExplorePage() {
           gap: 8px;
         }
 
+        .lab-card--route .blindspot-list,
+        .route-input-block {
+          align-items: center;
+          padding: 10px 12px;
+          border: 1px solid var(--explore-line-color);
+          border-radius: 12px;
+          background: var(--explore-card-strong-bg);
+        }
+
         .blindspot-chip {
           display: inline-flex;
           align-items: center;
@@ -1591,9 +1636,19 @@ export default function ExplorePage() {
           color: var(--explore-text-color);
         }
 
+        .route-input-block {
+          display: grid;
+          grid-template-rows: auto minmax(0, 1fr);
+          gap: 8px;
+          height: var(--result-block-height);
+        }
+
         .mentor-input {
           width: 100%;
-          resize: vertical;
+          min-height: 0 !important;
+          height: 100%;
+          box-sizing: border-box;
+          resize: none;
           border-radius: 12px;
           border: 1px solid var(--explore-line-color);
           background: var(--explore-input-bg);
@@ -1632,12 +1687,12 @@ export default function ExplorePage() {
         :global(html[data-theme="high-contrast"]) .selection-stage__head h2,
         :global(html[data-theme="high-contrast"]) .result-stage__head h2,
         :global(html[data-theme="high-contrast"]) .lab-card h3 {
-          color: #ffffff !important;
-          -webkit-text-fill-color: #ffffff !important;
+          color: #000000 !important;
+          -webkit-text-fill-color: #000000 !important;
         }
 
         :global(html[data-theme="high-contrast"]) .explore-hero__copy h1 {
-          text-shadow: 0 3px 18px rgba(0, 0, 0, 0.92) !important;
+          text-shadow: none !important;
         }
 
         :global(html[data-theme="high-contrast"]) .explore-hero__copy p,
@@ -1645,8 +1700,8 @@ export default function ExplorePage() {
         :global(html[data-theme="high-contrast"]) .scenario-chip__body small,
         :global(html[data-theme="high-contrast"]) .lab-card > p,
         :global(html[data-theme="high-contrast"]) .mentor-prompt-box span {
-          color: #f3f3f3 !important;
-          -webkit-text-fill-color: #f3f3f3 !important;
+          color: #000000 !important;
+          -webkit-text-fill-color: #000000 !important;
         }
 
         :global(html[data-theme="high-contrast"]) .scenario-chip__body,
@@ -1661,19 +1716,19 @@ export default function ExplorePage() {
 
         :global(html[data-theme="high-contrast"]) .scenario-chip:not(.scenario-chip--active) .scenario-chip__body strong,
         :global(html[data-theme="high-contrast"]) .scenario-chip:not(.scenario-chip--active) .scenario-chip__body small {
-          color: #ffffff !important;
-          -webkit-text-fill-color: #ffffff !important;
-        }
-
-        :global(html[data-theme="high-contrast"]) .scenario-chip.scenario-chip--active .scenario-chip__body strong,
-        :global(html[data-theme="high-contrast"]) .scenario-chip.scenario-chip--active .scenario-chip__body small {
           color: #000000 !important;
           -webkit-text-fill-color: #000000 !important;
         }
 
-        :global(html[data-theme="high-contrast"] .plat-nav__search-input) {
+        :global(html[data-theme="high-contrast"]) .scenario-chip.scenario-chip--active .scenario-chip__body strong,
+        :global(html[data-theme="high-contrast"]) .scenario-chip.scenario-chip--active .scenario-chip__body small {
           color: #ffffff !important;
           -webkit-text-fill-color: #ffffff !important;
+        }
+
+        :global(html[data-theme="high-contrast"] .plat-nav__search-input) {
+          color: #000000 !important;
+          -webkit-text-fill-color: #000000 !important;
         }
 
         :global(html[data-theme="high-contrast"] .plat-nav__search-input::placeholder) {
@@ -1690,7 +1745,7 @@ export default function ExplorePage() {
         :global(html[data-theme="high-contrast"] .explore-page .explore-shell),
         :global(html[data-theme="high-contrast"] .explore-page .selection-stage),
         :global(html[data-theme="high-contrast"] .explore-page .result-stage) {
-          background: #000000 !important;
+          background: #ffffff !important;
           background-image: none !important;
         }
 

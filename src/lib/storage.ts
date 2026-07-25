@@ -29,6 +29,18 @@ const GENERATED_CLASSROOM_VIDEOS_KEY = 'mymaic:generated-classroom-videos:v1';
 
 export const RECENT_CLASSROOM_VIDEOS_CACHE_TTL_MS = 1000 * 60 * 60 * 12;
 
+function safeSetItem(storage: Storage, key: string, value: string): void {
+  try {
+    storage.setItem(key, value);
+  } catch (e: unknown) {
+    if (e instanceof DOMException && e.name === 'QuotaExceededError') {
+      console.warn(`[storage] QuotaExceededError: unable to write key "${key}". Storage quota exceeded.`);
+    } else {
+      throw e;
+    }
+  }
+}
+
 export interface CachedBilibiliVideoCard {
   id: string;
   title: string;
@@ -66,7 +78,7 @@ function loadClassroomPptPreviewCache(): ClassroomPptPreviewCache {
 
 function saveClassroomPptPreviewCache(cache: ClassroomPptPreviewCache) {
   if (typeof window === 'undefined') return;
-  window.localStorage.setItem(CLASSROOM_PPT_PREVIEWS_KEY, JSON.stringify(cache));
+  safeSetItem(window.localStorage, CLASSROOM_PPT_PREVIEWS_KEY, JSON.stringify(cache));
 }
 
 export function saveClassroomPptPreview(
@@ -99,8 +111,8 @@ export function loadClassroomPptPreview(classroomId: string): GenerationSession[
 
 export function saveGenerationSession(session: GenerationSession) {
   if (typeof window === 'undefined') return;
-  window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  safeSetItem(window.sessionStorage, SESSION_KEY, JSON.stringify(session));
+  safeSetItem(window.localStorage, SESSION_KEY, JSON.stringify(session));
   saveClassroomPptPreview(session.classroomId, session.pptPreview ?? null);
 }
 
@@ -111,7 +123,7 @@ export function loadGenerationSession(): GenerationSession | null {
 
   try {
     const session = JSON.parse(raw) as GenerationSession;
-    window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    safeSetItem(window.sessionStorage, SESSION_KEY, JSON.stringify(session));
     if (session.pptPreview) {
       saveClassroomPptPreview(session.classroomId, session.pptPreview);
     }
@@ -125,7 +137,7 @@ export function saveRecentClassroom(classroom: DemoClassroom) {
   if (typeof window === 'undefined') return;
   const items = loadRecentClassrooms().filter((item) => item.id !== classroom.id);
   const next = [classroom, ...items].slice(0, 8);
-  window.localStorage.setItem(CLASSROOMS_KEY, JSON.stringify(next));
+  safeSetItem(window.localStorage, CLASSROOMS_KEY, JSON.stringify(next));
 }
 
 export function loadRecentClassrooms(): DemoClassroom[] {
@@ -169,12 +181,12 @@ export function seedRecentClassrooms() {
     },
   ];
 
-  window.localStorage.setItem(CLASSROOMS_KEY, JSON.stringify(seed));
+  safeSetItem(window.localStorage, CLASSROOMS_KEY, JSON.stringify(seed));
 }
 
 export function saveClassroomSnapshot(classroom: ClassroomPayload) {
   if (typeof window === 'undefined') return;
-  window.localStorage.setItem(`${CLASSROOM_PREFIX}${classroom.id}`, JSON.stringify(classroom));
+  safeSetItem(window.localStorage, `${CLASSROOM_PREFIX}${classroom.id}`, JSON.stringify(classroom));
 }
 
 export function loadClassroomSnapshot(classroomId: string): ClassroomPayload | null {
@@ -199,11 +211,11 @@ export function saveProviderSettings(
   const publicSettings = stripProviderSecrets(normalized);
   const secrets = extractProviderSecrets(normalized);
 
-  window.localStorage.setItem(PROVIDER_SETTINGS_KEY, JSON.stringify(publicSettings));
-  window.sessionStorage.setItem(PROVIDER_SECRETS_SESSION_KEY, JSON.stringify(secrets));
+  safeSetItem(window.localStorage, PROVIDER_SETTINGS_KEY, JSON.stringify(publicSettings));
+  safeSetItem(window.sessionStorage, PROVIDER_SECRETS_SESSION_KEY, JSON.stringify(secrets));
 
   if (options?.persistSecrets) {
-    window.localStorage.setItem(PROVIDER_SECRETS_LOCAL_KEY, JSON.stringify(secrets));
+    safeSetItem(window.localStorage, PROVIDER_SECRETS_LOCAL_KEY, JSON.stringify(secrets));
   } else {
     window.localStorage.removeItem(PROVIDER_SECRETS_LOCAL_KEY);
   }
@@ -253,7 +265,15 @@ export function loadRecentClassroomVideosCache(): RecentClassroomVideosCache {
   if (!raw) return {};
 
   try {
-    return JSON.parse(raw) as RecentClassroomVideosCache;
+    const parsed = JSON.parse(raw) as RecentClassroomVideosCache;
+    const now = Date.now();
+    const filtered: RecentClassroomVideosCache = {};
+    for (const [key, entry] of Object.entries(parsed)) {
+      if (now - entry.updatedAt <= RECENT_CLASSROOM_VIDEOS_CACHE_TTL_MS) {
+        filtered[key] = entry;
+      }
+    }
+    return filtered;
   } catch {
     return {};
   }
@@ -275,7 +295,7 @@ export function saveRecentClassroomVideosCache(
     };
   }
 
-  window.localStorage.setItem(RECENT_CLASSROOM_VIDEOS_CACHE_KEY, JSON.stringify(current));
+  safeSetItem(window.localStorage, RECENT_CLASSROOM_VIDEOS_CACHE_KEY, JSON.stringify(current));
 }
 
 export function loadGeneratedClassroomVideos(): Record<string, GeneratedClassroomVideo> {
@@ -294,7 +314,7 @@ export function saveGeneratedClassroomVideo(video: GeneratedClassroomVideo) {
   if (typeof window === 'undefined') return;
   const current = loadGeneratedClassroomVideos();
   current[video.classroomId] = video;
-  window.localStorage.setItem(GENERATED_CLASSROOM_VIDEOS_KEY, JSON.stringify(current));
+  safeSetItem(window.localStorage, GENERATED_CLASSROOM_VIDEOS_KEY, JSON.stringify(current));
 }
 
 export function removeGeneratedClassroomVideo(classroomId: string) {
@@ -302,5 +322,5 @@ export function removeGeneratedClassroomVideo(classroomId: string) {
   const current = loadGeneratedClassroomVideos();
   if (!current[classroomId]) return;
   delete current[classroomId];
-  window.localStorage.setItem(GENERATED_CLASSROOM_VIDEOS_KEY, JSON.stringify(current));
+  safeSetItem(window.localStorage, GENERATED_CLASSROOM_VIDEOS_KEY, JSON.stringify(current));
 }

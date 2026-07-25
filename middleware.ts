@@ -76,13 +76,14 @@ export async function middleware(request: NextRequest) {
   }
 
   // Allow static assets, API routes, and auth pages through
+  const STATIC_EXTENSIONS = /\.(js|mjs|css|png|jpg|jpeg|gif|svg|ico|woff2?|ttf|eot|map|webp|avif|mp4|mp3|wav)$/;
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/api') ||
     pathname.startsWith('/auth') ||
     pathname.startsWith('/pricing') ||
     pathname.startsWith('/favicon') ||
-    pathname.includes('.') // files with extensions
+    STATIC_EXTENSIONS.test(pathname)
   ) {
     return NextResponse.next();
   }
@@ -92,7 +93,7 @@ export async function middleware(request: NextRequest) {
   const paidWorkspaceProtected = shouldMatchPath(pathname, PAID_WORKSPACE_PATHS);
   const requiresProtectedAccess = authRequired || paidWorkspaceProtected;
 
-  if (paidWorkspaceProtected && shouldBypassE2EWorkspaceAuth()) {
+  if (requiresProtectedAccess && shouldBypassE2EWorkspaceAuth()) {
     return NextResponse.next();
   }
 

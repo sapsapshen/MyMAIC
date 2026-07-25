@@ -32,18 +32,21 @@ function isLocalRuntime() {
 }
 
 export function createRequestId() {
-  return `req_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  return `req_${crypto.randomUUID()}`;
 }
 
 export function getClientIp(request: NextRequest) {
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded && forwarded.trim().length > 0) {
-    return forwarded.split(',')[0].trim();
-  }
-
+  // x-real-ip is set by trusted proxies (Vercel, Cloudflare, nginx)
   const realIp = request.headers.get('x-real-ip');
   if (realIp && realIp.trim().length > 0) {
     return realIp.trim();
+  }
+
+  // x-forwarded-for: rightmost entry is added by the closest trusted proxy
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded && forwarded.trim().length > 0) {
+    const entries = forwarded.split(',').map((e) => e.trim()).filter(Boolean);
+    return entries[entries.length - 1] || 'unknown';
   }
 
   return 'unknown';

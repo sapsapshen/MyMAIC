@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 interface RecorderState {
   isSupported: boolean;
@@ -21,6 +21,20 @@ export function useAudioRecorder(): RecorderState {
     () => typeof window !== 'undefined' && !!window.MediaRecorder && !!navigator.mediaDevices,
     [],
   );
+
+  // Cleanup on unmount: stop all MediaStream tracks
+  useEffect(() => {
+    return () => {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+      }
+      if (recorderRef.current && recorderRef.current.state !== 'inactive') {
+        recorderRef.current.stop();
+        recorderRef.current = null;
+      }
+    };
+  }, []);
 
   const start = useCallback(async () => {
     if (!isSupported) {
@@ -53,7 +67,7 @@ export function useAudioRecorder(): RecorderState {
     const recorder = recorderRef.current;
     if (!recorder) return null;
 
-    return new Promise<Blob | null>((resolve) => {
+    const stopPromise = new Promise<Blob | null>((resolve) => {
       recorder.onstop = () => {
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' });
         chunksRef.current = [];
@@ -70,6 +84,24 @@ export function useAudioRecorder(): RecorderState {
 
       recorder.stop();
     });
+
+    const timeoutPromise = new Promise<Blob | null>((resolve) => {
+      setTimeout(() => {
+        // Force cleanup if onstop never fires
+        chunksRef.current = [];
+        recorderRef.current = null;
+
+        if (streamRef.current) {
+          streamRef.current.getTracks().forEach((track) => track.stop());
+          streamRef.current = null;
+        }
+
+        setIsRecording(false);
+        resolve(null);
+      }, 5000);
+    });
+
+    return Promise.race([stopPromise, timeoutPromise]);
   }, []);
 
   return {

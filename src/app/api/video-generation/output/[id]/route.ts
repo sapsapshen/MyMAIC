@@ -1,4 +1,5 @@
-import { access, readFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { access, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { NextRequest } from 'next/server';
 import { createRequestId, jsonError } from '@/lib/server/api-utils';
@@ -38,11 +39,31 @@ export async function GET(request: NextRequest, context: RouteContext) {
     return jsonError(requestId, 'Video output not found', 404, 'VIDEO_OUTPUT_NOT_FOUND', undefined, logContext);
   }
 
-  const bytes = await readFile(filePath);
-  return new Response(bytes, {
+  const { size } = await stat(filePath);
+  const nodeStream = createReadStream(filePath);
+
+  const webStream = new ReadableStream({
+    start(controller) {
+      nodeStream.on('data', (chunk: Buffer | string) => {
+        controller.enqueue(typeof chunk === 'string' ? new TextEncoder().encode(chunk) : new Uint8Array(chunk));
+      });
+      nodeStream.on('end', () => {
+        controller.close();
+      });
+      nodeStream.on('error', (err) => {
+        controller.error(err);
+      });
+    },
+    cancel() {
+      nodeStream.destroy();
+    },
+  });
+
+  return new Response(webStream, {
     status: 200,
     headers: {
       'Content-Type': 'video/mp4',
+      'Content-Length': String(size),
       'Cache-Control': shouldDownload ? 'private, no-store' : 'public, max-age=86400',
       'Content-Disposition': `${shouldDownload ? 'attachment' : 'inline'}; filename="${params.id}.mp4"`,
     },

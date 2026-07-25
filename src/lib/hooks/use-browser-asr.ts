@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 type SpeechRecognitionInstance = {
   lang: string;
@@ -11,6 +11,7 @@ type SpeechRecognitionInstance = {
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
+  abort: () => void;
 };
 
 type BrowserSpeechRecognitionCtor = new () => SpeechRecognitionInstance;
@@ -54,6 +55,16 @@ export function useBrowserASR(language: 'zh-CN' | 'en-US' | 'es-ES' = 'zh-CN'): 
   const recognitionCtor = useMemo(() => getRecognitionCtor(), []);
   const isSupported = Boolean(recognitionCtor);
 
+  // Cleanup on unmount: abort recognition if active
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.abort();
+        recognitionRef.current = null;
+      }
+    };
+  }, []);
+
   const stop = useCallback(() => {
     recognitionRef.current?.stop();
     recognitionRef.current = null;
@@ -70,7 +81,7 @@ export function useBrowserASR(language: 'zh-CN' | 'en-US' | 'es-ES' = 'zh-CN'): 
 
     const recognition = new recognitionCtor();
     recognition.lang = language;
-    recognition.interimResults = false;
+    recognition.interimResults = true;
     recognition.continuous = true;
 
     recognition.onresult = (event) => {

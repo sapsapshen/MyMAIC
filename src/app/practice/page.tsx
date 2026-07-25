@@ -7,6 +7,7 @@ import { motion } from 'motion/react';
 import { PlatformNav } from '@/components/platform-nav';
 import { SubscribeFooter } from '@/components/subscribe-footer';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
+import { getMessages } from '@/lib/i18n';
 import { AGENT_PROFILE_LIBRARY, DEFAULT_SELECTED_AGENT_IDS } from '@/lib/agent-profiles';
 import { deriveClassroomTitle } from '@/lib/ppt-preview';
 import {
@@ -178,11 +179,11 @@ const agentLocaleEs: Record<string, { name: string; persona: string }> = {
 };
 
 const appleInspirationFrames = [
-  { id: 'round1', titleZh: '课堂起点 · 明确目标', titleEn: 'Lesson Start · Lock the Goal', titleEs: 'Inicio de Clase · Fijar el Objetivo', captionZh: '先说清对象、时长与最终产出，再进入生成。', captionEn: 'Define audience, duration, and deliverable before generation starts.', captionEs: 'Define publico, duracion y entregable antes de iniciar la generacion.', image: '/images/ux-refactor/news-ai-signal.jpg' },
-  { id: 'round2', titleZh: '资料对齐 · 拉齐上下文', titleEn: 'Source Pass · Align Context', titleEs: 'Fuentes · Alinear Contexto', captionZh: '网页、语音与资料来源只开必要项，减少噪声。', captionEn: 'Only enable the sources you need so the workflow stays focused.', captionEs: 'Activa solo las fuentes necesarias para mantener el flujo enfocado.', image: '/images/ux-refactor/news-team-collab.jpg' },
-  { id: 'round3', titleZh: '互动节奏 · 提前设计', titleEn: 'Interaction Rhythm · Plan Ahead', titleEs: 'Ritmo de Interaccion · Planificar', captionZh: '把提问、停顿和检查点安排进课堂脚本。', captionEn: 'Build questions, pauses, and checkpoints directly into the lesson.', captionEs: 'Integra preguntas, pausas y checkpoints directamente en la clase.', image: '/images/ux-refactor/news-future-city.jpg' },
-  { id: 'round4', titleZh: '多角色协作 · 进入推演', titleEn: 'Role Setup · Start Simulation', titleEs: 'Roles · Iniciar Simulacion', captionZh: '教师、助教与学生角色围绕同一目标协同推进。', captionEn: 'Teacher, assistant, and learner roles now work toward one shared goal.', captionEs: 'Docente, asistente y estudiante avanzan sobre un mismo objetivo.', image: '/images/ux-round4/candidate-1.jpg' },
-  { id: 'round5', titleZh: '成品交付 · 直接进入课堂', titleEn: 'Output Ready · Move into Class', titleEs: 'Entrega Lista · Entrar al Aula', captionZh: '课堂、PPT 与视频链路在同一套交付节奏里收口。', captionEn: 'Classroom, deck, and video outputs converge into one delivery flow.', captionEs: 'Aula, deck y video convergen en un mismo flujo de entrega.', image: '/images/ux-round5/candidate-1.jpg' },
+  { id: 'round1', titleZh: '课堂起点', titleEn: 'Lesson Start', titleEs: 'Inicio de Clase', captionZh: '先说清对象、时长与最终产出，再进入生成。', captionEn: 'Define audience, duration, and deliverable before generation starts.', captionEs: 'Define publico, duracion y entregable antes de iniciar la generacion.', image: '/images/ux-refactor/news-ai-signal.jpg' },
+  { id: 'round2', titleZh: '资料对齐', titleEn: 'Source Pass', titleEs: 'Fuentes', captionZh: '网页、语音与资料来源只开必要项，减少噪声。', captionEn: 'Only enable the sources you need so the workflow stays focused.', captionEs: 'Activa solo las fuentes necesarias para mantener el flujo enfocado.', image: '/images/ux-refactor/news-team-collab.jpg' },
+  { id: 'round3', titleZh: '互动节奏', titleEn: 'Interaction Rhythm', titleEs: 'Ritmo de Interaccion', captionZh: '把提问、停顿和检查点安排进课堂脚本。', captionEn: 'Build questions, pauses, and checkpoints directly into the lesson.', captionEs: 'Integra preguntas, pausas y checkpoints directamente en la clase.', image: '/images/ux-refactor/news-future-city.jpg' },
+  { id: 'round4', titleZh: '多角色协作', titleEn: 'Role Setup', titleEs: 'Roles', captionZh: '教师、助教与学生角色围绕同一目标协同推进。', captionEn: 'Teacher, assistant, and learner roles now work toward one shared goal.', captionEs: 'Docente, asistente y estudiante avanzan sobre un mismo objetivo.', image: '/images/ux-round4/candidate-1.jpg' },
+  { id: 'round5', titleZh: '成品交付', titleEn: 'Output Ready', titleEs: 'Entrega Lista', captionZh: '课堂、PPT 与视频链路在同一套交付节奏里收口。', captionEn: 'Classroom, deck, and video outputs converge into one delivery flow.', captionEs: 'Aula, deck y video convergen en un mismo flujo de entrega.', image: '/images/ux-round5/candidate-1.jpg' },
 ];
 
 export default function PracticePage() {
@@ -204,11 +205,7 @@ export default function PracticePage() {
 
   const canGenerate = useMemo(() => draft.requirement.trim().length > 10, [draft.requirement]);
   const hasRequirementContent = draft.requirement.trim().length > 0;
-  const text = draft.language === 'zh-CN'
-    ? { charUnit: '字', ready: '可开始生成', needObjective: '请先写一个明确目标', webSearch: '网页搜索', voice: '语音', videoSearch: '视频搜索', videoGeneration: '视频生成', attachSource: '附加资料（PDF/PPT）', strictUploadedPptHint: '已上传 PPT：直接复用，不再自动生成。', videoLab: '视频实验室', previewPptx: '预览 PPTX', enterClassroom: '进入课堂', hint: '先写需求，再开能力。', roleConfigTitle: '角色配置', presetMode: '预设', autoMode: '自动生成', maxRounds: '讨论轮数', roleTeacher: '教师', roleAssistant: '助教', roleStudent: '学生', quickGuideTitle: '如何使用此工作区', guide1: '在文本框中输入课程目标与学习者层级。', guide2: '按需开启功能：网页搜索、语音（可选）、视频生成。', guide3: '若要生成视频，请确认本机 minimum TTS、ffmpeg 与本地渲染环境可用。', guide4: '进入预览并等待全部步骤完成后，再进入课堂运行。', placeholder: '例如：为本科生设计一节 Transformer 注意力课，含讲解、例子、提问与语音答疑。', onboardingHint: '先写课堂需求', onboardingSkip: '知道了' }
-    : draft.language === 'es-ES'
-    ? { charUnit: 'caracteres', ready: 'Listo para generar', needObjective: 'Describe primero un objetivo claro', webSearch: 'Busqueda Web', voice: 'Voz', videoSearch: 'Busqueda de Video', videoGeneration: 'Generacion de Video', attachSource: 'Adjuntar Fuente (PDF/PPT)', strictUploadedPptHint: 'PPT subido: se reutiliza tal cual.', videoLab: 'Laboratorio de Video', previewPptx: 'Previsualizar PPTX', enterClassroom: 'Entrar al Aula', hint: 'Define el objetivo y activa solo lo necesario.', roleConfigTitle: 'Configuracion de roles', presetMode: 'Preset', autoMode: 'Auto', maxRounds: 'Rondas', roleTeacher: 'Docente', roleAssistant: 'Asistente', roleStudent: 'Estudiante', quickGuideTitle: 'Como usar este espacio', guide1: 'Escribe el objetivo de la clase y el nivel del estudiante en el cuadro de texto.', guide2: 'Activa funciones segun necesidad: busqueda web, voz (opcional) y generacion de video.', guide3: 'Si necesitas generar video, verifica que minimum TTS, ffmpeg y el entorno de render local esten disponibles.', guide4: 'Entra a la vista previa y espera a que todos los pasos terminen antes de abrir el aula.', placeholder: 'Ejemplo: disena una clase sobre atencion en Transformers para universitarios con ejemplos y voz.', onboardingHint: 'Empieza por el objetivo', onboardingSkip: 'Entendido' }
-    : { charUnit: 'characters', ready: 'Ready to generate', needObjective: 'Write one clear learning goal first', webSearch: 'Web Search', voice: 'Voice', videoSearch: 'Video Search', videoGeneration: 'Video Generation', attachSource: 'Attach Source (PDF/PPT)', strictUploadedPptHint: 'Uploaded PPT will be reused as-is.', videoLab: 'Video Lab', previewPptx: 'Preview PPTX', enterClassroom: 'Enter Classroom', hint: 'Write the goal first, then enable only what you need.', roleConfigTitle: 'Role setup', presetMode: 'Preset', autoMode: 'Auto', maxRounds: 'Rounds', roleTeacher: 'Teacher', roleAssistant: 'Assistant', roleStudent: 'Student', quickGuideTitle: 'Quick guide', guide1: 'Write the lesson goal and learner level.', guide2: 'Enable only the features you need.', guide3: 'For video, make sure local TTS and ffmpeg are ready.', guide4: 'Preview first, then open the classroom.', placeholder: 'Example: design a Transformer attention lesson for undergraduates with examples and voice help.', onboardingHint: 'Start with the lesson goal', onboardingSkip: 'Got it' };
+  const text = getMessages(draft.language, 'practice');
 
   const localizedPresets = requirementPresets.map((preset) => ({ id: preset.id, label: preset.requirement[draft.language] }));
   const selectedPresetByRequirement = requirementPresets.find((preset) => preset.requirement[draft.language] === draft.requirement);
@@ -282,15 +279,15 @@ export default function PracticePage() {
         const uploadResponse = await fetch('/api/video-generation/ppt/upload', { method: 'POST', body: formData });
         const uploadPayload = (await uploadResponse.json().catch(() => ({}))) as { deckId?: string; outputUrl?: string; sourceName?: string; error?: string };
         if (!uploadResponse.ok || !uploadPayload.outputUrl || !uploadPayload.deckId) {
-          throw new Error(uploadPayload.error || (draft.language === 'zh-CN' ? 'PPT 上传失败。' : draft.language === 'es-ES' ? 'La carga de PPT fallo.' : 'PPT upload failed.'));
+          throw new Error(uploadPayload.error || text.pptUploadFailed);
         }
         setDraft((current) => ({ ...current, pdfName: undefined, pdfSizeBytes: undefined, uploadedPpt: { sourceUrl: uploadPayload.outputUrl!, sourceName: uploadPayload.sourceName || file.name, sourceDeckId: uploadPayload.deckId! } }));
       } catch (uploadError) {
-        window.alert(uploadError instanceof Error ? uploadError.message : (draft.language === 'zh-CN' ? 'PPT 上传失败。' : draft.language === 'es-ES' ? 'La carga de PPT fallo.' : 'PPT upload failed.'));
+        window.alert(uploadError instanceof Error ? uploadError.message : text.pptUploadFailed);
       } finally { setIsUploadingPpt(false); }
       return;
     }
-    window.alert(draft.language === 'zh-CN' ? '请选择 PDF/PPT/PPTX 文件。' : draft.language === 'es-ES' ? 'Selecciona un archivo PDF/PPT/PPTX.' : 'Please select a PDF/PPT/PPTX file.');
+    window.alert(text.selectFileError);
     event.target.value = '';
   };
 
@@ -321,14 +318,16 @@ export default function PracticePage() {
   return (
     <>
     <PlatformNav locale={uiLanguage} onLanguageChange={setLanguage} />
-    <main className="app-shell app-shell--home app-shell--practice" style={{ marginTop: '0' }}>
+    <main className="app-shell app-shell--home app-shell--practice ss-page" style={{ marginTop: '0' }}>
       <style>{`
-        body.mymaic-redesign-body .app-shell--practice { border: 0; border-radius: 0; background: #000; box-shadow: none; overflow: visible; }
+        body.mymaic-redesign-body .app-shell--practice { border: 0; border-radius: 0; background: #f6f5f1; box-shadow: none; overflow: visible; min-height: 0 !important; height: auto !important; padding-bottom: 0 !important; padding-left: 140px !important; box-sizing: border-box !important; }
+        html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell--practice { background: #fff !important; color: #000 !important; }
         .app-shell .composer-card { background: transparent; border: none; border-radius: 0; box-shadow: none; padding: 0; }
+        .apple-hero-layout, .apple-hero-layout--focus-requirement { min-height: 0 !important; height: auto !important; }
         .brand-agent-row { display: flex; flex-direction: column; gap: 12px; }
         .brand-agent-row__label { font-size: 13px; font-weight: 700; color: var(--practice-ink, var(--text)); }
         .brand-agent-row__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-        .brand-agent-chip { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--practice-chip-border, var(--line)); background: var(--practice-chip-bg, transparent); color: var(--practice-ink, var(--text)); cursor: pointer; font-size: 13px; line-height: 1.3; min-height: 48px; transition: background 0.15s, border-color 0.15s; }
+        .brand-agent-chip { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 10px 14px; border-radius: 12px !important; border: 1.5px solid var(--practice-chip-border, var(--line)); background: var(--practice-chip-bg, transparent); color: var(--practice-ink, var(--text)); cursor: pointer; font-size: 13px; line-height: 1.3; min-height: 48px; transition: background 0.15s, border-color 0.15s; }
         .brand-agent-chip:hover { border-color: var(--practice-chip-hover-border, var(--line-strong)); }
         .brand-agent-chip--active { border-color: var(--practice-chip-active-border, var(--chip-color, var(--brand))); background: var(--practice-chip-active-bg, color-mix(in srgb, var(--chip-color, var(--brand)) 8%, transparent 92%)); color: var(--practice-chip-active-ink, var(--practice-ink, var(--text))); }
         .brand-agent-chip input[type="checkbox"] { display: none; }
@@ -342,6 +341,8 @@ export default function PracticePage() {
         .brand-agent-chip__input::placeholder { color: var(--practice-muted, var(--text-tertiary)); font-size: 12px; }
         .brand-agent-row__rounds { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--practice-muted, var(--text-secondary)); }
         .brand-agent-row__rounds input { width: 44px; height: 28px; padding: 0 4px; border-radius: 8px; border: 1px solid var(--practice-input-border, var(--line)); background: var(--practice-input-bg, var(--surface)); text-align: center; font-size: 13px; font-weight: 600; color: var(--practice-input-ink, var(--text)); }
+        .composer-status-chip { border-radius: 10px !important; }
+        .feature-pill { border-radius: 980px !important; }
         html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-row,
         html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-row__label,
         html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-row__rounds,
@@ -376,7 +377,7 @@ export default function PracticePage() {
       `}</style>
       <motion.section initial={{ opacity: 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }} className="hero apple-hero-layout apple-hero-layout--focus-requirement">
         <motion.div key="brand-panel" initial={{ opacity: 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.28, ease: 'easeOut' }} className={`hero-panel hero-panel--brand${hasRequirementContent ? '' : ' hero-panel--muted'}`}>
-          <div className="hero-showcase" aria-label={draft.language === 'zh-CN' ? '课堂生成工作流参考' : draft.language === 'es-ES' ? 'Referencia del flujo de generacion de clases' : 'Classroom workflow references'}>
+          <div className="hero-showcase" aria-label={text.workflowReference}>
             <figure className="hero-showcase__featured">
               <Image src={featuredFrame.image} alt={draft.language === 'zh-CN' ? featuredFrame.titleZh : draft.language === 'es-ES' ? featuredFrame.titleEs : featuredFrame.titleEn} fill sizes="(max-width: 900px) 100vw, (max-width: 1200px) 70vw, 32vw" priority />
               <figcaption>
@@ -394,13 +395,13 @@ export default function PracticePage() {
             </div>
           </div>
           <div className="brand-agent-row">
-            <span className="brand-agent-row__label" style={practiceTextStyle}>{draft.language === 'zh-CN' ? '角色：' : draft.language === 'es-ES' ? 'Roles:' : 'Roles:'}</span>
+            <span className="brand-agent-row__label" style={practiceTextStyle}>{text.rolesLabel}</span>
             <div className="brand-agent-row__grid">
               {visibleAgentProfiles.map((agent) => {
                 const checked = selectedAgentIds.includes(agent.id);
                 const localizedAgent = localizeAgent(agent);
                 return (
-                  <label key={agent.id} className={`brand-agent-chip${checked ? ' brand-agent-chip--active' : ''}`} style={{ '--chip-color': agent.accentColor, ...getPracticeChipStyle(checked) } as React.CSSProperties}>
+                  <label key={agent.id} className={`brand-agent-chip${checked ? ' brand-agent-chip--active' : ''}`} style={{ '--chip-color': agent.accentColor, borderRadius: '12px', ...getPracticeChipStyle(checked) } as React.CSSProperties}>
                     <input type="checkbox" checked={checked} onChange={() => setDraft((current) => { const existing = current.agentConfig?.selectedIds || DEFAULT_SELECTED_AGENT_IDS; if (checked && existing.length <= 1) return current; const next = checked ? existing.filter((id) => id !== agent.id) : [...existing, agent.id]; return { ...current, agentConfig: { mode: current.agentConfig?.mode || 'preset', selectedIds: next, maxDiscussionRounds: current.agentConfig?.maxDiscussionRounds || 10 } }; })} />
                     <span className="brand-agent-chip__name">{localizedAgent.name}</span>
                     <span className="brand-agent-chip__role" style={checked ? undefined : practiceMutedTextStyle}>{agent.role === 'teacher' ? text.roleTeacher : agent.role === 'assistant' ? text.roleAssistant : text.roleStudent}</span>
@@ -417,20 +418,20 @@ export default function PracticePage() {
         <div className={`hero-panel hero-panel--composer${hasRequirementContent ? '' : ' hero-panel--composer--focus-requirement'}`}>
           <div className={`composer-card${hasRequirementContent ? '' : ' composer-card--focus-requirement'}`} id="requirement-composer-target">
             <div className="panel-section" style={{ flex: hasRequirementContent ? 1 : undefined, minHeight: 0, overflowY: hasRequirementContent ? 'auto' : undefined }}>
-              <p className="panel-section__label">{draft.language === 'zh-CN' ? '课堂需求' : draft.language === 'es-ES' ? 'Requisito del Curso' : 'Course Requirement'}</p>
+              <p className="panel-section__label">{text.courseRequirement}</p>
               <select className="preset-select" value={selectedPresetId} onChange={(event) => applyPreset(event.target.value)}>
-                <option value="">{draft.language === 'zh-CN' ? '请选择预设...' : draft.language === 'es-ES' ? 'Selecciona un preset...' : 'Select a preset...'}</option>
+                <option value="">{text.selectPreset}</option>
                 {localizedPresets.map((preset) => (<option key={preset.id} value={preset.id}>{preset.label}</option>))}
               </select>
-              <textarea id="requirement-composer-input" data-guide-focus="requirement-composer-target" ref={requirementTextareaRef} className="composer-textarea" rows={3} value={draft.requirement} aria-label={draft.language === 'zh-CN' ? '课程需求' : draft.language === 'es-ES' ? 'Requisito del curso' : 'Course requirement'} onChange={(event) => setDraft((current) => ({ ...current, requirement: event.target.value, promptHints: undefined }))} placeholder={text.placeholder} />
+              <textarea id="requirement-composer-input" data-guide-focus="requirement-composer-target" ref={requirementTextareaRef} className="composer-textarea" rows={3} value={draft.requirement} aria-label={text.requirementAriaLabel} onChange={(event) => setDraft((current) => ({ ...current, requirement: event.target.value, promptHints: undefined }))} placeholder={text.placeholder} />
               <div className={`composer-reveal-stack${hasRequirementContent ? '' : ' composer-reveal-stack--muted'}`}>
-                {!hasRequirementContent ? (<p className="composer-empty-note">{draft.language === 'zh-CN' ? '写下目标或范围后，这里会切到生成视图。' : draft.language === 'es-ES' ? 'Al escribir el objetivo o el alcance, aqui aparecera la vista de generacion.' : 'Once you add the goal or scope, this area switches to the generation view.'}</p>) : null}
+                {!hasRequirementContent ? (<p className="composer-empty-note">{text.emptyNote}</p>) : null}
                 <div className="composer-meta"><span>{draft.requirement.trim().length} {text.charUnit}</span><span>{canGenerate ? text.ready : text.needObjective}</span></div>
-                <div className="composer-status-grid" aria-label={draft.language === 'zh-CN' ? '能力状态' : draft.language === 'es-ES' ? 'Estado de capacidades' : 'Capability status'}>
+                <div className="composer-status-grid" aria-label={text.capabilityStatus}>
                   {capabilitySignals.map((signal) => (
                     <div key={signal.key} className={signal.active ? 'composer-status-chip composer-status-chip--active' : 'composer-status-chip'} style={getPracticeChipStyle(signal.active)}>
                       <span>{signal.label}</span>
-                      <strong>{signal.active ? (draft.language === 'zh-CN' ? '已启用' : draft.language === 'es-ES' ? 'Activo' : 'Active') : (draft.language === 'zh-CN' ? '关闭' : draft.language === 'es-ES' ? 'Desactivado' : 'Off')}</strong>
+                      <strong>{signal.active ? text.active : text.off}</strong>
                     </div>
                   ))}
                 </div>
@@ -439,13 +440,13 @@ export default function PracticePage() {
             <div className={`composer-reveal-stack${hasRequirementContent ? '' : ' composer-reveal-stack--muted'}`}>
               <div className="panel-divider" />
               <div className="panel-section">
-                <p className="panel-section__label">{draft.language === 'zh-CN' ? '能力开关' : draft.language === 'es-ES' ? 'Capacidades' : 'Capabilities'}</p>
+                <p className="panel-section__label">{text.capabilities}</p>
                 <div className="composer-toolbar">
                   <button type="button" className={draft.webSearch ? 'feature-pill feature-pill--active' : 'feature-pill'} style={getPracticeChipStyle(draft.webSearch)} aria-pressed={draft.webSearch} onClick={() => setDraft((current) => ({ ...current, webSearch: !current.webSearch }))}>{text.webSearch}</button>
                   <button type="button" className={draft.includeVoice ? 'feature-pill feature-pill--active' : 'feature-pill'} style={getPracticeChipStyle(draft.includeVoice)} aria-pressed={draft.includeVoice} onClick={() => setDraft((current) => ({ ...current, includeVoice: !current.includeVoice }))}>{text.voice}</button>
                   <button type="button" className={draft.includeVideoSearch ? 'feature-pill feature-pill--active' : 'feature-pill'} style={getPracticeChipStyle(draft.includeVideoSearch)} aria-pressed={draft.includeVideoSearch} onClick={() => setDraft((current) => ({ ...current, includeVideoSearch: !current.includeVideoSearch }))}>{text.videoSearch}</button>
                   <button type="button" className={draft.includeVideoGeneration ? 'feature-pill feature-pill--active' : 'feature-pill'} style={getPracticeChipStyle(draft.includeVideoGeneration)} aria-pressed={draft.includeVideoGeneration} onClick={() => setDraft((current) => ({ ...current, includeVideoGeneration: !current.includeVideoGeneration }))}>{text.videoGeneration}</button>
-                  <button type="button" className={attachedSourceName ? 'feature-pill feature-pill--active' : 'feature-pill'} style={getPracticeChipStyle(Boolean(attachedSourceName))} aria-pressed={Boolean(attachedSourceName)} onClick={handleAttachSourceClick} disabled={isUploadingPpt}>{isUploadingPpt ? (draft.language === 'zh-CN' ? '正在上传 PPT...' : draft.language === 'es-ES' ? 'Subiendo PPT...' : 'Uploading PPT...') : (attachedSourceName || text.attachSource)}</button>
+                  <button type="button" className={attachedSourceName ? 'feature-pill feature-pill--active' : 'feature-pill'} style={getPracticeChipStyle(Boolean(attachedSourceName))} aria-pressed={Boolean(attachedSourceName)} onClick={handleAttachSourceClick} disabled={isUploadingPpt}>{isUploadingPpt ? text.uploadingPpt : (attachedSourceName || text.attachSource)}</button>
                   <input ref={sourceInputRef} type="file" accept="application/pdf,.pdf,application/vnd.ms-powerpoint,.ppt,application/vnd.openxmlformats-officedocument.presentationml.presentation,.pptx" onChange={handleSourceSelected} style={{ display: 'none' }} />
                 </div>
                 {draft.uploadedPpt?.sourceUrl ? (<p className="composer-hint" style={{ marginTop: 8 }}>{text.strictUploadedPptHint}</p>) : null}

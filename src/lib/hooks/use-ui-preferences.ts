@@ -104,11 +104,13 @@ export function useI18n() {
     return translate(language as Locale, key);
   }, [language]);
 
+  const setLocale = useCallback((locale: Locale) => {
+    setLanguage(locale);
+  }, [setLanguage]);
+
   return {
     locale: language as Locale,
     t,
-    setLocale: (locale: Locale) => {
-      setLanguage(locale);
-    },
+    setLocale,
   };
 }

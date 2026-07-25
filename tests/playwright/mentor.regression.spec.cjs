@@ -1,14 +1,4 @@
-const { createRequire } = require('module');
-const path = require('path');
-
-const playwrightNodeModulesRoot = process.env.PLAYWRIGHT_NODE_MODULES;
-
-if (!playwrightNodeModulesRoot) {
-  throw new Error('PLAYWRIGHT_NODE_MODULES is required to run the mentor regression spec.');
-}
-
-const playwrightRequire = createRequire(path.join(playwrightNodeModulesRoot, '@playwright', 'test', 'package.json'));
-const { expect, test } = playwrightRequire('@playwright/test');
+const { expect, test } = require('playwright/test');
 
 const learnerId = 'learner-playwright';
 const knowledgeQuestion = 'What evidence matters most when deciding whether an AI tutor should challenge rather than answer?';
@@ -272,7 +262,9 @@ function createMockApi() {
 async function bindLearner(page) {
   const learnerInput = page.getByTestId('mentor-learner-input');
 
-  if (await learnerInput.count() === 0) {
+  try {
+    await expect(learnerInput).toBeVisible({ timeout: 10_000 });
+  } catch {
     const bodyText = await page.locator('body').innerText();
     throw new Error(`mentor-learner-input not found. url=${page.url()} body=${bodyText.slice(0, 800)}`);
   }

@@ -4,9 +4,6 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { useThemeStore, type ThemeId } from '@/lib/store/theme';
 import { useUiPreferences, type UiLanguage } from '@/lib/hooks/use-ui-preferences';
-import { CAMPUS_CAROUSEL } from '@/lib/visual-assets';
-import { AmbientImageCarousel } from '@/components/ambient-image-carousel';
-import { ShinyText } from '@/components/rb-effects';
 import { SubscribeFooter } from '@/components/subscribe-footer';
 
 const THEMES: Array<{
@@ -41,7 +38,7 @@ const THEMES: Array<{
       'en-US': 'Pure black and white for maximum legibility.',
       'es-ES': 'Blanco y negro puro para maxima legibilidad.',
     },
-    colors: ['#000000', '#ffffff', '#ffff00'],
+    colors: ['#000000', '#ffffff', '#000000'],
   },
 ];
 
@@ -107,11 +104,11 @@ export default function SettingsPage() {
     const prevMainContentBg = mainContent?.style.background ?? '';
     const vividMode = themeId === 'vivid';
     const highContrastMode = themeId === 'high-contrast';
-    const shellBg = vividMode ? '#fff7e8' : highContrastMode ? '#000000' : '#1a1a1e';
+    const shellBg = vividMode ? '#fff7e8' : highContrastMode ? '#ffffff' : '#1a1a1e';
     const bodyBg = vividMode
       ? 'linear-gradient(135deg, #fff7e8 0%, #ffe8ad 48%, #dcfce7 100%)'
       : highContrastMode
-        ? '#000000'
+        ? '#ffffff'
         : '#1a1a1e';
     document.documentElement.style.background = shellBg;
     document.body.style.background = bodyBg;
@@ -121,26 +118,26 @@ export default function SettingsPage() {
 
     function applyRgDark(el: HTMLElement) {
       el.style.setProperty('background', shellBg, 'important');
-      el.style.setProperty('box-shadow', vividMode ? 'inset 0 0 0 1px rgba(180,83,9,0.16)' : 'inset 0 0 0 1px rgba(255,255,255,0.06)', 'important');
+      el.style.setProperty('box-shadow', highContrastMode ? 'none' : (vividMode ? 'inset 0 0 0 1px rgba(180,83,9,0.16)' : 'inset 0 0 0 1px rgba(255,255,255,0.06)'), 'important');
       el.style.setProperty('border', '0', 'important');
-      el.style.setProperty('color', vividMode ? '#5f3b1e' : 'rgba(255,255,255,0.8)', 'important');
+      el.style.setProperty('color', highContrastMode ? '#000000' : (vividMode ? '#5f3b1e' : 'rgba(255,255,255,0.8)'), 'important');
       el.querySelectorAll('[class*="board"]').forEach((child) => {
         const c = child as HTMLElement;
-        c.style.setProperty('background', vividMode ? 'rgba(255,253,247,0.94)' : 'rgba(30,30,34,0.98)', 'important');
-        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.22)' : 'rgba(255,255,255,0.1)', 'important');
+        c.style.setProperty('background', highContrastMode ? '#ffffff' : (vividMode ? 'rgba(255,253,247,0.94)' : 'rgba(30,30,34,0.98)'), 'important');
+        c.style.setProperty('border-color', highContrastMode ? '#000000' : (vividMode ? 'rgba(249,115,22,0.22)' : 'rgba(255,255,255,0.1)'), 'important');
         c.style.setProperty('box-shadow', 'none', 'important');
       });
       el.querySelectorAll('[class*="node"]').forEach((child) => {
         const c = child as HTMLElement;
-        c.style.setProperty('background', vividMode ? 'rgba(255,246,218,0.96)' : 'rgba(38,38,42,0.98)', 'important');
-        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.24)' : 'rgba(255,255,255,0.12)', 'important');
-        c.style.setProperty('color', vividMode ? '#5f3b1e' : 'rgba(255,255,255,0.72)', 'important');
+        c.style.setProperty('background', highContrastMode ? '#ffffff' : (vividMode ? 'rgba(255,246,218,0.96)' : 'rgba(38,38,42,0.98)'), 'important');
+        c.style.setProperty('border-color', highContrastMode ? '#000000' : (vividMode ? 'rgba(249,115,22,0.24)' : 'rgba(255,255,255,0.12)'), 'important');
+        c.style.setProperty('color', highContrastMode ? '#000000' : (vividMode ? '#5f3b1e' : 'rgba(255,255,255,0.72)'), 'important');
       });
       el.querySelectorAll('[class*="nodeActive"]').forEach((child) => {
         const c = child as HTMLElement;
-        c.style.setProperty('background', vividMode ? 'rgba(250,204,21,0.28)' : 'rgba(201,162,39,0.22)', 'important');
-        c.style.setProperty('border-color', vividMode ? '#f97316' : '#c9a227', 'important');
-        c.style.setProperty('color', vividMode ? '#7c2d12' : '#d4af37', 'important');
+        c.style.setProperty('background', highContrastMode ? '#000000' : (vividMode ? 'rgba(250,204,21,0.28)' : 'rgba(201,162,39,0.22)'), 'important');
+        c.style.setProperty('border-color', highContrastMode ? '#000000' : (vividMode ? '#f97316' : '#c9a227'), 'important');
+        c.style.setProperty('color', highContrastMode ? '#ffffff' : (vividMode ? '#7c2d12' : '#d4af37'), 'important');
       });
     }
     function clearRgDark(el: HTMLElement) {
@@ -174,12 +171,16 @@ export default function SettingsPage() {
     };
   }, [themeId]);
   return (
-    <div className="settings-page">
-      <section className="drexel-page-hero drexel-page-hero--image">
-        <AmbientImageCarousel images={CAMPUS_CAROUSEL} asBackground overlay="scrim" />
-        <div className="drexel-page-hero__inner drx-reveal">
-          <h1 className="drexel-page-hero__title"><ShinyText>{copy.title}</ShinyText></h1>
-          <p className="drexel-page-hero__subtitle">{copy.desc}</p>
+    <div className="settings-page ss-page">
+      <section className="ss-hero">
+        <div className="ss-container">
+          <span className="ss-kicker">{copy.eyebrow}</span>
+          <h1 className="ss-title">{copy.title}</h1>
+          <p className="ss-lead">{copy.desc}</p>
+          <div className="ss-actions">
+            <Link href="/practice" className="ss-btn ss-btn--primary">{copy.generateClassroom}</Link>
+            <Link href="/mentor" className="ss-btn ss-btn--quiet">{copy.enterClassroom}</Link>
+          </div>
         </div>
       </section>
       <div className="settings-container">
@@ -253,35 +254,63 @@ export default function SettingsPage() {
           display: block !important;
           height: auto !important;
           overflow: visible !important;
-          background: #1a1a1e;
-          color: rgba(255, 255, 255, 0.98);
-          --text: rgba(255, 255, 255, 0.98);
-          --text-secondary: rgba(255, 255, 255, 0.72);
-          --text-tertiary: rgba(255, 255, 255, 0.52);
-          --surface: rgba(30, 30, 34, 0.98);
-          --surface-tint: rgba(38, 38, 42, 0.98);
-          --line: rgba(255, 255, 255, 0.12);
-          --line-strong: rgba(255, 255, 255, 0.22);
-          --brand: #c9a227;
-          --brand-soft: rgba(201, 162, 39, 0.14);
-          --brand-press: #b8921f;
-          --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.3);
+          background: #f6f5f1 !important;
+          color: #07111f;
+          --text: #07111f;
+          --text-secondary: #586474;
+          --text-tertiary: #7a8796;
+          --surface: #ffffff;
+          --surface-tint: #f6f5f1;
+          --line: rgba(7, 17, 31, 0.14);
+          --line-strong: rgba(7, 17, 31, 0.22);
+          --brand: #f46b5d;
+          --brand-soft: rgba(244, 107, 93, 0.14);
+          --brand-press: #d94f4a;
+          --shadow-soft: none;
+        }
+
+        .settings-page .ss-hero {
+          background: #07111f !important;
+          color: #f7fbff !important;
+        }
+
+        .settings-page .ss-hero :is(h1, h2, .ss-title) {
+          color: #ffffff !important;
+          -webkit-text-fill-color: #ffffff !important;
+        }
+
+        .settings-page .ss-hero :is(p, .ss-lead, .ss-kicker) {
+          color: #c5d2e0 !important;
+          -webkit-text-fill-color: #c5d2e0 !important;
+        }
+
+        .settings-page .ss-hero .ss-btn--primary {
+          color: #1d1114 !important;
+          -webkit-text-fill-color: #1d1114 !important;
+          background: #f46b5d !important;
+        }
+
+        .settings-page .ss-hero .ss-btn--quiet {
+          color: #f7fbff !important;
+          -webkit-text-fill-color: #f7fbff !important;
+          background: rgba(255, 255, 255, 0.06) !important;
+          border: 1px solid rgba(255, 255, 255, 0.28) !important;
         }
 
         [data-theme="vivid"] .settings-page {
-          background: linear-gradient(180deg, #fffefb 0%, #f7fafd 54%, #eff4fb 100%);
-          color: #14161a;
-          --text: #14161a;
-          --text-secondary: #596171;
-          --text-tertiary: #70788a;
-          --surface: rgba(255, 255, 255, 0.88);
-          --surface-tint: rgba(244, 247, 252, 0.94);
-          --line: rgba(20, 22, 26, 0.1);
-          --line-strong: rgba(0, 113, 227, 0.22);
-          --brand: #0071e3;
-          --brand-soft: rgba(0, 113, 227, 0.12);
-          --brand-press: #005ecb;
-          --shadow-soft: 0 18px 42px rgba(15, 23, 42, 0.08);
+          background: #f6f5f1 !important;
+          color: #07111f;
+          --text: #07111f;
+          --text-secondary: #586474;
+          --text-tertiary: #7a8796;
+          --surface: #ffffff;
+          --surface-tint: #eeeee8;
+          --line: rgba(7, 17, 31, 0.14);
+          --line-strong: rgba(7, 17, 31, 0.22);
+          --brand: #f46b5d;
+          --brand-soft: rgba(244, 107, 93, 0.12);
+          --brand-press: #d94f4a;
+          --shadow-soft: none;
         }
 
         [data-theme="vivid"] .settings-header-left h1 {
@@ -327,17 +356,17 @@ export default function SettingsPage() {
         }
 
         [data-theme="high-contrast"] .settings-page {
-          background: #000;
-          color: #fff;
-          --text: #fff;
-          --text-secondary: #fff;
-          --text-tertiary: #fff;
-          --surface: #000;
-          --surface-tint: #000;
-          --line: #fff;
-          --line-strong: #fff;
-          --brand: #ffff00;
-          --brand-soft: #000;
+          background: #fff;
+          color: #000;
+          --text: #000;
+          --text-secondary: #000;
+          --text-tertiary: #000;
+          --surface: #fff;
+          --surface-tint: #fff;
+          --line: #000;
+          --line-strong: #000;
+          --brand: #000;
+          --brand-soft: #fff;
           --shadow-soft: none;
         }
 
@@ -347,46 +376,46 @@ export default function SettingsPage() {
         [data-theme="high-contrast"] .sample-text strong,
         [data-theme="high-contrast"] .sample-text p,
         [data-theme="high-contrast"] .theme-card__desc {
-          color: #fff;
+          color: #000;
         }
 
         [data-theme="high-contrast"] .theme-card,
         [data-theme="high-contrast"] .settings-preview-card {
-          background: #000;
-          border-color: #fff;
-          color: #fff;
+          background: #fff;
+          border-color: #000;
+          color: #000;
           box-shadow: none;
         }
 
         [data-theme="high-contrast"] .theme-card--active {
-          background: #ffff00;
-          border-color: #ffff00;
-          color: #000;
+          background: #000;
+          border-color: #000;
+          color: #fff;
         }
 
         [data-theme="high-contrast"] .theme-card--active *,
         [data-theme="high-contrast"] .theme-card--active .theme-card__desc {
-          color: #000;
+          color: #fff;
         }
 
         [data-theme="high-contrast"] .theme-card--active .theme-card__name-zh,
         [data-theme="high-contrast"] .theme-card--active .theme-card__check {
-          color: #000;
-          background: rgba(255, 255, 255, 0.4);
-          border-color: rgba(0, 0, 0, 0.18);
+          color: #fff;
+          background: #000;
+          border-color: #fff;
         }
 
         [data-theme="high-contrast"] .sample-avatar {
-          background: #ffff00 !important;
-          color: #000 !important;
-          -webkit-text-fill-color: #000 !important;
+          background: #000 !important;
+          color: #fff !important;
+          -webkit-text-fill-color: #fff !important;
           border: 2px solid #000 !important;
         }
 
         [data-theme="high-contrast"] .sample-btn--primary {
-          background: #ffff00;
-          border-color: #ffff00;
-          color: #000;
+          background: #000;
+          border-color: #000;
+          color: #fff;
         }
 
         [data-theme="high-contrast"],
@@ -398,13 +427,13 @@ export default function SettingsPage() {
         [data-theme="high-contrast"] .settings-container,
         [data-theme="high-contrast"] .settings-main,
         [data-theme="high-contrast"] .settings-editor {
-          background: #000 !important;
+          background: #fff !important;
           background-image: none !important;
         }
 
         .settings-container {
           box-sizing: border-box;
-          width: var(--chrome-shell-width, min(1540px, calc(100vw - 40px)));
+          width: min(1240px, calc(100vw - 48px));
           max-width: none;
           margin: var(--page-panel-gap, var(--chrome-stack-gap, clamp(8px, 1vw, 12px))) auto 0;
           display: flex;

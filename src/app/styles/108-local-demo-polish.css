@@ -160,14 +160,6 @@ html[data-theme="vivid"] .dashboard-hero__avatar {
 
 /* ---------- Warm button system ---------- */
 html[data-theme="vivid"] :is(
-  .plat-nav__link,
-  .plat-nav__cta,
-  .plat-nav__select-trigger,
-  .plat-nav__menu-item,
-  .plat-mobile-drawer__link,
-  .plat-mobile-drawer__cta,
-  .plat-mobile-drawer__close,
-  .plat-progress__step,
   .primary-action,
   .roundtable-button,
   .feature-pill,
@@ -198,13 +190,6 @@ html[data-theme="vivid"] :is(
 }
 
 html[data-theme="vivid"] :is(
-  .plat-nav__link--active,
-  .plat-nav__link[aria-current="page"],
-  .plat-nav__menu-item--active,
-  .plat-mobile-drawer__link--active,
-  .plat-mobile-drawer__link[aria-current="page"],
-  .plat-progress__step--active,
-  .plat-progress__step[aria-current="step"],
   .feature-pill--active,
   .brand-agent-chip--active,
   .composer-status-chip--active,
@@ -219,7 +204,7 @@ html[data-theme="vivid"] :is(
   .is-selected,
   .selected,
   .current
-) {
+):not(.plat-nav__link--active):not(.plat-progress__step--active) {
   background: var(--demo-accent-soft) !important;
   color: #000000 !important;
   -webkit-text-fill-color: #000000 !important;

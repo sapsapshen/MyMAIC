@@ -76,6 +76,8 @@ export function TutorSessionView({
     | 'diagnosis-start'
     | 'diagnosis-submit'
     | 'knowledge-ask'
+    | 'navigator-ask'
+    | 'navigator-generate'
     | 'cowriter-generate'
     | 'cowriter-polish'
     | null;

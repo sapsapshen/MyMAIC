@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { BookOpen } from 'lucide-react';
 import { ClassroomShell } from '@/components/classroom-shell';
@@ -356,9 +357,9 @@ export default function ClassroomPage() {
       ) : classroom ? (
         <>
           <div className="plat-classroom-topbar">
-            <a href="/" className="plat-classroom-topbar__back">
+            <Link href="/" className="plat-classroom-topbar__back">
               ← {text.back}
-            </a>
+            </Link>
             <span className="plat-classroom-topbar__title">{classroom.title}</span>
             <span className="plat-classroom-topbar__scenes">
               {classroom.scenes?.length ?? 0} {language === 'zh-CN' ? '个场景' : language === 'es-ES' ? 'escenas' : 'scenes'}
@@ -388,7 +389,7 @@ export default function ClassroomPage() {
             <p className="plat-classroom-empty__eyebrow">{text.unavailableEyebrow}</p>
             <h1 className="plat-classroom-empty__title">{text.unavailableTitle}</h1>
             <p className="plat-classroom-empty__desc">{text.unavailableDesc}</p>
-            <a href="/" className="plat-classroom-empty__cta">{text.back}</a>
+            <Link href="/" className="plat-classroom-empty__cta">{text.back}</Link>
           </div>
         </section>
       )}

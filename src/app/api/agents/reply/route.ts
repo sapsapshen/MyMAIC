@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { callDeepSeekChat, callDeepSeekJson } from '@/lib/server/deepseek-client';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, jsonSuccess, parseJsonBody } from '@/lib/server/api-utils';
+import { getRequestSession } from '@/lib/server/auth/session';
 import type { GeneratedAgent } from '@/lib/types';
 
 interface AgentReplyRequest {
@@ -30,16 +31,21 @@ interface AgentReply {
   };
 }
 
+const VALID_ROLES = new Set(['teacher', 'assistant', 'student']);
+
 function estimateTokensFromText(text: string) {
   const normalized = text.trim();
   if (!normalized) return 0;
-  return Math.ceil(normalized.length / 4);
+  // Chinese text averages ~1.5 chars/token; use a blended heuristic
+  const cjkChars = (normalized.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g) || []).length;
+  const nonCjkChars = normalized.length - cjkChars;
+  return Math.ceil(cjkChars / 1.5 + nonCjkChars / 4);
 }
 
 function normalizeAgents(agents: GeneratedAgent[]) {
   const selected = agents.filter(
     (agent): agent is GeneratedAgent & { role: 'teacher' | 'assistant' | 'student' } =>
-      agent.role === 'teacher' || agent.role === 'assistant' || agent.role === 'student',
+      VALID_ROLES.has(agent.role),
   );
   if (selected.length > 0) return selected;
   return [
@@ -53,12 +59,160 @@ function normalizeAgents(agents: GeneratedAgent[]) {
   ];
 }
 
+async function generateAgentReply(
+  agent: GeneratedAgent & { role: 'teacher' | 'assistant' | 'student' },
+  body: AgentReplyRequest,
+  historyText: string,
+  learnerStateText: string,
+): Promise<{ reply: AgentReply; latencyMs: number; ok: boolean; inputTokens: number; outputTokens: number }> {
+  const startedAt = Date.now();
+  const promptTokens = estimateTokensFromText([
+    body.classroomTitle || '',
+    body.sceneTitle || '',
+    body.message,
+    historyText,
+    agent.persona,
+  ].join('\n'));
+
+  try {
+    if (body.supportMode && agent.role === 'teacher') {
+      const payload = await callDeepSeekJson<{
+        reply: string;
+        supportCard: {
+          now: string;
+          next: string;
+          sayBack?: string;
+          caregiverNote?: string;
+        };
+      }>([
+        {
+          role: 'system',
+          content: [
+            `You are classroom role agent: ${agent.name} (${agent.role}).`,
+            `Persona: ${agent.persona}`,
+            'Return strict JSON with keys: reply, supportCard.',
+            'reply must be calm, concrete, low-pressure, under 80 words, and one step at a time.',
+            'supportCard.now explains the teacher message in one short sentence.',
+            'supportCard.next gives exactly one next action for the learner.',
+            'supportCard.sayBack gives a short phrase the learner can reuse.',
+            'supportCard.caregiverNote gives one concise observation for an adult supporter.',
+          ].join('\n'),
+        },
+        {
+          role: 'user',
+          content: [
+            body.classroomTitle ? `Classroom: ${body.classroomTitle}` : 'Classroom: current',
+            body.sceneTitle ? `Scene: ${body.sceneTitle}` : 'Scene: current',
+            learnerStateText ? `Learner state: ${learnerStateText}` : 'Learner state: not provided',
+            historyText ? `Recent conversation:\n${historyText}` : 'Recent conversation: none',
+            `Learner input: ${body.message}`,
+          ].join('\n\n'),
+        },
+      ], {
+        temperature: 0.4,
+        maxTokens: 350,
+      });
+
+      return {
+        reply: {
+          agentId: agent.id,
+          role: agent.role,
+          speaker: agent.name,
+          text: payload.reply.trim(),
+          supportCard: {
+            now: payload.supportCard?.now?.trim() || payload.reply.trim(),
+            next: payload.supportCard?.next?.trim() || 'Take one small next step.',
+            sayBack: payload.supportCard?.sayBack?.trim() || body.message.trim(),
+            caregiverNote: payload.supportCard?.caregiverNote?.trim(),
+          },
+        },
+        latencyMs: Date.now() - startedAt,
+        ok: true,
+        inputTokens: promptTokens,
+        outputTokens: estimateTokensFromText(`${payload.reply} ${JSON.stringify(payload.supportCard || {})}`),
+      };
+    }
+
+    const content = await callDeepSeekChat([
+      {
+        role: 'system',
+        content: [
+          `You are classroom role agent: ${agent.name} (${agent.role}).`,
+          `Persona: ${agent.persona}`,
+          body.supportMode
+            ? 'Return a calm, concrete, low-pressure reply under 80 words. Use short sentences, one step at a time, and acknowledge the learner state without sounding clinical.'
+            : 'Return a concise reply under 120 words and stay in role.',
+          body.supportMode && agent.role === 'teacher'
+            ? 'As the teacher, avoid abstract language, avoid multiple questions in one turn, and offer a single next action.'
+            : 'Stay in role and respond naturally.',
+        ].join('\n'),
+      },
+      {
+        role: 'user',
+        content: [
+          body.classroomTitle ? `Classroom: ${body.classroomTitle}` : 'Classroom: current',
+          body.sceneTitle ? `Scene: ${body.sceneTitle}` : 'Scene: current',
+          learnerStateText ? `Learner state: ${learnerStateText}` : 'Learner state: not provided',
+          historyText ? `Recent conversation:\n${historyText}` : 'Recent conversation: none',
+          `Learner input: ${body.message}`,
+        ].join('\n\n'),
+      },
+    ], {
+      temperature: 0.5,
+      maxTokens: 300,
+    });
+
+    return {
+      reply: {
+        agentId: agent.id,
+        role: agent.role,
+        speaker: agent.name,
+        text: content.trim(),
+      },
+      latencyMs: Date.now() - startedAt,
+      ok: true,
+      inputTokens: promptTokens,
+      outputTokens: estimateTokensFromText(content),
+    };
+  } catch {
+    return {
+      reply: {
+        agentId: agent.id,
+        role: agent.role,
+        speaker: agent.name,
+        text: agent.role === 'teacher'
+          ? 'I could not reach the model service just now. Please retry and I will explain step by step.'
+          : 'I am temporarily offline. Please continue and I will rejoin on next turn.',
+        supportCard: body.supportMode && agent.role === 'teacher'
+          ? {
+              now: 'The teacher could not respond normally just now.',
+              next: 'Pause and try asking again with one short question.',
+              sayBack: body.message.trim(),
+              caregiverNote: 'Model response failed on this turn; retry with a shorter prompt.',
+            }
+          : undefined,
+      },
+      latencyMs: Date.now() - startedAt,
+      ok: false,
+      inputTokens: promptTokens,
+      outputTokens: 0,
+    };
+  }
+}
+
 export async function POST(request: NextRequest) {
   const startMs = Date.now();
   const requestId = createRequestId();
   const logContext = { request, routeKey: 'agents-reply', startMs, provider: 'deepseek' } as const;
+
+  // Authentication required for this expensive LLM endpoint
+  const session = await getRequestSession(request);
+  if (!session) {
+    return jsonError(requestId, 'Authentication required', 401, 'AUTH_REQUIRED', undefined, logContext);
+  }
+
   const ip = getClientIp(request);
-  const rate = checkRateLimit({ key: 'agents-reply', identifier: ip, limit: 40, windowMs: 60_000 });
+  const rate = checkRateLimit({ key: 'agents-reply', identifier: `${session.uid}:${ip}`, limit: 40, windowMs: 60_000 });
 
   if (!rate.allowed) {
     return jsonError(requestId, 'Too many requests', 429, 'RATE_LIMIT_EXCEEDED', {
@@ -77,6 +231,13 @@ export async function POST(request: NextRequest) {
     .map((line) => `${line.speaker} (${line.role}): ${line.text}`)
     .join('\n');
   const learnerStateText = (body.learnerState || []).filter(Boolean).join(', ');
+
+  // Execute all agent LLM calls in parallel for ~3x latency reduction
+  const results = await Promise.allSettled(
+    agents.map((agent) => generateAgentReply(agent, body, historyText, learnerStateText)),
+  );
+
+  const replies: AgentReply[] = [];
   const metrics: Array<{
     agentId: string;
     role: 'teacher' | 'assistant' | 'student';
@@ -86,154 +247,35 @@ export async function POST(request: NextRequest) {
     outputTokens: number;
   }> = [];
 
-  const replies: AgentReply[] = [];
-
-  for (const agent of agents) {
-    const startedAt = Date.now();
-    const promptTokens = estimateTokensFromText([
-      body.classroomTitle || '',
-      body.sceneTitle || '',
-      body.message,
-      historyText,
-      agent.persona,
-    ].join('\n'));
-
-    try {
-      if (body.supportMode && agent.role === 'teacher') {
-        const payload = await callDeepSeekJson<{
-          reply: string;
-          supportCard: {
-            now: string;
-            next: string;
-            sayBack?: string;
-            caregiverNote?: string;
-          };
-        }>([
-          {
-            role: 'system',
-            content: [
-              `You are classroom role agent: ${agent.name} (${agent.role}).`,
-              `Persona: ${agent.persona}`,
-              'Return strict JSON with keys: reply, supportCard.',
-              'reply must be calm, concrete, low-pressure, under 80 words, and one step at a time.',
-              'supportCard.now explains the teacher message in one short sentence.',
-              'supportCard.next gives exactly one next action for the learner.',
-              'supportCard.sayBack gives a short phrase the learner can reuse.',
-              'supportCard.caregiverNote gives one concise observation for an adult supporter.',
-            ].join('\n'),
-          },
-          {
-            role: 'user',
-            content: [
-              body.classroomTitle ? `Classroom: ${body.classroomTitle}` : 'Classroom: current',
-              body.sceneTitle ? `Scene: ${body.sceneTitle}` : 'Scene: current',
-              learnerStateText ? `Learner state: ${learnerStateText}` : 'Learner state: not provided',
-              historyText ? `Recent conversation:\n${historyText}` : 'Recent conversation: none',
-              `Learner input: ${body.message}`,
-            ].join('\n\n'),
-          },
-        ], {
-          temperature: 0.4,
-          maxTokens: 350,
-        });
-
-        replies.push({
-          agentId: agent.id,
-          role: agent.role,
-          speaker: agent.name,
-          text: payload.reply.trim(),
-          supportCard: {
-            now: payload.supportCard?.now?.trim() || payload.reply.trim(),
-            next: payload.supportCard?.next?.trim() || 'Take one small next step.',
-            sayBack: payload.supportCard?.sayBack?.trim() || body.message.trim(),
-            caregiverNote: payload.supportCard?.caregiverNote?.trim(),
-          },
-        });
-
-        metrics.push({
-          agentId: agent.id,
-          role: agent.role,
-          latencyMs: Date.now() - startedAt,
-          ok: true,
-          inputTokens: promptTokens,
-          outputTokens: estimateTokensFromText(`${payload.reply} ${JSON.stringify(payload.supportCard || {})}`),
-        });
-
-        continue;
-      }
-
-      const content = await callDeepSeekChat([
-        {
-          role: 'system',
-          content: [
-            `You are classroom role agent: ${agent.name} (${agent.role}).`,
-            `Persona: ${agent.persona}`,
-            body.supportMode
-              ? 'Return a calm, concrete, low-pressure reply under 80 words. Use short sentences, one step at a time, and acknowledge the learner state without sounding clinical.'
-              : 'Return a concise reply under 120 words and stay in role.',
-            body.supportMode && agent.role === 'teacher'
-              ? 'As the teacher, avoid abstract language, avoid multiple questions in one turn, and offer a single next action.'
-              : 'Stay in role and respond naturally.',
-          ].join('\n'),
-        },
-        {
-          role: 'user',
-          content: [
-            body.classroomTitle ? `Classroom: ${body.classroomTitle}` : 'Classroom: current',
-            body.sceneTitle ? `Scene: ${body.sceneTitle}` : 'Scene: current',
-            learnerStateText ? `Learner state: ${learnerStateText}` : 'Learner state: not provided',
-            historyText ? `Recent conversation:\n${historyText}` : 'Recent conversation: none',
-            `Learner input: ${body.message}`,
-          ].join('\n\n'),
-        },
-      ], {
-        temperature: 0.5,
-        maxTokens: 300,
+  results.forEach((result, index) => {
+    const agent = agents[index];
+    if (result.status === 'fulfilled') {
+      replies.push(result.value.reply);
+      metrics.push({
+        agentId: agent.id,
+        role: agent.role,
+        latencyMs: result.value.latencyMs,
+        ok: result.value.ok,
+        inputTokens: result.value.inputTokens,
+        outputTokens: result.value.outputTokens,
       });
-
+    } else {
       replies.push({
         agentId: agent.id,
         role: agent.role,
         speaker: agent.name,
-        text: content.trim(),
+        text: 'I am temporarily offline. Please continue and I will rejoin on next turn.',
       });
-
       metrics.push({
         agentId: agent.id,
         role: agent.role,
-        latencyMs: Date.now() - startedAt,
-        ok: true,
-        inputTokens: promptTokens,
-        outputTokens: estimateTokensFromText(content),
-      });
-    } catch {
-      replies.push({
-        agentId: agent.id,
-        role: agent.role,
-        speaker: agent.name,
-        text: agent.role === 'teacher'
-          ? 'I could not reach the model service just now. Please retry and I will explain step by step.'
-          : 'I am temporarily offline. Please continue and I will rejoin on next turn.',
-        supportCard: body.supportMode && agent.role === 'teacher'
-          ? {
-              now: 'The teacher could not respond normally just now.',
-              next: 'Pause and try asking again with one short question.',
-              sayBack: body.message.trim(),
-              caregiverNote: 'Model response failed on this turn; retry with a shorter prompt.',
-            }
-          : undefined,
-      });
-
-      metrics.push({
-        agentId: agent.id,
-        role: agent.role,
-        latencyMs: Date.now() - startedAt,
+        latencyMs: 0,
         ok: false,
-        inputTokens: promptTokens,
+        inputTokens: 0,
         outputTokens: 0,
       });
     }
-  }
+  });
 
   console.info(
     `[agents-reply] ${JSON.stringify({

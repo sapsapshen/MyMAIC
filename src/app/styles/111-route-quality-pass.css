@@ -1,0 +1,323 @@
+/* Route-wide finish pass. This layer sits after legacy themes so shared product
+   surfaces retain a coherent, readable vocabulary without reworking behavior. */
+:root {
+  --qa-ink: #07111f;
+  --qa-paper: #f6f5f1;
+  --qa-panel: #ffffff;
+  --qa-muted: #586474;
+  --qa-rule: rgba(7, 17, 31, 0.14);
+  --qa-coral: #f46b5d;
+  --qa-mint: #8bd8c0;
+  --qa-radius: 14px;
+  --qa-ease: cubic-bezier(.22, .61, .36, 1);
+}
+
+body.mymaic-redesign-body {
+  background: var(--qa-paper);
+}
+
+.site-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-logo__glyph {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #1d1114;
+  -webkit-text-fill-color: #1d1114;
+  border-radius: 8px;
+  background: var(--qa-coral);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.site-logo__wordmark {
+  display: grid;
+  gap: 1px;
+  color: inherit;
+  line-height: 1;
+}
+
+.site-logo__wordmark strong {
+  color: inherit;
+  font-size: 16px;
+  font-weight: 780;
+  letter-spacing: -0.04em;
+}
+
+.site-logo__wordmark small {
+  color: currentColor;
+  opacity: .58;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.plat-nav__logo.site-logo--full {
+  width: auto;
+  height: auto;
+}
+
+body:has(.home-command-center) .plat-nav__brand .site-logo__wordmark :is(strong, small),
+body:has(.redesign-guide-page) .plat-nav__brand .site-logo__wordmark :is(strong, small) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+/* Fixed left vertical journey rail — out of flow so product pages are not
+   pushed down by a full-width sticky band. */
+html[data-theme] .plat-progress {
+  position: fixed !important;
+  top: 84px !important;
+  left: 6px !important;
+  right: auto !important;
+  width: 120px !important;
+  height: auto !important;
+  max-height: calc(100dvh - 100px) !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
+  z-index: 45 !important;
+  pointer-events: none !important;
+}
+
+html[data-theme] .plat-progress__rail {
+  pointer-events: auto !important;
+  width: 120px !important;
+  max-width: 120px !important;
+  min-height: 0 !important;
+  padding: 10px 8px !important;
+  margin: 0 !important;
+  border: 1px solid var(--qa-rule) !important;
+  border-radius: 14px !important;
+  background: var(--qa-panel) !important;
+  box-shadow: 0 10px 28px rgba(7, 17, 31, 0.1) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+html[data-theme] .plat-progress__rail-inner {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 4px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  grid-template-columns: none !important;
+}
+
+html[data-theme] .plat-progress .plat-progress__rail .lg__content.plat-progress__rail-inner {
+  flex-direction: column !important;
+  align-items: stretch !important;
+}
+
+html[data-theme] .plat-progress__step {
+  justify-content: flex-start !important;
+  justify-self: stretch !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 34px !important;
+  padding: 7px 10px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--qa-ink) !important;
+  font-size: 12px !important;
+  white-space: nowrap;
+}
+
+html[data-theme] .plat-progress__step :is(span, svg) {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html[data-theme] .plat-progress__step--active,
+html[data-theme] .plat-progress__step[aria-current="step"] {
+  background: var(--qa-ink) !important;
+  border-color: var(--qa-ink) !important;
+  color: #fff !important;
+}
+
+html[data-theme] body:has(.home-command-center) .plat-progress,
+html[data-theme] body:has(.redesign-guide-page) .plat-progress {
+  display: none !important;
+}
+
+@media (max-width: 1100px) {
+  html[data-theme] .plat-progress {
+    display: none !important;
+  }
+}
+
+/* Common product surfaces: quieter borders, reliable focus, and consistent
+   density for the many task-oriented routes. */
+:where(.explore-page, .settings-page, .pricing-page, .app-shell--practice, .preview-page--pro, .pptx-preview-page--minimal, .cr-review-page, .classroom-page--runtime, .tutor-page) :where(button, a, input, textarea, select) {
+  transition-duration: 180ms;
+  transition-timing-function: var(--qa-ease);
+}
+
+:where(.explore-page, .settings-page, .pricing-page, .app-shell--practice, .preview-page--pro, .pptx-preview-page--minimal, .cr-review-page, .classroom-page--runtime, .tutor-page) :where(button, a, input, textarea, select):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--qa-mint) 82%, #fff 18%);
+  outline-offset: 3px;
+}
+
+.uds-loading,
+.uds-error-state,
+.uds-not-found {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 72px 24px;
+  color: var(--qa-ink);
+  background:
+    radial-gradient(circle at 50% 10%, rgba(139, 216, 192, .2), transparent 28rem),
+    var(--qa-paper);
+  text-align: center;
+}
+
+.uds-error-state__title,
+.uds-not-found__title,
+.uds-loading__title { max-width: 18ch; margin: 0; text-wrap: balance; }
+.uds-error-state__desc,
+.uds-not-found__desc,
+.uds-loading__desc { max-width: 52ch; margin: 0; color: var(--qa-muted); line-height: 1.7; text-wrap: pretty; }
+.uds-not-found__code { margin: 0; color: var(--qa-coral); font-size: clamp(4rem, 12vw, 9rem); font-weight: 800; letter-spacing: -.08em; line-height: .82; }
+
+.uds-btn {
+  min-height: 44px;
+  border-radius: 8px;
+  font-weight: 750;
+}
+
+.uds-btn--primary {
+  border-color: var(--qa-ink);
+  background: var(--qa-ink);
+  color: #fff;
+}
+
+.uds-btn--primary:hover { background: #17304b; transform: translateY(-1px); }
+
+/* Treat the command center and the guide as deliberate, monochrome accessible
+   surfaces in high-contrast mode. The generic theme rules otherwise erase
+   their dark fields while retaining dark text. */
+html[data-theme="high-contrast"] body:has(.home-command-center) .plat-chrome,
+html[data-theme="high-contrast"] body:has(.home-command-center) .plat-chrome .plat-nav,
+html[data-theme="high-contrast"] body:has(.redesign-guide-page) .plat-chrome,
+html[data-theme="high-contrast"] body:has(.redesign-guide-page) .plat-chrome .plat-nav,
+html[data-theme="high-contrast"] body:has(.home-command-center) .command-hero,
+html[data-theme="high-contrast"] body:has(.redesign-guide-page) .guide-hero,
+html[data-theme="high-contrast"] body:has(.redesign-guide-page) .guide-system-section,
+html[data-theme="high-contrast"] body:has(.redesign-guide-page) .guide-close-section {
+  background: #000 !important;
+  background-image: none !important;
+  color: #fff !important;
+}
+
+html[data-theme="high-contrast"] body:has(.home-command-center) .command-hero :is(h1, h2, h3, p, span, em, strong, a),
+html[data-theme="high-contrast"] body:has(.redesign-guide-page) :is(.guide-hero, .guide-system-section, .guide-close-section) :is(h1, h2, h3, p, span, a) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+html[data-theme="high-contrast"] body:has(.home-command-center) .command-hero :is(.command-button--primary, .composer-generate),
+html[data-theme="high-contrast"] body:has(.redesign-guide-page) .guide-close-section .cta {
+  background: #fff !important;
+  border: 2px solid #fff !important;
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+}
+
+html[data-theme="high-contrast"] body:has(.home-command-center) .command-hero :is(.command-button--primary, .composer-generate) *,
+html[data-theme="high-contrast"] body:has(.redesign-guide-page) .guide-close-section .cta * {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+}
+
+html[data-theme="high-contrast"] body:has(.home-command-center) .composer-panel,
+html[data-theme="high-contrast"] body:has(.home-command-center) .composer-panel__field {
+  background: #000 !important;
+  border-color: #fff !important;
+}
+
+html[data-theme="high-contrast"] body:has(.home-command-center) .composer-panel textarea {
+  background: #fff !important;
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+}
+
+html[data-theme="high-contrast"] body:has(.home-command-center) .plat-chrome :is(.plat-nav__link, .plat-nav__select-trigger, .plat-nav__search-icon),
+html[data-theme="high-contrast"] body:has(.redesign-guide-page) .plat-chrome :is(.plat-nav__link, .plat-nav__select-trigger, .plat-nav__search-icon),
+html[data-theme="high-contrast"] body:has(.home-command-center) .plat-nav__brand,
+html[data-theme="high-contrast"] body:has(.redesign-guide-page) .plat-nav__brand {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+html[data-theme="high-contrast"] body:has(.home-command-center) .plat-nav__brand .site-logo__wordmark :is(strong, small),
+html[data-theme="high-contrast"] body:has(.redesign-guide-page) .plat-nav__brand .site-logo__wordmark :is(strong, small) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+html[data-theme="high-contrast"] body:has(.home-command-center) .plat-nav__link:hover,
+html[data-theme="high-contrast"] body:has(.home-command-center) .plat-nav__link--active,
+html[data-theme="high-contrast"] body:has(.redesign-guide-page) .plat-nav__link:hover,
+html[data-theme="high-contrast"] body:has(.redesign-guide-page) .plat-nav__link--active {
+  background: #fff !important;
+  color: #000 !important;
+}
+
+html[data-theme="high-contrast"] body:has(.home-command-center) .plat-nav__link:hover *,
+html[data-theme="high-contrast"] body:has(.home-command-center) .plat-nav__link--active *,
+html[data-theme="high-contrast"] body:has(.redesign-guide-page) .plat-nav__link:hover *,
+html[data-theme="high-contrast"] body:has(.redesign-guide-page) .plat-nav__link--active * {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+}
+
+@media (max-width: 640px) {
+  .site-logo__wordmark small { display: none; }
+  .uds-loading,
+  .uds-error-state,
+  .uds-not-found { padding: 56px 20px; }
+}
+
+@media (max-width: 960px) {
+  html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--practice {
+    width: min(100%, calc(100vw - 24px)) !important;
+    margin-inline: auto !important;
+  }
+
+  html[data-theme] body.mymaic-redesign-body .apple-hero-layout.apple-hero-layout--focus-requirement {
+    grid-template-columns: minmax(0, 1fr) !important;
+    height: auto !important;
+  }
+
+  html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--practice .hero-panel {
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.explore-page, .settings-page, .pricing-page, .app-shell--practice, .preview-page--pro, .pptx-preview-page--minimal, .cr-review-page, .classroom-page--runtime, .tutor-page) :where(button, a, input, textarea, select) {
+    transition-duration: .01ms !important;
+  }
+}

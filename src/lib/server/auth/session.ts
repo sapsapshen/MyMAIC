@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import { firstRow, query, withTransaction } from '@/lib/server/db';
@@ -162,7 +162,10 @@ export async function parseSessionCookieValue(rawValue: string | undefined | nul
   }
 
   const expected = await hmacBase64Url(payload);
-  if (expected !== signature) {
+  // Use constant-time comparison to prevent timing attacks
+  const expectedBuf = Buffer.from(expected, 'utf8');
+  const signatureBuf = Buffer.from(signature, 'utf8');
+  if (expectedBuf.length !== signatureBuf.length || !timingSafeEqual(expectedBuf, signatureBuf)) {
     return null;
   }
 

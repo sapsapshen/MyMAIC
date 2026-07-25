@@ -11,9 +11,11 @@
     "build": "next build",
     "start": "next start -p 8881",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "playwright:install": "node scripts/mentor-playwright.cjs install",
     "test:mentor": "node scripts/mentor-playwright.cjs test",
-    "test:mentor:headed": "node scripts/mentor-playwright.cjs test --headed"
+    "test:mentor:headed": "node scripts/mentor-playwright.cjs test --headed",
+    "test:high-contrast": "node scripts/high-contrast-playwright.cjs"
   },
   "dependencies": {
     "@alicloud/pop-core": "^1.8.0",

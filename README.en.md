@@ -169,6 +169,10 @@ public/
 
 ## Quick Start
 
+## Verified end-to-end case
+
+For the module map, compatibility boundaries, and a complete teacher-to-video-to-mentor workflow, see the [modernization case](docs/modernization-case.md).
+
 ### Requirements
 
 - Node.js 20+

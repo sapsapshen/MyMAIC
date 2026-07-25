@@ -16,6 +16,7 @@ import {
 import {
   deriveExploreHealingStatus,
   EXPLORE_FINGERPRINT_STORAGE_KEY,
+  isConflictTag,
   type ExploreRecommendationKey,
   type ExploreFingerprintSummary,
 } from '@/lib/explore-fingerprint';
@@ -2957,7 +2958,7 @@ function TutorPageContent() {
           setExploreFingerprint({
             scenarioId: parsed.scenarioId,
             scenarioTopic: parsed.scenarioTopic,
-            blindspots: parsed.blindspots.filter((item): item is string => typeof item === 'string'),
+            blindspots: parsed.blindspots.filter(isConflictTag),
             mentorPrompt: parsed.mentorPrompt,
             linkedClassroomId: typeof parsed.linkedClassroomId === 'string' ? parsed.linkedClassroomId : null,
             classroomStatus: parsed.classroomStatus,
@@ -4698,7 +4699,9 @@ export default function TutorPageClient() {
   const { language } = useUiPreferences();
   return (
     <Suspense fallback={<div className={styles.page} />}>
-      <TutorPageContent />
+      <div className="tutor-page ss-page">
+        <TutorPageContent />
+      </div>
       <SubscribeFooter locale={language} />
     </Suspense>
   );

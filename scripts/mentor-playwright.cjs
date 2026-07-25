@@ -1,4 +1,4 @@
-const { execSync, spawnSync } = require('child_process');
+const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -6,31 +6,30 @@ const projectRoot = path.resolve(__dirname, '..');
 const mode = process.argv[2] || 'test';
 const extraArgs = process.argv.slice(3);
 
-function resolvePlaywrightNodeModulesRoot() {
-  return execSync(
-    "npm exec --yes --package=@playwright/test@1.51.1 -- node -e \"const firstPath = (process.env.PATH || '').split(':')[0] || ''; process.stdout.write(firstPath.replace(/\\/\\.bin$/, ''))\"",
-    {
-      cwd: projectRoot,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'inherit'],
-      shell: '/bin/bash',
-    },
-  ).trim();
-}
-
-const playwrightNodeModulesRoot = resolvePlaywrightNodeModulesRoot();
-const playwrightPackageRoot = path.join(playwrightNodeModulesRoot, '@playwright', 'test');
+const playwrightPackageRoot = path.dirname(require.resolve('playwright/package.json'));
 const playwrightCliPath = path.join(playwrightPackageRoot, 'cli.js');
 const browsersPath = path.join(projectRoot, '.playwright-browsers');
+const npmCliPath = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
 
 fs.mkdirSync(browsersPath, { recursive: true });
 
 const env = {
   ...process.env,
-  PLAYWRIGHT_NODE_MODULES: playwrightNodeModulesRoot,
   PLAYWRIGHT_BROWSERS_PATH: browsersPath,
   ...(mode === 'test' ? { MYMAIC_E2E_BYPASS_AUTH: '1' } : {}),
 };
+
+if (mode === 'test') {
+  const buildResult = spawnSync(
+    fs.existsSync(npmCliPath) ? process.execPath : (process.platform === 'win32' ? 'cmd.exe' : 'npm'),
+    fs.existsSync(npmCliPath) ? [npmCliPath, 'run', 'build'] : (process.platform === 'win32' ? ['/d', '/s', '/c', 'npm run build'] : ['run', 'build']),
+    { cwd: projectRoot, env, stdio: 'inherit' },
+  );
+
+  if (buildResult.status !== 0) {
+    process.exit(typeof buildResult.status === 'number' ? buildResult.status : 1);
+  }
+}
 
 const cliArgs = mode === 'install'
   ? ['install', 'chromium', ...extraArgs]

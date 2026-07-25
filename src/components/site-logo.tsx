@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { BRAND, type BrandLogoSurface, type BrandLogoVariant } from '@/lib/brand';
+import { type BrandLogoSurface, type BrandLogoVariant } from '@/lib/brand';
 
 interface SiteLogoProps {
   variant?: BrandLogoVariant;
@@ -38,12 +38,6 @@ export function SiteLogo({
     return variant;
   }, [variant, viewportWidth]);
 
-  const src = resolvedVariant === 'mark' ? BRAND.assets.mark : BRAND.assets.full;
-  const dimensions =
-    resolvedVariant === 'mark'
-      ? { width: BRAND.sizing.mark.preferredWidth, height: BRAND.sizing.mark.preferredWidth }
-      : { width: BRAND.sizing.full.preferredWidth, height: 77 };
-
   const logoClassName = [
     'site-logo',
     resolvedVariant === 'mark' ? 'site-logo--mark' : 'site-logo--full',
@@ -54,14 +48,20 @@ export function SiteLogo({
     .join(' ');
 
   const content = (
-    <span className={logoClassName}>
-      <Image
-        src={src}
-        alt={BRAND.name}
-        width={dimensions.width}
-        height={dimensions.height}
-        priority
-      />
+    <span className={logoClassName} aria-label="MyMAIC">
+      {resolvedVariant === 'full' ? (
+        <Image
+          src="/logo-full.webp"
+          alt="aristAI"
+          width={160}
+          height={40}
+          priority
+          className="site-logo__image"
+          style={{ height: '28px', width: 'auto', maxHeight: '28px', objectFit: 'contain', display: 'block' }}
+        />
+      ) : (
+        <span className="site-logo__glyph" aria-hidden="true">M</span>
+      )}
     </span>
   );
 

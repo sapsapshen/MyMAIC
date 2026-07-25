@@ -3,7 +3,10 @@ import { performWebSearch } from '@/lib/server/web-search';
 import { registerTool } from '@/lib/server/tool-registry';
 import type { WebSearchResult } from '@/lib/types';
 
-export const WebSearchToolInputSchema = z.any();
+export const WebSearchToolInputSchema = z.object({
+  query: z.string().optional(),
+  draft: z.any().optional(),
+});
 
 export type WebSearchToolInput = z.infer<typeof WebSearchToolInputSchema>;
 

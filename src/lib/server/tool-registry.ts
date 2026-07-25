@@ -8,6 +8,26 @@ import { z } from 'zod';
  * so that Capabilities can compose them declaratively.
  */
 
+/** Structured error thrown when a tool execution fails. */
+export class ToolExecutionError extends Error {
+  readonly code: string;
+  readonly retryable: boolean;
+  readonly toolName: string;
+  readonly detail: unknown;
+
+  constructor(opts: { code: string; retryable: boolean; toolName: string; detail?: unknown; message?: string }) {
+    super(opts.message ?? `Tool "${opts.toolName}" failed with code ${opts.code}`);
+    this.name = 'ToolExecutionError';
+    this.code = opts.code;
+    this.retryable = opts.retryable;
+    this.toolName = opts.toolName;
+    this.detail = opts.detail;
+  }
+}
+
+/** Default per-tool timeout in milliseconds. */
+const DEFAULT_TOOL_TIMEOUT_MS = 10_000;
+
 export interface ToolContext {
   classroomId?: string;
   knowledgeBaseId?: string;
@@ -24,7 +44,9 @@ export interface Tool<TInput = unknown, TOutput = unknown> {
   execute: (input: TInput, context: ToolContext) => Promise<TOutput>;
 }
 
-const registry = new Map<string, Tool>();
+// Use globalThis to survive Next.js hot-reload (module re-evaluation)
+const registry: Map<string, Tool> = (globalThis as Record<string, unknown>).__mymaicToolRegistry as Map<string, Tool> ?? new Map<string, Tool>();
+(globalThis as Record<string, unknown>).__mymaicToolRegistry = registry;
 
 export function registerTool<TInput, TOutput>(tool: Tool<TInput, TOutput>) {
   if (registry.has(tool.id)) {
@@ -52,20 +74,62 @@ export async function executeTool<TInput, TOutput>(
 ): Promise<TOutput> {
   const tool = getTool(toolId);
   if (!tool) {
-    throw new Error(`Tool not found: ${toolId}`);
+    throw new ToolExecutionError({
+      code: 'TOOL_NOT_FOUND',
+      retryable: false,
+      toolName: toolId,
+      message: `Tool not found: ${toolId}`,
+    });
   }
 
   // Validate input if schema is provided
   if (tool.inputSchema) {
     const parsed = tool.inputSchema.safeParse(input);
     if (!parsed.success) {
-      throw new Error(
-        `Tool input validation failed for ${toolId}: ${parsed.error.message}`,
-      );
+      throw new ToolExecutionError({
+        code: 'VALIDATION_ERROR',
+        retryable: false,
+        toolName: toolId,
+        detail: parsed.error.issues,
+        message: `Tool input validation failed for ${toolId}: ${parsed.error.message}`,
+      });
     }
   }
 
-  return tool.execute(input, context) as Promise<TOutput>;
+  // Per-tool timeout (default 10 s)
+  const timeoutMs = DEFAULT_TOOL_TIMEOUT_MS;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  try {
+    const result = await Promise.race([
+      tool.execute(input, context) as Promise<TOutput>,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(
+            new ToolExecutionError({
+              code: 'TIMEOUT',
+              retryable: true,
+              toolName: toolId,
+              detail: { timeoutMs },
+              message: `Tool "${toolId}" timed out after ${timeoutMs}ms`,
+            }),
+          );
+        }, timeoutMs);
+      }),
+    ]);
+    return result;
+  } catch (err) {
+    if (err instanceof ToolExecutionError) throw err;
+    throw new ToolExecutionError({
+      code: 'EXECUTION_ERROR',
+      retryable: true,
+      toolName: toolId,
+      detail: err,
+      message: err instanceof Error ? err.message : String(err),
+    });
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
 }
 
 /**

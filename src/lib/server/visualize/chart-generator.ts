@@ -23,6 +23,16 @@ export interface ChartConfig {
   options?: Record<string, unknown>;
 }
 
+/** Localized chart titles keyed by language. */
+const CHART_TITLES: Record<string, { percent: string; numeric: string; trend: string; overview: string }> = {
+  'zh-CN': { percent: '百分比分布', numeric: '数值分布', trend: '趋势变化', overview: '数据概览' },
+  'en': { percent: 'Percentage Distribution', numeric: 'Value Distribution', trend: 'Trend', overview: 'Data Overview' },
+};
+
+function getTitles(lang: string) {
+  return CHART_TITLES[lang] ?? CHART_TITLES['en'] ?? CHART_TITLES['zh-CN'];
+}
+
 /**
  * Heuristic data extraction from scene text.
  * Looks for patterns like:
@@ -30,7 +40,8 @@ export interface ChartConfig {
  * - "2019: 100, 2020: 150, 2021: 200"
  * - Bullet lists with numeric values
  */
-export function extractChartDataFromText(text: string): ChartConfig | null {
+export function extractChartDataFromText(text: string, lang: string = 'zh-CN'): ChartConfig | null {
+  const titles = getTitles(lang);
   const normalized = text.replace(/[\u2013\u2014]/g, '-'); // em-dash to hyphen
 
   // Pattern: Label: Value (comma or newline separated)
@@ -54,21 +65,22 @@ export function extractChartDataFromText(text: string): ChartConfig | null {
     }
 
     if (labels.length >= 3) {
-      return buildBarChart(labels, data, isPercentage ? '百分比分布' : '数值分布');
+      return buildBarChart(labels, data, isPercentage ? titles.percent : titles.numeric);
     }
   }
 
   // Pattern: Year/Date range → line chart
-  const yearPattern = /(19|20)\d{2}\s*[:：-]?\s*([\d,.]+)/g;
+  // Non-capturing group for century prefix; full 4-digit year in group 1, value in group 2
+  const yearPattern = /((?:19|20)\d{2})\s*[:：-]?\s*([\d,.]+)/g;
   const yearMatches = Array.from(normalized.matchAll(yearPattern));
   if (yearMatches.length >= 3) {
     const labels: string[] = [];
     const data: number[] = [];
     for (const m of yearMatches) {
-      labels.push(m[1] + m[2].slice(0, 2)); // e.g. "2020"
-      data.push(parseFloat(m[3].replace(/,/g, '')));
+      labels.push(m[1]); // full 4-digit year, e.g. "2020"
+      data.push(parseFloat(m[2].replace(/,/g, '')));
     }
-    return buildLineChart(labels, data, '趋势变化');
+    return buildLineChart(labels, data, titles.trend);
   }
 
   // Pattern: bullet list with numbers
@@ -81,7 +93,7 @@ export function extractChartDataFromText(text: string): ChartConfig | null {
       labels.push(m[1].trim());
       data.push(parseFloat(m[2].replace(/,/g, '')));
     }
-    return buildBarChart(labels, data, '数据概览');
+    return buildBarChart(labels, data, titles.overview);
   }
 
   return null;

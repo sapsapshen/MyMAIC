@@ -22,6 +22,19 @@ interface EdgeTTSConfig {
 
 const DEFAULT_EDGE_TTS_TIMEOUT_MS = 60_000;
 
+const CAPABILITY_CACHE_TTL_MS = 5 * 60_000;
+
+interface EdgeTTSCapabilities {
+  enabled: boolean;
+  commandExists: boolean;
+  edgeTtsCommand: string;
+  voiceZh: string;
+  voiceEn: string;
+  voiceEs: string;
+}
+
+let cachedCapabilities: { result: EdgeTTSCapabilities; checkedAt: number } | null = null;
+
 function toPositiveInteger(value: unknown, fallback: number) {
   const parsed = typeof value === 'number' ? value : Number(value);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
@@ -68,11 +81,17 @@ export function resolveEdgeTTSConfig(options?: EdgeTTSRuntimeOptions): EdgeTTSCo
   };
 }
 
-export function getEdgeTTSRuntimeCapabilities(options?: EdgeTTSRuntimeOptions) {
+export function getEdgeTTSRuntimeCapabilities(options?: EdgeTTSRuntimeOptions): EdgeTTSCapabilities {
   const config = resolveEdgeTTSConfig(options);
+  const now = Date.now();
+
+  if (cachedCapabilities && now - cachedCapabilities.checkedAt < CAPABILITY_CACHE_TTL_MS) {
+    return cachedCapabilities.result;
+  }
+
   const commandExists = isCommandExecutable(config.edgeTtsCommand);
 
-  return {
+  const result = {
     enabled: commandExists,
     commandExists,
     edgeTtsCommand: config.edgeTtsCommand,
@@ -80,6 +99,9 @@ export function getEdgeTTSRuntimeCapabilities(options?: EdgeTTSRuntimeOptions) {
     voiceEn: config.voiceEn,
     voiceEs: config.voiceEs,
   };
+
+  cachedCapabilities = { result, checkedAt: now };
+  return result;
 }
 
 function resolveVoiceForLanguage(config: EdgeTTSConfig, language: 'zh-CN' | 'en-US' | 'es-ES') {
@@ -103,6 +125,28 @@ function buildRateArg(rate: number) {
 function buildVolumeArg(volume: number) {
   const volumePercent = Math.round((volume - 1) * 100);
   return volumePercent >= 0 ? `+${volumePercent}%` : `${volumePercent}%`;
+}
+
+const NETWORK_ERROR_PATTERNS = [
+  'ECONNRESET',
+  'ECONNREFUSED',
+  'ETIMEDOUT',
+  'ENOTFOUND',
+  'EAI_AGAIN',
+  'network',
+  'socket hang up',
+  'WebSocket',
+  'connection',
+];
+
+function isTransientNetworkError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  const lower = message.toLowerCase();
+  return NETWORK_ERROR_PATTERNS.some((pattern) => lower.includes(pattern.toLowerCase()));
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export async function synthesizeEdgeSpeechToFile(params: {
@@ -151,39 +195,51 @@ export async function synthesizeEdgeSpeechToFile(params: {
       args.push('--volume', buildVolumeArg(volume));
     }
 
-    await new Promise<void>((resolve, reject) => {
-      const child = spawn(config.edgeTtsCommand, args, {
-        stdio: ['ignore', 'ignore', 'pipe'],
-        env: process.env,
+    const runEdgeTtsProcess = () =>
+      new Promise<void>((resolve, reject) => {
+        const child = spawn(config.edgeTtsCommand, args, {
+          stdio: ['ignore', 'ignore', 'pipe'],
+          env: process.env,
+        });
+
+        let stderr = '';
+        const timeout = setTimeout(() => {
+          child.kill('SIGTERM');
+          reject(new Error(`Edge TTS timed out after ${config.timeoutMs}ms.`));
+        }, config.timeoutMs);
+
+        child.stderr.on('data', (chunk) => {
+          stderr += chunk.toString();
+          if (stderr.length > 12_000) {
+            stderr = stderr.slice(-12_000);
+          }
+        });
+
+        child.on('error', (error) => {
+          clearTimeout(timeout);
+          reject(new Error(`Failed to start Edge TTS process: ${error.message}`));
+        });
+
+        child.on('close', (code) => {
+          clearTimeout(timeout);
+          if (code === 0) {
+            resolve();
+            return;
+          }
+          reject(new Error(`Edge TTS exited with code ${code}. ${stderr.trim()}`));
+        });
       });
 
-      let stderr = '';
-      const timeout = setTimeout(() => {
-        child.kill('SIGTERM');
-        reject(new Error(`Edge TTS timed out after ${config.timeoutMs}ms.`));
-      }, config.timeoutMs);
-
-      child.stderr.on('data', (chunk) => {
-        stderr += chunk.toString();
-        if (stderr.length > 12_000) {
-          stderr = stderr.slice(-12_000);
-        }
-      });
-
-      child.on('error', (error) => {
-        clearTimeout(timeout);
-        reject(new Error(`Failed to start Edge TTS process: ${error.message}`));
-      });
-
-      child.on('close', (code) => {
-        clearTimeout(timeout);
-        if (code === 0) {
-          resolve();
-          return;
-        }
-        reject(new Error(`Edge TTS exited with code ${code}. ${stderr.trim()}`));
-      });
-    });
+    try {
+      await runEdgeTtsProcess();
+    } catch (error) {
+      if (isTransientNetworkError(error)) {
+        await delay(1000);
+        await runEdgeTtsProcess();
+      } else {
+        throw error;
+      }
+    }
 
     // Transcode edge-tts MP3 (24kHz MPEG-2 Layer 3) to proper WAV
     // for reliable Remotion Audio decoding
@@ -251,17 +307,28 @@ export async function synthesizeEdgeSpeechBatchToFiles(params: {
   }
 
   let completed = 0;
-  for (const item of items) {
-    await synthesizeEdgeSpeechToFile({
-      text: item.text,
-      outputPath: item.outputPath,
-      language: item.language,
-      rate: item.rate,
-      volume: item.volume,
-      options: params.options,
-    });
+  const concurrency = 3;
+  let index = 0;
 
-    completed += 1;
-    await params.onProgress?.({ completed, total, outputPath: item.outputPath });
+  async function worker() {
+    while (index < items.length) {
+      const currentIndex = index++;
+      const item = items[currentIndex];
+
+      await synthesizeEdgeSpeechToFile({
+        text: item.text,
+        outputPath: item.outputPath,
+        language: item.language,
+        rate: item.rate,
+        volume: item.volume,
+        options: params.options,
+      });
+
+      completed += 1;
+      await params.onProgress?.({ completed, total, outputPath: item.outputPath });
+    }
   }
+
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, () => worker());
+  await Promise.all(workers);
 }

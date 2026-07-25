@@ -574,9 +574,16 @@ select:focus-visible {
 }
 
 .site-logo--on-dark {
-  background: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  padding: 4px 8px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.plat-nav .site-logo--on-dark .site-logo__wordmark,
+.plat-nav .site-logo--on-dark .site-logo__wordmark strong,
+.plat-nav .site-logo--on-dark .site-logo__wordmark small {
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
 }
 
 .page-logo-wrap {
