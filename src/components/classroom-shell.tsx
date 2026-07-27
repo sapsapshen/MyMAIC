@@ -2441,6 +2441,9 @@ export function ClassroomShell({
         onPlayVideo={handlePlayVideoFromSlide}
         hasGeneratedVideo={Boolean(generatedVideoUrl)}
         canSlideNav={displayScenes.length > 1}
+        teacherName={teacherAgent?.name}
+        teacherAccentColor={teacherAgent?.accentColor}
+        teacherIsSpeaking={tts.isSpeaking}
       />
       <ClassroomShellControls
         ui={ui}

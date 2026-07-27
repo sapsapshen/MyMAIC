@@ -2018,6 +2018,76 @@
   color: var(--text-secondary);
 }
 
+.slide-visual-panel {
+  margin: 14px 0 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--brand, #2563eb) 18%, var(--line));
+  background: color-mix(in srgb, var(--brand, #2563eb) 6%, var(--surface, #fff));
+  display: grid;
+  gap: 8px;
+}
+
+.slide-visual-panel .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--brand, #2563eb);
+}
+
+.slide-visual-panel strong {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.slide-visual-panel p,
+.slide-visual-panel li,
+.slide-visual-panel td,
+.slide-visual-panel th {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.slide-visual-panel ul,
+.slide-visual-panel ol {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+
+.slide-visual-panel li {
+  display: grid;
+  gap: 2px;
+}
+
+.slide-visual-panel__table-wrap {
+  overflow-x: auto;
+}
+
+.slide-visual-panel table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.slide-visual-panel th,
+.slide-visual-panel td {
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+  text-align: left;
+}
+
+.slide-visual-panel th {
+  background: color-mix(in srgb, var(--brand, #2563eb) 12%, transparent);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.cr-ppt-slide__visual {
+  margin-top: 10px;
+}
+
 .pptx-thumbnail-strip {
   display: grid;
   gap: 10px;

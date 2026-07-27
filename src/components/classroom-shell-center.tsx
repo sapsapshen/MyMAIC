@@ -4,6 +4,8 @@ import type { ChatLine, LessonVisualFrame, ScenePlaybackAction } from '@/compone
 import type { GeneratedScene, PptPreviewSnapshot } from '@/lib/types';
 import { ChevronLeft, ChevronRight, Play } from '@/components/ui/icons';
 import { useOverlayDialog } from '@/lib/hooks/use-overlay-dialog';
+import { TeacherAvatarSlideOverlay } from '@/components/teacher-avatar-overlay';
+import { SlideVisualPanel } from '@/components/slide-visual-panel';
 
 type PptSlide = PptPreviewSnapshot['slides'][number];
 
@@ -67,6 +69,9 @@ interface ClassroomShellCenterProps {
   onPlayVideo?: () => void;
   hasGeneratedVideo?: boolean;
   canSlideNav?: boolean;
+  teacherName?: string;
+  teacherAccentColor?: string;
+  teacherIsSpeaking?: boolean;
 }
 
 export function ClassroomShellCenter({
@@ -110,6 +115,9 @@ export function ClassroomShellCenter({
   onPlayVideo,
   hasGeneratedVideo,
   canSlideNav,
+  teacherName,
+  teacherAccentColor,
+  teacherIsSpeaking = false,
 }: ClassroomShellCenterProps) {
   const fingerprintCopy = language === 'zh-CN'
     ? {
@@ -251,6 +259,12 @@ export function ClassroomShellCenter({
                   <li key={`classroom-slide-bullet-${bulletIndex}`}>{bullet}</li>
                 ))}
               </ul>
+              <SlideVisualPanel
+                visual={activePptSlide.visual}
+                visualDirection={activePptSlide.visualDirection}
+                language={language}
+                className="cr-ppt-slide__visual"
+              />
               {activePptSlide.narration ? (
                 <footer className="cr-ppt-slide__footer">
                   <span className="eyebrow">{ui.slideNarration}</span>
@@ -291,6 +305,13 @@ export function ClassroomShellCenter({
               <Play size={24} />
             </button>
           ) : null}
+          {teacherName && teacherAccentColor ? (
+            <TeacherAvatarSlideOverlay
+              name={teacherName}
+              accentColor={teacherAccentColor}
+              isSpeaking={teacherIsSpeaking}
+            />
+          ) : null}
           <section
             className="cr-lesson-visuals"
             aria-label={language === 'zh-CN' ? '课堂视觉提示' : language === 'es-ES' ? 'Pistas visuales de la clase' : 'Lesson visual cues'}
@@ -319,6 +340,7 @@ export function ClassroomShellCenter({
       {isPptPreviewLightboxOpen ? (
         <PptPreviewLightboxDialog
           ui={ui}
+          language={language}
           lightboxPptSlide={lightboxPptSlide}
           isPptPreviewAutoplaying={isPptPreviewAutoplaying}
           onClosePptPreview={onClosePptPreview}
@@ -398,6 +420,7 @@ export function ClassroomShellCenter({
 
 interface PptPreviewLightboxDialogProps {
   ui: Record<string, string>;
+  language: 'zh-CN' | 'en-US' | 'es-ES';
   lightboxPptSlide: PptSlide | null;
   isPptPreviewAutoplaying: boolean;
   onClosePptPreview: () => void;
@@ -408,6 +431,7 @@ interface PptPreviewLightboxDialogProps {
 
 function PptPreviewLightboxDialog({
   ui,
+  language,
   lightboxPptSlide,
   isPptPreviewAutoplaying,
   onClosePptPreview,
@@ -447,6 +471,12 @@ function PptPreviewLightboxDialog({
                 <li key={`classroom-zoom-slide-bullet-${bulletIndex}`}>{bullet}</li>
               ))}
             </ul>
+            <SlideVisualPanel
+              visual={lightboxPptSlide.visual}
+              visualDirection={lightboxPptSlide.visualDirection}
+              language={language}
+              className="cr-ppt-slide__visual"
+            />
             {lightboxPptSlide.narration ? (
               <footer className="cr-ppt-slide__footer">
                 <span className="eyebrow">{ui.slideNarration}</span>

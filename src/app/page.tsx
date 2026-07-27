@@ -73,7 +73,6 @@ type HomeCopy = {
   finalText: string;
   finalCta: string;
   footerNote: string;
-  guide: string;
 };
 
 const COPY: Record<UiLanguage, HomeCopy> = {
@@ -132,7 +131,6 @@ const COPY: Record<UiLanguage, HomeCopy> = {
     finalText: '写下一个真实目标，看看 MyMAIC 能为你搭出怎样的课堂。',
     finalCta: '开始第一堂课',
     footerNote: 'AI 教学工作台，服务从想法到课堂的完整路径。',
-    guide: '查看设计说明',
   },
   'en-US': {
     navLabel: 'Classroom workspace',
@@ -189,7 +187,6 @@ const COPY: Record<UiLanguage, HomeCopy> = {
     finalText: 'Write one real goal and see what MyMAIC can build around it.',
     finalCta: 'Start the first class',
     footerNote: 'An AI teaching workspace for the full path from idea to classroom.',
-    guide: 'Read the design guide',
   },
   'es-ES': {
     navLabel: 'Espacio de aula',
@@ -246,7 +243,6 @@ const COPY: Record<UiLanguage, HomeCopy> = {
     finalText: 'Escribe un objetivo real y mira lo que MyMAIC puede construir.',
     finalCta: 'Empezar la primera clase',
     footerNote: 'Un espacio docente con IA para pasar de la idea al aula.',
-    guide: 'Ver la guía de diseño',
   },
 };
 
@@ -394,7 +390,13 @@ export default function HomePage() {
         </section>
       </main>
       <footer className="home-command-footer">
-        <div className="command-container home-command-footer__inner"><div className="home-command-footer__brand"><span className="home-command-footer__mark">M</span><span>MyMAIC</span><small>{copy.footerNote}</small></div><div className="home-command-footer__links"><Link href="/guide">{copy.guide}</Link><Link href="/explore">探索</Link><Link href="/pricing">定价</Link></div></div>
+        <div className="command-container home-command-footer__inner">
+          <div className="home-command-footer__brand">
+            <span className="home-command-footer__mark">M</span>
+            <span>MyMAIC</span>
+            <small>{copy.footerNote}</small>
+          </div>
+        </div>
       </footer>
     </>
   );

@@ -25,9 +25,16 @@ export interface SlideData {
   durationFrames: number;
   audioStartFrame: number;
   audioDurationFrames: number;
+  /** Per-audio-frame mouth openness values in [0, 1]. */
+  lipSyncOpenness?: number[];
   theme: SlideTheme;
   language: 'zh-CN' | 'en-US' | 'es-ES';
   totalSlides: number;
+}
+
+export interface TeacherAvatarProps {
+  name: string;
+  accentColor: string;
 }
 
 export interface SlideshowProps {
@@ -38,4 +45,5 @@ export interface SlideshowProps {
   width: number;
   height: number;
   fps: number;
+  teacher?: TeacherAvatarProps;
 }

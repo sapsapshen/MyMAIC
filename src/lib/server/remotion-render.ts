@@ -12,6 +12,7 @@ import { bundle, type WebpackConfiguration } from '@remotion/bundler';
 import { renderMedia, getCompositions } from '@remotion/renderer';
 import { REMOTION_COMPOSITION_DIR } from '@/lib/server/server-paths';
 import type { SlideshowProps } from '@/components/remotion-composition/src/types';
+import { FEMALE_TEACHER_AVATAR_STATIC } from '@/lib/teacher-avatar';
 
 const DEFAULT_CONCAT_TIMEOUT_MS = 30 * 60_000;
 const MAX_RENDER_ATTEMPTS = 2;
@@ -254,6 +255,17 @@ export async function renderRemotionComposition(
       fs.mkdirSync(bundlePublicDir, { recursive: true });
       for (const [sourcePath, audioFilename] of audioFiles.entries()) {
         fs.copyFileSync(sourcePath, path.join(bundlePublicDir, audioFilename));
+      }
+
+      const teacherAvatarCandidates = [
+        path.join(process.cwd(), 'public', 'avatars', FEMALE_TEACHER_AVATAR_STATIC),
+        path.join(REMOTION_COMPOSITION_DIR, 'public', FEMALE_TEACHER_AVATAR_STATIC),
+      ];
+      for (const candidate of teacherAvatarCandidates) {
+        if (fs.existsSync(candidate)) {
+          fs.copyFileSync(candidate, path.join(bundlePublicDir, FEMALE_TEACHER_AVATAR_STATIC));
+          break;
+        }
       }
       // #region debug-point C:bundle-audio-copied
       reportVideo84Debug('C', 'src/lib/server/remotion-render.ts:bundle-audio-copied', 'Copied task audio assets into bundle public directory.', {

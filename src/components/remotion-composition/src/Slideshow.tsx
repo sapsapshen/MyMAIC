@@ -10,9 +10,11 @@ import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile } from 'remotion';
 import type { SlideshowProps } from './types';
 import { SlideScene } from './SlideScene';
+import { TeacherAvatarLayer } from './TeacherAvatarLayer';
 
 export const Slideshow: React.FC<SlideshowProps> = ({
   slides,
+  teacher,
 }) => {
   return (
     <AbsoluteFill
@@ -102,6 +104,9 @@ export const Slideshow: React.FC<SlideshowProps> = ({
           </Sequence>
         );
       })}
+      {teacher ? (
+        <TeacherAvatarLayer slides={slides} teacher={teacher} />
+      ) : null}
     </AbsoluteFill>
   );
 };

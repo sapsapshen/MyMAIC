@@ -5,6 +5,7 @@ import path from 'node:path';
 import type { VideoGenerationTask } from '@/lib/types';
 import { renderRemotionComposition } from '@/lib/server/remotion-render';
 import type { SlideshowProps, SlideData, SlideTheme } from '@/components/remotion-composition/src/types';
+import { buildLipSyncManifest } from '@/lib/server/lip-sync-analyze';
 import {
   clearCachedVideoTaskFingerprint,
   getCachedVideoTask,
@@ -539,6 +540,10 @@ async function buildRemotionInputProps(args: {
   ppt: LocalPptDocument;
   jobs: SlideRenderJob[];
   workDir: string;
+  teacher?: {
+    name: string;
+    accentColor: string;
+  };
 }): Promise<{ inputProps: SlideshowProps; totalDurationSec: number }> {
   const slideTimings: Array<{
     index: number;
@@ -571,6 +576,15 @@ async function buildRemotionInputProps(args: {
     : 3;
   const totalDurationFrames = Math.ceil(totalDurationSec * VIDEO_FPS);
 
+  const lipSyncManifest = await buildLipSyncManifest({
+    fps: VIDEO_FPS,
+    segments: slideTimings.map((timing) => ({
+      slideIndex: timing.index,
+      startSec: timing.startSec,
+      audioDurationSec: timing.audioDurationSec,
+      wavPath: timing.audioPath,
+    })),
+  });
   const slides: SlideData[] = slideTimings.map((timing) => {
     const theme = resolveSlideTheme(timing.index);
     const title = String(timing.slide.title || '').trim() || `Slide ${timing.index + 1}`;
@@ -585,6 +599,7 @@ async function buildRemotionInputProps(args: {
     const durationFrames = Math.round(timing.totalDurationSec * VIDEO_FPS);
     const audioStartFrame = startFrame;
     const audioDurationFrames = Math.round(timing.audioDurationSec * VIDEO_FPS);
+    const lipSyncSegment = lipSyncManifest.segments.find((segment) => segment.slideIndex === timing.index);
 
     const slideTheme: SlideTheme = {
       canvas: theme.canvas,
@@ -608,11 +623,17 @@ async function buildRemotionInputProps(args: {
       durationFrames,
       audioStartFrame,
       audioDurationFrames,
+      lipSyncOpenness: lipSyncSegment?.frames ?? [],
       theme: slideTheme,
       language: args.ppt.language,
       totalSlides: slideTimings.length,
     };
   });
+
+  const teacher = args.teacher ?? {
+    name: args.ppt.language === 'zh-CN' ? '林老师' : args.ppt.language === 'es-ES' ? 'Prof. Lin' : 'Ms. Lin',
+    accentColor: '#2563EB',
+  };
 
   const inputProps: SlideshowProps = {
     title: args.ppt.title,
@@ -622,6 +643,7 @@ async function buildRemotionInputProps(args: {
     width: VIDEO_WIDTH,
     height: VIDEO_HEIGHT,
     fps: VIDEO_FPS,
+    teacher,
   };
 
   return { inputProps, totalDurationSec };

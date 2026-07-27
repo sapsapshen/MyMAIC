@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { AmbientImageCarousel } from '@/components/ambient-image-carousel';
 import { CAMPUS_CAROUSEL_2 } from '@/lib/visual-assets';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
@@ -12,37 +11,29 @@ interface SubscribeFooterProps {
 const FOOTER_COPY: Record<string, {
   title: string;
   subtitle: string;
-  signIn: string;
-  browse: string;
   rights: string;
 }> = {
   'zh-CN': {
     title: '订阅 MyMAIC',
     subtitle: '统一接入课堂生成、视频与账号权益。',
-    signIn: '登录',
-    browse: '浏览课程',
     rights: '保留所有权利。',
   },
   'en-US': {
     title: 'Subscribe to MyMAIC',
     subtitle: 'Unified access to classroom generation, video, and account benefits.',
-    signIn: 'Sign in',
-    browse: 'Browse courses',
     rights: 'All rights reserved.',
   },
   'es-ES': {
     title: 'Suscríbete a MyMAIC',
     subtitle: 'Acceso unificado a generación de clases, video y beneficios de cuenta.',
-    signIn: 'Iniciar sesión',
-    browse: 'Explorar cursos',
     rights: 'Todos los derechos reservados.',
   },
 };
 
 /**
- * Unified subscribe CTA footer.
+ * Unified subscribe footer.
  * Replaces the legacy link-column PlatformFooter with a dynamic image
- * banner (AmbientImageCarousel) + subscribe copy + actions.
+ * banner (AmbientImageCarousel) + subscribe copy.
  * Visual-only; no business logic.
  */
 export function SubscribeFooter({ locale: localeProp }: SubscribeFooterProps) {
@@ -61,14 +52,6 @@ export function SubscribeFooter({ locale: localeProp }: SubscribeFooterProps) {
           <p className="subscribe-footer__rights">
             © {year} MyMAIC. {copy.rights}
           </p>
-        </div>
-        <div className="drexel-cta-banner__actions">
-          <Link href="/auth" className="drexel-cta-banner__btn drexel-cta-banner__btn--primary">
-            {copy.signIn}
-          </Link>
-          <Link href="/courses" className="drexel-cta-banner__btn drexel-cta-banner__btn--ghost">
-            {copy.browse}
-          </Link>
         </div>
       </div>
     </footer>

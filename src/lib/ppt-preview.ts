@@ -1,4 +1,4 @@
-import type { CourseDraft } from '@/lib/types';
+import type { CourseDraft, SlideVisual } from '@/lib/types';
 
 export interface PptPreviewSlide {
   kind?: 'cover' | 'chapter' | 'content' | 'recap';
@@ -7,6 +7,7 @@ export interface PptPreviewSlide {
   bullets: string[];
   narration: string;
   visualDirection?: string;
+  visual?: SlideVisual;
 }
 
 export interface PptPreviewDocument {

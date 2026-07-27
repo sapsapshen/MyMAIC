@@ -23,6 +23,37 @@ export const webSearchBodySchema = z.object({
   draft: draftSchema,
 }).passthrough();
 
+export const pptSlideVisualSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('chart'),
+    chartType: z.enum(['bar', 'line', 'pie']),
+    title: z.string().optional(),
+    categories: z.array(z.string()),
+    series: z.array(z.object({
+      name: z.string(),
+      values: z.array(z.number()),
+    })),
+  }),
+  z.object({
+    type: z.literal('table'),
+    title: z.string().optional(),
+    headers: z.array(z.string()),
+    rows: z.array(z.array(z.string())),
+  }),
+  z.object({
+    type: z.literal('diagram'),
+    variant: z.enum(['process', 'compare', 'cards']),
+    title: z.string().optional(),
+    items: z.array(z.object({
+      label: z.string(),
+      detail: z.string().optional(),
+    })),
+  }),
+  z.object({
+    type: z.literal('none'),
+  }),
+]);
+
 export const pptPreviewSlideSchema = z.object({
   kind: z.enum(['cover', 'chapter', 'content', 'recap']).optional(),
   chapterTitle: z.string().optional(),
@@ -30,6 +61,7 @@ export const pptPreviewSlideSchema = z.object({
   bullets: z.array(z.string()),
   narration: z.string(),
   visualDirection: z.string().optional(),
+  visual: pptSlideVisualSchema.optional(),
 }).passthrough();
 
 export const pptPreviewSchema = z.object({

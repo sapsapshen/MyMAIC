@@ -254,17 +254,22 @@ body.mymaic-redesign-body .classroom-page--runtime .cr-center > .cr-canvas__stag
 body.mymaic-redesign-body .classroom-page--runtime .cr-canvas__stage {
   position: relative;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 8px;
   min-height: 0;
-  height: 100%;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
   max-height: 100%;
   flex-shrink: 1;
   overflow: hidden;
-  padding: 12px;
-  border-radius: 12px;
+  padding: 12px !important;
+  border-radius: 12px !important;
   background: #fefcf8 !important;
   background-image: none !important;
+  align-self: center;
+  justify-self: stretch;
 }
 
 body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide {
@@ -273,8 +278,8 @@ body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide {
   gap: 10px;
   min-height: 0;
   height: 100%;
-  padding: 14px 16px;
-  border-radius: 12px;
+  padding: 14px 16px !important;
+  border-radius: 8px !important;
   position: relative;
 }
 
@@ -330,8 +335,8 @@ body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__footer {
 
 .cr-slide-play {
   position: absolute;
-  bottom: 22px;
-  right: 22px;
+  bottom: 52px;
+  right: 142px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -344,19 +349,56 @@ body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__footer {
   -webkit-backdrop-filter: blur(16px) saturate(180%);
   color: #b8860b;
   cursor: pointer;
-  opacity: 0;
+  opacity: 1;
   transition: opacity 0.25s ease, transform 0.25s ease, background 0.2s ease;
   z-index: 10;
   box-shadow: 0 4px 18px rgba(139, 120, 90, 0.12);
 }
 
-.cr-canvas__stage:hover .cr-slide-play {
-  opacity: 1;
-}
-
 .cr-slide-play:hover {
   background: rgba(255, 255, 255, 0.78);
   transform: scale(1.08);
+}
+
+.teacher-avatar-overlay {
+  position: absolute;
+  z-index: 11;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.teacher-avatar-overlay--slide {
+  right: 16px;
+  bottom: 16px;
+  width: 112px;
+  height: 129px;
+}
+
+@media (max-width: 760px) {
+  .teacher-avatar-overlay--slide {
+    right: 10px;
+    bottom: 10px;
+    width: 84px;
+    height: 97px;
+  }
+
+  .teacher-avatar-overlay--slide > * {
+    transform: scale(0.75);
+  }
+
+  .cr-slide-play {
+    right: 106px;
+    bottom: 31px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teacher-avatar-overlay,
+  .teacher-avatar-overlay * {
+    transition: none !important;
+  }
 }
 /* ═══ 8. NAV: compact, with dropdown chevron ═══ */
 

@@ -9,6 +9,7 @@ import { SubscribeFooter } from '@/components/subscribe-footer';
 import { buildPptPreviewDocument } from '@/lib/ppt-preview';
 import { loadGenerationSession, saveGenerationSession } from '@/lib/storage';
 import type { GenerationSession, PptGenerationTask } from '@/lib/types';
+import { SlideVisualPanel } from '@/components/slide-visual-panel';
 
 interface PptGenerateSubmitResponse {
   task: PptGenerationTask;
@@ -813,6 +814,11 @@ function PptxPreviewContent() {
                       <li key={`selected-bullet-${bulletIndex}`}>{bullet}</li>
                     ))}
                   </ul>
+                  <SlideVisualPanel
+                    visual={selectedSlide?.visual}
+                    visualDirection={selectedSlide?.visualDirection}
+                    language={language}
+                  />
                   <footer>
                     <span className="eyebrow">{text.narration}</span>
                     <p>{selectedSlide?.narration || ''}</p>

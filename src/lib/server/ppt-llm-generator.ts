@@ -1,5 +1,5 @@
 import { callDeepSeekJson } from '@/lib/server/deepseek-client';
-import type { CourseDraft } from '@/lib/types';
+import type { CourseDraft, SlideVisual } from '@/lib/types';
 
 interface LlmSlideDraft {
   title: string;
@@ -7,6 +7,7 @@ interface LlmSlideDraft {
   keyPoints: string[];
   speakerNotes: string;
   visualDirection: string;
+  visual?: SlideVisual | null;
 }
 
 interface LlmChapterDraft {
@@ -35,6 +36,7 @@ export interface StructuredDeckSlide {
   bullets: string[];
   narration: string;
   visualDirection?: string;
+  visual?: SlideVisual;
 }
 
 export interface StructuredDeckDocument {
@@ -101,6 +103,148 @@ function normalizeBulletList(values: unknown[], fallback: string, maxCount = 6) 
   return normalized.length > 0 ? normalized : [fallback];
 }
 
+function buildFallbackVisual(
+  keyPoints: string[],
+  language: 'zh-CN' | 'en-US' | 'es-ES',
+): SlideVisual {
+  const items = keyPoints.slice(0, 4).map((point, index) => ({
+    label: clipText(point, 40) || `${language === 'zh-CN' ? '要点' : 'Point'} ${index + 1}`,
+    detail: clipText(point, 80),
+  }));
+
+  if (items.length >= 3) {
+    return {
+      type: 'diagram',
+      variant: 'cards',
+      title: language === 'zh-CN' ? '关键要点图示' : language === 'es-ES' ? 'Puntos clave' : 'Key points',
+      items,
+    };
+  }
+
+  const headers = language === 'zh-CN'
+    ? ['要点', '说明']
+    : language === 'es-ES'
+      ? ['Punto', 'Detalle']
+      : ['Point', 'Detail'];
+
+  return {
+    type: 'table',
+    title: language === 'zh-CN' ? '内容对照表' : language === 'es-ES' ? 'Tabla de contenido' : 'Content table',
+    headers,
+    rows: (keyPoints.length > 0 ? keyPoints : [headers[0]]).slice(0, 5).map((point, index) => [
+      `${index + 1}`,
+      clipText(point, 60),
+    ]),
+  };
+}
+
+function normalizeVisual(
+  raw: unknown,
+  keyPoints: string[],
+  language: 'zh-CN' | 'en-US' | 'es-ES',
+): SlideVisual {
+  if (!raw || typeof raw !== 'object') {
+    return buildFallbackVisual(keyPoints, language);
+  }
+
+  const visual = raw as Record<string, unknown>;
+  const type = String(visual.type || '');
+
+  if (type === 'chart') {
+    const chartType = visual.chartType === 'line' || visual.chartType === 'pie' ? visual.chartType : 'bar';
+    const categories = Array.isArray(visual.categories)
+      ? visual.categories.map((item) => clipText(String(item || ''), 24)).filter(Boolean).slice(0, 6)
+      : [];
+    const series = Array.isArray(visual.series)
+      ? visual.series
+        .map((entry) => {
+          if (!entry || typeof entry !== 'object') return null;
+          const row = entry as Record<string, unknown>;
+          const values = Array.isArray(row.values)
+            ? row.values.map((value) => Number(value)).filter((value) => Number.isFinite(value)).slice(0, 6)
+            : [];
+          if (values.length === 0) return null;
+          return {
+            name: clipText(String(row.name || ''), 40) || (language === 'zh-CN' ? '系列' : 'Series'),
+            values,
+          };
+        })
+        .filter((entry): entry is { name: string; values: number[] } => Boolean(entry))
+        .slice(0, 3)
+      : [];
+
+    if (categories.length >= 2 && series.length >= 1) {
+      const alignedSeries = series.map((entry) => ({
+        ...entry,
+        values: entry.values.slice(0, categories.length),
+      }));
+      return {
+        type: 'chart',
+        chartType,
+        title: clipText(String(visual.title || ''), 60) || undefined,
+        categories,
+        series: alignedSeries,
+      };
+    }
+  }
+
+  if (type === 'table') {
+    const headers = Array.isArray(visual.headers)
+      ? visual.headers.map((item) => clipText(String(item || ''), 28)).filter(Boolean).slice(0, 4)
+      : [];
+    const rows = Array.isArray(visual.rows)
+      ? visual.rows
+        .map((row) => (Array.isArray(row)
+          ? row.map((cell) => clipText(String(cell || ''), 40)).slice(0, Math.max(headers.length, 1))
+          : []))
+        .filter((row) => row.some(Boolean))
+        .slice(0, 5)
+      : [];
+
+    if (headers.length >= 2 && rows.length >= 1) {
+      return {
+        type: 'table',
+        title: clipText(String(visual.title || ''), 60) || undefined,
+        headers,
+        rows: rows.map((row) => {
+          const next = [...row];
+          while (next.length < headers.length) next.push('');
+          return next.slice(0, headers.length);
+        }),
+      };
+    }
+  }
+
+  if (type === 'diagram') {
+    const variant = visual.variant === 'process' || visual.variant === 'compare'
+      ? visual.variant
+      : 'cards';
+    const items = Array.isArray(visual.items)
+      ? visual.items
+        .flatMap((item) => {
+          if (!item || typeof item !== 'object') return [];
+          const row = item as Record<string, unknown>;
+          const label = clipText(String(row.label || ''), 40);
+          if (!label) return [];
+          const detail = clipText(String(row.detail || ''), 80) || undefined;
+          return [{ label, detail }];
+        })
+        .slice(0, 5)
+      : [];
+
+    if (items.length >= 2) {
+      return {
+        type: 'diagram',
+        variant,
+        title: clipText(String(visual.title || ''), 60) || undefined,
+        items,
+      };
+    }
+  }
+
+  return buildFallbackVisual(keyPoints, language);
+}
+
 function normalizeSlide(slide: LlmSlideDraft, language: 'zh-CN' | 'en-US' | 'es-ES'): LlmSlideDraft {
   const fallbackObjective = language === 'zh-CN'
     ? '理解本页关键概念'
@@ -112,13 +256,15 @@ function normalizeSlide(slide: LlmSlideDraft, language: 'zh-CN' | 'en-US' | 'es-
     : language === 'es-ES'
       ? 'Presenta esta diapositiva de forma breve, con un ritmo calmado.'
       : 'Present this slide briefly with a calm, steady pace.';
+  const keyPoints = normalizeBulletList(Array.isArray(slide?.keyPoints) ? slide.keyPoints : [], fallbackObjective, 6);
   return {
     title: clipText(slide?.title || '', 80)
       || (language === 'zh-CN' ? '未命名页面' : language === 'es-ES' ? 'Diapositiva sin titulo' : 'Untitled Slide'),
     objective: clipText(slide?.objective || '', 120) || fallbackObjective,
-    keyPoints: normalizeBulletList(Array.isArray(slide?.keyPoints) ? slide.keyPoints : [], fallbackObjective, 6),
+    keyPoints,
     speakerNotes: normalizeSpeakerNotes(slide?.speakerNotes || '', language) || fallbackNote,
     visualDirection: clipText(slide?.visualDirection || '', 120),
+    visual: normalizeVisual(slide?.visual, keyPoints, language),
   };
 }
 
@@ -185,19 +331,21 @@ function ensureMinimumSlides(doc: StructuredDeckDocument, minSlides = 10): Struc
 
   for (let i = doc.slides.length; i < minSlides; i += 1) {
     const source = contentSlides[i % Math.max(1, contentSlides.length)];
+    const bullets = source?.bullets?.length
+      ? source.bullets.slice(0, 4)
+      : [language === 'zh-CN' ? '补充关键概念与案例。' : language === 'es-ES' ? 'Refuerza conceptos clave y ejemplos.' : 'Add key concept reinforcement and examples.'];
     fillers.push({
       kind: 'content',
       chapterTitle: source?.chapterTitle,
       title: source?.title
         ? `${source.title}${language === 'zh-CN' ? '（深化）' : language === 'es-ES' ? ' (Profundizacion)' : ' (Deep Dive)'}`
         : (language === 'zh-CN' ? `内容拓展 ${i + 1}` : language === 'es-ES' ? `Profundizacion ${i + 1}` : `Content Deep Dive ${i + 1}`),
-      bullets: source?.bullets?.length
-        ? source.bullets.slice(0, 4)
-        : [language === 'zh-CN' ? '补充关键概念与案例。' : language === 'es-ES' ? 'Refuerza conceptos clave y ejemplos.' : 'Add key concept reinforcement and examples.'],
+      bullets,
       narration: source?.narration
         ? `${source.narration} ${language === 'zh-CN' ? '本页用于深化理解。' : language === 'es-ES' ? 'Esta diapositiva profundiza la comprension.' : 'This slide deepens understanding.'}`
         : (language === 'zh-CN' ? '本页用于深化理解与迁移应用。' : language === 'es-ES' ? 'Esta diapositiva profundiza la comprension y la transferencia.' : 'This slide deepens understanding and transfer.'),
       visualDirection: source?.visualDirection,
+      visual: source?.visual || buildFallbackVisual(bullets, language),
     });
   }
 
@@ -221,6 +369,7 @@ function buildStructuredDeckDocument(raw: LlmDeckDraft, language: 'zh-CN' | 'en-
             ? `Bienvenido a ${raw.title}. Esta clase se organiza por capitulos para ayudarte a dominar los conceptos clave paso a paso.`
         : `Welcome to ${raw.title}. This lesson is organized by chapters to build practical mastery step by step.`,
     visualDirection: raw.designTone,
+    visual: { type: 'none' },
   });
 
   raw.chapters.forEach((chapter, chapterIndex) => {
@@ -240,6 +389,7 @@ function buildStructuredDeckDocument(raw: LlmDeckDraft, language: 'zh-CN' | 'en-
             ? `Ahora entramos al capitulo ${chapterIndex + 1}: ${chapter.title}. ${chapter.summary}`
           : `Now entering chapter ${chapterIndex + 1}: ${chapter.title}. ${chapter.summary}`,
       visualDirection: raw.designTone,
+      visual: { type: 'none' },
     });
 
     chapter.slides.forEach((slide) => {
@@ -250,6 +400,7 @@ function buildStructuredDeckDocument(raw: LlmDeckDraft, language: 'zh-CN' | 'en-
         bullets: [slide.objective, ...slide.keyPoints].slice(0, 6),
         narration: slide.speakerNotes,
         visualDirection: slide.visualDirection || raw.designTone,
+        visual: slide.visual || buildFallbackVisual(slide.keyPoints, language),
       });
     });
   });
@@ -265,6 +416,7 @@ function buildStructuredDeckDocument(raw: LlmDeckDraft, language: 'zh-CN' | 'en-
           ? `Resumen: ${raw.recap.bullets.join('; ')}. Accion: ${raw.recap.callToAction}`
         : `Recap: ${raw.recap.bullets.join('; ')}. Action: ${raw.recap.callToAction}`,
     visualDirection: raw.designTone,
+    visual: buildFallbackVisual(raw.recap.bullets, language),
   });
 
   return {
@@ -277,27 +429,77 @@ function buildStructuredDeckDocument(raw: LlmDeckDraft, language: 'zh-CN' | 'en-
   };
 }
 
+function buildVisualSchemaHint(language: 'zh-CN' | 'en-US' | 'es-ES') {
+  if (language === 'zh-CN') {
+    return `
+每页 content slide 必须包含 visual 对象（优先 chart / table / diagram，禁止长期 none）：
+"visual": {
+  "type": "chart|table|diagram",
+  "chartType": "bar|line|pie",          // type=chart 时
+  "title": "可选标题",
+  "categories": ["类别1","类别2"],      // chart: ≤6
+  "series": [{"name":"系列A","values":[1,2]}], // chart: ≤3
+  "headers": ["列1","列2"],             // table: ≤4
+  "rows": [["a","b"]],                  // table: ≤5 行
+  "variant": "process|compare|cards",   // diagram
+  "items": [{"label":"步骤1","detail":"说明"}] // diagram: 3-5
+}`;
+  }
+  if (language === 'es-ES') {
+    return `
+Cada diapositiva de contenido debe incluir visual (preferir chart/table/diagram):
+"visual": {
+  "type": "chart|table|diagram",
+  "chartType": "bar|line|pie",
+  "title": "titulo opcional",
+  "categories": ["Cat1","Cat2"],
+  "series": [{"name":"Serie","values":[1,2]}],
+  "headers": ["Col1","Col2"],
+  "rows": [["a","b"]],
+  "variant": "process|compare|cards",
+  "items": [{"label":"Paso","detail":"Detalle"}]
+}`;
+  }
+  return `
+Every content slide MUST include a visual object (prefer chart/table/diagram; avoid none):
+"visual": {
+  "type": "chart|table|diagram",
+  "chartType": "bar|line|pie",
+  "title": "optional title",
+  "categories": ["Cat1","Cat2"],
+  "series": [{"name":"Series","values":[1,2]}],
+  "headers": ["Col1","Col2"],
+  "rows": [["a","b"]],
+  "variant": "process|compare|cards",
+  "items": [{"label":"Step","detail":"Detail"}]
+}`;
+}
+
 function buildLlmPrompt(draft: CourseDraft, classroomTitle: string) {
   const isZh = draft.language === 'zh-CN';
   const isEs = draft.language === 'es-ES';
+  const visualHint = buildVisualSchemaHint(draft.language);
   const system = isZh
     ? [
         '你是顶级教学设计师与演示文稿专家。',
         '请生成结构化 JSON，用于专业级课程 PPTX。',
-        '必须章节化分组，至少 10 页，内容具体、可讲授、视觉指导明确。',
+        '必须章节化分组，至少 10 页，内容具体、可讲授。',
+        '每个内容页必须给出可渲染的 visual（图表、表格或图示图案），数据要贴合本页要点。',
         '严禁返回 markdown、解释文字，只返回 JSON。',
       ].join(' ')
     : isEs
       ? [
           'Eres un disenador instruccional y arquitecto de presentaciones de clase mundial.',
           'Genera JSON estrictamente estructurado para un PPTX de aula profesional y rico en contenido.',
-          'Debe estar agrupado por capitulos con al menos 10 diapositivas, contenido concreto y ensenable, y direccion visual clara.',
+          'Debe estar agrupado por capitulos con al menos 10 diapositivas y contenido concreto.',
+          'Cada diapositiva de contenido debe incluir visual renderizable (grafico, tabla o diagrama) alineado al contenido.',
           'Devuelve solo JSON, sin markdown ni explicaciones.',
         ].join(' ')
       : [
         'You are a world-class instructional designer and presentation architect.',
         'Generate strictly structured JSON for a professional, content-rich classroom PPTX.',
-        'Must be chapter-grouped with at least 10 slides, concrete teachable content, and clear visual direction.',
+        'Must be chapter-grouped with at least 10 slides and concrete teachable content.',
+        'Every content slide must include a renderable visual (chart, table, or diagram) matching the slide content.',
         'Return JSON only, no markdown and no explanation.',
       ].join(' ');
 
@@ -323,7 +525,8 @@ function buildLlmPrompt(draft: CourseDraft, classroomTitle: string) {
           "objective": "本页学习目标",
           "keyPoints": ["要点1", "要点2", "要点3"],
           "speakerNotes": "旁白脚本，1-3句短句",
-          "visualDirection": "画面设计建议"
+          "visualDirection": "画面设计建议",
+          "visual": { "type": "diagram", "variant": "process", "title": "流程", "items": [{"label":"步骤1","detail":"说明"}] }
         }
       ]
     }
@@ -335,6 +538,8 @@ function buildLlmPrompt(draft: CourseDraft, classroomTitle: string) {
   }
 }
 
+${visualHint}
+
 硬性要求：
 1) chapters 至少 3 个；
 2) 每章 slides 至少 2 页；
@@ -343,7 +548,8 @@ function buildLlmPrompt(draft: CourseDraft, classroomTitle: string) {
 5) keyPoints 每页 3-5 条；
 6) speakerNotes 必须可直接口播，使用 1-3 句短句，避免重复，不要复述标题和要点，控制在简洁表达；
 7) speakerNotes 语气要平缓自然，适合稳定语速播报，不要使用夸张语气、口号式表达或连续排比；
-8) visualDirection 给出具体画面构图/图表建议。
+8) visualDirection 给出具体画面构图建议；
+9) 每个 content slide 必须输出合法 visual：chart 类别≤6、series≤3；table 列≤4、行≤5；diagram items 3-5；尽量轮换 chart/table/diagram。
 `
     : isEs
       ? `
@@ -367,7 +573,8 @@ Devuelve JSON con esta estructura:
           "objective": "Objetivo de aprendizaje",
           "keyPoints": ["Punto 1", "Punto 2", "Punto 3"],
           "speakerNotes": "Guion de narracion, 1-3 frases breves",
-          "visualDirection": "Guia concreta de composicion visual"
+          "visualDirection": "Guia concreta de composicion visual",
+          "visual": { "type": "table", "headers": ["A","B"], "rows": [["1","2"]] }
         }
       ]
     }
@@ -379,6 +586,8 @@ Devuelve JSON con esta estructura:
   }
 }
 
+${visualHint}
+
 Restricciones obligatorias:
 1) al menos 3 capitulos;
 2) al menos 2 diapositivas por capitulo;
@@ -387,7 +596,8 @@ Restricciones obligatorias:
 5) 3-5 key points por diapositiva;
 6) speakerNotes debe poder narrarse directamente, con 1-3 frases breves y sin repeticiones ni reformulaciones innecesarias del titulo o los puntos clave;
 7) speakerNotes debe sonar sereno y natural, apto para una locucion de ritmo calmado, sin tono exagerado ni frases grandilocuentes;
-8) visualDirection debe incluir composicion concreta y/o sugerencias de graficos.
+8) visualDirection debe incluir composicion concreta;
+9) cada diapositiva de contenido debe incluir visual valido (chart/table/diagram) y rotar tipos cuando sea posible.
 `
       : `
 Course title: ${classroomTitle}
@@ -410,7 +620,8 @@ Return JSON in this shape:
           "objective": "Learning objective",
           "keyPoints": ["Point 1", "Point 2", "Point 3"],
           "speakerNotes": "Narration script, 1-3 short sentences",
-          "visualDirection": "Specific visual composition guidance"
+          "visualDirection": "Specific visual composition guidance",
+          "visual": { "type": "chart", "chartType": "bar", "categories": ["A","B"], "series": [{"name":"Score","values":[3,5]}] }
         }
       ]
     }
@@ -422,6 +633,8 @@ Return JSON in this shape:
   }
 }
 
+${visualHint}
+
 Hard constraints:
 1) at least 3 chapters;
 2) at least 2 slides per chapter;
@@ -430,7 +643,8 @@ Hard constraints:
 5) 3-5 key points per slide;
 6) speakerNotes must be directly narratable using 1-3 short sentences, with no repetition and no unnecessary restatement of the title or bullets;
 7) speakerNotes should sound calm and natural for a steady speaking pace, avoiding hype, slogans, and over-dense wording;
-8) visualDirection must include concrete composition/chart guidance.
+8) visualDirection must include concrete composition guidance;
+9) every content slide must include a valid visual (chart/table/diagram); rotate types when possible; chart categories ≤6 and series ≤3; table columns ≤4 and rows ≤5; diagram items 3-5.
 `;
 
   return {
@@ -450,7 +664,7 @@ export async function generateStructuredDeckByLlm(args: {
     { role: 'user', content: user },
   ], {
     temperature: 0.35,
-    maxTokens: 5000,
+    maxTokens: 6500,
     timeoutMs: 270_000,
   });
 

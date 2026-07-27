@@ -3895,7 +3895,7 @@ html[data-theme] body.mymaic-redesign-body :is(input[type="checkbox"], input[typ
 
 html[data-theme] body.mymaic-redesign-body [class*="badge"],
 html[data-theme] body.mymaic-redesign-body [class*="pill"],
-html[data-theme] body.mymaic-redesign-body [class*="tag"],
+html[data-theme] body.mymaic-redesign-body [class*="tag"]:not([class*="stage"]),
 html[data-theme] body.mymaic-redesign-body [class*="chip"] {
   border-radius: 980px !important;
   font-weight: 500 !important;
@@ -7156,7 +7156,7 @@ html:not([data-theme="high-contrast"]) #main-content [class*="pricing"] [class*=
 /* Chips / pills / badges: Apple style light grey with blue selected */
 html:not([data-theme="high-contrast"]) #main-content [class*="chip"],
 html:not([data-theme="high-contrast"]) #main-content [class*="badge"],
-html:not([data-theme="high-contrast"]) #main-content [class*="tag"],
+html:not([data-theme="high-contrast"]) #main-content [class*="tag"]:not([class*="stage"]),
 html:not([data-theme="high-contrast"]) #main-content [class*="pill"]:not([class*="progress"]):not([class*="nav"]),
 html:not([data-theme="high-contrast"]) #main-content [role="button"][class*="option"],
 html:not([data-theme="high-contrast"]) #main-content [class*="scenario-chip"],
@@ -7179,7 +7179,7 @@ html:not([data-theme="high-contrast"]) #main-content [class*="chip"][class*="sel
 html:not([data-theme="high-contrast"]) #main-content [class*="chip"][aria-pressed="true"]:not([class*="primary"]):not([class*="cta"]):not(.scenario-chip):not(.brand-agent-chip),
 html:not([data-theme="high-contrast"]) #main-content [class*="chip"][aria-selected="true"]:not([class*="primary"]):not([class*="cta"]):not(.scenario-chip):not(.brand-agent-chip),
 html:not([data-theme="high-contrast"]) #main-content [class*="badge"][class*="active"]:not([class*="primary"]),
-html:not([data-theme="high-contrast"]) #main-content [class*="tag"][class*="active"]:not([class*="primary"]) {
+html:not([data-theme="high-contrast"]) #main-content [class*="tag"][class*="active"]:not([class*="primary"]):not([class*="stage"]) {
   background: #ffffff !important;
   background-color: #ffffff !important;
   background-image: none !important;
@@ -7191,7 +7191,7 @@ html:not([data-theme="high-contrast"]) #main-content [class*="tag"][class*="acti
 
 html:not([data-theme="high-contrast"]) #main-content [class*="chip"][class*="active"]:not(.scenario-chip):not(.brand-agent-chip) :is(svg, span),
 html:not([data-theme="high-contrast"]) #main-content [class*="badge"][class*="enabled"] :is(svg, span),
-html:not([data-theme="high-contrast"]) #main-content [class*="tag"][class*="active"] :is(svg, span) {
+html:not([data-theme="high-contrast"]) #main-content [class*="tag"][class*="active"]:not([class*="stage"]) :is(svg, span) {
   color: #0071e3 !important;
   -webkit-text-fill-color: #0071e3 !important;
 }

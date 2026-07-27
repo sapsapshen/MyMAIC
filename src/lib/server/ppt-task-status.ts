@@ -272,6 +272,7 @@ async function processPptTask(task: PptGenerationTask, meta: PptTaskMeta) {
         bullets: slide.bullets,
         narration: slide.narration,
         visualDirection: slide.visualDirection,
+        visual: slide.visual,
       })),
     };
 

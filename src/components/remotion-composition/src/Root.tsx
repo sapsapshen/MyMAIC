@@ -27,6 +27,10 @@ export const RemotionRoot: React.FC = () => {
         width: 1280,
         height: 720,
         fps: 30,
+        teacher: {
+          name: 'Ms. Lin',
+          accentColor: '#2563EB',
+        },
       } satisfies SlideshowProps}
     />
   );

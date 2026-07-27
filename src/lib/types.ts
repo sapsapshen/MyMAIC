@@ -404,8 +404,31 @@ export interface PptPreviewSnapshot {
     bullets: string[];
     narration: string;
     visualDirection?: string;
+    visual?: SlideVisual;
   }>;
 }
+
+export type SlideVisual =
+  | {
+      type: 'chart';
+      chartType: 'bar' | 'line' | 'pie';
+      title?: string;
+      categories: string[];
+      series: Array<{ name: string; values: number[] }>;
+    }
+  | {
+      type: 'table';
+      title?: string;
+      headers: string[];
+      rows: string[][];
+    }
+  | {
+      type: 'diagram';
+      variant: 'process' | 'compare' | 'cards';
+      title?: string;
+      items: Array<{ label: string; detail?: string }>;
+    }
+  | { type: 'none' };
 
 export interface GenerationSession {
   id: string;
