@@ -12,6 +12,7 @@ import { AGENT_PROFILE_LIBRARY, DEFAULT_SELECTED_AGENT_IDS } from '@/lib/agent-p
 import { deriveClassroomTitle } from '@/lib/ppt-preview';
 import {
   loadProviderSettings,
+  loadRecentClassrooms,
   saveGenerationSession,
 } from '@/lib/storage';
 import { stripProviderSecrets } from '@/lib/provider-settings';
@@ -19,6 +20,23 @@ import type { CourseDraft } from '@/lib/types';
 
 function createSessionId() {
   return `session-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+interface ClassroomListItem {
+  id: string;
+  title: string;
+  subject: string;
+  updatedAt: number;
+}
+
+function formatClassroomTime(timestamp: number, language: LocaleCode) {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return '';
+  try {
+    return new Intl.DateTimeFormat(language, { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(date);
+  } catch {
+    return date.toLocaleString();
+  }
 }
 
 const initialDraft: CourseDraft = {
@@ -193,6 +211,59 @@ export default function PracticePage() {
   const requirementTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [draft, setDraft] = useState<CourseDraft>(initialDraft);
   const [isUploadingPpt, setIsUploadingPpt] = useState(false);
+  const [generatedClassrooms, setGeneratedClassrooms] = useState<ClassroomListItem[]>([]);
+  const [roundsText, setRoundsText] = useState<string>(() => String(draft.agentConfig?.maxDiscussionRounds ?? 10));
+
+  useEffect(() => {
+    let cancelled = false;
+    const localList: ClassroomListItem[] = loadRecentClassrooms().map((item) => ({
+      id: item.id,
+      title: item.title,
+      subject: item.subject,
+      updatedAt: item.updatedAt,
+    }));
+
+    const mergeAndSet = (serverList: ClassroomListItem[]) => {
+      const byId = new Map<string, ClassroomListItem>();
+      for (const item of [...localList, ...serverList]) byId.set(item.id, item);
+      const merged = [...byId.values()].sort((a, b) => b.updatedAt - a.updatedAt);
+      setGeneratedClassrooms(merged);
+    };
+
+    fetch('/api/classroom')
+      .then((response) => (response.ok ? response.json() : { classrooms: [] }))
+      .then((payload) => {
+        if (cancelled) return;
+        const serverList = Array.isArray(payload?.classrooms) ? (payload.classrooms as ClassroomListItem[]) : [];
+        mergeAndSet(serverList);
+      })
+      .catch(() => {
+        if (!cancelled) mergeAndSet([]);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleSelectClassroom = (classroomId: string) => {
+    if (!classroomId) return;
+    router.push(`/classroom/${classroomId}`);
+  };
+
+  const handleRoundsChange = (raw: string) => {
+    setRoundsText(raw);
+    if (raw.trim() === '') return;
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed)) return;
+    const clamped = Math.max(1, Math.min(20, Math.round(parsed)));
+    setDraft((current) => ({ ...current, agentConfig: { mode: current.agentConfig?.mode || 'preset', selectedIds: current.agentConfig?.selectedIds || DEFAULT_SELECTED_AGENT_IDS, maxDiscussionRounds: clamped } }));
+  };
+
+  const handleRoundsBlur = () => {
+    setRoundsText(String(draft.agentConfig?.maxDiscussionRounds ?? 10));
+  };
+
   useEffect(() => {
     setDraft((current) => {
       if (current.language === uiLanguage) return current;
@@ -340,7 +411,12 @@ export default function PracticePage() {
         .brand-agent-chip__input { flex: 1; min-width: 0; border: none; background: transparent; outline: none; font-size: 13px; font-weight: 600; color: inherit; text-align: center; padding: 0; }
         .brand-agent-chip__input::placeholder { color: var(--practice-muted, var(--text-tertiary)); font-size: 12px; }
         .brand-agent-row__rounds { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--practice-muted, var(--text-secondary)); }
-        .brand-agent-row__rounds input { width: 44px; height: 28px; padding: 0 4px; border-radius: 8px; border: 1px solid var(--practice-input-border, var(--line)); background: var(--practice-input-bg, var(--surface)); text-align: center; font-size: 13px; font-weight: 600; color: var(--practice-input-ink, var(--text)); }
+        .brand-agent-row__rounds input { width: 72px; height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--practice-input-border, var(--line)); background: var(--practice-input-bg, var(--surface)); text-align: center; font-size: 14px; font-weight: 600; color: var(--practice-input-ink, var(--text)); box-sizing: border-box; }
+        .brand-agent-row__classrooms { display: flex; flex-direction: column; gap: 6px; }
+        .classroom-list-select { width: 100%; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--practice-input-border, var(--line)); background: var(--practice-input-bg, var(--surface)); color: var(--practice-input-ink, var(--text)); font-size: 13px; font-weight: 600; cursor: pointer; box-sizing: border-box; }
+        /* Override 115-apple-design-system.css forced input/select padding+font-size (beats #main-content rule specificity). */
+        html[data-theme] #main-content .brand-agent-row .brand-agent-row__rounds input[type="number"]:not([type="checkbox"]):not(.plat-nav__search-input) { width: 72px !important; height: 36px !important; padding: 0 10px !important; font-size: 14px !important; text-align: center !important; box-sizing: border-box !important; border-radius: 10px !important; }
+        html[data-theme] #main-content .brand-agent-row .brand-agent-row__classrooms select.classroom-list-select:not([type="checkbox"]):not(.plat-nav__search-input) { width: 100% !important; height: 40px !important; padding: 0 12px !important; font-size: 13px !important; box-sizing: border-box !important; border-radius: 10px !important; }
         .composer-status-chip { border-radius: 10px !important; }
         .feature-pill { border-radius: 980px !important; }
         html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-row,
@@ -411,7 +487,24 @@ export default function PracticePage() {
             </div>
             <div className="brand-agent-row__rounds" style={practiceMutedTextStyle}>
               <span>{text.maxRounds}</span>
-              <input type="number" min={1} max={20} value={draft.agentConfig?.maxDiscussionRounds || 10} style={practiceInputStyle} onChange={(event) => setDraft((current) => ({ ...current, agentConfig: { mode: current.agentConfig?.mode || 'preset', selectedIds: current.agentConfig?.selectedIds || DEFAULT_SELECTED_AGENT_IDS, maxDiscussionRounds: Math.max(1, Math.min(20, Number(event.target.value) || 10)) } }))} />
+              <input type="number" min={1} max={20} value={roundsText} style={practiceInputStyle} onChange={(event) => handleRoundsChange(event.target.value)} onBlur={handleRoundsBlur} />
+            </div>
+            <div className="brand-agent-row__classrooms">
+              <span className="brand-agent-row__label" style={practiceTextStyle}>{text.recentClassroomsLabel}</span>
+              <select
+                className="classroom-list-select"
+                value=""
+                style={practiceInputStyle}
+                aria-label={text.recentClassroomsLabel}
+                onChange={(event) => handleSelectClassroom(event.target.value)}
+              >
+                <option value="">{generatedClassrooms.length > 0 ? text.selectClassroom : text.noClassrooms}</option>
+                {generatedClassrooms.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.title} · {formatClassroomTime(item.updatedAt, draft.language)}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
         </motion.div>

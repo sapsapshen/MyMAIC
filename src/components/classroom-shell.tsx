@@ -70,6 +70,7 @@ interface ClassroomShellProps {
   onSceneChange?: (sceneId: string) => void;
   generatedVideoUrl?: string;
   generatedVideoStatus?: string;
+  maxDiscussionRounds?: number;
 }
 
 const ASR_PROVIDER_STORAGE_KEY = 'mymaic:asr-provider';
@@ -110,6 +111,61 @@ function loadInitialTTSProvider(): TTSProviderId {
 
 const TTS_GPU_REQUIRED_ALERT = '条件（GPU）计算资源不满足使用';
 
+type DiscussionRole = 'teacher' | 'assistant' | 'student';
+
+function buildMockDiscussionLine(
+  agent: { role: DiscussionRole },
+  round: number,
+  totalRounds: number,
+  language: 'zh-CN' | 'en-US' | 'es-ES',
+  topic: string,
+): string {
+  const isFinal = round >= totalRounds;
+
+  if (language === 'zh-CN') {
+    if (isFinal) {
+      return agent.role === 'teacher'
+        ? `综合大家的讨论，关于“${topic}”记住三点核心结论，课后围绕它们继续练习。`
+        : agent.role === 'assistant'
+          ? '我来把刚才的要点整理成一张复习卡片，方便课后回顾。'
+          : '这轮讨论让我把思路理顺了，知道接下来该练什么。';
+    }
+    return agent.role === 'teacher'
+      ? `第 ${round} 轮讨论：先聚焦“${topic}”的关键概念，大家说说自己的理解。`
+      : agent.role === 'assistant'
+        ? `补充一个例子帮助理解“${topic}”，大家对照刚才的讲解想一想。`
+        : `我对“${topic}”还有疑问，想请大家从不同角度再解释一下。`;
+  }
+
+  if (language === 'es-ES') {
+    if (isFinal) {
+      return agent.role === 'teacher'
+        ? `En resumen, sobre ${topic} quedamos con tres ideas clave para seguir practicando.`
+        : agent.role === 'assistant'
+          ? 'Voy a organizar los puntos de la discusion en una tarjeta de repaso.'
+          : 'Esta discusion me ayudo a ordenar mis ideas sobre el tema.';
+    }
+    return agent.role === 'teacher'
+      ? `Ronda ${round}: centremos la discusion en las ideas clave de ${topic}.`
+      : agent.role === 'assistant'
+        ? `Aporto un ejemplo para entender mejor ${topic}.`
+        : `Tengo una duda sobre ${topic}, pueden explicarlo desde otro angulo?`;
+  }
+
+  if (isFinal) {
+    return agent.role === 'teacher'
+      ? `To wrap up, keep three key takeaways on ${topic} and practice them after class.`
+      : agent.role === 'assistant'
+        ? 'I will collect today\'s points into a review card for everyone.'
+        : 'This discussion clarified my thinking on the topic.';
+  }
+  return agent.role === 'teacher'
+    ? `Round ${round}: let's focus on the key ideas of ${topic}.`
+    : agent.role === 'assistant'
+      ? `Here's an example to make ${topic} easier to grasp.`
+      : `I still have a question about ${topic} — can we look at it from another angle?`;
+}
+
 export function ClassroomShell({
   classroomId,
   title,
@@ -125,6 +181,7 @@ export function ClassroomShell({
   onSceneChange,
   generatedVideoUrl,
   generatedVideoStatus,
+  maxDiscussionRounds,
 }: ClassroomShellProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -484,6 +541,12 @@ export function ClassroomShell({
           scriptNeedBreakText: '我需要暂停一下，等会儿再继续。',
           participants: '参与角色',
           quickActions: '快捷操作',
+          roundtableTitle: '圆桌讨论',
+          startDiscussion: '开始讨论',
+          restartDiscussion: '重新讨论',
+          discussionBusy: '讨论中...',
+          discussionRoundsTotal: '共 {count} 轮',
+          discussionRoundOf: '第 {current} / {total} 轮',
           traceTitle: '智能体轨迹',
           traceEmpty: '还没有轨迹记录。发起一次提问后即可查看。',
           traceRunCountSuffix: '个运行',
@@ -663,6 +726,12 @@ export function ClassroomShell({
             scriptNeedBreakText: 'Necesito un descanso corto. Continuare en un momento.',
             participants: 'Participantes',
             quickActions: 'Acciones rapidas',
+            roundtableTitle: 'Mesa Redonda',
+            startDiscussion: 'Iniciar discusion',
+            restartDiscussion: 'Reiniciar',
+            discussionBusy: 'Discutiendo...',
+            discussionRoundsTotal: '{count} rondas en total',
+            discussionRoundOf: 'Ronda {current} / {total}',
             traceTitle: 'Trazas del agente',
             traceEmpty: 'Todavia no hay trazas. Haz una pregunta para ver la ejecucion.',
             traceRunCountSuffix: 'ejecuciones',
@@ -841,6 +910,12 @@ export function ClassroomShell({
           scriptNeedBreakText: 'I need a short break. I will continue in a moment.',
           participants: 'Participants',
           quickActions: 'Quick actions',
+          roundtableTitle: 'Roundtable',
+          startDiscussion: 'Start discussion',
+          restartDiscussion: 'Restart',
+          discussionBusy: 'Discussing...',
+          discussionRoundsTotal: '{count} rounds total',
+          discussionRoundOf: 'Round {current} / {total}',
           traceTitle: 'Agent trace',
           traceEmpty: 'No trace recorded yet. Ask one question to inspect a run.',
           traceRunCountSuffix: 'runs',
@@ -1169,6 +1244,102 @@ export function ClassroomShell({
     return normalized.transcript.length > 0 ? normalized.transcript : seedChatLines;
   });
 
+  const chatLinesRef = useRef<ChatLine[]>([]);
+  useEffect(() => {
+    chatLinesRef.current = chatLines;
+  }, [chatLines]);
+
+  const [discussionStatus, setDiscussionStatus] = useState<'idle' | 'running' | 'done'>('idle');
+  const [discussionRound, setDiscussionRound] = useState(0);
+  const discussionAbortRef = useRef(false);
+  const discussionTotalRounds = Math.max(1, Math.min(20, maxDiscussionRounds || 10));
+
+  const startRoundtableDiscussion = useCallback(async () => {
+    if (discussionStatus === 'running') return;
+    discussionAbortRef.current = false;
+    setDiscussionStatus('running');
+    setDiscussionRound(0);
+
+    const total = discussionTotalRounds;
+    const agents = displayAgents;
+    const topic = title;
+    const sceneTitle = currentScene?.title;
+    const waitMs = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    for (let round = 1; round <= total; round += 1) {
+      if (discussionAbortRef.current) break;
+      setDiscussionRound(round);
+
+      let lines: Array<{ agentId: string; speaker: string; role: DiscussionRole; text: string }> = [];
+      try {
+        const response = await fetch('/api/agents/discussion-round', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            classroomId,
+            topic,
+            sceneTitle,
+            roundIndex: round,
+            totalRounds: total,
+            agents: agents.map((agent) => ({ id: agent.id, name: agent.name, role: agent.role, persona: agent.persona })),
+            history: chatLinesRef.current.slice(-10),
+            language,
+          }),
+        });
+        if (response.ok) {
+          const payload = (await response.json()) as { lines?: Array<{ agentId: string; speaker: string; role: DiscussionRole; text: string }> };
+          lines = Array.isArray(payload.lines) ? payload.lines : [];
+        }
+      } catch {
+        lines = [];
+      }
+
+      if (lines.length === 0) {
+        lines = agents.map((agent) => ({
+          agentId: agent.id,
+          speaker: agent.name,
+          role: agent.role as DiscussionRole,
+          text: buildMockDiscussionLine(agent, round, total, language, topic),
+        }));
+      }
+
+      for (const line of lines) {
+        if (discussionAbortRef.current) break;
+        setChatLines((prev) => [
+          ...prev,
+          {
+            id: `discussion-r${round}-${line.agentId}-${Date.now()}`,
+            role: line.role,
+            speaker: line.speaker,
+            text: line.text,
+            createdAt: Date.now(),
+          },
+        ]);
+        await waitMs(850);
+      }
+    }
+
+    if (!discussionAbortRef.current) {
+      const wrapText = language === 'zh-CN'
+        ? `圆桌讨论已完成 ${total} 轮，要点已记录在上方对话中。`
+        : language === 'es-ES'
+          ? `La discusion en mesa redonda termino despues de ${total} rondas.`
+          : `Roundtable discussion completed ${total} rounds.`;
+      setChatLines((prev) => [
+        ...prev,
+        {
+          id: `discussion-wrap-${Date.now()}`,
+          role: 'teacher',
+          speaker: teacherAgent?.name || ui.aiTeacher,
+          text: wrapText,
+          createdAt: Date.now(),
+        },
+      ]);
+    }
+
+    setDiscussionStatus('done');
+  }, [classroomId, currentScene?.title, discussionStatus, discussionTotalRounds, displayAgents, language, teacherAgent?.name, title, ui.aiTeacher]);
+
   useEffect(() => {
     if (typeof window === 'undefined' || !exploreFingerprint) return;
 
@@ -1350,9 +1521,14 @@ export function ClassroomShell({
 
     setIsServerTTSBusy(true);
     setServerVoiceStatus(null);
+    const requestedRate = supportMode ? Math.min(ttsRate, 0.85) : ttsRate;
+    const requestedVolume = supportMode ? Math.min(ttsVolume, 0.9) : ttsMuted ? 0 : ttsVolume;
+    const resumeAfterSpeechIfNeeded = () => {
+      if (resumeAfterSpeech && shouldResumeVideoAfterSpeechRef.current) {
+        resumeGeneratedVideo();
+      }
+    };
     try {
-      const requestedRate = supportMode ? Math.min(ttsRate, 0.85) : ttsRate;
-      const requestedVolume = supportMode ? Math.min(ttsVolume, 0.9) : ttsMuted ? 0 : ttsVolume;
       const response = await fetch('/api/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1403,16 +1579,8 @@ export function ClassroomShell({
         language: payload.language,
         rate: payload.rate,
         volume: payload.volume,
-        onEnd: () => {
-          if (resumeAfterSpeech && shouldResumeVideoAfterSpeechRef.current) {
-            resumeGeneratedVideo();
-          }
-        },
-        onError: () => {
-          if (resumeAfterSpeech && shouldResumeVideoAfterSpeechRef.current) {
-            resumeGeneratedVideo();
-          }
-        },
+        onEnd: resumeAfterSpeechIfNeeded,
+        onError: resumeAfterSpeechIfNeeded,
       });
 
       setServerVoiceStatus(
@@ -1421,9 +1589,23 @@ export function ClassroomShell({
           : `${ui.ttsPrepOkPrefix}${payload.provider}${ui.ttsPrepOkSuffix}`,
       );
     } catch {
-      setServerVoiceStatus(ui.ttsPrepFail);
-      if (resumeAfterSpeech) {
-        resumeGeneratedVideo();
+      // Server prep is unavailable (e.g. no session/DB in a local demo). The actual
+      // audio comes from the browser speechSynthesis, so fall back to speaking the
+      // raw text directly to keep voice + avatar lip-sync working.
+      if (tts.isSupported) {
+        tts.speak(normalizedReply, {
+          language: voiceLanguage,
+          rate: requestedRate,
+          volume: requestedVolume,
+          onEnd: resumeAfterSpeechIfNeeded,
+          onError: resumeAfterSpeechIfNeeded,
+        });
+        setServerVoiceStatus(null);
+      } else {
+        setServerVoiceStatus(ui.ttsPrepFail);
+        if (resumeAfterSpeech) {
+          resumeGeneratedVideo();
+        }
       }
     } finally {
       setIsServerTTSBusy(false);
@@ -2483,6 +2665,12 @@ export function ClassroomShell({
         recorder={recorder}
         tts={tts}
         serverVoiceStatus={serverVoiceStatus}
+        discussionStatus={discussionStatus}
+        discussionRound={discussionRound}
+        discussionTotalRounds={discussionTotalRounds}
+        onStartDiscussion={() => {
+          void startRoundtableDiscussion();
+        }}
         onDragStart={handleDragStart}
         onDragMove={handleDragMove}
         onDragEnd={handleDragEnd}

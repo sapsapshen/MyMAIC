@@ -36,3 +36,30 @@ export async function getServerClassroom(classroomId: string, ownerUserId: strin
   const row = firstRow(result);
   return row?.payload ?? null;
 }
+
+export interface ClassroomListEntry {
+  id: string;
+  title: string;
+  subject: string;
+  updatedAt: number;
+}
+
+export async function listServerClassrooms(ownerUserId: string, limit = 20): Promise<ClassroomListEntry[]> {
+  const result = await query<{ id: string; title: string; subject: string; updated_at: string | Date }>(
+    `
+      SELECT id, title, subject, updated_at
+      FROM classrooms
+      WHERE owner_user_id = $1
+      ORDER BY updated_at DESC
+      LIMIT $2
+    `,
+    [ownerUserId, limit],
+  );
+
+  return result.rows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    subject: row.subject,
+    updatedAt: new Date(row.updated_at).getTime(),
+  }));
+}

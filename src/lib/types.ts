@@ -346,6 +346,8 @@ export interface ClassroomPayload {
   scenes: GeneratedScene[];
   agents: GeneratedAgent[];
   sources: ResearchSource[];
+  /** Configured number of roundtable discussion rounds (from the practice page). */
+  maxDiscussionRounds?: number;
   interaction?: ClassroomInteractionSession;
   generatedVideo?: GeneratedClassroomVideo;
 }

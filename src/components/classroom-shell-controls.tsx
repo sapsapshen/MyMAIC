@@ -54,6 +54,10 @@ interface ClassroomShellControlsProps {
   recorder: VoiceRecorderState;
   tts: VoiceTtsState;
   serverVoiceStatus: string | null;
+  discussionStatus: 'idle' | 'running' | 'done';
+  discussionRound: number;
+  discussionTotalRounds: number;
+  onStartDiscussion: () => void;
   onDragStart: (event: PointerEvent<HTMLButtonElement>) => void;
   onDragMove: (event: PointerEvent<HTMLButtonElement>) => void;
   onDragEnd: () => void;
@@ -124,6 +128,10 @@ export function ClassroomShellControls({
   recorder,
   tts,
   serverVoiceStatus,
+  discussionStatus,
+  discussionRound,
+  discussionTotalRounds,
+  onStartDiscussion,
   onDragStart,
   onDragMove,
   onDragEnd,
@@ -194,6 +202,28 @@ export function ClassroomShellControls({
               {agent.name}
             </button>
           ))}
+        </div>
+      </div>
+      <div className="cr-ctrl__section cr-ctrl__section--discussion">
+        <h3 className="cr-ctrl__section-title">{ui.roundtableTitle}</h3>
+        <div className="cr-discussion">
+          <button
+            type="button"
+            className="cr-btn cr-btn--discussion"
+            onClick={onStartDiscussion}
+            disabled={discussionStatus === 'running'}
+          >
+            {discussionStatus === 'running'
+              ? ui.discussionBusy
+              : discussionStatus === 'done'
+                ? ui.restartDiscussion
+                : ui.startDiscussion}
+          </button>
+          <span className="cr-discussion__status">
+            {discussionStatus === 'idle'
+              ? (ui.discussionRoundsTotal || '').replace('{count}', String(discussionTotalRounds))
+              : (ui.discussionRoundOf || '').replace('{current}', String(Math.min(discussionRound, discussionTotalRounds))).replace('{total}', String(discussionTotalRounds))}
+          </span>
         </div>
       </div>
       <div className="cr-ctrl__section cr-ctrl__section--timeline" hidden aria-hidden="true" />

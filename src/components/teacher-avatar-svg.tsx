@@ -52,8 +52,10 @@ export function TeacherMouthOverlay({
   uid: string;
 }) {
   const level = clampOpenness(mouthOpenness);
-  const cx = 51.5;
-  const cy = 75.5;
+  // Calibrated to female-teacher.png: mouth line sits at ~53.1%w / ~64.2 in the
+  // 100×115.17 viewBox. (Old 51.5/75.5 drew the lips down on the collar brooch.)
+  const cx = 53.1;
+  const cy = 64.2;
   const lipWidth = 10 + level * 2;
   const openGap = level * 4.6;
   const isClosed = level < 0.14;

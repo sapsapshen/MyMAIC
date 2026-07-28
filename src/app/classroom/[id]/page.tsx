@@ -161,6 +161,7 @@ export default function ClassroomPage() {
             subject: language === 'zh-CN' ? 'AI 课堂' : language === 'es-ES' ? 'Clase de IA' : 'AI Lesson',
             updatedAt: Date.now(),
             sceneCount: session.scenes?.length ?? 4,
+            maxDiscussionRounds: session.draft.agentConfig?.maxDiscussionRounds,
             scenes:
               session.scenes ??
               buildScenesFromDraft({
@@ -206,7 +207,7 @@ export default function ClassroomPage() {
           };
           setClassroom(recoveredClassroom);
           syncInitialScene(recoveredClassroom);
-        } else if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+        } else if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === '::1' || window.location.hostname === '[::1]')) {
           // Dev fallback: seed mock classroom so ClassroomShell renders
           const devSeed: ClassroomPayload = {
             id: params.id,
@@ -380,6 +381,7 @@ export default function ClassroomPage() {
             onSceneChange={syncLearningPathScene}
             generatedVideoUrl={generatedVideoUrl || undefined}
             generatedVideoStatus={videoStatusText || undefined}
+            maxDiscussionRounds={classroom.maxDiscussionRounds}
           />
         </>
       ) : (

@@ -838,6 +838,19 @@
   gap: 5px;
 }
 
+.cr-discussion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cr-discussion__status {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
 .cr-ctrl__controls {
   display: flex;
   flex-wrap: wrap;

@@ -522,6 +522,7 @@ export function buildClassroomPayload(
     scenes,
     agents,
     sources,
+    maxDiscussionRounds: draft.agentConfig?.maxDiscussionRounds,
     interaction: createEmptyClassroomInteractionSession(),
   };
 }

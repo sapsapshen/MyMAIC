@@ -46,6 +46,22 @@ function getRecognitionCtor(): BrowserSpeechRecognitionCtor | null {
   return maybeCtor ?? maybeWebkitCtor ?? null;
 }
 
+function mapAsrErrorMessage(code: string): string {
+  switch (code) {
+    case 'not-allowed':
+    case 'service-not-allowed':
+      return 'Microphone access was blocked. Allow microphone permission or type your question below.';
+    case 'audio-capture':
+      return 'No microphone was detected. Connect one or type your question below.';
+    case 'network':
+      return 'Voice recognition needs an online speech service that is unavailable here. Type your question below.';
+    case 'no-speech':
+      return 'No speech was detected. Try again or type your question below.';
+    default:
+      return 'Voice recognition failed. Type your question below or retry.';
+  }
+}
+
 export function useBrowserASR(language: 'zh-CN' | 'en-US' | 'es-ES' = 'zh-CN'): ASRState {
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const [isRecording, setIsRecording] = useState(false);
@@ -100,8 +116,9 @@ export function useBrowserASR(language: 'zh-CN' | 'en-US' | 'es-ES' = 'zh-CN'): 
       setTranscript(full.trim());
     };
 
-    recognition.onerror = () => {
-      setError('Voice recognition failed. Please retry.');
+    recognition.onerror = (event) => {
+      const code = (event as { error?: string } | null)?.error ?? '';
+      setError(mapAsrErrorMessage(code));
       setIsRecording(false);
     };
 

@@ -99,6 +99,9 @@ export const messages: Record<UiLanguage, Record<string, Record<string, string>>
       workflowReference: '课堂生成工作流参考',
       pptUploadFailed: 'PPT 上传失败。',
       selectFileError: '请选择 PDF/PPT/PPTX 文件。',
+      recentClassroomsLabel: '已生成的课堂',
+      selectClassroom: '选择已生成的课堂...',
+      noClassrooms: '暂无已生成的课堂',
     },
     generation: {
       preparing: '正在准备生成流程。',
@@ -255,6 +258,9 @@ export const messages: Record<UiLanguage, Record<string, Record<string, string>>
       workflowReference: 'Classroom workflow references',
       pptUploadFailed: 'PPT upload failed.',
       selectFileError: 'Please select a PDF/PPT/PPTX file.',
+      recentClassroomsLabel: 'Generated Classrooms',
+      selectClassroom: 'Select a generated classroom...',
+      noClassrooms: 'No generated classrooms yet',
     },
     generation: {
       preparing: 'Preparing generation pipeline.',
@@ -411,6 +417,9 @@ export const messages: Record<UiLanguage, Record<string, Record<string, string>>
       workflowReference: 'Referencia del flujo de generacion de clases',
       pptUploadFailed: 'La carga de PPT fallo.',
       selectFileError: 'Selecciona un archivo PDF/PPT/PPTX.',
+      recentClassroomsLabel: 'Aulas Generadas',
+      selectClassroom: 'Selecciona un aula generada...',
+      noClassrooms: 'Aun no hay aulas generadas',
     },
     generation: {
       preparing: 'Preparando el flujo de generacion.',
