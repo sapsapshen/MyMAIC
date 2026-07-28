@@ -40,6 +40,62 @@ const PALETTE = {
   mint: '14B8A6',
 };
 
+interface VisualTheme {
+  accent: string;
+  accentSecondary: string;
+  panelFill: string;
+  panelLine: string;
+  cardFill: string;
+}
+
+const DEFAULT_VISUAL_THEME: VisualTheme = {
+  accent: PALETTE.blue,
+  accentSecondary: PALETTE.cyan,
+  panelFill: 'F8FAFF',
+  panelLine: 'D6E4FF',
+  cardFill: 'EEF4FF',
+};
+
+function resolveVisualTheme(visualDirection: string): VisualTheme {
+  const direction = visualDirection.toLowerCase();
+
+  if (/(绿色|自然|环保|可持续|green|nature|sustain)/.test(direction)) {
+    return {
+      accent: '059669',
+      accentSecondary: '14B8A6',
+      panelFill: 'F0FDFA',
+      panelLine: '99F6E4',
+      cardFill: 'ECFDF5',
+    };
+  }
+
+  if (/(暖色|橙|红|活力|warm|orange|red|energy)/.test(direction)) {
+    return {
+      accent: 'EA580C',
+      accentSecondary: 'F59E0B',
+      panelFill: 'FFF7ED',
+      panelLine: 'FED7AA',
+      cardFill: 'FFEDD5',
+    };
+  }
+
+  if (/(紫|创意|人文|purple|violet|creative)/.test(direction)) {
+    return {
+      accent: '7C3AED',
+      accentSecondary: 'A855F7',
+      panelFill: 'FAF5FF',
+      panelLine: 'E9D5FF',
+      cardFill: 'F3E8FF',
+    };
+  }
+
+  return DEFAULT_VISUAL_THEME;
+}
+
+function includesVisualDirection(visualDirection: string, terms: RegExp) {
+  return terms.test(visualDirection.toLowerCase());
+}
+
 function sanitizePptText(value: string) {
   return String(value || '')
     .normalize('NFC')
@@ -68,7 +124,7 @@ function deckIdFromTitle(title: string) {
   return `${timestamp}-${random}-${base}`;
 }
 
-function renderFallbackVisualPanel(
+function renderDirectionCues(
   slide: PptxGenJS.Slide,
   pptx: PptxGenJS,
   args: {
@@ -76,7 +132,90 @@ function renderFallbackVisualPanel(
     y: number;
     w: number;
     h: number;
-    label: string;
+    direction: string;
+    theme: VisualTheme;
+  },
+) {
+  if (!includesVisualDirection(args.direction, /多模态|文本|语音|视频|multimodal|text|voice|audio|video/)) {
+    return;
+  }
+
+  const cueY = args.y + args.h + 0.12;
+  const cueW = (args.w - 0.16) / 3;
+  const cueX = [args.x, args.x + cueW + 0.08, args.x + (cueW + 0.08) * 2];
+
+  cueX.forEach((x, index) => {
+    slide.addShape(pptx.ShapeType.roundRect, {
+      x,
+      y: cueY,
+      w: cueW,
+      h: 0.34,
+      fill: { color: args.theme.cardFill },
+      line: { color: args.theme.panelLine },
+    });
+
+    if (index === 0) {
+      slide.addShape(pptx.ShapeType.rect, {
+        x: x + cueW / 2 - 0.08,
+        y: cueY + 0.07,
+        w: 0.16,
+        h: 0.2,
+        fill: { color: args.theme.accent },
+        line: { color: args.theme.accent },
+      });
+      [0.1, 0.16].forEach((offset) => slide.addShape(pptx.ShapeType.rect, {
+        x: x + cueW / 2 - 0.045,
+        y: cueY + offset,
+        w: 0.09,
+        h: 0.012,
+        fill: { color: 'FFFFFF' },
+        line: { color: 'FFFFFF', transparency: 100 },
+      }));
+    } else if (index === 1) {
+      [0.08, 0.14, 0.2].forEach((height, barIndex) => slide.addShape(pptx.ShapeType.roundRect, {
+        x: x + cueW / 2 - 0.12 + barIndex * 0.08,
+        y: cueY + (0.27 - height) / 2,
+        w: 0.04,
+        h: height,
+        fill: { color: args.theme.accentSecondary },
+        line: { color: args.theme.accentSecondary },
+      }));
+    } else {
+      slide.addShape(pptx.ShapeType.roundRect, {
+        x: x + cueW / 2 - 0.11,
+        y: cueY + 0.08,
+        w: 0.22,
+        h: 0.18,
+        fill: { color: args.theme.accent },
+        line: { color: args.theme.accent },
+      });
+      slide.addText('▶', {
+        x: x + cueW / 2 - 0.06,
+        y: cueY + 0.085,
+        w: 0.12,
+        h: 0.14,
+        fontFace: 'Arial',
+        fontSize: 8,
+        bold: true,
+        color: 'FFFFFF',
+        align: 'center',
+        valign: 'middle',
+        margin: 0,
+      });
+    }
+  });
+}
+
+function renderFallbackVisualComposition(
+  slide: PptxGenJS.Slide,
+  pptx: PptxGenJS,
+  args: {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    direction: string;
+    theme: VisualTheme;
   },
 ) {
   slide.addShape(pptx.ShapeType.roundRect, {
@@ -84,36 +223,59 @@ function renderFallbackVisualPanel(
     y: args.y,
     w: args.w,
     h: args.h,
-    fill: { color: 'EEF4FF' },
-    line: { color: 'D6E4FF' },
+    fill: { color: args.theme.panelFill },
+    line: { color: args.theme.panelLine },
   });
 
-  slide.addText('Visual Direction', {
-    x: args.x + 0.26,
-    y: args.y + 0.2,
-    w: args.w - 0.5,
-    h: 0.3,
-    fontFace: 'Microsoft YaHei',
-    fontSize: 10,
-    bold: true,
-    color: PALETTE.blue,
-    valign: 'middle',
-    align: 'left',
-  });
+  const useComparison = includesVisualDirection(args.direction, /对比|比较|compare|versus|vs\b/);
+  const useProcess = !useComparison && includesVisualDirection(args.direction, /流程|步骤|路径|process|flow|step/);
 
-  slide.addText(args.label, {
-    x: args.x + 0.26,
-    y: args.y + 0.52,
-    w: args.w - 0.52,
-    h: args.h - 0.8,
-    fontFace: 'Microsoft YaHei',
-    fontSize: 12,
-    color: PALETTE.slate,
-    valign: 'top',
-    align: 'left',
-    breakLine: true,
-    lineSpacingMultiple: 1.22,
-  });
+  if (useComparison) {
+    [0, 1].forEach((column) => {
+      const x = args.x + 0.24 + column * (args.w / 2 - 0.06);
+      slide.addShape(pptx.ShapeType.roundRect, {
+        x,
+        y: args.y + 0.7,
+        w: args.w / 2 - 0.42,
+        h: args.h - 1.35,
+        fill: { color: column === 0 ? args.theme.cardFill : 'FFFFFF' },
+        line: { color: args.theme.panelLine },
+      });
+      slide.addShape(pptx.ShapeType.ellipse, {
+        x: x + (args.w / 2 - 0.42) / 2 - 0.18,
+        y: args.y + 1.12,
+        w: 0.36,
+        h: 0.36,
+        fill: { color: column === 0 ? args.theme.accent : args.theme.accentSecondary },
+        line: { color: column === 0 ? args.theme.accent : args.theme.accentSecondary },
+      });
+    });
+  } else {
+    const count = useProcess ? 4 : 3;
+    const nodeW = (args.w - 0.62 - (count - 1) * 0.12) / count;
+    for (let index = 0; index < count; index += 1) {
+      const x = args.x + 0.28 + index * (nodeW + 0.12);
+      const y = useProcess ? args.y + args.h / 2 - 0.32 : args.y + 1.05 + (index % 2) * 0.78;
+      slide.addShape(pptx.ShapeType.roundRect, {
+        x,
+        y,
+        w: nodeW,
+        h: 0.64,
+        fill: { color: index % 2 === 0 ? args.theme.cardFill : 'FFFFFF' },
+        line: { color: args.theme.panelLine },
+      });
+      slide.addShape(pptx.ShapeType.ellipse, {
+        x: x + nodeW / 2 - 0.1,
+        y: y + 0.22,
+        w: 0.2,
+        h: 0.2,
+        fill: { color: index % 2 === 0 ? args.theme.accent : args.theme.accentSecondary },
+        line: { color: index % 2 === 0 ? args.theme.accent : args.theme.accentSecondary },
+      });
+    }
+  }
+
+  renderDirectionCues(slide, pptx, args);
 }
 
 function renderChartVisual(
@@ -121,14 +283,16 @@ function renderChartVisual(
   pptx: PptxGenJS,
   visual: Extract<SlideVisual, { type: 'chart' }>,
   box: { x: number; y: number; w: number; h: number },
+  theme: VisualTheme,
+  visualDirection: string,
 ) {
   slide.addShape(pptx.ShapeType.roundRect, {
     x: box.x,
     y: box.y,
     w: box.w,
     h: box.h,
-    fill: { color: 'F8FAFF' },
-    line: { color: 'D6E4FF' },
+    fill: { color: theme.panelFill },
+    line: { color: theme.panelLine },
   });
 
   const title = sanitizePptText(visual.title || 'Chart');
@@ -140,7 +304,7 @@ function renderChartVisual(
     fontFace: 'Microsoft YaHei',
     fontSize: 11,
     bold: true,
-    color: PALETTE.blue,
+    color: theme.accent,
     align: 'left',
   });
 
@@ -164,8 +328,10 @@ function renderChartVisual(
     showTitle: false,
     showLegend: true,
     legendPos: 'b',
-    chartColors: [PALETTE.blue, PALETTE.cyan, PALETTE.mint],
+    chartColors: [theme.accent, theme.accentSecondary, PALETTE.mint],
   });
+
+  renderDirectionCues(slide, pptx, { ...box, direction: visualDirection, theme });
 }
 
 function renderTableVisual(
@@ -173,14 +339,16 @@ function renderTableVisual(
   pptx: PptxGenJS,
   visual: Extract<SlideVisual, { type: 'table' }>,
   box: { x: number; y: number; w: number; h: number },
+  theme: VisualTheme,
+  visualDirection: string,
 ) {
   slide.addShape(pptx.ShapeType.roundRect, {
     x: box.x,
     y: box.y,
     w: box.w,
     h: box.h,
-    fill: { color: 'F8FAFF' },
-    line: { color: 'D6E4FF' },
+    fill: { color: theme.panelFill },
+    line: { color: theme.panelLine },
   });
 
   const title = sanitizePptText(visual.title || 'Table');
@@ -192,7 +360,7 @@ function renderTableVisual(
     fontFace: 'Microsoft YaHei',
     fontSize: 11,
     bold: true,
-    color: PALETTE.blue,
+    color: theme.accent,
     align: 'left',
   });
 
@@ -201,7 +369,7 @@ function renderTableVisual(
     options: {
       bold: true,
       color: 'FFFFFF',
-      fill: { color: PALETTE.indigo },
+      fill: { color: theme.accent },
       align: 'center' as const,
       valign: 'middle' as const,
       fontFace: 'Microsoft YaHei',
@@ -214,7 +382,7 @@ function renderTableVisual(
       text: sanitizePptText(cell),
       options: {
         color: PALETTE.slate,
-        fill: { color: rowIndex % 2 === 0 ? 'FFFFFF' : 'EEF4FF' },
+        fill: { color: rowIndex % 2 === 0 ? 'FFFFFF' : theme.cardFill },
         align: 'left' as const,
         valign: 'middle' as const,
         fontFace: 'Microsoft YaHei',
@@ -229,13 +397,15 @@ function renderTableVisual(
     w: box.w - 0.32,
     h: box.h - 0.62,
     border: [
-      { pt: 0.5, color: 'D6E4FF' },
-      { pt: 0.5, color: 'D6E4FF' },
-      { pt: 0.5, color: 'D6E4FF' },
-      { pt: 0.5, color: 'D6E4FF' },
+      { pt: 0.5, color: theme.panelLine },
+      { pt: 0.5, color: theme.panelLine },
+      { pt: 0.5, color: theme.panelLine },
+      { pt: 0.5, color: theme.panelLine },
     ],
     colW: visual.headers.map(() => (box.w - 0.32) / Math.max(visual.headers.length, 1)),
   });
+
+  renderDirectionCues(slide, pptx, { ...box, direction: visualDirection, theme });
 }
 
 function renderDiagramVisual(
@@ -243,14 +413,16 @@ function renderDiagramVisual(
   pptx: PptxGenJS,
   visual: Extract<SlideVisual, { type: 'diagram' }>,
   box: { x: number; y: number; w: number; h: number },
+  theme: VisualTheme,
+  visualDirection: string,
 ) {
   slide.addShape(pptx.ShapeType.roundRect, {
     x: box.x,
     y: box.y,
     w: box.w,
     h: box.h,
-    fill: { color: 'F8FAFF' },
-    line: { color: 'D6E4FF' },
+    fill: { color: theme.panelFill },
+    line: { color: theme.panelLine },
   });
 
   const title = sanitizePptText(visual.title || 'Diagram');
@@ -262,7 +434,7 @@ function renderDiagramVisual(
     fontFace: 'Microsoft YaHei',
     fontSize: 11,
     bold: true,
-    color: PALETTE.blue,
+    color: theme.accent,
     align: 'left',
   });
 
@@ -279,8 +451,8 @@ function renderDiagramVisual(
         y,
         w: 0.38,
         h: 0.38,
-        fill: { color: PALETTE.blue },
-        line: { color: PALETTE.blue },
+        fill: { color: theme.accent },
+        line: { color: theme.accent },
       });
       slide.addText(String(index + 1), {
         x: box.x + 0.2,
@@ -300,7 +472,7 @@ function renderDiagramVisual(
         w: box.w - 0.92,
         h: stepH,
         fill: { color: 'FFFFFF' },
-        line: { color: 'D6E4FF' },
+        line: { color: theme.panelLine },
       });
       slide.addText(sanitizePptText(item.label), {
         x: box.x + 0.84,
@@ -324,6 +496,7 @@ function renderDiagramVisual(
         });
       }
     });
+    renderDirectionCues(slide, pptx, { ...box, direction: visualDirection, theme });
     return;
   }
 
@@ -337,8 +510,8 @@ function renderDiagramVisual(
         y: contentTop,
         w: cardW,
         h: contentHeight - 0.08,
-        fill: { color: index === 0 ? 'EEF4FF' : 'ECFDF5' },
-        line: { color: index === 0 ? 'D6E4FF' : 'A7F3D0' },
+        fill: { color: index === 0 ? theme.cardFill : 'FFFFFF' },
+        line: { color: index === 0 ? theme.panelLine : theme.accentSecondary },
       });
       slide.addText(sanitizePptText(item.label), {
         x: x + 0.12,
@@ -364,6 +537,7 @@ function renderDiagramVisual(
         });
       }
     });
+    renderDirectionCues(slide, pptx, { ...box, direction: visualDirection, theme });
     return;
   }
 
@@ -376,8 +550,8 @@ function renderDiagramVisual(
       y,
       w: box.w - 0.36,
       h: cardH,
-      fill: { color: index % 2 === 0 ? 'FFFFFF' : 'EEF4FF' },
-      line: { color: 'D6E4FF' },
+      fill: { color: index % 2 === 0 ? 'FFFFFF' : theme.cardFill },
+      line: { color: theme.panelLine },
     });
     slide.addText(sanitizePptText(item.label), {
       x: box.x + 0.3,
@@ -401,36 +575,57 @@ function renderDiagramVisual(
       });
     }
   });
+
+  renderDirectionCues(slide, pptx, { ...box, direction: visualDirection, theme });
+}
+
+function alignVisualWithDirection(visual: SlideVisual | undefined, visualDirection: string) {
+  if (!visual || visual.type !== 'diagram') {
+    return visual;
+  }
+
+  if (includesVisualDirection(visualDirection, /对比|比较|compare|versus|vs\b/)) {
+    return { ...visual, variant: 'compare' as const };
+  }
+
+  if (includesVisualDirection(visualDirection, /流程|步骤|路径|process|flow|step/)) {
+    return { ...visual, variant: 'process' as const };
+  }
+
+  return visual;
 }
 
 function renderSlideVisual(
   slide: PptxGenJS.Slide,
   pptx: PptxGenJS,
   visual: SlideVisual | undefined,
-  fallbackLabel: string,
+  visualDirection: string,
   box: { x: number; y: number; w: number; h: number },
 ) {
-  if (!visual || visual.type === 'none') {
-    renderFallbackVisualPanel(slide, pptx, { ...box, label: fallbackLabel });
+  const theme = resolveVisualTheme(visualDirection);
+  const directionAlignedVisual = alignVisualWithDirection(visual, visualDirection);
+
+  if (!directionAlignedVisual || directionAlignedVisual.type === 'none') {
+    renderFallbackVisualComposition(slide, pptx, { ...box, direction: visualDirection, theme });
     return;
   }
 
-  if (visual.type === 'chart') {
-    renderChartVisual(slide, pptx, visual, box);
+  if (directionAlignedVisual.type === 'chart') {
+    renderChartVisual(slide, pptx, directionAlignedVisual, box, theme, visualDirection);
     return;
   }
 
-  if (visual.type === 'table') {
-    renderTableVisual(slide, pptx, visual, box);
+  if (directionAlignedVisual.type === 'table') {
+    renderTableVisual(slide, pptx, directionAlignedVisual, box, theme, visualDirection);
     return;
   }
 
-  if (visual.type === 'diagram') {
-    renderDiagramVisual(slide, pptx, visual, box);
+  if (directionAlignedVisual.type === 'diagram') {
+    renderDiagramVisual(slide, pptx, directionAlignedVisual, box, theme, visualDirection);
     return;
   }
 
-  renderFallbackVisualPanel(slide, pptx, { ...box, label: fallbackLabel });
+  renderFallbackVisualComposition(slide, pptx, { ...box, direction: visualDirection, theme });
 }
 
 export async function generateVideoPptDeck(input: VideoPptDocument): Promise<GeneratedVideoPptDeck> {
@@ -456,9 +651,28 @@ export async function generateVideoPptDeck(input: VideoPptDocument): Promise<Gen
     const safeChapter = sanitizePptText(slideData.chapterTitle || '');
     const safeVisualDirection = sanitizePptText(slideData.visualDirection || '');
     const kind = slideData.kind || 'content';
+    const visualTheme = resolveVisualTheme(safeVisualDirection);
 
     if (kind === 'cover') {
-      slide.background = { color: PALETTE.deepNavy };
+      slide.background = { color: visualTheme.accent };
+
+      slide.addShape(pptx.ShapeType.ellipse, {
+        x: 10.4,
+        y: 0.36,
+        w: 2.6,
+        h: 2.6,
+        fill: { color: visualTheme.accentSecondary, transparency: 32 },
+        line: { color: visualTheme.accentSecondary, transparency: 100 },
+      });
+
+      slide.addShape(pptx.ShapeType.ellipse, {
+        x: 0.15,
+        y: 5.88,
+        w: 1.55,
+        h: 1.55,
+        fill: { color: visualTheme.cardFill, transparency: 50 },
+        line: { color: visualTheme.cardFill, transparency: 100 },
+      });
 
       slide.addShape(pptx.ShapeType.roundRect, {
         x: 0.72,
@@ -514,15 +728,15 @@ export async function generateVideoPptDeck(input: VideoPptDocument): Promise<Gen
     }
 
     if (kind === 'chapter') {
-      slide.background = { color: PALETTE.cloud };
+      slide.background = { color: visualTheme.panelFill };
 
       slide.addShape(pptx.ShapeType.roundRect, {
         x: 0.8,
         y: 1.4,
         w: 12,
         h: 4.8,
-        fill: { color: 'EAF2FF' },
-        line: { color: 'D9E8FF' },
+        fill: { color: visualTheme.cardFill },
+        line: { color: visualTheme.panelLine },
       });
 
       slide.addShape(pptx.ShapeType.rect, {
@@ -530,8 +744,8 @@ export async function generateVideoPptDeck(input: VideoPptDocument): Promise<Gen
         y: 1.4,
         w: 0.24,
         h: 4.8,
-        fill: { color: PALETTE.blue },
-        line: { color: PALETTE.blue },
+        fill: { color: visualTheme.accent },
+        line: { color: visualTheme.accent },
       });
 
       slide.addText(safeTitle, {
@@ -561,7 +775,7 @@ export async function generateVideoPptDeck(input: VideoPptDocument): Promise<Gen
       return;
     }
 
-    slide.background = { color: PALETTE.cloud };
+    slide.background = { color: visualTheme.panelFill };
 
     slide.addShape(pptx.ShapeType.roundRect, {
       x: 0.42,
@@ -577,8 +791,8 @@ export async function generateVideoPptDeck(input: VideoPptDocument): Promise<Gen
       y: 0.34,
       w: 12.45,
       h: 0.18,
-      fill: { color: kind === 'recap' ? PALETTE.mint : PALETTE.indigo },
-      line: { color: kind === 'recap' ? PALETTE.mint : PALETTE.indigo },
+      fill: { color: kind === 'recap' ? visualTheme.accentSecondary : visualTheme.accent },
+      line: { color: kind === 'recap' ? visualTheme.accentSecondary : visualTheme.accent },
     });
 
     if (safeChapter) {
@@ -590,7 +804,7 @@ export async function generateVideoPptDeck(input: VideoPptDocument): Promise<Gen
         fontFace: 'Microsoft YaHei',
         fontSize: 11,
         bold: true,
-        color: PALETTE.blue,
+        color: visualTheme.accent,
         valign: 'middle',
         align: 'left',
       });
@@ -634,8 +848,7 @@ export async function generateVideoPptDeck(input: VideoPptDocument): Promise<Gen
       w: 3.75,
       h: 3.85,
     };
-    const fallbackLabel = safeVisualDirection || (kind === 'recap' ? 'Summary visual board' : 'Data/diagram focus');
-    renderSlideVisual(slide, pptx, slideData.visual, fallbackLabel, visualBox);
+    renderSlideVisual(slide, pptx, slideData.visual, safeVisualDirection, visualBox);
 
     if (safeNarration) {
       slide.addText(`Narration: ${safeNarration}`, {

@@ -30,7 +30,7 @@ import {
 import type { QuizQuestion, PBLSession } from '@/lib/types';
 import { useAudioRecorder } from '@/lib/hooks/use-audio-recorder';
 import { useBrowserASR } from '@/lib/hooks/use-browser-asr';
-import { useBrowserTTS } from '@/lib/hooks/use-browser-tts';
+import { useEdgeTTS } from '@/lib/hooks/use-edge-tts';
 import { hasPaidTeacherAccess, hasPaidWorkspaceAccess, type AuthSessionView } from '@/lib/account';
 import { AGENT_PROFILE_LIBRARY } from '@/lib/agent-profiles';
 import { loadClassroomSnapshot, loadProviderSettings, saveClassroomSnapshot } from '@/lib/storage';
@@ -51,8 +51,6 @@ import type {
 // These controllers will progressively replace inline state in ClassroomShell.
 // See voice-controller.tsx: owns TTS playback + voiceEnabled state.
 // See scene-playback-controller.tsx: owns scene navigation + auto-play timer.
-import { VoiceController, type VoiceControllerHandle } from '@/components/classroom/voice-controller';
-import { ScenePlaybackController, type ScenePlaybackControllerHandle } from '@/components/classroom/scene-playback-controller';
 // --- End decomposition imports ---
 
 interface ClassroomShellProps {
@@ -99,14 +97,9 @@ function loadInitialASRProvider(): ASRProviderId {
 }
 
 function loadInitialTTSProvider(): TTSProviderId {
-  if (typeof window === 'undefined') return 'mock';
-  const value = window.localStorage.getItem(TTS_PROVIDER_STORAGE_KEY);
-  if (!value) {
-    return loadProviderSettings().tts.providerId;
-  }
-  if (value === 'minimum-local') return 'minimum-local';
-  if (value === 'edge-tts') return 'edge-tts';
-  return 'mock';
+  // Classroom quick actions use one audio path: server-rendered Edge TTS.
+  // Ignore legacy local preferences so no browser or local provider can leak in.
+  return 'edge-tts';
 }
 
 const TTS_GPU_REQUIRED_ALERT = '条件（GPU）计算资源不满足使用';
@@ -1094,24 +1087,21 @@ export function ClassroomShell({
     }
   };
   const [composer, setComposer] = useState('');
-  // TODO(migration): The voice/TTS state below will be replaced by <VoiceController />
-  // See @/components/classroom/voice-controller.tsx — owns voiceEnabled, TTS playback, provider config.
   const [voiceLanguage, setVoiceLanguage] = useState<'zh-CN' | 'en-US' | 'es-ES'>(language);
   const [ttsRate, setTtsRate] = useState(1);
   const [ttsVolume, setTtsVolume] = useState(1);
   const [ttsMuted, setTtsMuted] = useState(false);
   const [asrProviderId, setAsrProviderId] = useState<ASRProviderId>(loadInitialASRProvider);
-  const [ttsProviderId, setTtsProviderId] = useState<TTSProviderId>(loadInitialTTSProvider);
+  const [ttsProviderId] = useState<TTSProviderId>(loadInitialTTSProvider);
   const [asrProviderEnabled, setAsrProviderEnabled] = useState<Record<ASRProviderId, boolean>>({
     mock: true,
     'openai-whisper': false,
   });
   const [ttsProviderEnabled, setTtsProviderEnabled] = useState<Record<TTSProviderId, boolean>>({
-    mock: true,
+    mock: false,
     'minimum-local': false,
     'edge-tts': false,
   });
-  const [isTtsGpuAvailable, setIsTtsGpuAvailable] = useState(false);
   const [serverVoiceStatus, setServerVoiceStatus] = useState<string | null>(null);
   const [isServerASRBusy, setIsServerASRBusy] = useState(false);
   const [isServerTTSBusy, setIsServerTTSBusy] = useState(false);
@@ -1475,7 +1465,7 @@ export function ClassroomShell({
 
   const asr = useBrowserASR(voiceLanguage);
   const recorder = useAudioRecorder();
-  const tts = useBrowserTTS();
+  const tts = useEdgeTTS();
   const resumeGeneratedVideo = useCallback(() => {
     const video = videoPlayerRef.current;
     if (!video || !isVideoModalOpen) {
@@ -1512,13 +1502,6 @@ export function ClassroomShell({
       return;
     }
 
-    if (ttsProviderId === 'minimum-local' && !isTtsGpuAvailable) {
-      window.alert(ui.ttsGpuRequiredAlert);
-      setServerVoiceStatus(ui.ttsGpuRequiredAlert);
-      if (resumeAfterSpeech) resumeGeneratedVideo();
-      return;
-    }
-
     setIsServerTTSBusy(true);
     setServerVoiceStatus(null);
     const requestedRate = supportMode ? Math.min(ttsRate, 0.85) : ttsRate;
@@ -1529,83 +1512,24 @@ export function ClassroomShell({
       }
     };
     try {
-      const response = await fetch('/api/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: normalizedReply,
-          language: voiceLanguage,
-          rate: requestedRate,
-          volume: requestedVolume,
-          providerId: ttsProviderId,
-          providerOptions: {
-            openaiApiKey: providerSettings.tts.openaiApiKey,
-            openaiBaseUrl: providerSettings.tts.openaiBaseUrl,
-            openaiModel: providerSettings.tts.openaiModel,
-            openaiVoice: providerSettings.tts.openaiVoice,
-            timeoutMs: providerSettings.tts.timeoutMs,
-          },
-        }),
-      });
-
-      const payload = (await response.json().catch(() => ({}))) as {
-        normalizedText?: string;
-        language?: 'zh-CN' | 'en-US' | 'es-ES';
-        rate?: number;
-        volume?: number;
-        provider?: string;
-        error?: string;
-        code?: string;
-      };
-
-      if (
-        !response.ok
-        || !payload.normalizedText
-        || !payload.language
-        || typeof payload.rate !== 'number'
-        || typeof payload.volume !== 'number'
-        || !payload.provider
-      ) {
-        if (payload.code === 'TTS_GPU_REQUIRED' || payload.error === ui.ttsGpuRequiredAlert) {
-          window.alert(ui.ttsGpuRequiredAlert);
-          setServerVoiceStatus(ui.ttsGpuRequiredAlert);
-          if (resumeAfterSpeech) resumeGeneratedVideo();
-          return;
-        }
-        throw new Error(payload.error || 'TTS normalization failed');
-      }
-
-      tts.speak(payload.normalizedText, {
-        language: payload.language,
-        rate: payload.rate,
-        volume: payload.volume,
+      await tts.speak(normalizedReply, {
+        language: voiceLanguage,
+        rate: requestedRate,
+        volume: requestedVolume,
+        timeoutMs: providerSettings.tts.timeoutMs,
         onEnd: resumeAfterSpeechIfNeeded,
         onError: resumeAfterSpeechIfNeeded,
       });
 
       setServerVoiceStatus(
         supportMode
-          ? `${ui.ttsPrepOkPrefix}${payload.provider}${ui.ttsPrepOkSuffix} ${ui.supportVoiceProfile}`
-          : `${ui.ttsPrepOkPrefix}${payload.provider}${ui.ttsPrepOkSuffix}`,
+          ? `${ui.ttsPrepOkPrefix}edge-tts${ui.ttsPrepOkSuffix} ${ui.supportVoiceProfile}`
+          : `${ui.ttsPrepOkPrefix}edge-tts${ui.ttsPrepOkSuffix}`,
       );
     } catch {
-      // Server prep is unavailable (e.g. no session/DB in a local demo). The actual
-      // audio comes from the browser speechSynthesis, so fall back to speaking the
-      // raw text directly to keep voice + avatar lip-sync working.
-      if (tts.isSupported) {
-        tts.speak(normalizedReply, {
-          language: voiceLanguage,
-          rate: requestedRate,
-          volume: requestedVolume,
-          onEnd: resumeAfterSpeechIfNeeded,
-          onError: resumeAfterSpeechIfNeeded,
-        });
-        setServerVoiceStatus(null);
-      } else {
-        setServerVoiceStatus(ui.ttsPrepFail);
-        if (resumeAfterSpeech) {
-          resumeGeneratedVideo();
-        }
+      setServerVoiceStatus(ui.ttsPrepFail);
+      if (resumeAfterSpeech) {
+        resumeGeneratedVideo();
       }
     } finally {
       setIsServerTTSBusy(false);
@@ -1616,12 +1540,10 @@ export function ClassroomShell({
     providerSettings.tts.openaiModel,
     providerSettings.tts.openaiVoice,
     providerSettings.tts.timeoutMs,
-    isTtsGpuAvailable,
     resumeGeneratedVideo,
     supportMode,
     tts,
     ttsMuted,
-    ttsProviderId,
     ttsRate,
     ttsVolume,
     ui.supportVoiceProfile,
@@ -2046,33 +1968,17 @@ export function ClassroomShell({
           'openai-whisper': openaiEnabled,
         });
 
-        const ttsMockEnabled = payload.capabilities?.tts?.providers?.mock?.enabled ?? true;
-        const ttsMinimumEnabled = payload.capabilities?.tts?.providers?.['minimum-local']?.enabled ?? false;
         const ttsEdgeEnabled = payload.capabilities?.tts?.providers?.['edge-tts']?.enabled ?? false;
-        const ttsGpuAvailable = payload.capabilities?.tts?.gpu?.available ?? false;
 
         setTtsProviderEnabled({
-          mock: ttsMockEnabled,
-          'minimum-local': ttsMinimumEnabled,
+          mock: false,
+          'minimum-local': false,
           'edge-tts': ttsEdgeEnabled,
         });
-        setIsTtsGpuAvailable(ttsGpuAvailable);
 
         if (!openaiEnabled && asrProviderId === 'openai-whisper') {
           setAsrProviderId('mock');
           setServerVoiceStatus(ui.providerFallbackAsr);
-        }
-
-        if (!ttsMinimumEnabled && ttsProviderId === 'minimum-local') {
-          setTtsProviderId(ttsEdgeEnabled ? 'edge-tts' : 'mock');
-          setServerVoiceStatus(ui.providerFallbackTts);
-        } else if (!ttsEdgeEnabled && ttsProviderId === 'edge-tts') {
-          setTtsProviderId(ttsMinimumEnabled ? 'minimum-local' : 'mock');
-          setServerVoiceStatus(ui.providerFallbackTts);
-        } else if (!ttsMockEnabled && ttsMinimumEnabled && ttsProviderId === 'mock') {
-          setTtsProviderId('minimum-local');
-        } else if (!ttsMockEnabled && !ttsMinimumEnabled && ttsEdgeEnabled && ttsProviderId === 'mock') {
-          setTtsProviderId('edge-tts');
         }
 
       } catch {
@@ -2085,7 +1991,7 @@ export function ClassroomShell({
     return () => {
       cancelled = true;
     };
-  }, [asrProviderId, providerSettings, ttsProviderId, ui.providerFallbackAsr, ui.providerFallbackTts]);
+  }, [asrProviderId, providerSettings, ui.providerFallbackAsr]);
 
   const flashPricingEntry = useCallback(() => {
     if (typeof window === 'undefined') return;
@@ -2626,6 +2532,8 @@ export function ClassroomShell({
         teacherName={teacherAgent?.name}
         teacherAccentColor={teacherAgent?.accentColor}
         teacherIsSpeaking={tts.isSpeaking}
+        teacherSpeechBoundary={tts.speechBoundary}
+        teacherAudioElement={tts.audioElement}
       />
       <ClassroomShellControls
         ui={ui}
@@ -2691,7 +2599,7 @@ export function ClassroomShell({
         onJoinTopic={handleJoinTopic}
         onComposerChange={setComposer}
         onSetAsrProviderId={setAsrProviderId}
-        onSetTtsProviderId={setTtsProviderId}
+        onSetTtsProviderId={() => undefined}
         onSetVoiceLanguage={setVoiceLanguage}
         onSetTtsRate={setTtsRate}
         onSetTtsVolume={setTtsVolume}

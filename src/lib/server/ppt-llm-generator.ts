@@ -355,6 +355,10 @@ function ensureMinimumSlides(doc: StructuredDeckDocument, minSlides = 10): Struc
   };
 }
 
+function mergeVisualDirection(designTone: string, slideDirection: string) {
+  return Array.from(new Set([designTone, slideDirection].map((value) => value.trim()).filter(Boolean))).join('；');
+}
+
 function buildStructuredDeckDocument(raw: LlmDeckDraft, language: 'zh-CN' | 'en-US' | 'es-ES'): StructuredDeckDocument {
   const slides: StructuredDeckSlide[] = [];
 
@@ -399,7 +403,7 @@ function buildStructuredDeckDocument(raw: LlmDeckDraft, language: 'zh-CN' | 'en-
         title: slide.title,
         bullets: [slide.objective, ...slide.keyPoints].slice(0, 6),
         narration: slide.speakerNotes,
-        visualDirection: slide.visualDirection || raw.designTone,
+        visualDirection: mergeVisualDirection(raw.designTone, slide.visualDirection),
         visual: slide.visual || buildFallbackVisual(slide.keyPoints, language),
       });
     });
@@ -485,6 +489,7 @@ function buildLlmPrompt(draft: CourseDraft, classroomTitle: string) {
         '请生成结构化 JSON，用于专业级课程 PPTX。',
         '必须章节化分组，至少 10 页，内容具体、可讲授。',
         '每个内容页必须给出可渲染的 visual（图表、表格或图示图案），数据要贴合本页要点。',
+        'visualDirection 是仅供 PPT 渲染器使用的内部设计约束：它必须驱动 visual 的构图、类型与配色，绝不能作为幻灯片正文或旁白直接显示。',
         '严禁返回 markdown、解释文字，只返回 JSON。',
       ].join(' ')
     : isEs
@@ -493,6 +498,7 @@ function buildLlmPrompt(draft: CourseDraft, classroomTitle: string) {
           'Genera JSON estrictamente estructurado para un PPTX de aula profesional y rico en contenido.',
           'Debe estar agrupado por capitulos con al menos 10 diapositivas y contenido concreto.',
           'Cada diapositiva de contenido debe incluir visual renderizable (grafico, tabla o diagrama) alineado al contenido.',
+          'visualDirection es una instruccion interna de renderizado: debe guiar la composicion, el tipo y la paleta del visual, y nunca aparecer como texto visible ni narracion.',
           'Devuelve solo JSON, sin markdown ni explicaciones.',
         ].join(' ')
       : [
@@ -500,6 +506,7 @@ function buildLlmPrompt(draft: CourseDraft, classroomTitle: string) {
         'Generate strictly structured JSON for a professional, content-rich classroom PPTX.',
         'Must be chapter-grouped with at least 10 slides and concrete teachable content.',
         'Every content slide must include a renderable visual (chart, table, or diagram) matching the slide content.',
+        'visualDirection is an internal renderer instruction: it must drive the visual composition, type, and palette, and must never appear as visible slide copy or narration.',
         'Return JSON only, no markdown and no explanation.',
       ].join(' ');
 
@@ -548,8 +555,8 @@ ${visualHint}
 5) keyPoints 每页 3-5 条；
 6) speakerNotes 必须可直接口播，使用 1-3 句短句，避免重复，不要复述标题和要点，控制在简洁表达；
 7) speakerNotes 语气要平缓自然，适合稳定语速播报，不要使用夸张语气、口号式表达或连续排比；
-8) visualDirection 给出具体画面构图建议；
-9) 每个 content slide 必须输出合法 visual：chart 类别≤6、series≤3；table 列≤4、行≤5；diagram items 3-5；尽量轮换 chart/table/diagram。
+8) visualDirection 给出具体画面构图、配色与元素建议，并让 visual 实际落实这些建议；它是内部渲染指令，不得复制、改写或作为任何可见幻灯片文字与旁白；
+9) 每个 content slide 必须输出合法 visual：chart 类别≤6、series≤3；table 列≤4、行≤5；diagram items 3-5；当 visualDirection 指定流程、对比、多模态图标等元素时，优先选择对应的 diagram 变体并在 visual 中表达；尽量轮换 chart/table/diagram。
 `
     : isEs
       ? `
@@ -596,8 +603,8 @@ Restricciones obligatorias:
 5) 3-5 key points por diapositiva;
 6) speakerNotes debe poder narrarse directamente, con 1-3 frases breves y sin repeticiones ni reformulaciones innecesarias del titulo o los puntos clave;
 7) speakerNotes debe sonar sereno y natural, apto para una locucion de ritmo calmado, sin tono exagerado ni frases grandilocuentes;
-8) visualDirection debe incluir composicion concreta;
-9) cada diapositiva de contenido debe incluir visual valido (chart/table/diagram) y rotar tipos cuando sea posible.
+8) visualDirection debe incluir composicion, paleta y elementos concretos, y el visual debe materializarlos; es una instruccion interna, nunca texto visible ni narracion;
+9) cada diapositiva de contenido debe incluir visual valido (chart/table/diagram); si visualDirection pide flujo, comparacion o iconos multimodales, elige la variante de diagrama correspondiente y expresala en visual; rota tipos cuando sea posible.
 `
       : `
 Course title: ${classroomTitle}
@@ -643,8 +650,8 @@ Hard constraints:
 5) 3-5 key points per slide;
 6) speakerNotes must be directly narratable using 1-3 short sentences, with no repetition and no unnecessary restatement of the title or bullets;
 7) speakerNotes should sound calm and natural for a steady speaking pace, avoiding hype, slogans, and over-dense wording;
-8) visualDirection must include concrete composition guidance;
-9) every content slide must include a valid visual (chart/table/diagram); rotate types when possible; chart categories ≤6 and series ≤3; table columns ≤4 and rows ≤5; diagram items 3-5.
+8) visualDirection must specify concrete composition, palette, and visual elements, and the visual must materialize them; it is an internal renderer instruction, never visible slide text or narration;
+9) every content slide must include a valid visual (chart/table/diagram); when visualDirection calls for a process, comparison, or multimodal icons, select the corresponding diagram variant and express it in visual; rotate types when possible; chart categories ≤6 and series ≤3; table columns ≤4 and rows ≤5; diagram items 3-5.
 `;
 
   return {

@@ -72,6 +72,8 @@ interface ClassroomShellCenterProps {
   teacherName?: string;
   teacherAccentColor?: string;
   teacherIsSpeaking?: boolean;
+  teacherSpeechBoundary?: number;
+  teacherAudioElement?: HTMLAudioElement | null;
 }
 
 export function ClassroomShellCenter({
@@ -118,6 +120,8 @@ export function ClassroomShellCenter({
   teacherName,
   teacherAccentColor,
   teacherIsSpeaking = false,
+  teacherSpeechBoundary = 0,
+  teacherAudioElement = null,
 }: ClassroomShellCenterProps) {
   const fingerprintCopy = language === 'zh-CN'
     ? {
@@ -246,25 +250,26 @@ export function ClassroomShellCenter({
             </div>
           </div>
           {activePptSlide ? (
-            <article className="cr-ppt-slide" aria-label={ui.slidePreview}>
+            <article className={`cr-ppt-slide ${activePptSlide.visual && activePptSlide.visual.type !== 'none' ? 'cr-ppt-slide--has-visual' : ''}`.trim()} aria-label={ui.slidePreview}>
               <header className="cr-ppt-slide__header">
                 {activePptSlide.chapterTitle ? <p className="eyebrow">{activePptSlide.chapterTitle}</p> : null}
                 <h3>{activePptSlide.title}</h3>
               </header>
-              <ul className="cr-ppt-slide__bullets">
-                {((activePptSlide.bullets?.length || 0) > 0
-                  ? activePptSlide.bullets
-                  : [ui.slideBulletFallback]
-                ).map((bullet, bulletIndex) => (
-                  <li key={`classroom-slide-bullet-${bulletIndex}`}>{bullet}</li>
-                ))}
-              </ul>
-              <SlideVisualPanel
-                visual={activePptSlide.visual}
-                visualDirection={activePptSlide.visualDirection}
-                language={language}
-                className="cr-ppt-slide__visual"
-              />
+              <div className="cr-ppt-slide__content">
+                <ul className="cr-ppt-slide__bullets">
+                  {((activePptSlide.bullets?.length || 0) > 0
+                    ? activePptSlide.bullets
+                    : [ui.slideBulletFallback]
+                  ).map((bullet, bulletIndex) => (
+                    <li key={`classroom-slide-bullet-${bulletIndex}`}>{bullet}</li>
+                  ))}
+                </ul>
+                <SlideVisualPanel
+                  visual={activePptSlide.visual}
+                  language={language}
+                  className="cr-ppt-slide__visual"
+                />
+              </div>
               {activePptSlide.narration ? (
                 <footer className="cr-ppt-slide__footer">
                   <span className="eyebrow">{ui.slideNarration}</span>
@@ -310,6 +315,8 @@ export function ClassroomShellCenter({
               name={teacherName}
               accentColor={teacherAccentColor}
               isSpeaking={teacherIsSpeaking}
+              speechBoundary={teacherSpeechBoundary}
+              audioElement={teacherAudioElement}
             />
           ) : null}
           <section
@@ -458,25 +465,26 @@ function PptPreviewLightboxDialog({
         onClick={(event) => event.stopPropagation()}
       >
         {lightboxPptSlide ? (
-          <article className="cr-ppt-slide cr-ppt-slide--zoom" aria-label={ui.slidePreview}>
+          <article className={`cr-ppt-slide cr-ppt-slide--zoom ${lightboxPptSlide.visual && lightboxPptSlide.visual.type !== 'none' ? 'cr-ppt-slide--has-visual' : ''}`.trim()} aria-label={ui.slidePreview}>
             <header className="cr-ppt-slide__header">
               {lightboxPptSlide.chapterTitle ? <p className="eyebrow">{lightboxPptSlide.chapterTitle}</p> : null}
               <h3>{lightboxPptSlide.title}</h3>
             </header>
-            <ul className="cr-ppt-slide__bullets">
-              {((lightboxPptSlide.bullets?.length || 0) > 0
-                ? lightboxPptSlide.bullets
-                : [ui.slideBulletFallback]
-              ).map((bullet, bulletIndex) => (
-                <li key={`classroom-zoom-slide-bullet-${bulletIndex}`}>{bullet}</li>
-              ))}
-            </ul>
-            <SlideVisualPanel
-              visual={lightboxPptSlide.visual}
-              visualDirection={lightboxPptSlide.visualDirection}
-              language={language}
-              className="cr-ppt-slide__visual"
-            />
+            <div className="cr-ppt-slide__content">
+              <ul className="cr-ppt-slide__bullets">
+                {((lightboxPptSlide.bullets?.length || 0) > 0
+                  ? lightboxPptSlide.bullets
+                  : [ui.slideBulletFallback]
+                ).map((bullet, bulletIndex) => (
+                  <li key={`classroom-zoom-slide-bullet-${bulletIndex}`}>{bullet}</li>
+                ))}
+              </ul>
+              <SlideVisualPanel
+                visual={lightboxPptSlide.visual}
+                language={language}
+                className="cr-ppt-slide__visual"
+              />
+            </div>
             {lightboxPptSlide.narration ? (
               <footer className="cr-ppt-slide__footer">
                 <span className="eyebrow">{ui.slideNarration}</span>

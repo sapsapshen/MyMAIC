@@ -21,6 +21,7 @@ import {
 
 const TASK_TIMEOUT_MS = 300_000;
 const REUSABLE_TASK_MAX_AGE_MS = 15 * 60_000;
+const PPT_GENERATION_PIPELINE_VERSION = 'visual-direction-render-v2';
 
 const runningTaskIds = new Set<string>();
 const taskCreationPromises = new Map<string, Promise<PptGenerationTask>>();
@@ -58,7 +59,10 @@ function createPptTaskFingerprint(input: {
   classroomTitle: string;
   providerSettings?: ProviderSettings;
 }) {
-  return createHash('sha1').update(stableStringify(input)).digest('hex');
+  return createHash('sha1').update(stableStringify({
+    version: PPT_GENERATION_PIPELINE_VERSION,
+    input,
+  })).digest('hex');
 }
 
 function resolvePptTaskLookupKeys(input: {
@@ -69,7 +73,7 @@ function resolvePptTaskLookupKeys(input: {
 }) {
   const fingerprint = createPptTaskFingerprint(input);
   const requestKey = String(input.requestKey || '').trim();
-  return requestKey ? [requestKey, fingerprint] : [fingerprint];
+  return requestKey ? [`${PPT_GENERATION_PIPELINE_VERSION}:${requestKey}`, fingerprint] : [fingerprint];
 }
 
 async function findReusablePptGenerationTask(input: {
@@ -271,7 +275,6 @@ async function processPptTask(task: PptGenerationTask, meta: PptTaskMeta) {
         title: slide.title,
         bullets: slide.bullets,
         narration: slide.narration,
-        visualDirection: slide.visualDirection,
         visual: slide.visual,
       })),
     };

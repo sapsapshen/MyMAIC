@@ -189,10 +189,13 @@ export async function synthesizeEdgeSpeechToFile(params: {
     ];
 
     if (rate !== 1.0) {
-      args.push('--rate', buildRateArg(rate));
+      // A negative percentage begins with "-" and is otherwise parsed as a
+      // new CLI flag by edge-tts. Keep the value attached to its option so
+      // both slower and faster classroom narration are valid.
+      args.push(`--rate=${buildRateArg(rate)}`);
     }
     if (volume !== 1.0) {
-      args.push('--volume', buildVolumeArg(volume));
+      args.push(`--volume=${buildVolumeArg(volume)}`);
     }
 
     const runEdgeTtsProcess = () =>

@@ -1,8 +1,8 @@
 'use client';
 
-import { forwardRef, useCallback, useImperativeHandle, useMemo, useState } from 'react';
-import { useBrowserTTS } from '@/lib/hooks/use-browser-tts';
-import type { GeneratedScene, ProviderSettings, TTSProviderId } from '@/lib/types';
+import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
+import { useEdgeTTS } from '@/lib/hooks/use-edge-tts';
+import type { GeneratedScene, ProviderSettings } from '@/lib/types';
 
 export interface VoiceControllerProps {
   scenes: GeneratedScene[];
@@ -27,14 +27,8 @@ interface NarrationOptions {
   onError?: () => void;
 }
 
-const TTS_GPU_REQUIRED_ALERT = '条件（GPU）计算资源不满足使用';
-
 /**
- * VoiceController encapsulates TTS playback and voice state for the classroom.
- * Extracted from ClassroomShell to isolate speech synthesis concerns.
- *
- * Migration note: This component will eventually own all TTS/ASR state currently
- * inline in classroom-shell.tsx (voiceEnabled, ttsProviderId, speakTeacherReply, etc.)
+ * VoiceController encapsulates Edge TTS playback and voice state for the classroom.
  */
 export const VoiceController = forwardRef<VoiceControllerHandle, VoiceControllerProps>(
   function VoiceController({ scenes, currentSceneIndex, language, providerSettings, onSpeakingChange }, ref) {
@@ -44,7 +38,7 @@ export const VoiceController = forwardRef<VoiceControllerHandle, VoiceController
     const [isBusy, setIsBusy] = useState(false);
     const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-    const tts = useBrowserTTS();
+    const tts = useEdgeTTS();
 
     const currentScene = scenes[currentSceneIndex] ?? null;
 
@@ -57,50 +51,15 @@ export const VoiceController = forwardRef<VoiceControllerHandle, VoiceController
         setStatusMessage(null);
 
         try {
-          const response = await fetch('/api/tts', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              text: text.trim(),
-              language,
-              rate: options?.rate ?? 1,
-              volume: options?.volume ?? 1,
-              providerId: providerSettings.tts.providerId,
-              providerOptions: {
-                openaiApiKey: providerSettings.tts.openaiApiKey,
-                openaiBaseUrl: providerSettings.tts.openaiBaseUrl,
-                openaiModel: providerSettings.tts.openaiModel,
-                openaiVoice: providerSettings.tts.openaiVoice,
-                timeoutMs: providerSettings.tts.timeoutMs,
-              },
-            }),
-          });
-
-          const payload = (await response.json().catch(() => ({}))) as {
-            normalizedText?: string;
-            language?: 'zh-CN' | 'en-US' | 'es-ES';
-            rate?: number;
-            volume?: number;
-            provider?: string;
-            error?: string;
-            code?: string;
-          };
-
-          if (!response.ok || !payload.normalizedText) {
-            if (payload.code === 'TTS_GPU_REQUIRED') {
-              setStatusMessage(TTS_GPU_REQUIRED_ALERT);
-            }
-            return;
-          }
-
           setCurrentSpeakingSceneId(sceneId);
           setIsSpeaking(true);
           onSpeakingChange?.(true);
 
-          tts.speak(payload.normalizedText, {
-            language: payload.language,
-            rate: payload.rate,
-            volume: payload.volume,
+          await tts.speak(text.trim(), {
+            language,
+            rate: options?.rate ?? 1,
+            volume: options?.volume ?? 1,
+            timeoutMs: providerSettings.tts.timeoutMs,
             onEnd: () => {
               setIsSpeaking(false);
               setCurrentSpeakingSceneId(null);

@@ -816,7 +816,6 @@ function PptxPreviewContent() {
                   </ul>
                   <SlideVisualPanel
                     visual={selectedSlide?.visual}
-                    visualDirection={selectedSlide?.visualDirection}
                     language={language}
                   />
                   <footer>

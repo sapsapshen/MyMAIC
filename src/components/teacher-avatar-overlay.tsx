@@ -2,7 +2,7 @@
 
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { TeacherAvatarSvg } from '@/components/teacher-avatar-svg';
-import { useSpeakingMouthOpenness } from '@/lib/hooks/use-lip-sync';
+import { useAudioMouthOpenness, useSpeakingMouthOpenness } from '@/lib/hooks/use-lip-sync';
 
 interface TeacherAvatarOverlayProps {
   name: string;
@@ -12,22 +12,34 @@ interface TeacherAvatarOverlayProps {
 
 interface TeacherAvatarSlideOverlayProps extends TeacherAvatarOverlayProps {
   isSpeaking: boolean;
+  speechBoundary?: number;
+  audioElement?: HTMLAudioElement | null;
 }
 
 export function TeacherAvatarSlideOverlay({
   name,
   accentColor,
   isSpeaking,
+  speechBoundary = 0,
+  audioElement = null,
   className,
 }: TeacherAvatarSlideOverlayProps) {
-  const mouthOpenness = useSpeakingMouthOpenness(isSpeaking);
+  const fallbackMouthOpenness = useSpeakingMouthOpenness(isSpeaking, speechBoundary);
+  const audioMouthOpenness = useAudioMouthOpenness(audioElement, isSpeaking);
+  const mouthOpenness = audioElement ? audioMouthOpenness : fallbackMouthOpenness;
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<{ startX: number; startY: number; baseX: number; baseY: number } | null>(null);
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    event.currentTarget.setPointerCapture(event.pointerId);
+    // Pointer capture can be unavailable for synthetic assistive events, but
+    // dragging should still work while the pointer remains over the avatar.
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // No-op: onPointerMove still provides a usable drag fallback.
+    }
     dragRef.current = { startX: event.clientX, startY: event.clientY, baseX: offset.x, baseY: offset.y };
     setIsDragging(true);
   };
@@ -47,8 +59,12 @@ export function TeacherAvatarSlideOverlay({
   };
 
   const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
+    try {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // See the pointer-capture fallback in handlePointerDown.
     }
     dragRef.current = null;
     setIsDragging(false);

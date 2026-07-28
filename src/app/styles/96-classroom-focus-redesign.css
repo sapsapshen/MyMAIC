@@ -287,8 +287,60 @@ body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__bullets {
   overflow: hidden;
 }
 
+body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide--has-visual .cr-ppt-slide__content {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.82fr) minmax(0, 1.38fr);
+  gap: clamp(16px, 2vw, 30px);
+  min-height: 0;
+  height: 100%;
+  align-items: stretch;
+}
+
+body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide--has-visual .cr-ppt-slide__bullets {
+  margin: 0;
+  align-self: start;
+}
+
+body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide--has-visual .cr-ppt-slide__visual {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  padding: clamp(12px, 1.15vw, 18px);
+}
+
+body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide--has-visual .slide-visual-panel__chart {
+  grid-template-rows: minmax(0, 1fr) auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide--has-visual .slide-visual-panel__chart > svg {
+  height: 100%;
+  min-height: clamp(210px, 28vh, 390px);
+}
+
+body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide--has-visual .slide-visual-panel__chart--pie > svg {
+  width: min(100%, 360px);
+  height: min(100%, 360px);
+  min-height: clamp(210px, 28vh, 340px);
+}
+
 body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__footer {
   overflow: hidden;
+}
+
+@media (max-width: 900px) {
+  body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide--has-visual .cr-ppt-slide__content {
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+
+  body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide--has-visual .cr-ppt-slide__visual {
+    min-height: 250px;
+  }
 }
 /* ═══ 6. SLIDE NAV ARROWS — Apple glassmorphism, hover-reveal ═══ */
 
@@ -374,6 +426,13 @@ body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__footer {
   bottom: 16px;
   width: 112px;
   height: 129px;
+}
+
+/* Classroom-wide icon rules stroke every SVG path by default. The avatar's
+   lip artwork is filled artwork, never iconography. */
+body.mymaic-redesign-body .classroom-page--runtime .teacher-avatar-overlay svg path,
+body.mymaic-redesign-body .classroom-page--runtime .teacher-avatar-overlay svg ellipse {
+  stroke: none !important;
 }
 
 @media (max-width: 760px) {

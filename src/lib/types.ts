@@ -405,7 +405,6 @@ export interface PptPreviewSnapshot {
     title: string;
     bullets: string[];
     narration: string;
-    visualDirection?: string;
     visual?: SlideVisual;
   }>;
 }

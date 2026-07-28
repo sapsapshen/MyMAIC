@@ -17,32 +17,72 @@ export interface TeacherAvatarSvgProps {
   imageSrc?: string;
 }
 
-/** Opaque skin-tone patches that fully replace the photo's original lip pixels. */
-function MouthSkinCover({
-  cx,
-  cy,
-  openGap,
-}: {
-  cx: number;
-  cy: number;
-  openGap: number;
-}) {
-  const coverRx = 6.8 + openGap * 0.2;
-  const coverRy = 3.1 + openGap * 0.28;
+function mouthCoverPath(cx: number, cy: number, halfWidth: number, opening: number): string {
+  const top = cy - 2.2 - opening * 0.16;
+  const bottom = cy + 2.45 + opening * 0.62;
+  const left = cx - halfWidth - 1.05;
+  const right = cx + halfWidth + 1.05;
 
-  return (
-    <g>
-      {/* Compact skin plate replaces the source portrait's closed lips. */}
-      <ellipse cx={cx} cy={cy + 0.15} rx={coverRx} ry={coverRy} fill="#EBC4A6" />
-      <ellipse cx={cx} cy={cy + 0.1} rx={coverRx * 0.88} ry={coverRy * 0.82} fill="#F0CAB4" />
-      <ellipse cx={cx} cy={cy + 0.05} rx={coverRx * 0.72} ry={coverRy * 0.66} fill="#F4D0BC" />
-    </g>
-  );
+  return [
+    `M ${left} ${cy + 0.1}`,
+    `C ${left + 0.8} ${top}, ${cx - halfWidth * 0.38} ${top - 0.34}, ${cx} ${top + 0.08}`,
+    `C ${cx + halfWidth * 0.38} ${top - 0.34}, ${right - 0.8} ${top}, ${right} ${cy + 0.1}`,
+    `C ${right - 0.58} ${bottom}, ${cx + halfWidth * 0.34} ${bottom + 0.28}, ${cx} ${bottom + 0.12}`,
+    `C ${cx - halfWidth * 0.34} ${bottom + 0.28}, ${left + 0.58} ${bottom}, ${left} ${cy + 0.1} Z`,
+  ].join(' ');
+}
+
+function upperLipPath(cx: number, cy: number, halfWidth: number, opening: number): string {
+  const left = cx - halfWidth;
+  const right = cx + halfWidth;
+  const outerY = cy + 0.2 - opening * 0.12;
+  const cupidY = cy - 1.58 - opening * 0.18;
+  const innerY = cy + 0.44;
+
+  return [
+    `M ${left} ${outerY}`,
+    `C ${left + halfWidth * 0.23} ${cy - 1.18}, ${cx - halfWidth * 0.5} ${cy - 1.42}, ${cx - halfWidth * 0.14} ${cy - 0.54}`,
+    `C ${cx - halfWidth * 0.07} ${cupidY}, ${cx + halfWidth * 0.07} ${cupidY}, ${cx + halfWidth * 0.14} ${cy - 0.54}`,
+    `C ${cx + halfWidth * 0.5} ${cy - 1.42}, ${right - halfWidth * 0.23} ${cy - 1.18}, ${right} ${outerY}`,
+    `C ${right - halfWidth * 0.25} ${innerY}, ${cx + halfWidth * 0.18} ${innerY + 0.34}, ${cx} ${innerY + 0.18}`,
+    `C ${cx - halfWidth * 0.18} ${innerY + 0.34}, ${left + halfWidth * 0.25} ${innerY}, ${left} ${outerY} Z`,
+  ].join(' ');
+}
+
+function lowerLipPath(cx: number, cy: number, halfWidth: number, opening: number): string {
+  const left = cx - halfWidth * 0.94;
+  const right = cx + halfWidth * 0.94;
+  const top = cy + 0.7 + opening * 0.66;
+  const bottom = top + 1.35 + opening * 0.13;
+
+  return [
+    `M ${left} ${top}`,
+    `C ${cx - halfWidth * 0.5} ${top + 0.48}, ${cx - halfWidth * 0.18} ${top + 0.58}, ${cx} ${top + 0.5}`,
+    `C ${cx + halfWidth * 0.18} ${top + 0.58}, ${cx + halfWidth * 0.5} ${top + 0.48}, ${right} ${top}`,
+    `C ${right - halfWidth * 0.2} ${bottom}, ${cx + halfWidth * 0.35} ${bottom + 0.18}, ${cx} ${bottom + 0.12}`,
+    `C ${cx - halfWidth * 0.35} ${bottom + 0.18}, ${left + halfWidth * 0.2} ${bottom}, ${left} ${top} Z`,
+  ].join(' ');
+}
+
+function oralCavityPath(cx: number, cy: number, halfWidth: number, opening: number): string {
+  const left = cx - halfWidth * 0.82;
+  const right = cx + halfWidth * 0.82;
+  const top = cy + 0.16;
+  const bottom = cy + 0.82 + opening * 0.79;
+
+  return [
+    `M ${left} ${top}`,
+    `C ${cx - halfWidth * 0.44} ${top - 0.28}, ${cx - halfWidth * 0.16} ${top - 0.1}, ${cx} ${top + 0.08}`,
+    `C ${cx + halfWidth * 0.16} ${top - 0.1}, ${cx + halfWidth * 0.44} ${top - 0.28}, ${right} ${top}`,
+    `C ${right - halfWidth * 0.12} ${bottom - 0.15}, ${cx + halfWidth * 0.32} ${bottom + 0.18}, ${cx} ${bottom}`,
+    `C ${cx - halfWidth * 0.32} ${bottom + 0.18}, ${left + halfWidth * 0.12} ${bottom - 0.15}, ${left} ${top} Z`,
+  ].join(' ');
 }
 
 /**
- * Red-lip overlay aligned to the reference portrait.
- * Large opaque skin cover hides original lip art; only red lips are drawn on top.
+ * Red-lip overlay calibrated against the reference portrait.
+ * Its center follows the portrait's nose axis, and the oral cavity gains depth
+ * only while speech opens the mouth.
  */
 export function TeacherMouthOverlay({
   mouthOpenness = 0,
@@ -52,13 +92,14 @@ export function TeacherMouthOverlay({
   uid: string;
 }) {
   const level = clampOpenness(mouthOpenness);
-  // Calibrated to female-teacher.png: mouth line sits at ~53.1%w / ~64.2 in the
-  // 100×115.17 viewBox. (Old 51.5/75.5 drew the lips down on the collar brooch.)
-  const cx = 53.1;
+  // female-teacher.png: calibrated against the nose and natural lip contour.
+  // The previous center at 53.1 was visibly right of the facial midline.
+  const cx = 50.35;
   const cy = 64.2;
-  const lipWidth = 10 + level * 2;
-  const openGap = level * 4.6;
-  const isClosed = level < 0.14;
+  const halfWidth = 4.2 + level * 0.4;
+  const opening = level * 4.2;
+  const isClosed = level < 0.08;
+  const coverPath = mouthCoverPath(cx, cy, halfWidth, opening);
 
   return (
     <svg
@@ -76,54 +117,32 @@ export function TeacherMouthOverlay({
           <stop offset="100%" stopColor="#E60039" />
         </linearGradient>
         <linearGradient id={`${uid}-lip-inner`} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#FFC4D0" />
-          <stop offset="100%" stopColor="#FFA8BC" />
+          <stop offset="0%" stopColor="#F5A6AD" />
+          <stop offset="100%" stopColor="#B8465A" />
         </linearGradient>
       </defs>
 
-      <MouthSkinCover cx={cx} cy={cy} openGap={openGap} />
+      <path d={coverPath} fill="#EFC8B3" />
 
       {isClosed ? (
-        <ellipse
-          cx={cx}
-          cy={cy + 0.25}
-          rx={lipWidth * 0.42}
-          ry={1.85}
-          fill={`url(#${uid}-lip)`}
-        />
+        <>
+          <path d={upperLipPath(cx, cy, halfWidth, 0)} fill={`url(#${uid}-lip)`} />
+          <path d={lowerLipPath(cx, cy, halfWidth, 0)} fill={`url(#${uid}-lip-inner)`} />
+        </>
       ) : (
         <>
-          <ellipse
-            cx={cx}
-            cy={cy + openGap * 0.2}
-            rx={lipWidth * 0.32}
-            ry={Math.max(0.62, openGap * 0.38)}
-            fill="#471521"
-          />
-
-          <ellipse
-            cx={cx}
-            cy={cy + openGap * 0.42}
-            rx={lipWidth * 0.18}
-            ry={Math.max(0.28, openGap * 0.09)}
+          <path d={oralCavityPath(cx, cy, halfWidth, opening)} fill="#4B1A28" />
+          <path
+            d={[
+              `M ${cx - halfWidth * 0.5} ${cy + 0.85 + opening * 0.6}`,
+              `C ${cx - halfWidth * 0.17} ${cy + 0.36 + opening * 0.78}, ${cx + halfWidth * 0.17} ${cy + 0.36 + opening * 0.78}, ${cx + halfWidth * 0.5} ${cy + 0.85 + opening * 0.6}`,
+              `C ${cx + halfWidth * 0.28} ${cy + 1.28 + opening * 0.76}, ${cx - halfWidth * 0.28} ${cy + 1.28 + opening * 0.76}, ${cx - halfWidth * 0.5} ${cy + 0.85 + opening * 0.6} Z`,
+            ].join(' ')}
             fill={`url(#${uid}-lip-inner)`}
+            opacity="0.9"
           />
-
-          <ellipse
-            cx={cx}
-            cy={cy - openGap * 0.26}
-            rx={lipWidth * 0.44}
-            ry={1.6 + openGap * 0.05}
-            fill={`url(#${uid}-lip)`}
-          />
-
-          <ellipse
-            cx={cx}
-            cy={cy + openGap * 0.4 + 1.0}
-            rx={lipWidth * 0.46}
-            ry={1.72 + openGap * 0.07}
-            fill={`url(#${uid}-lip)`}
-          />
+          <path d={upperLipPath(cx, cy, halfWidth, opening)} fill={`url(#${uid}-lip)`} />
+          <path d={lowerLipPath(cx, cy, halfWidth, opening)} fill={`url(#${uid}-lip-inner)`} />
         </>
       )}
     </svg>

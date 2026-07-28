@@ -14,6 +14,8 @@ interface SpeakOptions {
 interface TTSState {
   isSupported: boolean;
   isSpeaking: boolean;
+  /** Increments at each spoken word/character boundary when the browser exposes it. */
+  speechBoundary: number;
   speak: (text: string, options?: SpeakOptions) => void;
   stop: () => void;
 }
@@ -24,6 +26,7 @@ export function useBrowserTTS(): TTSState {
     [],
   );
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [speechBoundary, setSpeechBoundary] = useState(0);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const stop = useCallback(() => {
@@ -34,6 +37,7 @@ export function useBrowserTTS(): TTSState {
     }
     window.speechSynthesis.cancel();
     setIsSpeaking(false);
+    setSpeechBoundary((current) => current + 1);
   }, [isSupported]);
 
   const speak = useCallback(
@@ -75,7 +79,11 @@ export function useBrowserTTS(): TTSState {
 
         utterance.onstart = () => {
           setIsSpeaking(true);
+          setSpeechBoundary((current) => current + 1);
           onStart?.();
+        };
+        utterance.onboundary = () => {
+          setSpeechBoundary((current) => current + 1);
         };
         utterance.onend = () => {
           setIsSpeaking(false);
@@ -95,6 +103,7 @@ export function useBrowserTTS(): TTSState {
   return {
     isSupported,
     isSpeaking,
+    speechBoundary,
     speak,
     stop,
   };

@@ -416,7 +416,6 @@ export function buildScenesFromPptPreview(preview: PptPreviewSnapshot): Generate
         title,
         summary,
         beats,
-        directionHint: slide.visualDirection,
       }),
     };
   });
