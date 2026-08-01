@@ -3,7 +3,13 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $localRoot = Join-Path $repoRoot '.local'
 $runtimeRoot = Join-Path $localRoot 'postgresql-16'
-$pgsqlRoot = Join-Path $runtimeRoot 'bin-dist\pgsql'
+$pgsqlCandidates = @(
+  (Join-Path $runtimeRoot 'bin-dist\pgsql'),
+  (Join-Path $runtimeRoot 'pgsql')
+)
+$pgsqlRoot = $pgsqlCandidates | Where-Object {
+  (Test-Path (Join-Path $_ 'bin\initdb.exe')) -and (Test-Path (Join-Path $_ 'share\postgres.bki'))
+} | Select-Object -First 1
 $dataRoot = Join-Path $localRoot 'postgres-data'
 $archivePath = Join-Path $localRoot 'postgresql-16.10-windows-x64-binaries.zip'
 $passwordFile = Join-Path $localRoot 'postgres-password.txt'
@@ -11,7 +17,7 @@ $downloadUrl = 'https://get.enterprisedb.com/postgresql/postgresql-16.10-1-windo
 
 New-Item -ItemType Directory -Path $localRoot -Force | Out-Null
 
-if (-not (Test-Path $pgsqlRoot)) {
+if (-not $pgsqlRoot) {
   if (-not (Test-Path $archivePath)) {
     Write-Output 'Downloading portable PostgreSQL 16 binaries...'
     Invoke-WebRequest -Uri $downloadUrl -OutFile $archivePath
@@ -21,6 +27,13 @@ if (-not (Test-Path $pgsqlRoot)) {
   Remove-Item -Recurse -Force $runtimeRoot -ErrorAction SilentlyContinue
   New-Item -ItemType Directory -Path $runtimeRoot -Force | Out-Null
   Expand-Archive -Path $archivePath -DestinationPath $runtimeRoot -Force
+  $pgsqlRoot = $pgsqlCandidates | Where-Object {
+    (Test-Path (Join-Path $_ 'bin\initdb.exe')) -and (Test-Path (Join-Path $_ 'share\postgres.bki'))
+  } | Select-Object -First 1
+}
+
+if (-not $pgsqlRoot) {
+  throw "PostgreSQL archive did not contain an expected pgsql directory under $runtimeRoot"
 }
 
 $initdb = Join-Path $pgsqlRoot 'bin\initdb.exe'

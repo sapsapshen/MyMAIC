@@ -260,7 +260,7 @@ function buildStageMessage(
 function resolveSlideshowTtsOptions(ttsOptions?: LocalTtsOptions): LocalTtsOptions {
   return {
     ...ttsOptions,
-    providerId: 'edge-tts',
+    providerId: ttsOptions?.providerId || 'edge-tts',
     seed: ttsOptions?.seed ?? 1024,
     nfe: ttsOptions?.nfe ?? 6,
     guidanceMethod: ttsOptions?.guidanceMethod ?? 'apg',

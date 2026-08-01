@@ -229,7 +229,8 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
   const logoSurface = 'default' as const;
 
   return (
-    <header className={`plat-chrome${scrolled ? ' plat-chrome--scrolled' : ''}${darkChrome ? ' plat-chrome--dark' : ''}`}>
+    <>
+      <header className={`plat-chrome${scrolled ? ' plat-chrome--scrolled' : ''}${darkChrome ? ' plat-chrome--dark' : ''}`}>
       <nav className="plat-nav">
         <div className="plat-nav__inner">
           <Link href="/" className="plat-nav__brand" aria-label="MyMAIC" onClick={closeOverlays}>
@@ -369,6 +370,7 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
           </div>
         </div>
       </nav>
+      </header>
 
       <div className="plat-progress" aria-label="Workflow progress">
         <div className="plat-progress__rail">
@@ -458,6 +460,6 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
           )}
         </div>
       </aside>
-    </header>
+    </>
   );
 }

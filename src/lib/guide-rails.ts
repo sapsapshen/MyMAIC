@@ -56,8 +56,8 @@ export function getGuideCopy(language: UiLanguage): GuideCopy {
           subtitle: '身份 -> 目标 -> 预览 -> 工作台',
           nodes: [
             { id: 'auth', index: '01', tag: '账号', title: '登录', detail: '先确认身份，后续工作台、订阅和课堂状态都复用这套账号。', href: '/auth?redirect=%2Fmentor&focus=auth-email', destination: '登录邮箱输入框', accent: '#e67b2f', glow: 'rgba(230,123,47,0.28)' },
-            { id: 'brief', index: '02', tag: '需求', title: '写目标', detail: '在首页需求框中写清学习对象、目标和预期产出。', href: '/?focus=requirement-composer-input', destination: '首页需求输入框', accent: '#18936d', glow: 'rgba(24,147,109,0.24)' },
-            { id: 'preview', index: '03', tag: '预览', title: '看结构', detail: '目标写清后直接进入预览入口，确认节奏、章节和素材方向。', href: '/?focus=home-preview-launch', destination: '首页预览按钮', accent: '#3e7bff', glow: 'rgba(62,123,255,0.24)' },
+            { id: 'brief', index: '02', tag: '需求', title: '写目标', detail: '在创作页需求框中写清学习对象、目标和预期产出。', href: '/practice?focus=requirement-composer-input', destination: '创作页需求输入框', accent: '#18936d', glow: 'rgba(24,147,109,0.24)' },
+            { id: 'preview', index: '03', tag: '预览', title: '看结构', detail: '目标写清后直接进入预览入口，确认节奏、章节和素材方向。', href: '/practice?focus=home-preview-launch', destination: '创作页预览按钮', accent: '#3e7bff', glow: 'rgba(62,123,255,0.24)' },
             { id: 'mentor', index: '04', tag: '工作台', title: '继续辅导', detail: '在工作台输入区继续追问、改写需求或推进课堂交付。', href: '/mentor?focus=tutor-message-input', destination: '工作台输入框', accent: '#8a58ff', glow: 'rgba(138,88,255,0.28)' },
           ],
         },
@@ -91,8 +91,8 @@ export function getGuideCopy(language: UiLanguage): GuideCopy {
           subtitle: 'Identidad -> objetivo -> vista previa -> workspace',
           nodes: [
             { id: 'auth', index: '01', tag: 'Cuenta', title: 'Entrar', detail: 'Confirma identidad para reutilizar cuenta, suscripcion y estado del aula.', href: '/auth?redirect=%2Fmentor&focus=auth-email', destination: 'Correo de acceso', accent: '#e67b2f', glow: 'rgba(230,123,47,0.28)' },
-            { id: 'brief', index: '02', tag: 'Objetivo', title: 'Escribir meta', detail: 'Resume alumno, meta y resultado esperado en el cuadro principal.', href: '/?focus=requirement-composer-input', destination: 'Cuadro principal', accent: '#18936d', glow: 'rgba(24,147,109,0.24)' },
-            { id: 'preview', index: '03', tag: 'Preview', title: 'Revisar estructura', detail: 'Cuando el objetivo este claro, entra a la vista previa para validar el esquema.', href: '/?focus=home-preview-launch', destination: 'Boton de vista previa', accent: '#3e7bff', glow: 'rgba(62,123,255,0.24)' },
+            { id: 'brief', index: '02', tag: 'Objetivo', title: 'Escribir meta', detail: 'Resume alumno, meta y resultado esperado en el cuadro de requisitos.', href: '/practice?focus=requirement-composer-input', destination: 'Cuadro de requisitos', accent: '#18936d', glow: 'rgba(24,147,109,0.24)' },
+            { id: 'preview', index: '03', tag: 'Preview', title: 'Revisar estructura', detail: 'Cuando el objetivo este claro, entra a la vista previa para validar el esquema.', href: '/practice?focus=home-preview-launch', destination: 'Boton de vista previa', accent: '#3e7bff', glow: 'rgba(62,123,255,0.24)' },
             { id: 'mentor', index: '04', tag: 'Workspace', title: 'Seguir en Mentor', detail: 'Continua preguntas, ajustes o seguimiento desde el input del workspace.', href: '/mentor?focus=tutor-message-input', destination: 'Input del workspace', accent: '#8a58ff', glow: 'rgba(138,88,255,0.28)' },
           ],
         },
@@ -125,8 +125,8 @@ export function getGuideCopy(language: UiLanguage): GuideCopy {
         subtitle: 'Identity -> brief -> preview -> workspace',
         nodes: [
           { id: 'auth', index: '01', tag: 'Account', title: 'Sign in', detail: 'Lock identity first so workspace, subscription, and classroom state stay connected.', href: '/auth?redirect=%2Fmentor&focus=auth-email', destination: 'Auth email field', accent: '#e67b2f', glow: 'rgba(230,123,47,0.28)' },
-          { id: 'brief', index: '02', tag: 'Brief', title: 'Write the goal', detail: 'State learner, objective, and outcome in the homepage requirement box.', href: '/?focus=requirement-composer-input', destination: 'Homepage requirement box', accent: '#18936d', glow: 'rgba(24,147,109,0.24)' },
-          { id: 'preview', index: '03', tag: 'Preview', title: 'Review structure', detail: 'Use preview to validate pacing, section order, and material direction before launch.', href: '/?focus=home-preview-launch', destination: 'Homepage preview button', accent: '#3e7bff', glow: 'rgba(62,123,255,0.24)' },
+          { id: 'brief', index: '02', tag: 'Brief', title: 'Write the goal', detail: 'State learner, objective, and outcome in the practice requirement box.', href: '/practice?focus=requirement-composer-input', destination: 'Practice requirement box', accent: '#18936d', glow: 'rgba(24,147,109,0.24)' },
+          { id: 'preview', index: '03', tag: 'Preview', title: 'Review structure', detail: 'Use preview to validate pacing, section order, and material direction before launch.', href: '/practice?focus=home-preview-launch', destination: 'Practice preview button', accent: '#3e7bff', glow: 'rgba(62,123,255,0.24)' },
           { id: 'mentor', index: '04', tag: 'Workspace', title: 'Continue in Mentor', detail: 'Push follow-up questions, rewrites, or delivery steps through the workspace composer.', href: '/mentor?focus=tutor-message-input', destination: 'Workspace composer', accent: '#8a58ff', glow: 'rgba(138,88,255,0.28)' },
         ],
       },

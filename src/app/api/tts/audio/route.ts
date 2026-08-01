@@ -67,37 +67,35 @@ export async function POST(request: NextRequest) {
     const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'mymaic-edge-tts-'));
     outputPath = path.join(tempDir, `${requestId}.wav`);
 
-    await synthesizeSpeechToFile({
-      providerId: 'edge-tts',
+    const usedProvider = await synthesizeSpeechToFile({
       text,
       outputPath,
       language,
       rate,
       volume,
       runtimeOptions: {
-        providerId: 'edge-tts',
         timeoutMs: body.providerOptions?.timeoutMs,
       },
     });
 
     const audio = await fs.readFile(outputPath);
-    console.info(`[tts-audio] ${JSON.stringify({ requestId, provider: 'edge-tts', status: 200, latencyMs: Date.now() - startMs })}`);
+    console.info(`[tts-audio] ${JSON.stringify({ requestId, provider: usedProvider, status: 200, latencyMs: Date.now() - startMs })}`);
     return new Response(audio, {
       status: 200,
       headers: {
         'Content-Type': 'audio/wav',
         'Content-Length': String(audio.byteLength),
         'Cache-Control': 'private, no-store, max-age=0',
-        'X-TTS-Provider': 'edge-tts',
+        'X-TTS-Provider': usedProvider,
         'X-Request-Id': requestId,
       },
     });
   } catch (error) {
     const providerError = error instanceof TTSProviderError ? error : null;
-    const message = providerError?.message || (error instanceof Error ? error.message : 'Edge TTS processing failed.');
-    const code = providerError?.code || 'TTS_EDGE_FAILED';
+    const message = providerError?.message || (error instanceof Error ? error.message : 'TTS processing failed.');
+    const code = providerError?.code || 'TTS_SYNTHESIS_FAILED';
     const status = providerError?.status || 500;
-    console.error(`[tts-audio] ${JSON.stringify({ requestId, provider: 'edge-tts', status, latencyMs: Date.now() - startMs, code, error: message })}`);
+    console.error(`[tts-audio] ${JSON.stringify({ requestId, status, latencyMs: Date.now() - startMs, code, error: message })}`);
     return jsonError(requestId, message, status, code, undefined, logContext);
   } finally {
     if (outputPath) {

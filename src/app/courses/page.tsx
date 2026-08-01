@@ -9,18 +9,9 @@ import {
 } from 'lucide-react';
 import { PlatformNav } from '@/components/platform-nav';
 import { SubscribeFooter } from '@/components/subscribe-footer';
-import { AmbientImageCarousel } from '@/components/ambient-image-carousel';
-import { ShinyText } from '@/components/rb-effects';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { MOCK_COURSES, MOCK_CATEGORIES, type MockCourse } from '@/lib/mock-courses';
 import { CategoryIcon } from '@/components/category-icon';
-
-const COURSES_HERO_CAROUSEL = [
-  { src: '/images/campus/chicago-usa-april-scenic-view-university-campus-featuring-gothic-architecture-pathways-trees-line-grassy-area-385212043.webp', alt: 'Gothic university campus' },
-  { src: '/images/campus/20161004_campus_3773.jpg', alt: 'University campus walkway' },
-  { src: '/images/campus/Mansueto Reading Room.jpg', alt: 'University library reading room' },
-  { src: '/images/campus/images.jpg', alt: 'Campus academic atmosphere' },
-];
 
 type SortKey = 'popular' | 'rating' | 'newest' | 'price-low' | 'price-high';
 type LevelFilter = '' | 'Beginner' | 'Intermediate' | 'Advanced';
@@ -149,47 +140,43 @@ export default function CoursesPage() {
     >
       <PlatformNav locale={language} />
 
-      {/* Page Hero */}
+      {/* Page Hero — Apple white style, consistent with dashboard */}
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.1 }}
         style={{
-          background: 'var(--plat-brand)',
-          color: 'var(--plat-hero-ink, #fff)',
-          padding: '44px 0 36px',
+          background: 'var(--plat-page-bg, #fff)',
+          color: 'var(--plat-ink, #1d1d1f)',
+          padding: '56px 0 40px',
           position: 'relative',
           overflow: 'hidden',
           isolation: 'isolate',
         }}
       >
-        <AmbientImageCarousel images={COURSES_HERO_CAROUSEL} asBackground overlay="scrim" />
-        <div aria-hidden="true" style={{
-          position: 'absolute', inset: 0, zIndex: 0,
-          background: 'linear-gradient(110deg, rgba(5,29,58,0.76) 0%, rgba(7,41,77,0.4) 60%, rgba(7,41,77,0.2) 100%)',
-        }} />
         <div style={{ maxWidth: 'var(--plat-max-width)', margin: '0 auto', padding: '0 24px', position: 'relative', zIndex: 1 }}>
           <h1 style={{
             fontFamily: 'var(--plat-font-display)',
-            fontSize: 'clamp(1.8rem, 3vw, 2.8rem)',
+            fontSize: 'clamp(2rem, 3.4vw, 3rem)',
             fontWeight: 800,
-            margin: '0 0 8px',
-            letterSpacing: '-0.02em',
+            margin: '0 0 10px',
+            letterSpacing: '-0.03em',
+            color: 'var(--plat-ink, #1d1d1f)',
           }}>
-            <ShinyText>{t.title}</ShinyText>
+            {t.title}
           </h1>
-          <p style={{ margin: 0, opacity: 0.7, fontSize: '1.05rem', maxWidth: '560px' }}>
+          <p style={{ margin: 0, color: 'var(--plat-ink-2, #6e6e73)', fontSize: '1.05rem', maxWidth: '560px' }}>
             {t.subtitle}
           </p>
 
           {/* Search bar */}
-          <div style={{ marginTop: '24px', position: 'relative', maxWidth: '560px' }}>
+          <div style={{ marginTop: '28px', position: 'relative', maxWidth: '560px' }}>
             <Search size={18} style={{
               position: 'absolute',
               left: '16px',
               top: '50%',
               transform: 'translateY(-50%)',
-              color: 'var(--plat-hero-muted-ink, rgba(255,255,255,0.5))',
+              color: 'var(--plat-ink-2, #86868b)',
             }} />
             <input
               type="text"
@@ -201,10 +188,9 @@ export default function CoursesPage() {
                 height: '48px',
                 padding: '0 44px',
                 borderRadius: 'var(--plat-radius-full)',
-                border: '2px solid var(--plat-hero-input-border, rgba(255,255,255,0.2))',
-                background: 'var(--plat-hero-input-bg, rgba(255,255,255,0.1))',
-                backdropFilter: 'blur(8px)',
-                color: 'var(--plat-hero-ink, #fff)',
+                border: '1.5px solid var(--plat-border, rgba(0,0,0,0.12))',
+                background: 'var(--plat-surface, #f5f5f7)',
+                color: 'var(--plat-ink, #1d1d1f)',
                 fontSize: '0.95rem',
                 outline: 'none',
               }}
@@ -212,12 +198,13 @@ export default function CoursesPage() {
             {search && (
               <button
                 onClick={() => setSearch('')}
+                aria-label="Clear search"
                 style={{
                   position: 'absolute',
                   right: '12px',
                   top: '50%',
                   transform: 'translateY(-50%)',
-                  background: 'rgba(255,255,255,0.2)',
+                  background: 'rgba(0,0,0,0.08)',
                   border: 'none',
                   borderRadius: '50%',
                   width: '24px',
@@ -225,7 +212,7 @@ export default function CoursesPage() {
                   display: 'grid',
                   placeItems: 'center',
                   cursor: 'pointer',
-                  color: '#fff',
+                  color: 'var(--plat-ink, #1d1d1f)',
                 }}
               >
                 <X size={14} />
@@ -375,6 +362,9 @@ export default function CoursesPage() {
                 >
                   <Link key={course.id} href={`/courses/${course.id}`} className="plat-course-card drexel-hover-lift">
                   <div className="plat-course-card__media">
+                    <span className="plat-course-card__media-placeholder" aria-hidden="true">
+                      <CategoryIcon categoryId={course.category} size={44} />
+                    </span>
                     {course.badge && <span className="plat-course-card__badge">{course.badge}</span>}
                     <button
                       className="plat-course-card__bookmark"

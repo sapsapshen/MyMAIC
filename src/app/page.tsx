@@ -4,14 +4,12 @@ import Link from 'next/link';
 import {
   ArrowRight,
   ArrowUpRight,
-  BookOpenCheck,
   Bot,
   Check,
   ChevronRight,
   Clapperboard,
   FileText,
   Play,
-  Sparkles,
   UsersRound,
   Workflow,
 } from 'lucide-react';
@@ -26,19 +24,7 @@ type HomeCopy = {
   subtitle: string;
   primary: string;
   secondary: string;
-  promptLabel: string;
-  promptPlaceholder: string;
-  promptSample: string;
-  promptHint: string;
-  generate: string;
-  mode: string;
-  modePbl: string;
-  modeQuiz: string;
-  preview: string;
-  ready: string;
-  agentTeacher: string;
-  agentAssistant: string;
-  agentStudent: string;
+  scrollHint: string;
   bridgeLabel: string;
   bridgeTitle: string;
   bridgeText: string;
@@ -84,19 +70,7 @@ const COPY: Record<UiLanguage, HomeCopy> = {
     subtitle: '从一段目标开始，生成结构、讲义、互动、演练与交付素材。每一步都能看见、能修改，也能继续追问。',
     primary: '开始创建课堂',
     secondary: '查看真实课堂',
-    promptLabel: '先告诉我，你要教什么',
-    promptPlaceholder: '例如：为高一学生设计一堂 45 分钟的光合作用探究课，包含实验问题和课后测验。',
-    promptSample: '为高一学生设计一堂 45 分钟的光合作用探究课，包含实验问题和课后测验。',
-    promptHint: '支持主题、学段、时长、教学目标和素材要求',
-    generate: '生成课堂草案',
-    mode: '课堂模式',
-    modePbl: '问题驱动',
-    modeQuiz: '测验巩固',
-    preview: '草案预览',
-    ready: '准备就绪',
-    agentTeacher: 'AI 教师',
-    agentAssistant: '助教',
-    agentStudent: '学生角色',
+    scrollHint: '向下探索',
     bridgeLabel: '先看见结果，再决定下一步',
     bridgeTitle: '不是聊天机器人，是一条可检查的教学生产线。',
     bridgeText: 'MyMAIC 将需求拆成清晰的课堂节点，串联多智能体协作、素材检索、讲义生成和互动演练，让你从“想教什么”走到“可以怎么教”。',
@@ -136,23 +110,11 @@ const COPY: Record<UiLanguage, HomeCopy> = {
     navLabel: 'Classroom workspace',
     kicker: 'MYMAIC / AI TEACHING WORKSPACE',
     title: 'Turn a teaching idea into a class',
-    titleAccent: 'you can run.',
+    titleAccent: ' you can run.',
     subtitle: 'Start with a goal, then shape the structure, lesson notes, interactions, practice, and delivery assets. Every step stays visible and editable.',
     primary: 'Create a classroom',
     secondary: 'View a real classroom',
-    promptLabel: 'Tell me what you want to teach',
-    promptPlaceholder: 'Example: design a 45-minute photosynthesis inquiry lesson for grade 10 with lab questions and a short quiz.',
-    promptSample: 'Design a 45-minute photosynthesis inquiry lesson for grade 10 with lab questions and a short quiz.',
-    promptHint: 'Topic, level, duration, outcome, and material requests all work',
-    generate: 'Generate draft',
-    mode: 'Class mode',
-    modePbl: 'Problem-led',
-    modeQuiz: 'Quiz review',
-    preview: 'Draft preview',
-    ready: 'Ready to build',
-    agentTeacher: 'AI teacher',
-    agentAssistant: 'Assistant',
-    agentStudent: 'Student role',
+    scrollHint: 'Scroll to explore',
     bridgeLabel: 'See the result, then choose the next move',
     bridgeTitle: 'A checked teaching pipeline, not a chatbot window.',
     bridgeText: 'MyMAIC turns a brief into visible classroom nodes, connecting multi-agent collaboration, retrieval, lesson writing, and interactive practice.',
@@ -192,23 +154,11 @@ const COPY: Record<UiLanguage, HomeCopy> = {
     navLabel: 'Espacio de aula',
     kicker: 'MYMAIC / ESPACIO DOCENTE CON IA',
     title: 'Convierte una idea docente en una clase',
-    titleAccent: 'que puedes ejecutar.',
+    titleAccent: ' que puedes ejecutar.',
     subtitle: 'Empieza con un objetivo y construye estructura, materiales, interacciones, practica y entregables. Cada paso queda visible y editable.',
     primary: 'Crear un aula',
     secondary: 'Ver un aula real',
-    promptLabel: 'Cuéntame qué quieres enseñar',
-    promptPlaceholder: 'Ejemplo: diseña una clase de fotosíntesis de 45 minutos para secundaria con preguntas de laboratorio y un quiz.',
-    promptSample: 'Diseña una clase de fotosíntesis de 45 minutos para secundaria con preguntas de laboratorio y un quiz.',
-    promptHint: 'Tema, nivel, duración, objetivo y materiales',
-    generate: 'Generar borrador',
-    mode: 'Modo de clase',
-    modePbl: 'Problemas',
-    modeQuiz: 'Repaso',
-    preview: 'Vista previa',
-    ready: 'Listo para crear',
-    agentTeacher: 'Docente IA',
-    agentAssistant: 'Asistente',
-    agentStudent: 'Rol estudiante',
+    scrollHint: 'Desplázate para explorar',
     bridgeLabel: 'Mira el resultado y elige el siguiente paso',
     bridgeTitle: 'Una línea de producción docente que puedes revisar.',
     bridgeText: 'MyMAIC convierte el briefing en nodos visibles y conecta colaboración multiagente, búsqueda, escritura e interacción.',
@@ -246,12 +196,6 @@ const COPY: Record<UiLanguage, HomeCopy> = {
   },
 };
 
-const AGENTS = [
-  { icon: UsersRound, tone: 'coral', key: 'agentTeacher' as const },
-  { icon: Bot, tone: 'mint', key: 'agentAssistant' as const },
-  { icon: BookOpenCheck, tone: 'blue', key: 'agentStudent' as const },
-];
-
 export default function HomePage() {
   const { isReady, language, setLanguage } = useUiPreferences();
   const copy = COPY[language] ?? COPY['zh-CN'];
@@ -283,43 +227,8 @@ export default function HomePage() {
               <div className="command-hero__trustline"><Check size={15} aria-hidden="true" />{copy.trustText}</div>
             </div>
 
-            <div className="composer-panel" data-guide-focus="requirement-composer-input">
-              <div className="composer-panel__topline">
-                <div>
-                  <span className="composer-panel__eyebrow">01 / 目标</span>
-                  <h2><span className="composer-panel__title">{copy.promptLabel}</span></h2>
-                </div>
-                <span className="composer-panel__status"><span />{copy.ready}</span>
-              </div>
-              <div className="composer-panel__field">
-                <textarea id="requirement-composer-input" defaultValue={copy.promptSample} placeholder={copy.promptPlaceholder} aria-label={copy.promptLabel} />
-                <span className="composer-panel__field-count">{copy.promptHint}</span>
-              </div>
-              <div className="composer-panel__controls">
-                <div className="composer-panel__mode">
-                  <span>{copy.mode}</span>
-                  <button type="button" className="composer-mode composer-mode--active">{copy.modePbl}</button>
-                  <button type="button" className="composer-mode">{copy.modeQuiz}</button>
-                </div>
-                <Link href="/practice" className="composer-generate" data-guide-focus="home-preview-launch">
-                  <Sparkles size={16} aria-hidden="true" />{copy.generate}<ArrowUpRight size={16} aria-hidden="true" />
-                </Link>
-              </div>
-              <div className="composer-panel__preview">
-                <div className="composer-panel__preview-head"><span>{copy.preview}</span><span className="composer-panel__preview-line" /></div>
-                <div className="composer-agents">
-                  {AGENTS.map(({ icon: Icon, tone, key }) => (
-                    <div className="composer-agent" key={key}>
-                      <span className={`composer-agent__icon composer-agent__icon--${tone}`}><Icon size={15} aria-hidden="true" /></span>
-                      <span>{copy[key]}</span>
-                      <Check size={13} className="composer-agent__check" aria-hidden="true" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
           </div>
-          <div className="command-hero__scroll" aria-hidden="true"><span />向下探索</div>
+          <div className="command-hero__scroll" aria-hidden="true"><span />{copy.scrollHint}</div>
         </section>
 
         <section className="command-proof" aria-label={copy.bridgeLabel}>

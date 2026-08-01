@@ -156,19 +156,18 @@ export async function POST(request: NextRequest) {
 
   const tts = await resolveLocalTtsPreflight({ providerSettings: payload.providerSettings });
   if (!tts.hasRequestedProvider) {
-    const edgeCommandMissing = !tts.edgeRuntime.commandExists;
     return jsonError(
       requestId,
       language === 'zh-CN'
-        ? edgeCommandMissing
-          ? `Edge TTS 命令行不可用（${tts.edgeRuntime.edgeTtsCommand}）。请在服务器上安装 edge-tts：pip install edge-tts。`
-          : 'Edge TTS 运行时不可用。请确认 edge-tts 已安装且可访问 speech.platform.bing.com。'
-        : edgeCommandMissing
-          ? `Edge TTS command is not available (${tts.edgeRuntime.edgeTtsCommand}). Install edge-tts on the server: pip install edge-tts.`
-          : 'Edge TTS runtime is not ready. Ensure edge-tts is installed and can reach speech.platform.bing.com.',
+        ? '没有可用的 TTS 语音合成引擎。请安装 edge-tts（pip install edge-tts）或 gTTS（pip install gTTS）后重试。'
+        : 'No TTS engine available. Install edge-tts (pip install edge-tts) or gTTS (pip install gTTS) and retry.',
       400,
-      'VIDEO_TTS_EDGE_RUNTIME_MISSING',
-      { providerId: 'edge-tts', runtime: tts.edgeRuntime },
+      'VIDEO_TTS_NO_RUNTIME',
+      {
+        providerId: tts.providerId,
+        edgeRuntime: tts.edgeRuntime,
+        gttsRuntime: tts.gttsRuntime,
+      },
       logContext,
     );
   }
@@ -204,7 +203,7 @@ export async function POST(request: NextRequest) {
       {
         prompt: videoPrompt,
         tts: {
-          providerId: 'edge-tts',
+          providerId: tts.providerId,
           pythonCommand: payload.providerSettings?.ttsPythonCommand,
           cliPath: payload.providerSettings?.ttsCliPath,
           modelDir: payload.providerSettings?.ttsModelDir,

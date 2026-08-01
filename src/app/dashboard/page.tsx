@@ -148,18 +148,20 @@ export default function DashboardPage() {
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
+                    justifyContent: 'flex-end',
+                    height: '100%',
                     gap: 8,
                   }}
                 >
                   <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ss-ink)' }}>{day.hours}h</span>
                   <div
+                    className={`plat-dash-bar${day.hours >= 3 ? ' plat-dash-bar--peak' : ''}`}
                     style={{
                       width: '100%',
                       maxWidth: 44,
                       height: `${(day.hours / maxHours) * 100}%`,
                       minHeight: 8,
                       borderRadius: 6,
-                      background: day.hours >= 3 ? 'var(--ss-coral)' : 'var(--ss-paper-2)',
                     }}
                   />
                   <span style={{ fontSize: 12, color: 'var(--ss-muted)', fontWeight: 600 }}>

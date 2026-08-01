@@ -16,6 +16,7 @@ export default function AuthPage() {
     <div className="uds-auth-shell">
       <div className="uds-auth-shell__brand" aria-hidden="true">
         <AmbientImageCarousel images={AUTH_CAROUSEL} asBackground overlay="scrim" />
+        <div className="uds-auth-shell__brand-shade" />
         <div className="uds-auth-shell__brand-copy drx-reveal drx-d2">
           <UdsAuthBrandCopy />
         </div>
@@ -50,9 +51,19 @@ export default function AuthPage() {
           align-items: stretch;
           justify-content: flex-end;
         }
+        html[data-theme] .uds-auth-shell .uds-auth-shell__brand-shade {
+          position: absolute !important;
+          inset: 0 !important;
+          z-index: 1 !important;
+          pointer-events: none !important;
+          background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.38) 48%, rgba(0,0,0,0.06) 100%) !important;
+        }
+        html[data-theme="high-contrast"] .uds-auth-shell .uds-auth-shell__brand-shade {
+          display: none !important;
+        }
         html[data-theme] .uds-auth-shell .uds-auth-shell__brand-copy {
           position: relative;
-          z-index: 1;
+          z-index: 2;
           display: flex;
           flex-direction: column;
           justify-content: flex-end;

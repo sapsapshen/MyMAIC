@@ -2,7 +2,11 @@ $ErrorActionPreference = 'Stop'
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $base = Join-Path $repoRoot '.local\postgresql-16'
-$pgBin = Join-Path $base 'bin-dist\pgsql\bin'
+$pgsqlRoot = @(
+  (Join-Path $base 'bin-dist\pgsql'),
+  (Join-Path $base 'pgsql')
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+$pgBin = if ($pgsqlRoot) { Join-Path $pgsqlRoot 'bin' } else { Join-Path $base 'bin-dist\pgsql\bin' }
 $dataDir = Join-Path $repoRoot '.local\postgres-data'
 $logPath = Join-Path $repoRoot '.local\postgres.log'
 $pgCtl = Join-Path $pgBin 'pg_ctl.exe'

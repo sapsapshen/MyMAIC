@@ -289,20 +289,28 @@ export async function resolveLocalTtsPreflight(body: {
   };
 }) {
   const { getEdgeTTSRuntimeCapabilities } = await import('@/lib/server/edge-tts');
-  const providerId = 'edge-tts';
+  const { getGTTSRuntimeCapabilities } = await import('@/lib/server/gtts');
+
   const edgeRuntime = getEdgeTTSRuntimeCapabilities({
     timeoutMs: body?.providerSettings?.ttsTimeoutMs,
   });
+  const gttsRuntime = getGTTSRuntimeCapabilities();
+
+  // Preflight passes if EITHER engine is available (fallback chain: edge-tts → gTTS)
+  const hasAnyTts = edgeRuntime.enabled || gttsRuntime.enabled;
+  const providerId = edgeRuntime.enabled ? 'edge-tts' : 'gtts';
 
   return {
     providerId,
-    hasRequestedProvider: edgeRuntime.enabled,
+    hasRequestedProvider: hasAnyTts,
     hasMinimum: false,
     minimumRuntime: {
       enabled: false,
     },
     hasEdge: edgeRuntime.enabled,
     edgeRuntime,
+    hasGtts: gttsRuntime.enabled,
+    gttsRuntime,
   };
 }
 

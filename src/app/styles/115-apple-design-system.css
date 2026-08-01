@@ -655,16 +655,20 @@ body:has(.home-command-center) .plat-chrome .plat-nav__cta:hover {
 }
 
 .command-hero__inner {
-  display: grid !important;
-  grid-template-columns: minmax(0, 0.93fr) minmax(460px, 0.8fr) !important;
+  display: flex !important;
   align-items: center !important;
-  gap: clamp(56px, 8vw, 132px) !important;
+  justify-content: center !important;
   min-height: 720px !important;
   padding: 100px 0 108px !important;
+  text-align: center !important;
 }
 
 .command-hero__copy {
-  max-width: 630px !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  max-width: 920px !important;
 }
 
 /* Kicker / eyebrow — subtle grey with Apple Blue dot */
@@ -706,8 +710,8 @@ body:has(.home-command-center) .plat-chrome .plat-nav__cta:hover {
 /* High-specificity h1 override — dark text */
 html[data-theme] body.mymaic-redesign-body .home-command-center .command-hero h1,
 .command-hero h1 {
-  max-width: 660px !important;
-  margin: 0 !important;
+  max-width: 920px !important;
+  margin: 0 auto !important;
   color: #1d1d1f !important;
   -webkit-text-fill-color: #1d1d1f !important;
   font-size: clamp(3.25rem, 6vw, 5.7rem) !important;
@@ -724,15 +728,14 @@ html[data-theme] body.mymaic-redesign-body .home-command-center .command-hero h1
 /* h1 em — Apple Blue (replacing coral) */
 html[data-theme] body.mymaic-redesign-body .home-command-center .command-hero h1 em,
 .command-hero h1 em {
-  display: block !important;
   color: #0071e3 !important;
   -webkit-text-fill-color: #0071e3 !important;
   font-style: normal !important;
 }
 
 .command-hero__copy > p {
-  max-width: 560px !important;
-  margin: 24px 0 0 !important;
+  max-width: 600px !important;
+  margin: 24px auto 0 !important;
   color: #6e6e73 !important;
   -webkit-text-fill-color: #6e6e73 !important;
   font-size: 17px !important;
@@ -743,6 +746,7 @@ html[data-theme] body.mymaic-redesign-body .home-command-center .command-hero h1
 .command-hero__actions {
   display: flex !important;
   flex-wrap: wrap !important;
+  justify-content: center !important;
   gap: 12px !important;
   margin-top: 32px !important;
 }
@@ -810,6 +814,7 @@ html[data-theme] body.mymaic-redesign-body .home-command-center .command-hero h1
 .command-hero__trustline {
   display: flex !important;
   align-items: center !important;
+  justify-content: center !important;
   gap: 8px !important;
   margin-top: 20px !important;
   color: #86868b !important;
@@ -6590,13 +6595,13 @@ html[data-theme] [class*="overlay"] {
   backdrop-filter: blur(8px) !important;
 }
 
-/* Links: Apple Blue */
-html[data-theme] a:not(.plat-nav__link):not(.plat-nav__brand):not([class*="button"]):not([class*="cta"]):not(.command-button) {
+/* Links: Apple Blue (component links with their own color systems excluded) */
+html[data-theme] a:not(.plat-nav__link):not(.plat-nav__brand):not(.plat-progress__step):not(.plat-mobile-drawer__link):not(.skip-link):not([class*="button"]):not([class*="cta"]):not(.command-button) {
   color: #0071e3 !important;
   -webkit-text-fill-color: #0071e3 !important;
 }
 
-html[data-theme] a:hover {
+html[data-theme] a:hover:not(.plat-progress__step):not(.plat-mobile-drawer__link):not(.skip-link) {
   color: #0077ed !important;
 }
 
@@ -6910,13 +6915,16 @@ html:not([data-theme="high-contrast"]) #main-content [class*="pricing"] [class*=
 }
 
 html:not([data-theme="high-contrast"]) #main-content [class*="pricing"] [class*="planCard"] [class*="planCta"]:not([class*="Selected"]):not([class*="Active"]):not([aria-pressed="true"]) {
-  background: rgba(0, 0, 0, 0.05) !important;
-  color: #1d1d1f !important;
-  -webkit-text-fill-color: #1d1d1f !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #0071e3 !important;
+  -webkit-text-fill-color: #0071e3 !important;
+  border: 1.5px solid #0071e3 !important;
 }
 
 html:not([data-theme="high-contrast"]) #main-content [class*="pricing"] [class*="planCard"] [class*="planCta"]:not([class*="Selected"]):not([class*="Active"]):not([aria-pressed="true"]):hover {
-  background: rgba(0, 0, 0, 0.08) !important;
+  background: rgba(0, 113, 227, 0.08) !important;
+  background-color: rgba(0, 113, 227, 0.08) !important;
 }
 
 /* 4. Payment method cards: from pill/ellipse to rounded rectangle */
@@ -8053,3 +8061,388 @@ html:not([data-theme="high-contrast"]) body #main-content [class*="planCard"][cl
 }
 
 /* END OF APPLE DESIGN REFACTORING */
+
+/* ================================================================
+   HIGH-CONTRAST FINAL MONochrome MOP-UP (must stay last)
+   The workflow rail, mobile drawer, skip link and selection styles
+   have their own color systems that predate the strict monochrome
+   policy. In high-contrast mode they are forced to pure black/white
+   here, after every other rule, so no earlier blue/gray survives.
+   ================================================================ */
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress .plat-progress__step,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress a.plat-progress__step:link,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress a.plat-progress__step:visited {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  background: #fff !important;
+  background-color: #fff !important;
+  border: 1.5px solid #000 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress .plat-progress__step span:first-child {
+  background: #fff !important;
+  background-color: #fff !important;
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  border: 1.5px solid #000 !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress .plat-progress__step:hover {
+  background: #000 !important;
+  background-color: #000 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress .plat-progress__step:hover span:first-child {
+  background: #000 !important;
+  background-color: #000 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border-color: #fff !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress .plat-progress__step.plat-progress__step--active,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress a.plat-progress__step[aria-current="step"],
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress a.plat-progress__step[aria-current="page"] {
+  background: #000 !important;
+  background-color: #000 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border: 2px solid #000 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress .plat-progress__step.plat-progress__step--active *,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress a.plat-progress__step[aria-current="step"] *,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress a.plat-progress__step[aria-current="page"] * {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress .plat-progress__step.plat-progress__step--active span:first-child,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress a.plat-progress__step[aria-current="step"] span:first-child,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress a.plat-progress__step[aria-current="page"] span:first-child {
+  background: #000 !important;
+  background-color: #000 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border: 1.5px solid #fff !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress .plat-progress__dot,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress .plat-progress__dot--active,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-progress .plat-progress__dot--complete {
+  background: #000 !important;
+  background-color: #000 !important;
+  border-color: #000 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-mobile-drawer__link,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body a.plat-mobile-drawer__link:link,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body a.plat-mobile-drawer__link:visited {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-mobile-drawer__link.plat-mobile-drawer__link--active,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-mobile-drawer__link.plat-mobile-drawer__link--active * {
+  background: #000 !important;
+  background-color: #000 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  fill: #fff !important;
+  stroke: #fff !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .skip-link,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body a.skip-link:link,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body a.skip-link:visited {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  background: #fff !important;
+  background-color: #fff !important;
+  border: 2px solid #000 !important;
+}
+
+html[data-theme="high-contrast"] ::selection {
+  background: #000 !important;
+  color: #fff !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body :is(input, textarea, select, [contenteditable="true"]) {
+  caret-color: #000 !important;
+}
+
+/* Dashboard weekly activity bars: inline styles are stripped in HC by the
+ * runtime guard, so the bars need explicit monochrome fills to stay visible. */
+html:not([data-theme="high-contrast"]) .plat-dash-bar {
+  background: var(--ss-paper-2, #e8e8ed) !important;
+}
+
+html:not([data-theme="high-contrast"]) .plat-dash-bar--peak {
+  background: var(--ss-coral, #ff6b4a) !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-dash-bar {
+  background: #fff !important;
+  background-color: #fff !important;
+  border: 1.5px solid #000 !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-dash-bar--peak {
+  background: #000 !important;
+  background-color: #000 !important;
+  border: 1.5px solid #000 !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .plat-dash-bar {
+  background: #fff !important;
+  background-color: #fff !important;
+  border: 1.5px solid #000 !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .plat-dash-bar--peak {
+  background: #000 !important;
+  background-color: #000 !important;
+  border: 1.5px solid #000 !important;
+}
+
+/* Explore page: the 1280px cap plus the 140px rail lane leaves the content
+ * column visibly off-center on wide screens. Give explore the same working
+ * width as the dashboard so the lab grid breathes. */
+@media (min-width: 1440px) {
+  html[data-theme] body.mymaic-redesign-body #main-content > .explore-page {
+    max-width: 1520px !important;
+  }
+}
+
+/* Course cards: the media block never rendered an image, leaving a blank
+ * slab. Replace the dead dark gradient with an Apple-style light surface
+ * and a centered category monogram so every card reads as intentional. */
+html[data-theme] body .plat-course-card__media {
+  background: #f5f5f7 !important;
+  background-image: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html[data-theme] body .plat-course-card__media-placeholder {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 84px !important;
+  height: 84px !important;
+  border-radius: 22px !important;
+  background: #ffffff !important;
+  color: #86868b !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
+}
+
+html[data-theme] body .plat-course-card__media-placeholder svg {
+  width: 44px !important;
+  height: 44px !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-course-card__media {
+  background: #fff !important;
+  border-bottom: 2px solid #000 !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body .plat-course-card__media-placeholder {
+  background: #fff !important;
+  border: 2px solid #000 !important;
+  box-shadow: none !important;
+  color: #000 !important;
+}
+
+/* Pricing: the drx-stagger animation utility contains the substring "tag",
+   so the global [class*="tag"] pill rule (later than the 6756 cleanup)
+   draws a giant 980px-radius ellipse around the plan grid and washes the
+   student card transparent. Reset the wrappers here, after every pill
+   rule, and restore the cards and plan CTAs. */
+html[data-theme] body.mymaic-redesign-body #main-content [class*="pricing"] [class*="planSection"],
+html[data-theme] body.mymaic-redesign-body #main-content [class*="pricing"] [class*="planGrid"] {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html:not([data-theme="high-contrast"]) body.mymaic-redesign-body #main-content [class*="pricing"] [class*="planCard"] {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 20px !important;
+}
+
+html:not([data-theme="high-contrast"]) body.mymaic-redesign-body #main-content [class*="pricing"] [class*="planCard"][class*="Active"] {
+  border: 2px solid #0071e3 !important;
+  box-shadow: 0 4px 20px rgba(0, 113, 227, 0.1) !important;
+}
+
+/* Pages that render PlatformNav inside #main-content (/, /practice,
+ * /courses, /dashboard) face ID-specificity blue rules from the Apple
+ * layer above. These variants beat them and keep the in-page rail
+ * monochrome as well. */
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .plat-progress .plat-progress__step,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .plat-progress a.plat-progress__step:link,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .plat-progress a.plat-progress__step:visited {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  background: #fff !important;
+  background-color: #fff !important;
+  border: 1.5px solid #000 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .plat-progress .plat-progress__step span:first-child {
+  background: #fff !important;
+  background-color: #fff !important;
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  border: 1.5px solid #000 !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .plat-progress .plat-progress__step.plat-progress__step--active,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .plat-progress a.plat-progress__step[aria-current="step"],
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .plat-progress a.plat-progress__step[aria-current="page"] {
+  background: #000 !important;
+  background-color: #000 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border: 2px solid #000 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .plat-progress .plat-progress__step.plat-progress__step--active *,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .plat-progress a.plat-progress__step[aria-current="step"] *,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .plat-progress a.plat-progress__step[aria-current="page"] * {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .plat-progress .plat-progress__step.plat-progress__step--active span:first-child,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .plat-progress a.plat-progress__step[aria-current="step"] span:first-child,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .plat-progress a.plat-progress__step[aria-current="page"] span:first-child {
+  background: #000 !important;
+  background-color: #000 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border: 1.5px solid #fff !important;
+}
+
+/* ==== HC final pass: no transition mid-frames + composer/theme-card binary ==== */
+
+/* Theme flips must be instant in HC — `transition: all` on cards produced
+ * grey mid-frames (rgb(75..180)) while colors animated from vivid to binary.
+ * Needs the triple-attribute + #main-content chain to beat
+ * `html[data-theme] body… .settings-page .theme-card { transition: all !important }`. */
+html[data-theme="high-contrast"][data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body *,
+html[data-theme="high-contrast"][data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body *::before,
+html[data-theme="high-contrast"][data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body *::after,
+html[data-theme="high-contrast"][data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content *,
+html[data-theme="high-contrast"][data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content *::before,
+html[data-theme="high-contrast"][data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content *::after {
+  transition: none !important;
+}
+
+/* Practice composer: the minimal "plain text" rules above use Apple greys
+ * (#86868b) under html[data-theme] with no theme exclusion, so they also
+ * apply in HC. ID variants below restore pure black text/dots/dividers. */
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .app-shell--practice .composer-card .composer-empty-note,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .app-shell--practice .composer-card .composer-meta,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .app-shell--practice .composer-card .composer-status-chip,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .app-shell--practice .composer-card .composer-status-chip strong,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .app-shell--practice .composer-card .composer-status-chip--active,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .app-shell--practice .composer-card .panel-section__label,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .app-shell--practice .composer-hint {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  border-color: #000 !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .app-shell--practice .composer-card .composer-status-chip::before,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .app-shell--practice .composer-card .composer-status-chip--active::before {
+  background: #000 !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .app-shell--practice .composer-card .panel-divider {
+  background: #000 !important;
+}
+
+/* Settings theme cards: kill leftover glow shadows / grey fills from the
+ * pre-guard window and force a binary card in both states. */
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .theme-card,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body .settings-page .theme-card {
+  background: #fff !important;
+  background-color: #fff !important;
+  background-image: none !important;
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  border: 2px solid #000 !important;
+  border-color: #000 !important;
+  box-shadow: none !important;
+  fill: #000 !important;
+  stroke: #000 !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .theme-card--active,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body .settings-page .theme-card--active,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .theme-card[aria-pressed="true"],
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body .settings-page .theme-card[aria-pressed="true"] {
+  background: #000 !important;
+  background-color: #000 !important;
+  background-image: none !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border: 2px solid #000 !important;
+  border-color: #000 !important;
+  box-shadow: none !important;
+  fill: #fff !important;
+  stroke: #fff !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .theme-card .theme-card__name,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .theme-card .theme-card__desc,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body .settings-page .theme-card .theme-card__name,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body .settings-page .theme-card .theme-card__desc {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  background: transparent !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .theme-card--active .theme-card__name,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .theme-card--active .theme-card__desc,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .theme-card[aria-pressed="true"] .theme-card__name,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .theme-card[aria-pressed="true"] .theme-card__desc {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background: transparent !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .theme-card .theme-card__name-zh,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body .settings-page .theme-card .theme-card__name-zh {
+  background: transparent !important;
+  border-color: #000 !important;
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+}
+
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .theme-card--active .theme-card__name-zh,
+html[data-theme="high-contrast"][data-theme="high-contrast"] body.mymaic-redesign-body #main-content .theme-card[aria-pressed="true"] .theme-card__name-zh {
+  background: transparent !important;
+  border-color: #fff !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
