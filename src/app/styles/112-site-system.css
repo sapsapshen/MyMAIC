@@ -130,9 +130,10 @@ html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])):not
   padding-left: 0}
 
 /* Document pages (settings/pricing/explore/dashboard) stay viewport-centered.
-   Only immersive tutor/mentor needs a reserved left lane on #main-content. */
+   Tutor/mentor matches practice/explore: no reserved left lane on
+   #main-content, shell centers at the same offset as the other pages. */
 html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])):has(.tutor-page) #main-content {
-  padding-left: var(--plat-progress-lane)}
+  padding-left: 0}
 
 html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])):has(.tutor-page) #main-content > :not(.plat-chrome) {
   padding-left: 0}html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])):is(:has(.settings-page), :has(.pricing-page), :has(.explore-page), :has(.dashboard-page)) #main-content{
@@ -142,12 +143,12 @@ html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])):has
   max-width: none;
   padding-left: 0}
 
-/* Tutor-only hero bleed into the reserved lane. */
+/* Tutor hero: lane removed — no bleed, stays aligned like practice/explore. */
 html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])):has(.tutor-page) #main-content .ss-hero {
-  margin-left: calc(var(--plat-progress-lane) * -1);
-  width: calc(100% + var(--plat-progress-lane));
+  margin-left: 0;
+  width: auto;
   max-width: none;
-  padding-left: calc(var(--plat-progress-lane) + 28px);
+  padding-left: 0;
   box-sizing: border-box}
 
 /* Settings: full-bleed page shell; hero copy + white panel share one column.
