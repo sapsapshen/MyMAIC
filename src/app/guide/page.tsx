@@ -17,7 +17,6 @@ const COPY = {
     branchSubtitle: '素材、探索、订阅、主题按需进入',
     principlesTitle: '工作方式',
     principlesText: '先写目标，再生成结构，最后在工作台里继续追问与打磨。每一步都有明确落点，不会把人留在空白页。',
-    quote: '把教学起点放在第一步，把装饰留在幕后。',
     railLabel: '路径',
     branchLabel: '按需进入',
     closeTitle: '从一句话目标开始',
@@ -46,7 +45,6 @@ const COPY = {
     branchSubtitle: 'Media, exploration, access, and readability on demand',
     principlesTitle: 'How it works',
     principlesText: 'Write the goal first, review the generated structure, then keep iterating in the workspace. Every step lands somewhere real.',
-    quote: 'Teaching first; decoration stays backstage.',
     railLabel: 'Route',
     branchLabel: 'On demand',
     closeTitle: 'Start with a real goal',
@@ -75,7 +73,6 @@ const COPY = {
     branchSubtitle: 'Video, exploracion, acceso y tema bajo demanda',
     principlesTitle: 'Como funciona',
     principlesText: 'Primero el objetivo, luego la estructura generada, y despues sigues iterando en el workspace. Cada paso aterriza en una pantalla real.',
-    quote: 'El trabajo docente va primero; la decoracion, detras.',
     railLabel: 'Ruta',
     branchLabel: 'Bajo demanda',
     closeTitle: 'Empieza con un objetivo real',
@@ -169,24 +166,10 @@ export default function GuidePage() {
         </div>
       </section>
 
-      <section className={styles.systemSection}>
-        <div className={`${styles.contentInner} ${styles.systemGrid}`}>
-          <div>
-            <span className={styles.index}>02</span>
-            <span className={styles.label}>{copy.branchLabel}</span>
-            <h2>{copy.branchTitle}</h2>
-          </div>
-          <div>
-            <p className={styles.largeText}>{copy.branchSubtitle}。</p>
-            <div className={styles.quote}>{copy.quote}</div>
-          </div>
-        </div>
-      </section>
-
       <section className={styles.content}>
         <div className={styles.contentInner}>
           <div className={styles.sectionHeading}>
-            <span className={styles.index}>03</span>
+            <span className={styles.index}>02</span>
             <div>
               <span className={styles.label}>{copy.branchLabel}</span>
               <h2>{copy.branchTitle}</h2>
@@ -218,7 +201,7 @@ export default function GuidePage() {
       <section className={styles.content}>
         <div className={styles.contentInner}>
           <div className={styles.sectionHeading}>
-            <span className={styles.index}>04</span>
+            <span className={styles.index}>03</span>
             <div>
               <span className={styles.label}>{copy.principlesTitle}</span>
               <h2>{copy.principlesTitle}</h2>
