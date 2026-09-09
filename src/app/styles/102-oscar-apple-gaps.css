@@ -395,22 +395,22 @@ html[data-theme] .pptx-preview-card {
 html[data-theme] .roundtable-button,
 html[data-theme] .back-button {
   border-radius: var(--osc-pill) !important;
-}html[data-theme] [class*="tutor_page"]{
+}html[data-theme] [class*="tutor_page__"]{
   background: var(--osc-surface) !important;
   color: var(--osc-ink) !important;
-}html[data-theme] [class*="tutor_page"]::before,
-html[data-theme] [class*="tutor_page"] [class*="veil"]{
+}html[data-theme] [class*="tutor_page__"]::before,
+html[data-theme] [class*="tutor_page__"] [class*="veil"]{
   display: none !important;
-}html[data-theme] [class*="tutor_sidebar"]{
+}html[data-theme] [class*="tutor_sidebar__"]{
   border-radius: 20px !important;
   border: none !important;
   box-shadow: none !important;
   background: var(--osc-surface) !important;
   backdrop-filter: none !important;
-}html[data-theme] [class*="tutor_routeCard"],
-html[data-theme] [class*="tutor_workspaceCard"],
-html[data-theme] [class*="tutor_sessionHero"],
-html[data-theme] [class*="tutor_composerBar"]{
+}html[data-theme] [class*="tutor_routeCard__"],
+html[data-theme] [class*="tutor_workspaceCard__"],
+html[data-theme] [class*="tutor_sessionHero__"],
+html[data-theme] [class*="tutor_composerBar__"]{
   border-radius: 20px !important;
   border: none !important;
   box-shadow: none !important;

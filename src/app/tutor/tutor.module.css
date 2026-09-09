@@ -341,13 +341,12 @@
   cursor: not-allowed;
 }
 
-.menuTooltip:hover,
-.menuTooltip:focus-visible,
-.menuTooltip:focus-within {
+.menuTooltip.menuButton:hover,
+.menuTooltip.menuButton:focus-visible {
   z-index: 120;
 }
 
-.menuTooltip::before {
+.menuTooltip.menuButton::before {
   left: 50%;
   bottom: calc(100% + 4px);
   top: auto;
@@ -357,7 +356,7 @@
   filter: drop-shadow(0 -1px 0 var(--c-line));
 }
 
-.menuTooltip::after {
+.menuTooltip.menuButton::after {
   left: 50%;
   bottom: calc(100% + 14px);
   top: auto;
@@ -370,12 +369,10 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.10);
 }
 
-.menuTooltip:hover::before,
-.menuTooltip:hover::after,
-.menuTooltip:focus-visible::before,
-.menuTooltip:focus-visible::after,
-.menuTooltip:focus-within::before,
-.menuTooltip:focus-within::after {
+.menuTooltip.menuButton:hover::before,
+.menuTooltip.menuButton:hover::after,
+.menuTooltip.menuButton:focus-visible::before,
+.menuTooltip.menuButton:focus-visible::after {
   transform: translate(-50%, 0);
 }
 
@@ -547,9 +544,7 @@
 .hoverHint:hover::before,
 .hoverHint:hover::after,
 .hoverHint:focus-visible::before,
-.hoverHint:focus-visible::after,
-.hoverHint:focus-within::before,
-.hoverHint:focus-within::after {
+.hoverHint:focus-visible::after {
   opacity: 1;
   transform: translateY(0);
 }
@@ -2338,26 +2333,24 @@
     grid-template-columns: 1fr;
   }
 
-  .menuTooltip::before {
+  .menuTooltip.menuButton::before {
     left: 22px;
     top: calc(100% + 4px);
     border-color: transparent transparent color-mix(in srgb, var(--color-surface-overlay) 96%, black 4%) transparent;
     transform: translateY(6px);
   }
 
-  .menuTooltip::after {
+  .menuTooltip.menuButton::after {
     left: 0;
     top: calc(100% + 16px);
     width: min(320px, calc(100vw - 48px));
     transform: translateY(6px);
   }
 
-  .menuTooltip:hover::before,
-  .menuTooltip:hover::after,
-  .menuTooltip:focus-visible::before,
-  .menuTooltip:focus-visible::after,
-  .menuTooltip:focus-within::before,
-  .menuTooltip:focus-within::after {
+  .menuTooltip.menuButton:hover::before,
+  .menuTooltip.menuButton:hover::after,
+  .menuTooltip.menuButton:focus-visible::before,
+  .menuTooltip.menuButton:focus-visible::after {
     transform: translateY(0);
   }
 
