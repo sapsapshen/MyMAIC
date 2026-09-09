@@ -8,7 +8,7 @@
     "db:start-local": "powershell -ExecutionPolicy Bypass -File scripts/db-start-local.ps1",
     "db:stop-local": "powershell -ExecutionPolicy Bypass -File scripts/db-stop-local.ps1",
     "db:migrate": "node --env-file=.env.local scripts/db-migrate.mjs",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start -p 8881",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
