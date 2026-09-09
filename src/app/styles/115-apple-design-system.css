@@ -1370,6 +1370,16 @@ html[data-theme] body.mymaic-redesign-body .mentor-page,
   background: var(--c-page-alt);
 }
 
+/* Full-bleed tint: the page-alt surface covers the whole content area
+   (including the reserved progress-rail lane), not just the centered shell. */
+html[data-theme] body.mymaic-redesign-body:has(.tutor-page) #main-content {
+  background: var(--c-page-alt);
+}
+html[data-theme] body.mymaic-redesign-body .tutor-page,
+html[data-theme] body.mymaic-redesign-body .mentor-page {
+  background: transparent;
+}
+
 html[data-theme] body.mymaic-redesign-body .tutor-page :is(.tutor-sidebar, .tutor-main, [class*="panel"]),
 .tutor-page [class*="panel"] {
   border-color: rgba(0, 0, 0, 0.06);

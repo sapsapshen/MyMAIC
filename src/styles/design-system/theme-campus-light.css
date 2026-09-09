@@ -331,6 +331,13 @@ html[data-theme="campus-light"][data-theme="campus-light"] body.mymaic-redesign-
   background-color: transparent !important;
   background-image: none !important;
 }
+/* Mentor/tutor workspace: the page-alt tint is full-bleed across the whole
+   content area (including the reserved progress-rail lane). */
+html[data-theme="campus-light"][data-theme="campus-light"] body.mymaic-redesign-body.mymaic-redesign-body:has(.tutor-page) #main-content {
+  background: var(--c-page-alt) !important;
+  background-color: var(--c-page-alt) !important;
+  background-image: none !important;
+}
 /* ── Every route's main showcase shell is centered horizontally ── */
 html[data-theme="campus-light"][data-theme="campus-light"] body #main-content > :is(.app-shell, .preview-page, .pptx-preview-page, .cr-review-page, .classroom-page, .explore-page, .explore-shell, .settings-page, .settings-container, .dashboard-page, .pricing-page, .tutor-page, .video-lab-page, .page-frame, main):not(.preview-page--pro):not(.pptx-preview-page--minimal):not(.home-command-center) {
   width: min(var(--chrome-shell-width, 1540px), calc(100vw - 40px)) !important;
