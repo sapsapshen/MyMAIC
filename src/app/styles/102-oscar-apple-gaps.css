@@ -10,23 +10,14 @@
 
 :root,
 html[data-theme] {
-  --osc-surface: #ffffff;
-  --osc-surface-alt: #f5f5f7;
-  --osc-ink: #1d1d1f;
-  --osc-ink-2: #6e6e73;
-  --osc-ink-3: #86868b;
-  --osc-cta: #0071e3;
-  --osc-cta-hover: #0077ed;
-  --osc-dark: #000000;
-  --osc-dark-ink: #f5f5f7;
-  --osc-pill: 980px;
+  /* Paint tokens (--osc-surface/ink/cta/…) live in legacy-aliases.css,
+     re-pointed at the themed --c-* namespace. Only rhythm stays here. */
   --osc-section-gap: clamp(64px, 10dvh, 120px);
 }
 
-/* ── Global pill shape lock (Apple CTAs) ── */
+/* ── Shared primary CTA fill (chrome CTA lives in chrome.css) ── */
 html[data-theme] .uds-btn,
 html[data-theme] .home-hero__cta,
-html[data-theme] .plat-nav__cta,
 html[data-theme] .explore-btn--primary,
 html[data-theme] .explore-btn--secondary,
 html[data-theme] .primary-action,
@@ -42,7 +33,6 @@ html[data-theme] .sample-btn {
 
 html[data-theme] .uds-btn--primary,
 html[data-theme] .home-hero__cta--primary,
-html[data-theme] .plat-nav__cta:not(.plat-nav__cta--ghost),
 html[data-theme] .explore-btn--primary,
 html[data-theme] .primary-action,
 html[data-theme] .heroCtaPrimary,
@@ -50,15 +40,14 @@ html[data-theme] .ctaPrimary,
 html[data-theme] .plat-sticky-cta__button,
 html[data-theme] .sample-btn--primary {
   background: var(--osc-cta) !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+  color: var(--c-on-primary) !important;
+  -webkit-text-fill-color: var(--c-on-primary) !important;
   border: none !important;
   box-shadow: none !important;
 }
 
 html[data-theme] .uds-btn--primary:hover,
 html[data-theme] .home-hero__cta--primary:hover,
-html[data-theme] .plat-nav__cta:not(.plat-nav__cta--ghost):hover,
 html[data-theme] .explore-btn--primary:hover,
 html[data-theme] .primary-action:hover,
 html[data-theme] .heroCtaPrimary:hover,
@@ -154,52 +143,18 @@ html[data-theme] .ctaPrimary:hover {
   }
 }
 
-/* ── Progress rail — quieter Oscar-style chrome ── */
-html[data-theme] .plat-progress {
-  background: rgba(255, 255, 255, 0.72) !important;
-  backdrop-filter: saturate(180%) blur(16px) !important;
-  -webkit-backdrop-filter: saturate(180%) blur(16px) !important;
-  border-bottom: 1px solid #e8e8ed !important;
-  box-shadow: none !important;
-}
-
 html[data-theme] .plat-progress__step {
-  font-size: 0.72rem !important;
+  font-size: 1rem !important;
   font-weight: 600 !important;
   letter-spacing: 0.02em !important;
-  text-transform: none !important;
-  color: var(--osc-ink-2) !important;
-}
-
-html[data-theme] .plat-progress__step.is-active {
-  color: var(--osc-cta) !important;
-}
+  text-transform: none !important}
 
 html[data-theme] .plat-progress__dot {
   width: 6px !important;
-  height: 6px !important;
-  background: #d2d2d7 !important;
-}
-
-html[data-theme] .plat-progress__step.is-active .plat-progress__dot,
-html[data-theme] .plat-progress__step.is-complete .plat-progress__dot {
-  background: var(--osc-cta) !important;
-}
-
-/* ── Nav logo on white glass ── */
-html[data-theme] .plat-nav__logo.site-logo--on-dark,
-html[data-theme] .plat-nav__logo.site-logo--default {
-  filter: none !important;
-}
+  height: 6px !important}
 
 html[data-theme] .plat-nav__select-trigger {
-  border-radius: var(--osc-pill) !important;
-  color: var(--osc-ink) !important;
-  -webkit-text-fill-color: var(--osc-ink) !important;
-  background: var(--osc-surface-alt) !important;
-  border: 1px solid transparent !important;
-  font-weight: 600 !important;
-}
+  font-weight: 600 !important}
 
 /* ── Homepage — Apple sectional rhythm ── */
 html[data-theme] .home-landing {
@@ -440,31 +395,22 @@ html[data-theme] .pptx-preview-card {
 html[data-theme] .roundtable-button,
 html[data-theme] .back-button {
   border-radius: var(--osc-pill) !important;
-}
-
-/* ── Tutor / Mentor workspace (vivid + classic only; HC has dedicated block below) ── */
-html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_page"] {
+}html[data-theme] [class*="tutor_page"]{
   background: var(--osc-surface) !important;
   color: var(--osc-ink) !important;
-}
-
-html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_page"]::before,
-html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_page"] [class*="veil"] {
+}html[data-theme] [class*="tutor_page"]::before,
+html[data-theme] [class*="tutor_page"] [class*="veil"]{
   display: none !important;
-}
-
-html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_sidebar"] {
+}html[data-theme] [class*="tutor_sidebar"]{
   border-radius: 20px !important;
   border: none !important;
   box-shadow: none !important;
   background: var(--osc-surface) !important;
   backdrop-filter: none !important;
-}
-
-html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_routeCard"],
-html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_workspaceCard"],
-html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_sessionHero"],
-html[data-theme]:not([data-theme="high-contrast"]) [class*="tutor_composerBar"] {
+}html[data-theme] [class*="tutor_routeCard"],
+html[data-theme] [class*="tutor_workspaceCard"],
+html[data-theme] [class*="tutor_sessionHero"],
+html[data-theme] [class*="tutor_composerBar"]{
   border-radius: 20px !important;
   border: none !important;
   box-shadow: none !important;
@@ -522,14 +468,14 @@ html[data-theme] .auth-form__submit {
 /* ── Pricing ── */
 html[data-theme] [class*="pricing_shell"] [class*="planCard"] {
   border-radius: 20px !important;
-  border: none !important;
+  border: 1px solid var(--c-line-strong) !important;
   box-shadow: none !important;
-  background: var(--osc-surface) !important;
+  background: var(--c-surface-solid) !important;
 }
 
 html[data-theme] [class*="pricing_shell"] [class*="planCardActive"] {
-  border-color: var(--osc-cta) !important;
-  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.12) !important;
+  border-color: var(--c-primary) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 14%, transparent) !important;
 }
 
 /* ── Agents review page ── */
@@ -549,268 +495,72 @@ html[data-theme] .plat-section__title,
 html[data-theme] .explore-page h1,
 html[data-theme] [class*="heroTitle"] {
   letter-spacing: -0.03em !important;
-}
-
-/* ================================================================
+}/* ================================================================
    v7.2 — Pricing card contrast + vivid mentor sidebar (non-HC)
    HC mentor styling lives in tutor.module.css + 101-unified-design-system.
    ================================================================ */
 
-/* Vivid / classic — mentor sidebar light panel */
-html[data-theme="vivid"] [class*="tutor_sidebar"],
-html[data-theme="classic"] [class*="tutor_sidebar"] {
-  background: #ffffff !important;
-  border-color: #e8e8ed !important;
-}
-
-html[data-theme="vivid"] [class*="tutor_sidebarTargetInput"],
-html[data-theme="classic"] [class*="tutor_sidebarTargetInput"] {
-  background: #ffffff !important;
-  color: #1d1d1f !important;
-  border-color: #d2d2d7 !important;
-}
-
-/* ---- Pricing /pricing: white cards + dark ink (HC fix) ---- */
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCard"],
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCardActive"] {
-  background: #ffffff !important;
-  border: 1px solid #e8e8ed !important;
-  color: #1d1d1f !important;
-  box-shadow: none !important;
-}
-
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCardActive"] {
-  border-color: #0071e3 !important;
-  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14) !important;
-}
-
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCard"] :is(
-  h1, h2, h3, h4, p, span, li, strong, div
-) {
-  color: #1d1d1f !important;
-  -webkit-text-fill-color: #1d1d1f !important;
-}
-
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planHeader"],
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planHeaderText"],
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planPriceBlock"],
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planName"],
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planPrice"] {
-  background: transparent !important;
-  color: #1d1d1f !important;
-  -webkit-text-fill-color: #1d1d1f !important;
-}
-
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planPrice"] span {
-  color: #6e6e73 !important;
-  -webkit-text-fill-color: #6e6e73 !important;
-}
-
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planBadge"] {
-  color: #0071e3 !important;
-  -webkit-text-fill-color: #0071e3 !important;
-  background: rgba(0, 113, 227, 0.08) !important;
-  border: none !important;
-}
-
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planIcon"] {
-  background: rgba(0, 113, 227, 0.10) !important;
-  color: #0071e3 !important;
-}
-
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="featureList"] li {
-  color: #1d1d1f !important;
-  -webkit-text-fill-color: #1d1d1f !important;
-}
-
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="featureList"] li svg {
-  color: #0071e3 !important;
-}
-
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCta"] {
-  background: #0071e3 !important;
-  border: none !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCtaSelected"] {
-  background: transparent !important;
-  border: 1.5px solid #1d1d1f !important;
-  color: #1d1d1f !important;
-  -webkit-text-fill-color: #1d1d1f !important;
-}
-
-html[data-theme="high-contrast"] [class*="pricing_shell"] [class*="planCardActive"]::before {
-  display: none !important;
-  content: none !important;
-}
-
-/* Vivid theme — ensure plan card text readable on light panels */
-html[data-theme="vivid"] [class*="pricing_shell"] [class*="planCard"] :is(
-  [class*="planName"], [class*="planPrice"], [class*="featureList"] li
-) {
-  color: #1d1d1f !important;
-  -webkit-text-fill-color: #1d1d1f !important;
-}
-
-html[data-theme="vivid"] [class*="pricing_shell"] [class*="planPrice"] span {
-  color: #6e6e73 !important;
-  -webkit-text-fill-color: #6e6e73 !important;
-}
-
-/* Vivid theme — mentor main workspace readability */
-html[data-theme="vivid"] [class*="tutor_main"] [class*="routeCard"],
-html[data-theme="vivid"] [class*="tutor_main"] [class*="workspaceCard"],
-html[data-theme="vivid"] [class*="tutor_main"] [class*="sessionHero"],
-html[data-theme="vivid"] [class*="tutor_main"] [class*="sessionsCard"] {
-  background: #ffffff !important;
-  border-color: #e8e8ed !important;
-  color: #1d1d1f !important;
-}
-
-html[data-theme="vivid"] [class*="tutor_main"] [class*="routeCard"] :is(h1, h2, h3, p, span, li) {
-  color: #1d1d1f !important;
-  -webkit-text-fill-color: #1d1d1f !important;
-}
-
 /* ================================================================
-   v7.4 — Practice white canvas, Settings hero/footer contrast
+   v7.4 — Practice white canvas,
+Settings hero/footer contrast
    ================================================================ */
 
-/* ---- /practice: white background (all themes) ---- */
-html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--practice,
-html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice,
-html[data-theme="classic"] body.mymaic-redesign-body .app-shell.app-shell--practice,
-html[data-theme="dark"] body.mymaic-redesign-body .app-shell.app-shell--practice,
-html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--practice {
-  background: #ffffff !important;
+/* ---- /practice: themed surface (all themes) ---- */
+html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--practice{
+  background: var(--c-surface-solid) !important;
   background-image: none !important;
-  color: #1d1d1f !important;
+  color: var(--c-ink) !important;
   overflow: visible !important;
-}
-
-html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--practice::before,
-html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--practice::before,
-html[data-theme="classic"] body.mymaic-redesign-body .app-shell.app-shell--practice::before {
+}html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--practice::before{
   display: none !important;
   content: none !important;
-}
-
-html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--brand,
+}html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--brand,
 html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--composer,
-html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .composer-card,
-html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--brand,
-html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--composer,
-html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .composer-card,
-html[data-theme="classic"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--brand,
-html[data-theme="classic"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--composer,
-html[data-theme="classic"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .composer-card,
-html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--brand,
-html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-panel--composer,
-html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .composer-card {
-  background: #ffffff !important;
-  border: 1px solid #e8e8ed !important;
+html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .composer-card{
+  background: var(--c-surface-solid) !important;
+  border: 1px solid var(--c-line) !important;
   box-shadow: none !important;
-  color: #1d1d1f !important;
+  color: var(--c-ink) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(.hero-panel--composer, .hero-panel--composer *:not(.composer-empty-note):not(.composer-hint):not(option), .composer-card, .composer-card *:not(.composer-empty-note):not(.composer-hint):not(option), .brand-agent-row, .brand-agent-row *:not(option), .hero-showcase__timeline, .hero-showcase__timeline *:not(option)){
+  color: var(--c-ink) !important;
+  -webkit-text-fill-color: var(--c-ink) !important;
+}html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(.panel-section__label, .brand-agent-row__label, .composer-meta, .eyebrow){
+  color: var(--c-muted) !important;
+  -webkit-text-fill-color: var(--c-muted) !important;
 }
-
-html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
-  .hero-panel--composer, .hero-panel--composer *:not(.composer-empty-note):not(.composer-hint):not(option),
-  .composer-card, .composer-card *:not(.composer-empty-note):not(.composer-hint):not(option),
-  .brand-agent-row, .brand-agent-row *:not(option),
-  .hero-showcase__timeline, .hero-showcase__timeline *:not(option),
-  .hero-showcase__featured figcaption, .hero-showcase__featured figcaption *:not(option)
-),
-html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
-  .hero-panel--composer, .hero-panel--composer *:not(.composer-empty-note):not(.composer-hint):not(option),
-  .composer-card, .composer-card *:not(.composer-empty-note):not(.composer-hint):not(option),
-  .brand-agent-row, .brand-agent-row *:not(option),
-  .hero-showcase__timeline, .hero-showcase__timeline *:not(option),
-  .hero-showcase__featured figcaption, .hero-showcase__featured figcaption *:not(option)
-) {
-  color: #1d1d1f !important;
-  -webkit-text-fill-color: #1d1d1f !important;
-}
-
-html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
-  .panel-section__label, .brand-agent-row__label, .composer-meta, .eyebrow
-),
-html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
-  .panel-section__label, .brand-agent-row__label, .composer-meta, .eyebrow
-) {
-  color: #6e6e73 !important;
-  -webkit-text-fill-color: #6e6e73 !important;
-}
-
-html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
-  .panel-section__label, .brand-agent-row__label, .composer-meta, .eyebrow
-) {
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-}
-
-html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice p.composer-hint,
-html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice p.composer-hint {
-  color: #86868b !important;
-  -webkit-text-fill-color: #86868b !important;
-}
-
-html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
-  .preset-select, .composer-textarea, .brand-agent-row__rounds input, input, textarea, select
-),
-html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
-  .preset-select, .composer-textarea, .brand-agent-row__rounds input, input, textarea, select
-) {
-  background: #ffffff !important;
-  border-color: #d2d2d7 !important;
-  color: #1d1d1f !important;
-  -webkit-text-fill-color: #1d1d1f !important;
-}
-
-html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
-  .composer-status-chip, .feature-pill, .brand-agent-chip, .hero-showcase__timeline-item
-),
-html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
-  .composer-status-chip, .feature-pill, .brand-agent-chip, .hero-showcase__timeline-item
-) {
-  background: #f5f5f7 !important;
-  border-color: #e8e8ed !important;
-  color: #1d1d1f !important;
-  -webkit-text-fill-color: #1d1d1f !important;
-}
-
-html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
-  .composer-status-chip--active, .feature-pill--active, .brand-agent-chip--active
-),
-html[data-theme="vivid"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
-  .composer-status-chip--active, .feature-pill--active, .brand-agent-chip--active
-) {
-  background: rgba(0, 113, 227, 0.08) !important;
-  border-color: #0071e3 !important;
-  color: #0071e3 !important;
-  -webkit-text-fill-color: #0071e3 !important;
-}
-
-html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
-  .composer-status-chip--active, .feature-pill--active, .brand-agent-chip--active
-) {
-  background: #000000 !important;
-  border-color: #000000 !important;
+html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice p.composer-hint{
+  color: var(--c-muted) !important;
+  -webkit-text-fill-color: var(--c-muted) !important;
+}html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(.preset-select, .composer-textarea, .brand-agent-row__rounds input, input, textarea, select){
+  background: var(--c-surface-solid) !important;
+  border-color: var(--c-line-strong) !important;
+  color: var(--c-ink) !important;
+  -webkit-text-fill-color: var(--c-ink) !important;
+}html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(.composer-status-chip, .feature-pill, .brand-agent-chip, .hero-showcase__timeline-item){
+  background: color-mix(in srgb, var(--c-ink) 4%, var(--c-surface-solid)) !important;
+  border-color: var(--c-line) !important;
+  color: var(--c-ink-2) !important;
+  -webkit-text-fill-color: var(--c-ink-2) !important;
+}html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(.composer-status-chip--active, .feature-pill--active, .brand-agent-chip--active){
+  background: color-mix(in srgb, var(--c-primary) 8%, var(--c-surface-solid)) !important;
+  border-color: color-mix(in srgb, var(--c-primary) 45%, transparent) !important;
+  color: var(--c-primary) !important;
+  -webkit-text-fill-color: var(--c-primary) !important;
+}html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(.brand-agent-chip--active .brand-agent-chip__name, .brand-agent-chip--active .brand-agent-chip__role, .feature-pill--active *, .composer-status-chip--active *){
+  color: var(--c-primary) !important;
+  -webkit-text-fill-color: var(--c-primary) !important;
+}html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-showcase__featured figcaption,
+html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-showcase__featured figcaption *:not(option){
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
+}html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice .hero-showcase__featured figcaption{
+  background: linear-gradient(180deg, transparent 0%, rgba(4, 10, 18, 0.78) 82%);
+  border-radius: 0 0 var(--r-panel) var(--r-panel);
+  padding-bottom: 16px;
 }
 
-html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(
-  .composer-status-chip--active *, .feature-pill--active *, .brand-agent-chip--active *
-) {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  stroke: #ffffff !important;
-  fill: #ffffff !important;
-}
 
 /* ---- /settings: image hero + footer legibility ---- */
 html[data-theme] .drexel-page-hero--image .drexel-page-hero__title,
@@ -834,408 +584,28 @@ html[data-theme] .drexel-page-hero--image .amb-carousel__scrim {
     rgba(0, 0, 0, 0.58) 0%,
     rgba(0, 0, 0, 0.78) 100%
   ) !important;
-}
-
-html[data-theme] .subscribe-footer.drexel-cta-banner,
-html[data-theme] .drexel-cta-banner.subscribe-footer {
-  color: #ffffff !important;
-}
-
-html[data-theme] .subscribe-footer .drexel-cta-banner__inner,
-html[data-theme] .subscribe-footer .drexel-cta-banner__copy {
-  background: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
-}
-
-html[data-theme] .subscribe-footer .drexel-cta-banner__title,
-html[data-theme] .subscribe-footer .drexel-cta-banner__text,
-html[data-theme] .subscribe-footer .subscribe-footer__rights,
-html[data-theme] .subscribe-footer .drexel-cta-banner__inner *,
-html[data-theme] .subscribe-footer .drexel-cta-banner__copy * {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  background: transparent !important;
-  background-image: none !important;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.62) !important;
-  opacity: 1 !important;
-}
-
-html[data-theme] .subscribe-footer .drexel-cta-banner__text,
-html[data-theme] .subscribe-footer .subscribe-footer__rights {
-  color: rgba(255, 255, 255, 0.88) !important;
-  -webkit-text-fill-color: rgba(255, 255, 255, 0.88) !important;
-}
-
-html[data-theme] .subscribe-footer .amb-carousel__scrim,
-html[data-theme] .drexel-cta-banner.subscribe-footer .amb-carousel__scrim {
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.62) 0%,
-    rgba(0, 0, 0, 0.82) 100%
-  ) !important;
-}
-
-html[data-theme="high-contrast"] .drexel-page-hero--image .drexel-page-hero__title,
-html[data-theme="high-contrast"] .drexel-page-hero--image .drexel-page-hero__subtitle {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-/* ================================================================
-   v7.5 — Mentor /mentor HIGH-CONTRAST: single authoritative layer
-   Fixes white-bg + yellow/white text and black-bg + dark text clashes
-   caused by 100/102 vivid rules leaking into HC theme.
-   ================================================================ */
-
-/* Page shell */
-html[data-theme="high-contrast"] [class*="tutor_page"],
-html[data-theme="high-contrast"] [class*="tutor_page"]::before,
-html[data-theme="high-contrast"] [class*="tutor_main"],
-html[data-theme="high-contrast"] [class*="tutor_shell"] {
-  background: #000000 !important;
-  background-image: none !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="veil"] {
-  display: none !important;
-}
-
-/* Sidebar */
-html[data-theme="high-contrast"] [class*="tutor_sidebar"] {
-  background: #000000 !important;
-  border: 2px solid rgba(255, 255, 255, 0.45) !important;
-  box-shadow: none !important;
-  color: #ffffff !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-/* All panels / cards — black surface, never white */
-html[data-theme="high-contrast"] [class*="tutor_page"] :is(
-  [class*="routeCard"],
-  [class*="workspaceCard"],
-  [class*="sessionHero"],
-  [class*="surfaceHeroCard"],
-  [class*="settingsCard"],
-  [class*="sessionsCard"],
-  [class*="continuityCard"],
-  [class*="quizCard"],
-  [class*="visualCard"],
-  [class*="actionCard"],
-  [class*="asideCard"],
-  [class*="promptCard"],
-  [class*="statusCard"],
-  [class*="emptyCard"],
-  [class*="statCard"],
-  [class*="transcriptCard"],
-  [class*="composerBar"],
-  [class*="coWriterEditorCard"],
-  [class*="coWriterContextBox"],
-  [class*="coWriterSidebar"],
-  [class*="inlineAnswerCard"],
-  [class*="navigatorRoleCard"],
-  [class*="navigatorNodeCard"],
-  [class*="navigatorMetaCard"],
-  [class*="visualItem"],
-  [class*="continuityItem"],
-  [class*="sessionStatus"],
-  [class*="exploreFingerprintCard"],
-  [class*="questionBlock"]
-) {
-  background: #000000 !important;
-  background-image: none !important;
-  border: 2px solid rgba(255, 255, 255, 0.45) !important;
-  box-shadow: none !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-/* Default copy — white on black */
-html[data-theme="high-contrast"] [class*="tutor_page"] :is(
-  p, span, label, li, strong, div, button, a, td, th, small, em
-) {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-/* Headings — yellow accent */
-html[data-theme="high-contrast"] [class*="tutor_page"] :is(h1, h2, h3, h4) {
-  color: #ffff00 !important;
-  -webkit-text-fill-color: #ffff00 !important;
-}
-
-/* Section kickers / stat labels — cyan */
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="sectionKicker"],
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="statLabel"],
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="bubbleLabel"],
-html[data-theme="high-contrast"] [class*="tutor_page"] .eyebrow {
-  color: #00ffff !important;
-  -webkit-text-fill-color: #00ffff !important;
-}
-
-/* Secondary / helper copy */
-html[data-theme="high-contrast"] [class*="tutor_page"] :is(
-  [class*="helperText"],
-  [class*="routeDetail"],
-  [class*="emptyState"],
-  [class*="sessionSnippet"],
-  [class*="sessionTime"],
-  [class*="railNote"],
-  [class*="exploreFingerprintHint"],
-  [class*="sidebarIntro"]
-) {
-  color: rgba(255, 255, 255, 0.72) !important;
-  -webkit-text-fill-color: rgba(255, 255, 255, 0.72) !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="exploreFingerprintRow"] strong {
-  color: #00ffff !important;
-  -webkit-text-fill-color: #00ffff !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="exploreFingerprintRow"] span {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-/* Inputs */
-html[data-theme="high-contrast"] [class*="tutor_page"] :is(
-  input, textarea, select,
-  [class*="sidebarTargetInput"],
-  [class*="inlineQuestionInput"],
-  [class*="coWriterGoalInput"],
-  [class*="coWriterEditor"],
-  [class*="panelSearchInput"],
-  [class*="composerInput"]
-) {
-  background: #000000 !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  border: 2px solid rgba(255, 255, 255, 0.55) !important;
-  box-shadow: none !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] :is(
-  input, textarea, select
-)::placeholder {
-  color: rgba(255, 255, 255, 0.55) !important;
-  -webkit-text-fill-color: rgba(255, 255, 255, 0.55) !important;
-  opacity: 1 !important;
-}
-
-/* Buttons — default (exclude active; menuButtonActive contains "menuButton" substring) */
-html[data-theme="high-contrast"] [class*="tutor_page"] :is(
-  [class*="sidebarAction"],
-  [class*="ghostAction"],
-  [class*="headerActionButton"],
-  [class*="optionButton"],
-  [class*="modePill"],
-  [class*="sessionButton"],
-  [class*="cornerActionButton"]
-) {
-  background: #000000 !important;
-  border: 2px solid rgba(255, 255, 255, 0.55) !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  box-shadow: none !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButton"]:not([class*="menuButtonActive"]) {
-  background: #000000 !important;
-  border: 2px solid rgba(255, 255, 255, 0.55) !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  box-shadow: none !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButton"]:not([class*="menuButtonActive"]) :is(
-  span, svg, [class*="menuLabel"], [class*="menuIcon"]
-) {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButton"]:not([class*="menuButtonActive"]) [class*="menuIcon"] {
-  background: transparent !important;
-  border: 1px solid rgba(255, 255, 255, 0.45) !important;
-}
-
-/* Active / hover — yellow fill + black ink */
-html[data-theme="high-contrast"] [class*="tutor_page"] :is(
-  [class*="menuButtonActive"],
-  [class*="sessionButtonActive"],
-  [class*="modePillActive"],
-  [class*="optionButtonActive"]
-) {
-  background: #ffff00 !important;
-  border-color: #ffff00 !important;
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] :is(
-  [class*="menuButtonActive"] span,
-  [class*="menuButtonActive"] svg,
-  [class*="menuButtonActive"] [class*="menuLabel"],
-  [class*="menuButtonActive"] [class*="menuIcon"],
-  [class*="sessionButtonActive"] [class*="sessionName"],
-  [class*="sessionButtonActive"] [class*="sessionSnippet"],
-  [class*="sessionButtonActive"] [class*="sessionTime"]
-) {
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButtonActive"] [class*="menuIcon"] {
-  background: transparent !important;
-  border: 1px solid rgba(0, 0, 0, 0.35) !important;
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] :is(
-  [class*="sidebarAction"]:hover:not(:disabled),
-  [class*="menuButton"]:not([class*="menuButtonActive"]):hover,
-  [class*="ghostAction"]:hover:not(:disabled),
-  [class*="headerActionButton"]:hover:not(:disabled),
-  [class*="optionButton"]:hover:not(:disabled)
-) {
-  background: #ffff00 !important;
-  border-color: #ffff00 !important;
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-}
-
-/* Chips / badges */
-html[data-theme="high-contrast"] [class*="tutor_page"] :is(
-  [class*="exploreFingerprintChip"],
-  [class*="workspaceBadge"],
-  [class*="transcriptBadge"],
-  [class*="quizCount"],
-  [class*="agentTag"]
-) {
-  background: #000000 !important;
-  border: 2px solid rgba(255, 255, 255, 0.45) !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="statValue"] {
-  color: #ffff00 !important;
-  -webkit-text-fill-color: #ffff00 !important;
-}
-
-/* Co-writer editor empty texture — keep black, readable placeholder */
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="coWriterEditorBody"]:has([class*="emptyState"]) {
-  background: #000000 !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="coWriterEditorBody"]:has([class*="emptyState"]) [class*="coWriterEditor"] {
-  background-color: #000000 !important;
-  background-image: none !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="coWriterPreview"] {
-  background: #000000 !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="coWriterPreview"] :where(h1, h2, h3, h4, p, li, strong) {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-/* Tooltips — hover only; hide on selected menu item */
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButton"]:not([class*="menuButtonActive"])[class*="menuTooltip"]::after,
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButton"]:not([class*="menuButtonActive"])[class*="hoverHint"]::after {
-  content: attr(data-tooltip) !important;
-  background: #ffff00 !important;
-  border: 2px solid #000000 !important;
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-  padding: 12px 16px !important;
-  line-height: 1.55 !important;
-  border-radius: 12px !important;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
-  font-size: 12px !important;
-  white-space: normal !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButton"]:not([class*="menuButtonActive"])[class*="menuTooltip"]::before,
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButton"]:not([class*="menuButtonActive"])[class*="hoverHint"]::before {
-  border-color: #ffff00 transparent transparent transparent !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButtonActive"][class*="menuTooltip"]::after,
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButtonActive"][class*="hoverHint"]::after,
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButtonActive"][class*="menuTooltip"]::before,
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="menuButtonActive"][class*="hoverHint"]::before {
-  display: none !important;
-  content: none !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-/* Primary CTAs */
-html[data-theme="high-contrast"] [class*="tutor_page"] :is(
-  [class*="cornerActionButton"],
-  [class*="primaryAction"]
-):not(:disabled) {
-  background: #ffff00 !important;
-  border-color: #ffff00 !important;
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-}
-
-/* Suggestion dropdown */
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="sidebarSuggestionItem"] {
-  background: #000000 !important;
-  border: 2px solid rgba(255, 255, 255, 0.45) !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="sidebarSuggestionItem"]:hover,
-html[data-theme="high-contrast"] [class*="tutor_page"] [class*="sidebarSuggestionItem"]:focus-visible {
-  background: #ffff00 !important;
-  border-color: #ffff00 !important;
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-}
-
-/* ================================================================
-   v7.5 — Pricing page: force ALL panel backgrounds to white
-   ================================================================ */
-html:not([data-theme="high-contrast"]) [class*="pricing_shell"] {
-  --pricing-bg: #ffffff !important;
-  --pricing-panel: #ffffff !important;
-  --pricing-panel-strong: #ffffff !important;
-  background: #ffffff !important;
-  background-image: none !important;
-}
-html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="planCard"],
-html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="planCardActive"],
-html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="accountSignedIn"],
-html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="accountSignedOut"],
-html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="stepItem"],
-html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="planHeader"],
-html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="planHeaderText"],
-html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="planPriceBlock"],
-html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="heroIntro"],
-html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="checkoutPanel"],
-html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="summaryPanel"],
-/* Module hero checkout strip only — NOT drexel-page-hero (substring "hero" false match) */
-html:not([data-theme="high-contrast"]) [class*="pricing_shell"] [class*="hero"]:not([class*="drexel-page-hero"]) {
-  background: #ffffff !important;
-  background-image: none !important;
+}/* All panels / cards — black surface,
+never white */
+html[data-theme] [class*="pricing_shell"]{
+  --pricing-bg: var(--c-page);
+  --pricing-panel: var(--c-surface-solid);
+  --pricing-panel-strong: var(--c-surface-solid);
+  background: var(--c-page);
+  background-image: none;
+}html[data-theme] [class*="pricing_shell"] [class*="planCard"],
+html[data-theme] [class*="pricing_shell"] [class*="planCardActive"],
+html[data-theme] [class*="pricing_shell"] [class*="accountSignedIn"],
+html[data-theme] [class*="pricing_shell"] [class*="accountSignedOut"],
+html[data-theme] [class*="pricing_shell"] [class*="stepItem"],
+html[data-theme] [class*="pricing_shell"] [class*="planHeader"],
+html[data-theme] [class*="pricing_shell"] [class*="planHeaderText"],
+html[data-theme] [class*="pricing_shell"] [class*="planPriceBlock"],
+html[data-theme] [class*="pricing_shell"] [class*="heroIntro"],
+html[data-theme] [class*="pricing_shell"] [class*="checkoutPanel"],
+html[data-theme] [class*="pricing_shell"] [class*="summaryPanel"],
+html[data-theme] [class*="pricing_shell"] [class*="hero"]:not([class*="drexel-page-hero"]){
+  background: var(--c-surface-solid);
+  background-image: none;
 }
 
 /* /pricing image hero — keep carousel visible; v7.5 must not paint white over scrim */
@@ -1260,59 +630,5 @@ html[data-theme] [class*="pricing_shell"] .drexel-page-hero__title .rb-shiny-tex
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85) !important;
 }
 
-/* ================================================================
-   v7.6 — HC progress rail: unselected → black bg + white text
-         HC search input: white bg + black text
-   ================================================================ */
 
-/* HC: unselected progress steps — black bg, white text (override osc-ink-2 dark gray) */
-html[data-theme="high-contrast"] .plat-progress__step:not(.plat-progress__step--active) {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  background: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.5) !important;
-}
-/* Also cover the base class without :not() to beat 102 L166 */
-html[data-theme="high-contrast"] .plat-progress__step {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  background: #000000 !important;
-}
-html[data-theme="high-contrast"] .plat-progress__step:hover {
-  color: #00ffff !important;
-  -webkit-text-fill-color: #00ffff !important;
-  background: #0a0a0a !important;
-}
 
-/* HC: inactive step sequence numbers must stay white on dark buttons */
-html[data-theme="high-contrast"] .plat-progress__step:not(.plat-progress__step--active) span {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  background: transparent !important;
-}
-
-html[data-theme="high-contrast"] .plat-progress__step:hover span {
-  color: #00ffff !important;
-  -webkit-text-fill-color: #00ffff !important;
-}
-
-/* HC: search input — white background + black text (was black bg + dim white text) */
-html[data-theme="high-contrast"] .plat-chrome .plat-nav__search-input {
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-  background: #ffffff !important;
-  border-radius: 999px !important;
-}
-html[data-theme="high-contrast"] .plat-chrome .plat-nav__search-input::placeholder {
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-  opacity: 1 !important;
-}
-html[data-theme="high-contrast"] .plat-chrome .plat-nav__search-icon {
-  color: rgba(0, 0, 0, 0.55) !important;
-  -webkit-text-fill-color: rgba(0, 0, 0, 0.55) !important;
-}
-html[data-theme="high-contrast"] .plat-chrome .plat-nav__search:focus-within .plat-nav__search-icon {
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-}

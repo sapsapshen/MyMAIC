@@ -1294,6 +1294,7 @@ body.mymaic-redesign-body :where(.eyebrow, .panel-section__label, .agent-panel-k
 .settings-page,
 .classroom-page--runtime {
   width: var(--chrome-shell-width);
+  margin-inline: auto;
   box-sizing: border-box;
 }
 
@@ -1302,17 +1303,7 @@ body.mymaic-redesign-body :where(.eyebrow, .panel-section__label, .agent-panel-k
 .cr-review-page,
 .settings-page {
   padding: 10px 0 36px;
-}
-
-body.mymaic-redesign-body :is(
-  .app-shell,
-  .preview-page:not(.preview-page--pro):not(.pptx-preview-page--minimal),
-  .cr-review-page,
-  .classroom-page--runtime,
-  .explore-shell,
-  .settings-container,
-  .page-frame
-) {
+}body.mymaic-redesign-body :is(.app-shell, .preview-page:not(.preview-page--pro):not(.pptx-preview-page--minimal), .cr-review-page, .classroom-page--runtime, .explore-shell, .settings-container, .page-frame){
   box-sizing: border-box;
   margin-top: var(--page-panel-gap);
   border: 1px solid var(--editorial-rule);
@@ -1320,24 +1311,10 @@ body.mymaic-redesign-body :is(
   background: linear-gradient(180deg, var(--editorial-surface), var(--editorial-surface-strong));
   box-shadow: var(--editorial-shadow);
   overflow: clip;
-}
-
-body.mymaic-redesign-body :is(
-  .explore-shell,
-  .settings-container,
-  .page-frame
-) {
+}body.mymaic-redesign-body :is(.explore-shell, .settings-container, .page-frame){
   width: var(--chrome-shell-width);
-}
-
-.global-route-guide-shell + #main-content > :is(
-  .app-shell,
-  .preview-page,
-  .cr-review-page,
-  .explore-page,
-  .settings-page,
-  .page-frame
-) {
+  margin-inline: auto;
+}.global-route-guide-shell + #main-content > :is(.app-shell, .preview-page, .cr-review-page, .explore-page, .settings-page, .page-frame){
   width: var(--chrome-shell-width);
   margin-top: var(--chrome-stack-gap);
   margin-inline: auto;
@@ -1346,6 +1323,13 @@ body.mymaic-redesign-body :is(
 
 .global-route-guide-shell + #main-content {
   --page-panel-gap: var(--chrome-stack-gap);
+}
+
+/* ── All remaining page shells center horizontally on every route ── */
+#main-content > :is(.app-shell, .preview-page, .pptx-preview-page, .cr-review-page, .classroom-page, .explore-page, .explore-shell, .settings-page, .settings-container, .dashboard-page, .pricing-page, .tutor-page, .video-lab-page, .page-frame):not(.preview-page--pro):not(.pptx-preview-page--minimal) {
+  width: var(--chrome-shell-width);
+  margin-inline: auto;
+  box-sizing: border-box;
 }
 
 body.mymaic-redesign-body .global-route-guide-shell {
@@ -1555,17 +1539,7 @@ body.mymaic-redesign-body .app-shell > .hero.apple-hero-layout {
     --chrome-shell-width: min(1540px, calc(100vw - 24px));
     --chrome-stack-gap: clamp(8px, 2vw, 12px);
     --page-sticky-top: calc(88px + var(--page-panel-gap));
-  }
-
-  body.mymaic-redesign-body :is(
-    .app-shell,
-    .preview-page,
-    .cr-review-page,
-    .classroom-page--runtime,
-    .explore-shell,
-    .settings-container,
-    .page-frame
-  ) {
+  }body.mymaic-redesign-body :is(.app-shell, .preview-page, .cr-review-page, .classroom-page--runtime, .explore-shell, .settings-container, .page-frame){
     border-radius: 20px;
   }
 
@@ -1893,19 +1867,9 @@ body.mymaic-redesign-body :where(.page-topbar__title h1, .preview-shell-header h
 
 body.mymaic-redesign-body :where(.eyebrow, .panel-section__label, .agent-panel-kicker, .gen-status-card__label, .gen-video-console__status-label, .global-header__nav-link) {
   letter-spacing: 0.08em;
-}
-
-.global-site-logo,
+}.global-site-logo,
 .global-header,
-body.mymaic-redesign-body :is(
-  .app-shell,
-  .preview-page,
-  .cr-review-page,
-  .classroom-page--runtime,
-  .explore-shell,
-  .settings-container,
-  .page-frame
-) {
+body.mymaic-redesign-body :is(.app-shell, .preview-page, .cr-review-page, .classroom-page--runtime, .explore-shell, .settings-container, .page-frame){
   border-radius: var(--craft-radius-card);
 }
 
@@ -2047,28 +2011,8 @@ body.mymaic-redesign-body :is(
     font-size: 2rem;
     line-height: 1.08;
   }
-}
-
-/* Transition pages: neutralize editorial card surfaces from this file. */
-.preview-page--pro :is(
-  .preview-shell-header,
-  .gen-workflow-overview,
-  .gen-workflow-overview__card,
-  .gen-status-card,
-  .gen-status-row,
-  .gen-video-console,
-  .gen-video-console__summary,
-  .gen-video-console__prompt-card
-),
-.pptx-preview-page--minimal :is(
-  .pptx-preview-card,
-  .pptx-preview-toolbar,
-  .pptx-preview-state,
-  .pptx-generation-focus,
-  .pptx-process-list,
-  .pptx-process-list li,
-  .page-topbar
-) {
+}.preview-page--pro :is(.preview-shell-header, .gen-workflow-overview, .gen-workflow-overview__card, .gen-status-card, .gen-status-row, .gen-video-console, .gen-video-console__summary, .gen-video-console__prompt-card),
+.pptx-preview-page--minimal :is(.pptx-preview-card, .pptx-preview-toolbar, .pptx-preview-state, .pptx-generation-focus, .pptx-process-list, .pptx-process-list li, .page-topbar){
   background: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;

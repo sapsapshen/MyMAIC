@@ -6,13 +6,19 @@
 body.mymaic-redesign-body.mymaic-classroom-active,
 html:has(.classroom-page--runtime),
 body.mymaic-redesign-body.mymaic-classroom-active ~ * {
-  background: #f9f6f0 !important;
+  background: var(--c-page) !important;
   background-image: none !important;
 }
 
 html:has(.classroom-page--runtime) {
-  background: #f9f6f0 !important;
+  background: var(--c-page) !important;
   background-image: none !important;
+}
+
+/* The runtime is full-bleed and cannot reserve the rail lane; the shell carries
+   its own top progress, so the fixed left rail would only overlap column one. */
+body.mymaic-redesign-body:has(.classroom-page--runtime) .plat-progress {
+  display: none !important;
 }
 
 /* The classroom page: explicit neutral, kill floating-card chrome from 90-redesign-global */
@@ -27,7 +33,7 @@ body.mymaic-redesign-body .classroom-page--runtime {
   margin: 0 !important;
   width: 100vw !important;
   max-width: 100vw !important;
-  background: #f9f6f0 !important;
+  background: var(--c-page) !important;
   background-image: none !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -95,14 +101,14 @@ body.mymaic-redesign-body .classroom-page--runtime .plat-classroom-topbar__scene
 .cr-top-progress {
   flex-shrink: 0;
   height: 3px;
-  background: rgba(139, 120, 90, 0.08);
+  background: var(--c-line);
   position: relative;
   overflow: hidden;
 }
 
 .cr-top-progress__fill {
   height: 100%;
-  background: #c4952c;
+  background: var(--c-primary);
   transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 /* ═══ 3. VIEWPORT (quiz/PBL scroll) ═══ */
@@ -490,46 +496,45 @@ body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn span {
   white-space: nowrap;
 }
 
-[data-theme="vivid"] body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn--quiz,
-[data-theme="classic"] body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn--quiz {
-  background: rgba(196, 149, 44, 0.14);
-  border-color: rgba(184, 134, 11, 0.36);
-  color: #7a5c1e;
+body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn--quiz {
+  background: color-mix(in srgb, var(--c-info) 10%, var(--c-surface-solid));
+  border-color: color-mix(in srgb, var(--c-info) 40%, transparent);
+  color: var(--c-ink-2);
 }
 
-[data-theme="vivid"] body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn--quiz:hover,
-[data-theme="classic"] body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn--quiz:hover {
-  background: rgba(196, 149, 44, 0.22);
-  border-color: rgba(184, 134, 11, 0.55);
-  box-shadow: 0 2px 10px rgba(184, 134, 11, 0.16);
-  transform: translateY(-1px);
+body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn--quiz:hover {
+  background: color-mix(in srgb, var(--c-info) 16%, var(--c-surface-solid));
+  border-color: color-mix(in srgb, var(--c-info) 60%, transparent);
+  box-shadow: none;
 }
 
-[data-theme="vivid"] body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn--pbl,
-[data-theme="classic"] body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn--pbl {
-  background: rgba(168, 108, 58, 0.12);
-  border-color: rgba(139, 90, 48, 0.34);
-  color: #8b4f24;
+body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn--pbl {
+  background: color-mix(in srgb, var(--c-warm) 14%, var(--c-surface-solid));
+  border-color: color-mix(in srgb, var(--c-warm) 45%, transparent);
+  color: var(--c-ink-2);
 }
 
-[data-theme="vivid"] body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn--pbl:hover,
-[data-theme="classic"] body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn--pbl:hover {
-  background: rgba(168, 108, 58, 0.2);
-  border-color: rgba(139, 90, 48, 0.52);
-  box-shadow: 0 2px 10px rgba(139, 90, 48, 0.14);
-  transform: translateY(-1px);
+body.mymaic-redesign-body .classroom-page--runtime .cr-nav__mode-btn--pbl:hover {
+  background: color-mix(in srgb, var(--c-warm) 20%, var(--c-surface-solid));
+  border-color: color-mix(in srgb, var(--c-warm) 65%, transparent);
+  box-shadow: none;
 }
+
 
 /* Scene toggle: dropdown chevron icon */
 body.mymaic-redesign-body .classroom-page--runtime .cr-nav__toggle {
   display: flex;
   align-items: center;
   gap: 8px;
+  background: var(--c-surface-solid);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-tile);
+  color: var(--c-ink-2);
 }
 
 .cr-nav__toggle-chevron {
   margin-left: auto;
-  color: #8b7355;
+  color: var(--c-muted);
   transition: transform 0.2s ease;
   flex-shrink: 0;
 }
@@ -547,40 +552,25 @@ body.mymaic-redesign-body .classroom-page--runtime .cr-nav__list:not(.cr-nav__li
   display: grid;
   gap: 4px;
   align-content: start;
-}
-
-body.mymaic-redesign-body .classroom-page--runtime .cr-scene-pill.cr-scene-pill--active,
-[data-theme="vivid"] body.mymaic-redesign-body .classroom-page--runtime .cr-scene-pill.cr-scene-pill--active,
-[data-theme="classic"] body.mymaic-redesign-body .classroom-page--runtime .cr-scene-pill.cr-scene-pill--active {
+}body.mymaic-redesign-body .classroom-page--runtime .cr-scene-pill.cr-scene-pill--active{
   background: #ffb040 !important;
   border-color: rgba(249, 115, 22, 0.45) !important;
   box-shadow: 0 2px 8px rgba(249, 115, 22, 0.18) !important;
   color: #5b2a00 !important;
-}
-
-body.mymaic-redesign-body .classroom-page--runtime .cr-scene-pill.cr-scene-pill--active .cr-scene-pill__num,
-[data-theme="vivid"] body.mymaic-redesign-body .classroom-page--runtime .cr-scene-pill.cr-scene-pill--active .cr-scene-pill__num,
-[data-theme="classic"] body.mymaic-redesign-body .classroom-page--runtime .cr-scene-pill.cr-scene-pill--active .cr-scene-pill__num {
+}body.mymaic-redesign-body .classroom-page--runtime .cr-scene-pill.cr-scene-pill--active .cr-scene-pill__num{
   background: #dbeafe !important;
   border: 1px solid rgba(96, 165, 250, 0.45) !important;
   color: #1d4ed8 !important;
   -webkit-text-fill-color: #1d4ed8 !important;
-}
-
-body.mymaic-redesign-body .classroom-page--runtime .cr-scene-pill.cr-scene-pill--active .cr-scene-pill__title,
-[data-theme="vivid"] body.mymaic-redesign-body .classroom-page--runtime .cr-scene-pill.cr-scene-pill--active .cr-scene-pill__title,
-[data-theme="classic"] body.mymaic-redesign-body .classroom-page--runtime .cr-scene-pill.cr-scene-pill--active .cr-scene-pill__title {
+}body.mymaic-redesign-body .classroom-page--runtime .cr-scene-pill.cr-scene-pill--active .cr-scene-pill__title{
   color: #5b2a00 !important;
   -webkit-text-fill-color: #5b2a00 !important;
-}
-
-body.mymaic-redesign-body .classroom-page--runtime .cr-scene-pill:not(.cr-scene-pill--active) .cr-scene-pill__num,
-[data-theme="vivid"] body.mymaic-redesign-body .classroom-page--runtime .cr-scene-pill:not(.cr-scene-pill--active) .cr-scene-pill__num,
-[data-theme="classic"] body.mymaic-redesign-body .classroom-page--runtime .cr-scene-pill:not(.cr-scene-pill--active) .cr-scene-pill__num {
+}body.mymaic-redesign-body .classroom-page--runtime .cr-scene-pill:not(.cr-scene-pill--active) .cr-scene-pill__num{
   background: #ffb040 !important;
   border: 1px solid rgba(249, 115, 22, 0.45) !important;
   color: #5b2a00 !important;
   -webkit-text-fill-color: #5b2a00 !important;
+  opacity: 1 !important;
 }
 
 /* ═══ 9. RIGHT CONTROLS: compact, with chat between roster and actions ═══ */
@@ -636,31 +626,31 @@ body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble {
   padding: 6px 10px;
   border-radius: 8px;
   font-size: 0.78rem;
-}
-
-body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--teacher,
-[data-theme="vivid"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--teacher,
-[data-theme="classic"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--teacher {
-  background: #ffb040 !important;
-  border-color: rgba(249, 115, 22, 0.45) !important;
-  border-left-color: #f97316 !important;
+  background: var(--c-surface-solid) !important;
+  border: 1px solid var(--c-line) !important;
+  color: var(--c-ink) !important;
+  -webkit-text-fill-color: var(--c-ink) !important;
   box-shadow: none !important;
-}
-
-body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--teacher.cr-bubble--clickable:hover,
-[data-theme="vivid"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--teacher.cr-bubble--clickable:hover,
-[data-theme="classic"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--teacher.cr-bubble--clickable:hover {
-  background: #ff9624 !important;
-}
-
-body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--teacher .cr-bubble__head strong,
-body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--teacher p,
-[data-theme="vivid"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--teacher .cr-bubble__head strong,
-[data-theme="vivid"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--teacher p,
-[data-theme="classic"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--teacher .cr-bubble__head strong,
-[data-theme="classic"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--teacher p {
-  color: #5b2a00 !important;
-  -webkit-text-fill-color: #5b2a00 !important;
+}body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--teacher{
+  background: color-mix(in srgb, var(--c-warm) 22%, var(--c-surface-solid)) !important;
+  border-color: color-mix(in srgb, var(--c-warm) 45%, transparent) !important;
+  border-left-color: var(--c-warm) !important;
+  box-shadow: none !important;
+}body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--teacher.cr-bubble--clickable:hover{
+  background: color-mix(in srgb, var(--c-warm) 30%, var(--c-surface-solid)) !important;
+}body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--teacher .cr-bubble__head strong,
+body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--teacher p{
+  color: var(--c-ink) !important;
+  -webkit-text-fill-color: var(--c-ink) !important;
+}body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--student{
+  background: color-mix(in srgb, var(--c-success) 12%, var(--c-surface-solid)) !important;
+  border-color: color-mix(in srgb, var(--c-success) 40%, transparent) !important;
+  border-left-color: var(--c-success) !important;
+  box-shadow: none !important;
+}body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--student .cr-bubble__head strong,
+body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble--student p{
+  color: var(--c-ink) !important;
+  -webkit-text-fill-color: var(--c-ink) !important;
 }
 
 body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__chat .cr-bubble__head {
@@ -679,36 +669,32 @@ body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-}
-
-body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn.cr-btn--ask,
-[data-theme="vivid"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn.cr-btn--ask,
-[data-theme="classic"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn.cr-btn--ask {
-  background: #ffb040 !important;
-  border: 1px solid rgba(249, 115, 22, 0.45) !important;
-  color: #5b2a00 !important;
-  -webkit-text-fill-color: #5b2a00 !important;
-  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.22) !important;
-}
-
-body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn.cr-btn--ask:hover,
-body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn.cr-btn--ask:focus-visible,
-[data-theme="vivid"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn.cr-btn--ask:hover,
-[data-theme="vivid"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn.cr-btn--ask:focus-visible,
-[data-theme="classic"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn.cr-btn--ask:hover,
-[data-theme="classic"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn.cr-btn--ask:focus-visible {
-  background: #ff9624 !important;
-  border-color: rgba(234, 88, 12, 0.55) !important;
-  color: #4a2200 !important;
-  -webkit-text-fill-color: #4a2200 !important;
-}
-
-body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn.cr-btn--ask:active,
-[data-theme="vivid"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn.cr-btn--ask:active,
-[data-theme="classic"] body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn.cr-btn--ask:active {
-  background: #f97316 !important;
-  border-color: #ea580c !important;
-  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28) !important;
+}body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn:not(.cr-btn--ask){
+  background: var(--c-surface-solid) !important;
+  border: 1px solid var(--c-line-strong) !important;
+  color: var(--c-ink-2) !important;
+  -webkit-text-fill-color: var(--c-ink-2) !important;
+}body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn:not(.cr-btn--ask):hover,
+body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn:not(.cr-btn--ask):focus-visible{
+  background: color-mix(in srgb, var(--c-ink) 6%, var(--c-surface-solid)) !important;
+  color: var(--c-ink) !important;
+  -webkit-text-fill-color: var(--c-ink) !important;
+}body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn.cr-btn--ask{
+  background: var(--c-primary) !important;
+  border: 1px solid var(--c-primary) !important;
+  color: var(--c-on-primary) !important;
+  -webkit-text-fill-color: var(--c-on-primary) !important;
+  box-shadow: none !important;
+}body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn.cr-btn--ask:hover,
+body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn.cr-btn--ask:focus-visible{
+  background: var(--c-primary-strong) !important;
+  border-color: var(--c-primary-strong) !important;
+  color: var(--c-on-primary) !important;
+  -webkit-text-fill-color: var(--c-on-primary) !important;
+}body.mymaic-redesign-body .classroom-page--runtime .cr-ctrl__controls .cr-btn.cr-btn--ask:active{
+  background: var(--c-primary-strong) !important;
+  border-color: var(--c-primary-strong) !important;
+  box-shadow: none !important;
 }
 
 body.mymaic-redesign-body .classroom-page--runtime .cr-input {

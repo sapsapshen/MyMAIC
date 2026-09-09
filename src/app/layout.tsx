@@ -14,8 +14,6 @@ import { Suspense } from 'react';
  */
 import './globals.css';
 import './styles/90-redesign-global.css';
-import '@/styles/themes/theme-vivid.css';
-import '@/styles/themes/theme-high-contrast.css';
 import '@/app/styles/25-classroom-themed-panels.css';
 import './styles/96-classroom-focus-redesign.css';
 import './styles/97-home-redesign.css';
@@ -27,18 +25,26 @@ import './styles/102-oscar-apple-gaps.css';
 import './styles/103-liquid-glass.css';
 import './styles/104-reference-theme-alignment.css';
 import './styles/105-warm-refinement.css';
-import './styles/106-high-contrast-strict.css';
-import './styles/107-high-contrast-mop.css';
 import './styles/108-local-demo-polish.css';
 import './styles/110-home-command-center.css';
 import './styles/111-route-quality-pass.css';
 import './styles/112-site-system.css';
-import './styles/113-dark-surface-legibility.css';
-import './styles/114-high-contrast-final.css';
 import './styles/115-apple-design-system.css';
+/*
+ * MyMAIC dual-theme design system.
+ * legacy-aliases.css re-points the frozen legacy families (--ss-*, --uds-*,
+ * --drexel-*, --uni-*, plus the --plat-* names the themes do not own) at the
+ * themed --c-* namespace, so a legacy rule still resolves to the active theme.
+ * The two theme files are imported LAST and are unlayered so they win the
+ * cascade over the legacy unlayered stack.
+ */
+import '@/styles/design-system/legacy-aliases.css';
+import '@/styles/design-system/theme-campus-light.css';
+import '@/styles/design-system/theme-charter-navy.css';
+/* chrome.css last: the shared chrome (nav, rail, drawer, brand, footer) has
+   one presentation source, painted from the themed --c-* tokens. */
+import '@/styles/design-system/chrome.css';
 import { ConditionalChrome } from '@/components/conditional-chrome';
-import { DarkSurfaceLegibility } from '@/components/dark-surface-legibility';
-import { StrictHighContrastGuard } from '@/components/strict-high-contrast-guard';
 import { GuideFocusManager } from '@/components/guide-focus-manager';
 import { ThemeProvider } from '@/components/theme-provider';
 import { ScrollManager } from '@/components/scroll-manager';
@@ -46,7 +52,8 @@ import { GsapAutoReveal } from '@/components/gsap-reveal';
 
 export const metadata: Metadata = {
   title: 'MyMAIC',
-  description: 'Prototype implementation of a multi-agent interactive classroom.',
+  description:
+    'MyMAIC 教学工作台：把真实教学目标变成可运行的多智能体互动课堂，课后继续答疑、诊断与复习辅导。',
   icons: {
     icon: '/icon.png',
     apple: '/apple-icon.png',
@@ -59,14 +66,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="zh-CN">
       <body className="mymaic-redesign-body" suppressHydrationWarning>
         <ThemeProvider>
-          <DarkSurfaceLegibility />
-          <StrictHighContrastGuard />
           <ScrollManager />
           <Suspense fallback={null}>
             <GuideFocusManager />
           </Suspense>
           <a className="skip-link" href="#main-content">
-            Skip to main content
+            跳到主要内容
           </a>
           <ConditionalChrome />
           <GsapAutoReveal />

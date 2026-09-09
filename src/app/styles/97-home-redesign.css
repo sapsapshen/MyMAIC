@@ -5,29 +5,6 @@
    Uses campus imagery from /images/campus/.
    ================================================================ */
 
-/* ---------- Design tokens (Drexel-inspired) ---------- */
-:root {
-  --uni-navy: #07294d;
-  --uni-navy-deep: #051d3a;
-  --uni-gold: #ffc600;
-  --uni-gold-soft: rgba(255, 198, 0, 0.14);
-  --uni-ink: #111111;
-  --uni-ink-2: #1a1a1a;
-  --uni-muted: #555555;
-  --uni-muted-2: #6b6b6b;
-  --uni-paper: #ffffff;
-  --uni-paper-warm: #f7f5f0;
-  --uni-paper-stone: #f3f1ea;
-  --uni-line: rgba(17, 17, 17, 0.10);
-  --uni-line-strong: rgba(17, 17, 17, 0.20);
-  --uni-shadow-sm: 0 1px 2px rgba(7, 41, 77, 0.06), 0 1px 3px rgba(7, 41, 77, 0.04);
-  --uni-shadow-md: 0 6px 18px rgba(7, 41, 77, 0.08), 0 2px 6px rgba(7, 41, 77, 0.05);
-  --uni-shadow-lg: 0 18px 40px rgba(7, 41, 77, 0.12), 0 6px 14px rgba(7, 41, 77, 0.06);
-  --uni-radius: 4px;
-  --uni-radius-card: 10px;
-  --uni-max: 1280px;
-  --uni-font-display: "Montserrat", "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
-}
 
 /* ---------- Homepage shell ---------- */
 .home-landing {
@@ -658,75 +635,6 @@
   .home-stat {
     border-left-width: 4px;
   }
-}
+}/* ---------- Theme-aware: keep warm/classic readable ---------- */
 
-/* ---------- Theme-aware: keep warm/classic readable ---------- */
-[data-theme="dark"] .home-landing,
-[data-theme="dark"] body.mymaic-redesign-body .home-landing {
-  background: #0f1116;
-  color: #fff;
-}
 
-[data-theme="dark"] .home-section,
-[data-theme="dark"] .home-section--warm,
-[data-theme="dark"] .home-section--stone {
-  background: #0f1116;
-}
-
-[data-theme="dark"] .home-section__title,
-[data-theme="dark"] .home-split__title,
-[data-theme="dark"] .home-feature__title,
-[data-theme="dark"] .home-news-card__title {
-  color: #fff;
-}
-
-[data-theme="dark"] .home-section__lede,
-[data-theme="dark"] .home-split__text,
-[data-theme="dark"] .home-feature__desc,
-[data-theme="dark"] .home-news-card__text,
-[data-theme="dark"] .home-split__list li {
-  color: rgba(255, 255, 255, 0.72);
-}
-
-[data-theme="dark"] .home-feature,
-[data-theme="dark"] .home-news-card {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.10);
-}
-
-[data-theme="dark"] .home-stats {
-  background: #060810;
-}
-
-[data-theme="dark"] .home-cta-banner {
-  background: #060810;
-}
-
-[data-theme="high-contrast"] .home-landing {
-  background: #000;
-  color: #fff;
-}
-
-[data-theme="high-contrast"] .home-section,
-[data-theme="high-contrast"] .home-section--warm,
-[data-theme="high-contrast"] .home-section--stone {
-  background: #000;
-}
-
-[data-theme="high-contrast"] .home-feature,
-[data-theme="high-contrast"] .home-news-card {
-  background: #000 !important;
-  border: 2px solid #fff !important;
-  color: #fff !important;
-}
-
-[data-theme="high-contrast"] .home-feature *,
-[data-theme="high-contrast"] .home-news-card * {
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
-}
-
-[data-theme="high-contrast"] .home-stats,
-[data-theme="high-contrast"] .home-cta-banner {
-  background: #000;
-}

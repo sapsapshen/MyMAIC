@@ -1,238 +1,4 @@
-/* ================================================================
-   98-drexel-chrome.css
-   Drexel-inspired unified chrome (nav + footer + shared UI primitives).
-   Visual-only override layer; does not alter any logic, links, or CTAs.
-   Propagates to ALL pages via PlatformNav / PlatformFooter / ConditionalChrome.
-   ================================================================ */
 
-:root {
-  --drexel-navy: #07294d;
-  --drexel-navy-deep: #051d3a;
-  --drexel-navy-soft: rgba(7, 41, 77, 0.08);
-  --drexel-gold: #ffc600;
-  --drexel-gold-deep: #d89b00;
-  --drexel-gold-soft: rgba(255, 198, 0, 0.16);
-  --drexel-ink: #111111;
-  --drexel-paper: #ffffff;
-  --drexel-paper-warm: #f7f5f0;
-  --drexel-paper-stone: #f3f1ea;
-  --drexel-line: rgba(17, 17, 17, 0.10);
-  --drexel-line-strong: rgba(17, 17, 17, 0.20);
-
-  /* Unify platform brand tokens to Drexel navy + gold so all
-     plat-* hero gradients / accents share the Drexel palette. */
-  --plat-brand: #07294d !important;
-  --plat-brand-light: #0b3d72 !important;
-  --plat-brand-soft: rgba(255, 198, 0, 0.16) !important;
-  --plat-hero-ink: #ffffff !important;
-}
-
-[data-theme="vivid"] {
-  --plat-brand: #07294d !important;
-  --plat-brand-light: #0b3d72 !important;
-  --plat-brand-soft: rgba(255, 198, 0, 0.16) !important;
-  --plat-hero-ink: #ffffff !important;
-}
-
-[data-theme="classic"] {
-  --plat-brand: #07294d !important;
-  --plat-brand-light: #0b3d72 !important;
-  --plat-brand-soft: rgba(255, 198, 0, 0.16) !important;
-  --plat-hero-ink: #ffffff !important;
-}
-
-[data-theme="dark"] {
-  --plat-brand: #07294d !important;
-  --plat-brand-light: #0b3d72 !important;
-  --plat-brand-soft: rgba(255, 198, 0, 0.16) !important;
-  --plat-hero-ink: #ffffff !important;
-}
-
-[data-theme="high-contrast"] {
-  --plat-brand: #000 !important;
-  --plat-brand-light: #000 !important;
-  --plat-brand-soft: #000 !important;
-  --plat-hero-ink: #fff !important;
-}
-
-/* ================================================================
-   PLATFORM NAV — Drexel navy + gold
-   Selectors prefixed with [data-theme] to tie specificity with
-   theme files (which load earlier); 98 loads last so it wins.
-   ================================================================ */
-[data-theme] .plat-chrome {
-  background: var(--drexel-navy) !important;
-}
-
-[data-theme] .plat-chrome--scrolled {
-  box-shadow: 0 10px 28px rgba(5, 29, 58, 0.28) !important;
-}
-
-[data-theme] .plat-chrome .plat-nav,
-[data-theme] .plat-chrome .plat-nav {
-  background: var(--drexel-navy) !important;
-  border-bottom: 1px solid rgba(255, 198, 0, 0.18) !important;
-}
-
-[data-theme] .plat-chrome .plat-nav__search-input,
-[data-theme] .plat-nav__search-input {
-  background: rgba(255, 255, 255, 0.08) !important;
-  border-color: rgba(255, 198, 0, 0.22) !important;
-  color: #fff !important;
-  box-shadow: none !important;
-}
-
-[data-theme] .plat-chrome .plat-nav__search-input::placeholder,
-[data-theme] .plat-nav__search-input::placeholder {
-  color: rgba(255, 255, 255, 0.5) !important;
-}
-
-[data-theme] .plat-chrome .plat-nav__search-input:focus,
-[data-theme] .plat-nav__search-input:focus {
-  border-color: var(--drexel-gold) !important;
-  box-shadow: 0 0 0 3px var(--drexel-gold-soft) !important;
-  background: rgba(255, 255, 255, 0.12) !important;
-}
-
-[data-theme] .plat-chrome .plat-nav__search-icon,
-[data-theme] .plat-nav__search-icon {
-  color: rgba(255, 198, 0, 0.7) !important;
-}
-
-[data-theme] .plat-chrome .plat-nav__link,
-[data-theme] .plat-nav__link {
-  color: rgba(255, 255, 255, 0.78) !important;
-  -webkit-text-fill-color: rgba(255, 255, 255, 0.78) !important;
-  border-radius: 4px !important;
-}
-
-[data-theme] .plat-chrome .plat-nav__link:hover,
-[data-theme] .plat-nav__link:hover {
-  color: var(--drexel-gold) !important;
-  -webkit-text-fill-color: var(--drexel-gold) !important;
-  background: rgba(255, 198, 0, 0.10) !important;
-}
-
-[data-theme] .plat-chrome .plat-nav__link--active,
-[data-theme] .plat-nav__link--active {
-  color: var(--drexel-gold) !important;
-  -webkit-text-fill-color: var(--drexel-gold) !important;
-  background: rgba(255, 198, 0, 0.14) !important;
-}
-
-[data-theme] .plat-nav__select-trigger,
-[data-theme] .plat-chrome .plat-nav__select-trigger {
-  background: rgba(255, 255, 255, 0.06) !important;
-  border-color: rgba(255, 198, 0, 0.22) !important;
-  color: rgba(255, 255, 255, 0.85) !important;
-  -webkit-text-fill-color: rgba(255, 255, 255, 0.85) !important;
-  border-radius: 4px !important;
-}
-
-[data-theme] .plat-nav__select-trigger:hover,
-[data-theme] .plat-nav__select-trigger:focus-visible,
-[data-theme] .plat-chrome .plat-nav__select-trigger:hover,
-[data-theme] .plat-chrome .plat-nav__select-trigger:focus-visible {
-  color: var(--drexel-gold) !important;
-  -webkit-text-fill-color: var(--drexel-gold) !important;
-  border-color: var(--drexel-gold) !important;
-}
-
-[data-theme] .plat-nav__menu,
-[data-theme] .plat-chrome .plat-nav__menu {
-  background: var(--drexel-navy-deep) !important;
-  border-color: rgba(255, 198, 0, 0.22) !important;
-  border-radius: 6px !important;
-}
-
-[data-theme] .plat-nav__menu-item,
-[data-theme] .plat-chrome .plat-nav__menu-item {
-  color: rgba(255, 255, 255, 0.8) !important;
-  -webkit-text-fill-color: rgba(255, 255, 255, 0.8) !important;
-}
-
-[data-theme] .plat-nav__menu-item:hover,
-[data-theme] .plat-nav__menu-item--active,
-[data-theme] .plat-chrome .plat-nav__menu-item:hover,
-[data-theme] .plat-chrome .plat-nav__menu-item--active {
-  background: rgba(255, 198, 0, 0.14) !important;
-  color: var(--drexel-gold) !important;
-  -webkit-text-fill-color: var(--drexel-gold) !important;
-}
-
-[data-theme] .plat-chrome .plat-nav__cta,
-[data-theme] .plat-nav__cta {
-  background: var(--drexel-gold) !important;
-  color: var(--drexel-navy-deep) !important;
-  -webkit-text-fill-color: var(--drexel-navy-deep) !important;
-  border-radius: 4px !important;
-  box-shadow: none !important;
-}
-
-[data-theme] .plat-chrome .plat-nav__cta:hover,
-[data-theme] .plat-nav__cta:hover {
-  background: #ffd633 !important;
-  -webkit-text-fill-color: var(--drexel-navy-deep) !important;
-  box-shadow: 0 6px 18px rgba(255, 198, 0, 0.30) !important;
-}
-
-[data-theme] .plat-nav__avatar,
-[data-theme] .plat-chrome .plat-nav__avatar {
-  background: var(--drexel-gold) !important;
-  color: var(--drexel-navy-deep) !important;
-}
-
-/* Progress rail — Drexel warm stone */
-[data-theme] .plat-progress {
-  background: var(--drexel-paper-stone) !important;
-}
-
-[data-theme] .plat-progress__rail {
-  border-color: rgba(7, 41, 77, 0.22) !important;
-  background: #fbf8f1 !important;
-  border-radius: 14px !important;
-}
-
-[data-theme] .plat-progress__step {
-  background: rgba(255, 252, 247, 0.85) !important;
-  border-color: rgba(7, 41, 77, 0.14) !important;
-  color: var(--drexel-navy) !important;
-  -webkit-text-fill-color: var(--drexel-navy) !important;
-  border-radius: 4px !important;
-}
-
-[data-theme] .plat-progress__step--active {
-  background: var(--drexel-navy) !important;
-  border-color: var(--drexel-navy) !important;
-  color: var(--drexel-gold) !important;
-  -webkit-text-fill-color: var(--drexel-gold) !important;
-  box-shadow: 0 6px 16px rgba(7, 41, 77, 0.22) !important;
-}
-
-/* Mobile drawer — Drexel navy */
-[data-theme] .plat-mobile-drawer {
-  background: var(--drexel-navy) !important;
-  box-shadow: -8px 0 30px rgba(5, 29, 58, 0.3) !important;
-}
-
-[data-theme] .plat-mobile-drawer__close {
-  background: rgba(255, 255, 255, 0.06) !important;
-  border-color: rgba(255, 198, 0, 0.22) !important;
-  color: #fff !important;
-}
-
-[data-theme] .plat-mobile-drawer__link {
-  color: rgba(255, 255, 255, 0.85) !important;
-  -webkit-text-fill-color: rgba(255, 255, 255, 0.85) !important;
-  border-radius: 4px !important;
-}
-
-[data-theme] .plat-mobile-drawer__link:hover,
-[data-theme] .plat-mobile-drawer__link--active {
-  background: rgba(255, 198, 0, 0.12) !important;
-  color: var(--drexel-gold) !important;
-  -webkit-text-fill-color: var(--drexel-gold) !important;
-}
 
 /* ================================================================
    PLATFORM FOOTER — Drexel navy
@@ -556,7 +322,7 @@
 }
 
 .drexel-breadcrumb__sep {
-  opacity: 0.5;
+  color: var(--c-muted);
 }
 
 /* Section shell for inner pages */
@@ -679,7 +445,7 @@
   color: #1a1a1a !important;
   border-color: rgba(255,255,255,0.4) !important;
 }
-[data-theme="vivid"] .drexel-empty--visual .drexel-empty__eyebrow { color: #fff7e8; }
+
 
 /* ================================================================
    DREXEL STATS BAND — homepage-level metric strip for inner pages
@@ -735,16 +501,9 @@
    ================================================================ */
 .drexel-cta-banner {
   position: relative;
-  background: var(--drexel-navy);
-  color: #fff;
   padding: clamp(40px, 6dvh, 64px) 0;
   overflow: hidden;
-  isolation: isolate;
-}
-.drexel-cta-banner--gold {
-  background: var(--drexel-gold);
-  color: var(--drexel-navy-deep);
-}
+  isolation: isolate}
 .drexel-cta-banner__bg {
   position: absolute;
   inset: 0;
@@ -752,9 +511,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
-  opacity: 0.22;
-}
+  object-position: center}
 .drexel-cta-banner__inner {
   position: relative;
   z-index: 1;
@@ -765,74 +522,38 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  flex-wrap: wrap;
-}
+  flex-wrap: wrap}
 .drexel-cta-banner__copy {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: 60ch;
-}
+  max-width: 60ch}
 .drexel-cta-banner__title {
   margin: 0;
   font-size: clamp(1.4rem, 2.6vw, 2rem);
   font-weight: 800;
   line-height: 1.15;
-  letter-spacing: -0.02em;
-}
+  letter-spacing: -0.02em}
 .drexel-cta-banner__text {
   margin: 0;
   font-size: 1rem;
-  line-height: 1.6;
-  opacity: 0.85;
-}
+  line-height: 1.6}
 .drexel-cta-banner__actions {
   display: flex;
   gap: 12px;
-  flex-wrap: wrap;
-}
+  flex-wrap: wrap}
 .drexel-cta-banner__btn {
   display: inline-flex;
   align-items: center;
   height: 50px;
   padding: 0 26px;
-  border-radius: 4px;
   font-size: 0.95rem;
   font-weight: 800;
   text-decoration: none;
   cursor: pointer;
-  border: none;
-  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
-}
-.drexel-cta-banner__btn--primary {
-  background: var(--drexel-gold);
-  color: var(--drexel-navy-deep);
-}
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease}
 .drexel-cta-banner__btn--primary:hover {
-  background: #ffd633;
-  transform: translateY(-2px);
-  box-shadow: 0 10px 26px rgba(255, 198, 0, 0.40);
-}
-.drexel-cta-banner__btn--ghost {
-  background: transparent;
-  color: #fff;
-  border: 1.5px solid rgba(255, 255, 255, 0.5);
-}
-.drexel-cta-banner__btn--ghost:hover {
-  background: rgba(255, 255, 255, 0.10);
-  border-color: #fff;
-}
-.drexel-cta-banner--gold .drexel-cta-banner__btn--primary {
-  background: var(--drexel-navy);
-  color: var(--drexel-gold);
-}
-.drexel-cta-banner--gold .drexel-cta-banner__btn--primary:hover {
-  background: var(--drexel-navy-deep);
-}
-.drexel-cta-banner--gold .drexel-cta-banner__btn--ghost {
-  color: var(--drexel-navy-deep);
-  border-color: rgba(5, 29, 58, 0.5);
-}
+  transform: translateY(-2px)}
 
 /* ================================================================
    DREXEL FEATURE GRID — card modules for inner pages
@@ -1046,9 +767,7 @@
   inset: 0;
   background: linear-gradient(180deg, rgba(7, 41, 77, 0.45) 0%, rgba(5, 29, 58, 0.72) 100%);
 }
-[data-theme="vivid"] .amb-carousel__scrim {
-  background: linear-gradient(180deg, rgba(74, 37, 9, 0.30) 0%, rgba(74, 37, 9, 0.62) 100%);
-}
+
 
 /* ================================================================
    MOTION UTILITIES — reveal / fade / slide / stagger / hover
@@ -1130,86 +849,11 @@
 }
 
 /* ================================================================
-   WORKSPACE HEADER ENHANCEMENTS — 认知冲突实验场 panel.
-   All themes: homepage navy + library photo backdrop + high-
-   contrast white text. Strong navy scrim keeps copy legible.
+   WORKSPACE HEADER — 认知冲突实验场 panel.
+   Paint is token-governed by the active theme: surface card + ink
+   copy (100), .ss-hero/.ss-card/.ss-btn tokens (115), primary CTA
+   green (102). Only theme-agnostic centering layout lives here.
    ================================================================ */
-[data-theme] .explore-hero {
-  position: relative;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
-  overflow: hidden;
-  isolation: isolate;
-  padding: clamp(28px, 4dvh, 40px) 0 clamp(24px, 3dvh, 32px) !important;
-  background:
-    linear-gradient(110deg, rgba(5, 29, 58, 0.92) 0%, rgba(7, 41, 77, 0.82) 55%, rgba(10, 61, 98, 0.72) 100%),
-    url('/images/campus/Mansueto Reading Room.jpg') center/cover no-repeat !important;
-  background-color: var(--drexel-navy, #07294d) !important;
-  color: #fff !important;
-}
-
-/* High-contrast white copy across ALL themes */
-[data-theme] .explore-hero .eyebrow,
-[data-theme] .explore-hero h1,
-[data-theme] .explore-hero h2,
-[data-theme] .explore-hero p {
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
-}
-[data-theme] .explore-hero__copy h1,
-[data-theme] .explore-hero__copy p,
-[data-theme] .explore-hero__copy .eyebrow {
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
-}
-[data-theme] .explore-hero .eyebrow,
-[data-theme] .explore-hero__copy .eyebrow {
-  color: rgba(255, 255, 255, 0.88) !important;
-  -webkit-text-fill-color: rgba(255, 255, 255, 0.88) !important;
-}
-/* High-contrast metric numbers */
-[data-theme] .explore-hero strong,
-[data-theme] .explore-hero .explore-metric strong {
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
-}
-[data-theme] .explore-hero .explore-metric span,
-[data-theme] .explore-hero [class*="metric"] span {
-  color: rgba(255, 255, 255, 0.82) !important;
-  -webkit-text-fill-color: rgba(255, 255, 255, 0.82) !important;
-}
-
-/* Action links — translucent white border, white text; primary = gold accent */
-[data-theme] .explore-hero .explore-btn,
-[data-theme] .explore-hero a {
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
-  border-color: rgba(255, 255, 255, 0.42) !important;
-  background: rgba(255, 255, 255, 0.08) !important;
-}
-[data-theme] .explore-hero .explore-btn:hover,
-[data-theme] .explore-hero a:hover {
-  background: rgba(255, 255, 255, 0.18) !important;
-  border-color: rgba(255, 255, 255, 0.7) !important;
-}
-[data-theme] .explore-hero .explore-btn--primary {
-  background: var(--drexel-gold, #c8a55b) !important;
-  color: #1a1208 !important;
-  -webkit-text-fill-color: #1a1208 !important;
-  border-color: var(--drexel-gold, #c8a55b) !important;
-  font-weight: 800 !important;
-}
-[data-theme] .explore-hero .explore-btn--primary:hover {
-  background: #d9b873 !important;
-  border-color: #d9b873 !important;
-}
-
-/* Metric cards — translucent white-on-navy glass */
-[data-theme] .explore-hero .explore-metrics,
-[data-theme] .explore-hero [class*="metric"] {
-  background: rgba(255, 255, 255, 0.10) !important;
-  border-color: rgba(255, 255, 255, 0.22) !important;
-  backdrop-filter: blur(4px);
-}
 
 /* Center the copy + actions inside the panel with side breathing room.
    Overrides the inline 2-column (copy | actions) grid. */
@@ -1276,238 +920,35 @@
     width: 100%;
     justify-content: center;
   }
-}
-
-/* ================================================================
+}/* ================================================================
    THEME SAFETY — keep dark/high-contrast readable
    ================================================================ */
-[data-theme="dark"] .drexel-section,
-[data-theme="dark"] .drexel-section--warm,
-[data-theme="dark"] .drexel-section--stone {
-  background: #0f1116;
-}
+/* On vivid orange nav,
+links/CTA need dark ink for contrast */
 
-[data-theme="dark"] .drexel-section__title,
-[data-theme="dark"] .drexel-empty__title,
-[data-theme="dark"] .drexel-feature-card__title,
-[data-theme="dark"] .drexel-image-text__title,
-[data-theme="dark"] .drexel-cta-banner__title {
-  color: #fff;
-}
 
-[data-theme="dark"] .drexel-section__lede,
-[data-theme="dark"] .drexel-empty__text,
-[data-theme="dark"] .drexel-feature-card__text,
-[data-theme="dark"] .drexel-image-text__text,
-[data-theme="dark"] .drexel-cta-banner__text {
-  color: rgba(255, 255, 255, 0.72);
-}
-
-[data-theme="dark"] .drexel-empty,
-[data-theme="dark"] .drexel-feature-card,
-[data-theme="dark"] .drexel-card {
-  background: #16181f;
-  border-color: rgba(255, 255, 255, 0.10);
-}
-
-[data-theme="dark"] .drexel-feature-card:hover {
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
-}
-
-[data-theme="dark"] .drexel-section__eyebrow,
-[data-theme="dark"] .drexel-image-text__eyebrow {
-  color: var(--drexel-gold);
-}
-
-[data-theme="high-contrast"] .drexel-section,
-[data-theme="high-contrast"] .drexel-section--warm,
-[data-theme="high-contrast"] .drexel-section--stone,
-[data-theme="high-contrast"] .drexel-empty,
-[data-theme="high-contrast"] .drexel-feature-card,
-[data-theme="high-contrast"] .drexel-card {
-  background: #000;
-}
-
-[data-theme="high-contrast"] .drexel-section__title,
-[data-theme="high-contrast"] .drexel-empty__title,
-[data-theme="high-contrast"] .drexel-section__lede,
-[data-theme="high-contrast"] .drexel-empty__text,
-[data-theme="high-contrast"] .drexel-feature-card__title,
-[data-theme="high-contrast"] .drexel-feature-card__text,
-[data-theme="high-contrast"] .drexel-image-text__title,
-[data-theme="high-contrast"] .drexel-image-text__text,
-[data-theme="high-contrast"] .drexel-cta-banner__title,
-[data-theme="high-contrast"] .drexel-cta-banner__text {
-  color: #fff !important;
-}
-
-[data-theme="high-contrast"] .drexel-feature-card,
-[data-theme="high-contrast"] .drexel-card {
-  border-color: #fff;
-}
-
-/* ================================================================
-   NO-GRADIENT OVERRIDE PASS
-   Removes decorative multi-color gradients across all themes.
-   - Vivid (Warm) nav becomes solid bright orange.
-   - Theme gradient tokens flatten to solid colors.
-   - Buttons / headers / cards / hero brand gradients → solid.
-   - Single-hue rgba image scrims (text legibility over photos)
-     are retained; they are not "color schemes".
-   ================================================================ */
-
-/* Vivid (Warm) nav — solid bright orange (replaces orange→yellow→teal gradient) */
-[data-theme="vivid"] .plat-chrome,
-[data-theme="vivid"] .plat-chrome .plat-nav {
-  background: #ff7a45 !important;
-  border-bottom-color: rgba(124, 45, 18, 0.18) !important;
-  box-shadow: 0 8px 24px rgba(180, 83, 9, 0.16) !important;
-}
-/* On vivid orange nav, links/CTA need dark ink for contrast */
-[data-theme="vivid"] .plat-chrome .plat-nav__link,
-[data-theme="vivid"] .plat-chrome .plat-nav__link:hover,
-[data-theme="vivid"] .plat-chrome .plat-nav__link--active,
-[data-theme="vivid"] .plat-nav__select-trigger,
-[data-theme="vivid"] .plat-nav__select-trigger:hover,
-[data-theme="vivid"] .plat-nav__select-trigger:focus-visible,
-[data-theme="vivid"] .plat-chrome .plat-nav__search-input,
-[data-theme="vivid"] .plat-chrome .plat-nav__search-input::placeholder,
-[data-theme="vivid"] .plat-chrome .plat-nav__search-icon,
-[data-theme="vivid"] .plat-mobile-drawer__link,
-[data-theme="vivid"] .plat-mobile-drawer__link:hover,
-[data-theme="vivid"] .plat-mobile-drawer__link--active {
-  color: #4a2509 !important;
-  -webkit-text-fill-color: #4a2509 !important;
-}
-[data-theme="vivid"] .plat-chrome .plat-nav__link:hover,
-[data-theme="vivid"] .plat-chrome .plat-nav__link--active {
-  background: rgba(74, 37, 9, 0.12) !important;
-}
-[data-theme="vivid"] .plat-chrome .plat-nav__search-input {
-  background: rgba(255, 255, 255, 0.22) !important;
-  border-color: rgba(74, 37, 9, 0.22) !important;
-}
-[data-theme="vivid"] .plat-chrome .plat-nav__search-input:focus {
-  border-color: #4a2509 !important;
-  box-shadow: 0 0 0 3px rgba(74, 37, 9, 0.18) !important;
-}
-[data-theme="vivid"] .plat-chrome .plat-nav__cta {
-  background: #4a2509 !important;
-  color: #fff7e8 !important;
-  -webkit-text-fill-color: #fff7e8 !important;
-}
-[data-theme="vivid"] .plat-chrome .plat-nav__cta:hover {
-  background: #3a1c06 !important;
-}
-[data-theme="vivid"] .plat-nav__avatar {
-  background: #4a2509 !important;
-  color: #ffc600 !important;
-}
-[data-theme="vivid"] .plat-mobile-drawer {
-  background: #ff7a45 !important;
-}
-
-/* Flatten theme gradient tokens to solid colors */
-[data-theme="vivid"] {
-  --gradient-primary-btn: #ff7a45 !important;
-  --gradient-secondary-btn: #facc15 !important;
-  --gradient-header: #ff7a45 !important;
-  --gradient-card-shine: rgba(255, 255, 255, 0.5) !important;
-  --gradient-surface: #fffdf7 !important;
-}
-[data-theme="classic"] {
-  --gradient-primary-btn: #7e5320 !important;
-  --gradient-secondary-btn: #4d6a59 !important;
-  --gradient-header: #7e5320 !important;
-  --gradient-card-shine: rgba(255, 248, 231, 0.5) !important;
-  --gradient-surface: #fbf2dc !important;
-}
-[data-theme="dark"] {
-  --gradient-primary-btn: #3b82f6 !important;
-  --gradient-secondary-btn: #06b6d4 !important;
-  --gradient-header: #0f0f1a !important;
-  --gradient-card-shine: rgba(255, 255, 255, 0.04) !important;
-  --gradient-surface: #0f0f1a !important;
-}
-[data-theme="high-contrast"] {
-  --gradient-primary-btn: #ffff00 !important;
-  --gradient-secondary-btn: #fff !important;
-  --gradient-header: #000 !important;
-  --gradient-card-shine: #000 !important;
-  --gradient-surface: #000 !important;
-}
-
-/* Flatten vivid decorative button/header/card gradients to solid */
-[data-theme="vivid"] .plat-btn--primary,
-[data-theme="vivid"] .plat-cta--primary,
-[data-theme="vivid"] [class*="primary-btn"] {
-  background: #ff7a45 !important;
-}
-[data-theme="vivid"] .plat-btn--secondary,
-[data-theme="vivid"] .plat-cta--secondary,
-[data-theme="vivid"] [class*="secondary-btn"] {
-  background: #facc15 !important;
-  color: #4a2509 !important;
-  -webkit-text-fill-color: #4a2509 !important;
-}
 
 /* Hero brand gradients (courses / dashboard / courses-[id]) → solid brand */
 [data-theme] .plat-hero,
 [data-theme] .plat-page-hero,
 [data-theme] section[style*="linear-gradient(135deg, var(--plat-brand)"] {
   background: var(--plat-brand) !important;
-}
-
-/* ================================================================
+}/* ================================================================
    SETTINGS PAGE — flatten inline gradient backgrounds to solid
    (body bg is set via JS inline style; .settings-page via <style>).
    ================================================================ */
-[data-theme="vivid"] body,
-[data-theme="vivid"] .settings-page {
-  background: #fff7e8 !important;
-}
-[data-theme="classic"] body,
-[data-theme="classic"] .settings-page {
-  background: #f3e6c8 !important;
-}
-[data-theme="dark"] body,
-[data-theme="dark"] .settings-page {
-  background: #1a1a1e !important;
-}
-[data-theme="high-contrast"] body,
-[data-theme="high-contrast"] .settings-page {
-  background: #000 !important;
-}
+
+
 /* Flatten settings theme cards / preview cards / sample buttons gradients */
 [data-theme] .settings-page .theme-card,
 [data-theme] .settings-page .settings-preview-card {
   background: var(--drexel-paper, #ffffff) !important;
 }
-[data-theme="vivid"] .settings-page .theme-card,
-[data-theme="vivid"] .settings-page .settings-preview-card {
-  background: rgba(255, 253, 247, 0.96) !important;
-}
-[data-theme="classic"] .settings-page .theme-card,
-[data-theme="classic"] .settings-page .settings-preview-card {
-  background: rgba(251, 242, 220, 0.96) !important;
-}
-[data-theme="dark"] .settings-page .theme-card,
-[data-theme="dark"] .settings-page .settings-preview-card {
-  background: rgba(30, 30, 34, 0.98) !important;
-}
+
 [data-theme] .settings-page .sample-btn--primary {
   background: var(--plat-brand, #07294d) !important;
 }
-[data-theme="vivid"] .settings-page .sample-btn--primary {
-  background: #ff7a45 !important;
-  color: #fff7e8 !important;
-  -webkit-text-fill-color: #fff7e8 !important;
-}
-[data-theme="classic"] .settings-page .sample-btn--primary {
-  background: #7e5320 !important;
-  color: #fbf2dc !important;
-  -webkit-text-fill-color: #fbf2dc !important;
-}
+
 
 /* ================================================================
    REVEAL / HOVER MOTION UTILITIES (drexel-* alias layer)

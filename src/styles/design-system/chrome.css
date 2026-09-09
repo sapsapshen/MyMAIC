@@ -1,0 +1,318 @@
+/* ================================================================
+   chrome.css — the shared chrome: top bar, workflow rail, mobile
+   drawer, brand mark, subscribe footer.
+
+   Single presentation source for every surface above. Painted only
+   from the themed --c-* / --r-* / --sh-* tokens, imported after the
+   theme files so nothing per-theme can fork it. Legacy stacks no
+   longer carry chrome paint (stripped 2026-09-08); layout that is
+   not restated here still comes from them.
+
+   Light ground, hairline separation, one accent: the bar is a
+   surface, not a banner. PRODUCT.md forbids decorative glass, so
+   there is no backdrop blur anywhere in this file.
+   ================================================================ */
+
+/* ---- Top bar ---- */
+
+.plat-chrome {
+  background: var(--c-surface-solid);
+  border-bottom: 1px solid var(--c-line);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.plat-chrome--scrolled {
+  box-shadow: var(--sh-1);
+}
+
+.plat-nav {
+  background: transparent;
+}
+
+.plat-nav__link {
+  color: var(--c-ink-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  text-decoration: none;
+}
+
+.plat-nav__link:hover {
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-primary) 7%, transparent);
+}
+
+.plat-nav__link--active,
+.plat-nav__link[aria-current="page"] {
+  color: var(--c-primary);
+  background: color-mix(in srgb, var(--c-primary) 10%, transparent);
+  font-weight: 600;
+}
+
+.plat-nav__select-trigger {
+  color: var(--c-ink-2);
+  background: transparent;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-pill);
+}
+
+.plat-nav__select-trigger:hover {
+  color: var(--c-ink);
+  border-color: var(--c-line-strong);
+}
+
+.plat-nav__menu {
+  background: var(--c-surface-solid);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-card);
+  box-shadow: var(--sh-2);
+}
+
+.plat-nav__menu-item {
+  color: var(--c-ink-2);
+  background: transparent;
+  text-decoration: none;
+}
+
+.plat-nav__menu-item:hover {
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-primary) 7%, transparent);
+}
+
+.plat-nav__menu-item--active {
+  color: var(--c-primary);
+  font-weight: 600;
+}
+
+.plat-nav__avatar {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  border: 0;
+  border-radius: var(--r-pill);
+  font-weight: 700;
+}
+
+.plat-nav__cta {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  border: 0;
+  border-radius: var(--r-pill);
+  box-shadow: none;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.plat-nav__cta:hover {
+  background: var(--c-primary-strong);
+}
+
+.plat-nav__hamburger,
+.plat-mobile-drawer__close {
+  color: var(--c-ink-2);
+  background: transparent;
+  border: 0;
+}
+
+.plat-nav__hamburger:hover,
+.plat-mobile-drawer__close:hover {
+  color: var(--c-ink);
+}
+
+/* ---- Brand mark ---- */
+
+.site-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.site-logo__mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: transparent;
+  border-radius: var(--r-tile);
+  line-height: 1;
+}
+
+.site-logo__mark-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-tile);
+  object-fit: cover;
+}
+
+.site-logo__wordmark {
+  color: var(--c-ink);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+/* ---- Workflow rail ---- */
+
+.plat-progress__rail {
+  background: var(--c-surface-solid);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-card);
+  box-shadow: var(--sh-1);
+}
+
+.plat-progress__step {
+  color: var(--c-ink-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-tile);
+  box-shadow: none;
+  text-decoration: none;
+}
+
+.plat-progress__step *,
+.plat-progress__step :is(span, svg) {
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+  stroke: currentColor;
+  background: transparent;
+}
+
+.plat-progress__step:hover {
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-primary) 7%, transparent);
+}
+
+.plat-progress__step--active,
+.plat-progress__step[aria-current="step"],
+.plat-progress__step[aria-current="page"] {
+  color: var(--c-primary);
+  background: color-mix(in srgb, var(--c-primary) 10%, transparent);
+  border-color: var(--c-primary);
+  box-shadow: none;
+  font-weight: 600;
+}
+
+/* ---- Mobile drawer ---- */
+
+/* The overlay is always in the DOM; it must stay invisible until the drawer
+   opens, or a broad [class*="overlay"] scrim rule paints it over the page. */
+.plat-mobile-drawer__overlay {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.plat-mobile-drawer__overlay--visible {
+  background: var(--c-scrim);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.plat-mobile-drawer {
+  background: var(--c-surface-solid);
+  border-left: 1px solid var(--c-line);
+  box-shadow: var(--sh-2);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.plat-mobile-drawer__link {
+  color: var(--c-ink-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-tile);
+  text-decoration: none;
+}
+
+.plat-mobile-drawer__link:hover {
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-primary) 7%, transparent);
+}
+
+.plat-mobile-drawer__link--active {
+  color: var(--c-primary);
+  background: color-mix(in srgb, var(--c-primary) 10%, transparent);
+  font-weight: 600;
+}
+
+.plat-mobile-drawer__link--framed {
+  border-color: var(--c-line-strong);
+}
+
+/* ---- Subscribe footer ---- */
+
+.subscribe-footer {
+  background: var(--c-page-alt);
+  border-top: 1px solid var(--c-line);
+}
+
+.subscribe-footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  max-width: var(--plat-max-width, 1280px);
+  margin: 0 auto;
+  padding: 40px 24px 8px;
+}
+
+.subscribe-footer__title {
+  margin: 0 0 6px;
+  color: var(--c-ink);
+  font-family: var(--font-display);
+  font-size: 24px;
+  letter-spacing: -0.01em;
+}
+
+.subscribe-footer__text {
+  margin: 0;
+  color: var(--c-muted);
+}
+
+html[data-theme] body.mymaic-redesign-body .subscribe-footer__cta {
+  background: var(--c-primary) !important;
+  color: var(--c-on-primary) !important;
+  -webkit-text-fill-color: var(--c-on-primary) !important;
+  border: 0;
+  border-radius: var(--r-pill);
+  padding: 10px 20px;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+
+html[data-theme] body.mymaic-redesign-body .subscribe-footer__cta:hover {
+  background: var(--c-primary-strong);
+}
+
+.subscribe-footer__rights {
+  max-width: var(--plat-max-width, 1280px);
+  margin: 0 auto;
+  padding: 12px 24px 20px;
+  color: var(--c-muted);
+  font-size: 12.5px;
+}
+
+/* ---- Focus + motion ---- */
+
+.plat-chrome :focus-visible,
+.plat-progress :focus-visible,
+.plat-mobile-drawer :focus-visible,
+.subscribe-footer :focus-visible {
+  outline: 2px solid var(--c-line-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plat-mobile-drawer,
+  .plat-mobile-drawer__overlay,
+  .plat-chrome {
+    transition: none;
+  }
+}

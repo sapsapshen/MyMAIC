@@ -1,0 +1,211 @@
+/* ================================================================
+   legacy-aliases.css — one place where frozen legacy token families
+   are re-pointed at the themed --c-* namespace.
+   ================================================================
+   Six families grew up beside the design system and were frozen at
+   their author's palette: --plat-* (95), --uni-* (97), --drexel-* (98),
+   --osc-* (102), --uds-* (101), --ss-* (112). Their definition blocks are
+   deleted from those files; every name they published is mapped here
+   instead, so a legacy rule that still says var(--uds-text) paints the
+   active theme.
+
+   Loaded after the numeric legacy stack and before the theme files.
+   var() resolves on the consuming element, so definition order does not
+   matter — the themes win by specificity (html[data-theme="…"]).
+
+   Layout constants (max widths, nav height, spacing steps) keep their
+   original values: they are rhythm, not identity.
+   ================================================================ */
+
+:root,
+html[data-theme] {
+  /* ---- --ss-* · site system (was 112) ---- */
+  --ss-ink: var(--c-ink);
+  --ss-ink-soft: var(--c-ink-2);
+  --ss-paper: var(--c-page);
+  --ss-paper-2: var(--c-page-alt);
+  --ss-panel: var(--c-surface-solid);
+  --ss-muted: var(--c-muted);
+  --ss-line: var(--c-line);
+  --ss-coral: var(--c-primary);
+  --ss-coral-deep: var(--c-primary-strong);
+  --ss-mint: var(--c-success);
+  --ss-blue: var(--c-info);
+  --ss-radius: var(--r-panel);
+  --ss-radius-sm: var(--r-card);
+  --ss-max: 1240px;
+  --ss-ease: var(--ease-out);
+  --ss-font: var(--font-ui);
+  --ss-display: var(--font-display);
+
+  /* ---- --osc-* · oscar/apple gaps (was 102) ---- */
+  --osc-surface: var(--c-surface-solid);
+  --osc-surface-alt: var(--c-surface-mute);
+  --osc-ink: var(--c-ink);
+  --osc-ink-2: var(--c-ink-2);
+  --osc-ink-3: var(--c-muted);
+  --osc-cta: var(--c-primary);
+  --osc-cta-hover: var(--c-primary-strong);
+  --osc-dark: var(--c-ink);
+  --osc-dark-ink: var(--c-on-primary);
+  --osc-pill: var(--r-pill);
+
+  /* ---- --mc-* · command-center home (was 110) ---- */
+  --mc-ink: var(--c-ink);
+  --mc-ink-soft: var(--c-ink-2);
+  --mc-paper: var(--c-page);
+  --mc-paper-2: var(--c-page-alt);
+  --mc-line: var(--c-line);
+  --mc-muted: var(--c-muted);
+  --mc-coral: var(--c-primary);
+  --mc-coral-deep: var(--c-primary-strong);
+  --mc-mint: var(--c-success);
+  --mc-blue: var(--c-info);
+
+  /* ---- --uni-* · home portal (was 97) ---- */
+  --uni-navy: var(--c-ink);
+  --uni-navy-deep: var(--c-ink);
+  --uni-gold: var(--c-warm);
+  --uni-gold-soft: color-mix(in srgb, var(--c-warm) 14%, transparent);
+  --uni-ink: var(--c-ink);
+  --uni-ink-2: var(--c-ink-2);
+  --uni-muted: var(--c-muted);
+  --uni-muted-2: var(--c-muted);
+  --uni-paper: var(--c-surface-solid);
+  --uni-paper-warm: var(--c-page);
+  --uni-paper-stone: var(--c-page-alt);
+  --uni-line: var(--c-line);
+  --uni-line-strong: var(--c-line-strong);
+  --uni-shadow-sm: var(--sh-1);
+  --uni-shadow-md: var(--sh-2);
+  --uni-shadow-lg: var(--sh-2);
+  --uni-radius: var(--r-tile);
+  --uni-radius-card: var(--r-card);
+  --uni-max: 1280px;
+  --uni-font-display: var(--font-display);
+
+  /* ---- --drexel-* · chrome (was 98, re-pointed by 100) ---- */
+  --drexel-navy: var(--c-ink);
+  --drexel-navy-deep: var(--c-ink);
+  --drexel-navy-soft: color-mix(in srgb, var(--c-ink) 8%, transparent);
+  --drexel-gold: var(--c-warm);
+  --drexel-gold-deep: var(--c-brass-strong, var(--c-warm));
+  --drexel-gold-soft: color-mix(in srgb, var(--c-warm) 16%, transparent);
+  --drexel-ink: var(--c-ink);
+  --drexel-paper: var(--c-surface-solid);
+  --drexel-paper-warm: var(--c-page);
+  --drexel-paper-stone: var(--c-page-alt);
+  --drexel-line: var(--c-line);
+  --drexel-line-strong: var(--c-line-strong);
+
+  /* ---- --plat-* · names the themes do not own (was 95 / 98 / 100) ---- */
+  --plat-brand-soft: color-mix(in srgb, var(--c-primary) 10%, transparent);
+  --plat-green: var(--c-success);
+  --plat-green-soft: color-mix(in srgb, var(--c-success) 10%, transparent);
+  --plat-blue: var(--c-info);
+  --plat-blue-soft: color-mix(in srgb, var(--c-info) 10%, transparent);
+  --plat-font-body: var(--font-ui);
+  --plat-font-mono: var(--font-mono);
+  --plat-surface-dark: var(--c-ink);
+  --plat-surface-dark-alt: var(--c-ink-2);
+  --plat-shadow-sm: var(--sh-1);
+  --plat-shadow-md: var(--sh-2);
+  --plat-shadow-lg: var(--sh-2);
+  --plat-shadow-xl: var(--sh-2);
+  --plat-shadow-card: var(--sh-1);
+  --plat-shadow-card-hover: var(--sh-2);
+  --plat-radius-md: var(--r-panel);
+  --plat-radius-xl: var(--r-sheet);
+  --plat-radius-2xl: var(--r-sheet);
+  --plat-transition-slow: var(--dur-slow) var(--ease-snap);
+  --plat-max-width: 1280px;
+  --plat-nav-height: 72px;
+  --plat-hero-ink: var(--c-on-primary);
+  --plat-hero-color: var(--c-on-primary);
+
+  /* ---- --uds-* · unified design system (was 101) ---- */
+  --uds-navy: var(--c-ink);
+  --uds-navy-deep: var(--c-ink);
+  --uds-navy-light: var(--c-ink-2);
+  --uds-gold: var(--c-warm);
+  --uds-gold-bright: var(--c-warm);
+  --uds-gold-deep: var(--c-brass-strong, var(--c-warm));
+  --uds-cta: var(--c-primary);
+  --uds-cta-hover: var(--c-primary-strong);
+
+  --uds-success: var(--c-success);
+  --uds-success-bg: color-mix(in srgb, var(--c-success) 8%, var(--c-surface-solid));
+  --uds-success-border: color-mix(in srgb, var(--c-success) 32%, transparent);
+  --uds-warning: var(--c-warning);
+  --uds-warning-bg: color-mix(in srgb, var(--c-warning) 8%, var(--c-surface-solid));
+  --uds-warning-border: color-mix(in srgb, var(--c-warning) 32%, transparent);
+  --uds-error: var(--c-danger);
+  --uds-error-bg: color-mix(in srgb, var(--c-danger) 8%, var(--c-surface-solid));
+  --uds-error-border: color-mix(in srgb, var(--c-danger) 32%, transparent);
+  --uds-info: var(--c-info);
+  --uds-info-bg: color-mix(in srgb, var(--c-info) 8%, var(--c-surface-solid));
+  --uds-info-border: color-mix(in srgb, var(--c-info) 32%, transparent);
+
+  --uds-bg: var(--c-page);
+  --uds-surface: var(--c-surface-solid);
+  --uds-surface-2: var(--c-surface-mute);
+  --uds-surface-3: var(--c-page-alt);
+  --uds-surface-elevated: var(--c-surface-solid);
+  --uds-surface-overlay: color-mix(in srgb, var(--c-surface-solid) 96%, transparent);
+
+  --uds-text: var(--c-ink);
+  --uds-text-2: var(--c-ink-2);
+  --uds-text-3: var(--c-muted);
+  --uds-text-disabled: var(--c-muted);
+  --uds-text-inverse: var(--c-on-primary);
+  --uds-text-link: var(--c-primary);
+  --uds-text-link-hover: var(--c-primary-strong);
+
+  --uds-border: var(--c-line);
+  --uds-border-strong: var(--c-line-strong);
+  --uds-border-focus: var(--c-line-focus);
+
+  --uds-font-display: var(--font-display);
+  --uds-font-body: var(--font-ui);
+  --uds-font-mono: var(--font-mono);
+
+  --uds-space-1: var(--sp-1);
+  --uds-space-2: var(--sp-2);
+  --uds-space-3: var(--sp-3);
+  --uds-space-4: var(--sp-4);
+  --uds-space-5: var(--sp-5);
+  --uds-space-6: var(--sp-6);
+  --uds-space-8: var(--sp-7);
+  --uds-space-10: var(--sp-8);
+  --uds-space-12: var(--sp-9);
+  --uds-space-16: var(--sp-10);
+  --uds-space-20: var(--sp-12);
+
+  --uds-radius-sm: var(--r-tile);
+  --uds-radius-md: var(--r-card);
+  --uds-radius-lg: var(--r-panel);
+  --uds-radius-xl: var(--r-panel);
+  --uds-radius-2xl: var(--r-sheet);
+  --uds-radius-full: var(--r-pill);
+
+  --uds-shadow-xs: var(--sh-1);
+  --uds-shadow-sm: var(--sh-1);
+  --uds-shadow-md: var(--sh-2);
+  --uds-shadow-lg: var(--sh-2);
+  --uds-shadow-xl: var(--sh-2);
+  --uds-shadow-glow: 0 0 0 4px color-mix(in srgb, var(--c-primary) 14%, transparent);
+
+  --uds-motion-fast: var(--dur-fast);
+  --uds-motion-base: var(--dur-base);
+  --uds-motion-slow: var(--dur-slow);
+  --uds-ease: var(--ease-snap);
+  --uds-ease-out: var(--ease-out);
+  --uds-ease-spring: var(--ease-spring);
+
+  --uds-max-width: 1280px;
+  --uds-nav-height: 64px;
+
+  --uds-gradient-navy: linear-gradient(135deg, var(--c-ink) 0%, var(--c-primary-press) 100%);
+  --uds-gradient-gold: linear-gradient(135deg, var(--c-warm) 0%, var(--c-brass-strong, var(--c-warm)) 100%);
+  --uds-gradient-cta: linear-gradient(135deg, var(--c-primary) 0%, var(--c-primary-strong) 100%);
+}

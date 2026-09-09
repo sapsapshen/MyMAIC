@@ -5,22 +5,19 @@ import { PlatformNav } from '@/components/platform-nav';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 
 /**
- * Pages that use the PlatformNav/PlatformFooter layout
- * instead of the legacy GlobalTopToolbar.
+ * Routes that render PlatformNav themselves.
  */
-const PLATFORM_PATHS = ['/', '/practice', '/courses', '/dashboard'];
+const SELF_CHROME_PATHS = ['/', '/practice', '/dashboard'];
 
-function isPlatformRoute(pathname: string): boolean {
-  return PLATFORM_PATHS.some(
-    (p) => pathname === p || pathname.startsWith('/courses/'),
-  );
+function rendersOwnChrome(pathname: string): boolean {
+  return SELF_CHROME_PATHS.some((p) => pathname === p);
 }
 
 export function ConditionalChrome() {
   const pathname = usePathname();
   const { isReady, language, setLanguage } = useUiPreferences();
 
-  if (isPlatformRoute(pathname)) {
+  if (rendersOwnChrome(pathname)) {
     return null;
   }
 

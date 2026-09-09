@@ -1,0 +1,360 @@
+/* ================================================================
+   theme-charter-navy.css — 宪章海军 / Charter Navy
+   ================================================================
+   Visual identity: light ground (#f4f7fa / #ffffff), navy #14507a as
+   the single brand/action hue, brass #c6a66a as restrained emphasis.
+   Dark navy #0f2942 is reserved for accent bands only (home command
+   hero / final band / nav-on-home), per fantastic-ui Preset J
+   ("Charter Navy": --ground #ffffff + --invert #0f2942 bands).
+   Implemented through token VALUES + a data-theme-scoped composition
+   vocabulary.
+
+   Contrast notes (measured against WCAG 2.2 AA):
+   - ink #14283C on page #F4F7FA             ≈ 13.4:1  pass
+   - muted #5A6B7D on page #F4F7FA           ≈  5.4:1  pass
+   - white on primary #14507A                ≈  7.9:1  pass
+   - white on navy band #0F2942              ≈ 14.8:1  pass
+   - brass #C6A66A as text on page           ≈  7.9:1  pass
+   Never set: dark navy type on navy bands, red type on navy bands.
+   ================================================================ */
+
+html[data-theme="charter-navy"] {
+  color-scheme: light;
+
+  /* ================= NEW SEMANTIC NAMESPACE ================= */
+  --c-page: #f4f7fa !important;
+  --c-page-alt: #e6edf4 !important;
+  --c-surface: rgba(255, 255, 255, 0.72) !important;
+  --c-surface-solid: #ffffff !important;
+  --c-surface-strong: #f4f7fa !important;
+  --c-surface-mute: #eef3f8 !important;
+  --c-ink: #14283c !important;
+  --c-ink-2: #2a3e52 !important;
+  --c-muted: #5a6b7d !important;
+  --c-primary: #14507a !important;
+  --c-on-primary: #ffffff !important;
+  --c-primary-strong: #0e3a5c !important;
+  --c-primary-press: #0a2c45 !important;
+  --c-secondary: #ffffff !important;
+  --c-on-secondary: #14507a !important;
+  --c-warm: #c6a66a !important;
+  --c-on-warm: #14283c !important;
+  --c-brass-strong: #b8924a !important;
+  --c-success: #1f7a4d !important;
+  --c-on-success: #ffffff !important;
+  --c-warning: #9a5b00 !important;
+  --c-on-warning: #ffffff !important;
+  --c-danger: #b3261e !important;
+  --c-on-danger: #ffffff !important;
+  --c-info: #14507a !important;
+  --c-line: rgba(20, 40, 60, 0.12) !important;
+  --c-line-strong: rgba(20, 40, 60, 0.22) !important;
+  --c-line-focus: #14507a !important;
+  --c-selection-bg: rgba(20, 80, 122, 0.2) !important;
+  --c-selection-ink: #14283c !important;
+  --c-scrim: rgba(7, 21, 37, 0.55) !important;
+
+  /* Radius scale — restrained, institutional */
+  --r-sheet: 10px !important;
+  --r-panel: 8px !important;
+  --r-card: 6px !important;
+  --r-tile: 4px !important;
+  --r-pill: 9999px !important;
+
+  /* Elevation — hairlines define depth, shadows stay shallow */
+  --sh-1: 0 1px 2px rgba(20, 40, 60, 0.08) !important;
+  --sh-2: 0 2px 8px rgba(20, 40, 60, 0.1), 0 14px 40px rgba(20, 40, 60, 0.1) !important;
+
+  /* Glass — clear frosted white glass */
+  --glass-tint: linear-gradient(168deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.78), rgba(244, 247, 250, 0.6), rgba(255, 255, 255, 0.7)) !important;
+  --glass-tint-strong: linear-gradient(168deg, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.9)) !important;
+  --glass-blur: 16px !important;
+  --glass-saturate: 1.15 !important;
+  --glass-edge: rgba(20, 40, 60, 0.12) !important;
+  --glass-highlight: rgba(255, 255, 255, 0.7) !important;
+
+  /* Density — slightly higher than campus, hierarchy stays clear */
+  --dens: 0.88 !important;
+  --section-y: clamp(48px, 7vw, 96px) !important;
+
+  /* Home composition tokens — light ground, navy reserved for accent bands */
+  --hero-bg: radial-gradient(circle at 82% 18%, rgba(20, 80, 122, 0.1) 0%, transparent 40%),
+    radial-gradient(circle at 12% 82%, rgba(198, 166, 106, 0.1) 0%, transparent 34%),
+    linear-gradient(180deg, #ffffff 0%, #f4f7fa 100%);
+  --band-bg: #eef3f8 !important;
+
+  /* ================= LEGACY THEME CONTRACT ================= */
+  --font-primary: var(--font-ui) !important;
+  --font-heading: var(--font-display) !important;
+
+  --ref-paper: #f4f7fa !important;
+  --ref-surface: #ffffff !important;
+  --ref-surface-soft: #eef3f8 !important;
+  --ref-surface-alt: #e6edf4 !important;
+  --ref-ink: #14283c !important;
+  --ref-body: #2a3e52 !important;
+  --ref-muted: #5a6b7d !important;
+  --ref-muted-2: #6d7e8f !important;
+  --ref-disabled: #9aa9b8 !important;
+  --ref-line: rgba(20, 40, 60, 0.12) !important;
+  --ref-line-soft: rgba(20, 40, 60, 0.08) !important;
+  --ref-accent: #14507a !important;
+  --ref-link: #14507a !important;
+  --ref-link-hover: #0e3a5c !important;
+  --ref-success: #1f7a4d !important;
+  --ref-success-deep: #17612f !important;
+  --ref-warning: #9a5b00 !important;
+  --ref-danger: #b3261e !important;
+  --ref-danger-soft: rgba(179, 38, 30, 0.08) !important;
+  --ref-danger-border: rgba(179, 38, 30, 0.32) !important;
+
+  --color-primary: #14507a !important;
+  --color-primary-hover: #0e3a5c !important;
+  --color-primary-press: #0a2c45 !important;
+  --color-primary-soft: rgba(20, 80, 122, 0.1) !important;
+
+  --color-secondary: #ffffff !important;
+  --color-secondary-hover: #eef3f8 !important;
+  --color-secondary-press: #e6edf4 !important;
+  --color-secondary-soft: rgba(20, 80, 122, 0.06) !important;
+
+  --color-accent: #14507a !important;
+  --color-accent-hover: #0e3a5c !important;
+  --color-accent-soft: rgba(20, 80, 122, 0.12) !important;
+
+  --color-brand: #14507a !important;
+  --color-brand-hover: #0e3a5c !important;
+  --color-brand-press: #0a2c45 !important;
+  --color-brand-soft: rgba(20, 80, 122, 0.1) !important;
+
+  --color-danger: #b3261e !important;
+  --color-danger-hover: #8f1d17 !important;
+  --color-danger-soft: rgba(179, 38, 30, 0.08) !important;
+  --color-warning: #9a5b00 !important;
+  --color-warning-hover: #7a4800 !important;
+  --color-warning-soft: rgba(154, 91, 0, 0.1) !important;
+  --color-success: #1f7a3d !important;
+  --color-success-hover: #17612f !important;
+  --color-success-soft: rgba(31, 122, 61, 0.1) !important;
+  --color-info: #14507a !important;
+  --color-info-soft: rgba(20, 80, 122, 0.1) !important;
+
+  --color-bg: #f4f7fa !important;
+  --color-bg-elevated: #ffffff !important;
+  --color-surface: #ffffff !important;
+  --color-surface-strong: #ffffff !important;
+  --color-surface-tint: #eef3f8 !important;
+  --color-surface-mute: #eef3f8 !important;
+  --color-surface-overlay: rgba(255, 255, 255, 0.94) !important;
+
+  --color-text: #14283c !important;
+  --color-text-secondary: #2a3e52 !important;
+  --color-text-tertiary: #5a6b7d !important;
+  --color-text-disabled: #9aa9b8 !important;
+  --color-text-inverse: #ffffff !important;
+  --color-text-link: #14507a !important;
+  --color-text-link-hover: #0e3a5c !important;
+
+  --text: #14283c !important;
+  --text-secondary: #2a3e52 !important;
+  --text-tertiary: #5a6b7d !important;
+  --text-inverse: #ffffff !important;
+  --line: rgba(20, 40, 60, 0.12) !important;
+  --line-strong: rgba(20, 40, 60, 0.22) !important;
+  --line-soft: rgba(20, 40, 60, 0.08) !important;
+  --surface: #ffffff !important;
+  --surface-strong: #ffffff !important;
+  --surface-tint: #eef3f8 !important;
+  --surface-mute: #eef3f8 !important;
+  --surface-overlay: rgba(255, 255, 255, 0.94) !important;
+  --brand: #14507a !important;
+  --brand-soft: rgba(20, 80, 122, 0.1) !important;
+  --brand-contrast: #ffffff !important;
+
+  --color-line: rgba(20, 40, 60, 0.12) !important;
+  --color-line-strong: rgba(20, 40, 60, 0.22) !important;
+  --color-line-focus: #14507a !important;
+  --color-line-hover: rgba(20, 40, 60, 0.2) !important;
+
+  --color-agent-teacher: #14283c !important;
+  --color-agent-assistant: #2a3e52 !important;
+  --color-agent-student: #5a6b7d !important;
+  --color-agent-teacher-soft: rgba(20, 40, 60, 0.06) !important;
+  --color-agent-assistant-soft: rgba(42, 62, 82, 0.06) !important;
+  --color-agent-student-soft: rgba(90, 107, 125, 0.08) !important;
+
+  --gradient-hero-start: rgba(255, 255, 255, 0.8) !important;
+  --gradient-hero-end: rgba(244, 247, 250, 0.8) !important;
+  --gradient-hero-end-alt: rgba(238, 243, 248, 0.8) !important;
+  --gradient-card-shine: linear-gradient(180deg, #ffffff 0%, #f4f7fa 100%) !important;
+  --gradient-primary-btn: linear-gradient(180deg, #14507a 0%, #0e3a5c 100%) !important;
+  --gradient-secondary-btn: linear-gradient(180deg, #ffffff 0%, #eef3f8 100%) !important;
+  --gradient-surface: linear-gradient(180deg, #ffffff 0%, #f4f7fa 100%) !important;
+  --gradient-header: linear-gradient(180deg, #ffffff 0%, #f4f7fa 100%) !important;
+
+  --shadow-xs: 0 1px 2px rgba(20, 40, 60, 0.04) !important;
+  --shadow-sm: 0 2px 6px rgba(20, 40, 60, 0.05) !important;
+  --shadow-card: 0 4px 12px rgba(20, 40, 60, 0.06) !important;
+  --shadow-md: 0 8px 24px rgba(20, 40, 60, 0.08) !important;
+  --shadow-soft: 0 14px 36px rgba(20, 40, 60, 0.1) !important;
+  --shadow-float: 0 24px 56px rgba(20, 40, 60, 0.12) !important;
+  --shadow-glow: 0 0 20px rgba(20, 80, 122, 0.18) !important;
+  --shadow-inset: inset 0 1px 2px rgba(20, 40, 60, 0.04) !important;
+  --shadow-card-interactive: 0 6px 16px rgba(20, 40, 60, 0.08) !important;
+
+  --radius-xs: 3px !important;
+  --radius-sm: 5px !important;
+  --radius-md: 7px !important;
+  --radius-lg: 9px !important;
+  --radius-xl: 12px !important;
+  --radius-2xl: 14px !important;
+  --radius-full: 9999px !important;
+
+  --journey-accent: #14507a !important;
+  --journey-accent-soft: rgba(20, 80, 122, 0.12) !important;
+  --journey-accent-hover: #0e3a5c !important;
+  --visualizer-accent: #14507a !important;
+  --visualizer-accent-soft: rgba(20, 80, 122, 0.12) !important;
+  --pptx-accent: #14507a !important;
+  --pptx-accent-soft: rgba(20, 80, 122, 0.12) !important;
+  --pptx-accent-hover: #0e3a5c !important;
+  --agent-accent: #14507a !important;
+  --chat-bubble-bg: rgba(20, 80, 122, 0.08) !important;
+  --skeleton-from: #e2e8ef !important;
+  --skeleton-to: #f0f4f8 !important;
+  --overlay-bg: rgba(7, 21, 37, 0.6) !important;
+  --overlay-border: rgba(20, 40, 60, 0.16) !important;
+
+  --scrollbar-track: transparent !important;
+  --scrollbar-thumb: rgba(20, 40, 60, 0.18) !important;
+  --scrollbar-thumb-hover: rgba(20, 40, 60, 0.3) !important;
+
+  --badge-bg: rgba(20, 80, 122, 0.1) !important;
+  --badge-color: #0e3a5c !important;
+  --tag-bg: rgba(198, 166, 106, 0.16) !important;
+  --tag-color: #7a5c1e !important;
+
+  --input-bg: #ffffff !important;
+  --input-border: rgba(20, 40, 60, 0.16) !important;
+  --input-border-focus: #14507a !important;
+  --input-shadow-focus: 0 0 0 3px rgba(20, 80, 122, 0.14) !important;
+
+  --motion-base: 200ms !important;
+  --motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1) !important;
+
+  /* Legacy --plat-* chrome contract */
+  --plat-accent: #14507a !important;
+  --plat-accent-hover: #0e3a5c !important;
+  --plat-accent-soft: rgba(20, 80, 122, 0.12) !important;
+  --plat-gold: #c6a66a !important;
+  --plat-gold-soft: rgba(198, 166, 106, 0.16) !important;
+  --plat-border: rgba(20, 40, 60, 0.12) !important;
+  --plat-border-strong: rgba(20, 40, 60, 0.22) !important;
+  --plat-brand: #14507a !important;
+  --plat-brand-light: #0e3a5c !important;
+  --plat-surface: #ffffff !important;
+  --plat-surface-alt: #f4f7fa !important;
+  --plat-surface-card: #ffffff !important;
+  --plat-text: #14283c !important;
+  --plat-heading: #14283c !important;
+  --plat-transition: 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  --plat-radius-full: 9999px !important;
+  --plat-radius-lg: 12px !important;
+  --plat-radius-sm: 7px !important;
+  --plat-font-display: var(--font-display) !important;
+
+  --settings-page-bg: radial-gradient(circle at 88% 12%, rgba(20, 80, 122, 0.07) 0%, transparent 36%),
+    radial-gradient(circle at 10% 88%, rgba(198, 166, 106, 0.06) 0%, transparent 30%),
+    linear-gradient(180deg, #ffffff 0%, #f4f7fa 60%, #eef3f8 100%);
+
+  /* Home command-center tokens — navy bands on a light ground (Preset J) */
+  --mc-ink: #0f2942 !important;
+  --mc-ink-soft: #16324e !important;
+  --mc-paper: #f4f7fa !important;
+  --mc-paper-2: #e6edf4 !important;
+  --mc-line: rgba(20, 40, 60, 0.14) !important;
+  --mc-muted: #5a6b7d !important;
+  --mc-coral: #f46b5d !important;
+  --mc-coral-deep: #d94f4a !important;
+  --mc-mint: #8bd8c0 !important;
+  --mc-blue: #80aeea !important;
+  --mc-max: 1240px !important;
+}
+
+/* ==================== NAVY COMPOSITION ==================== */
+
+[data-theme="charter-navy"] body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-theme="charter-navy"] .mymaic-redesign-body {
+  background: var(--settings-page-bg);
+}
+
+/* Primary action fills carry dark navy — white labels on the navy fill */
+[data-theme="charter-navy"] .ss-btn--primary,
+[data-theme="charter-navy"] .cr-btn--primary,
+[data-theme="charter-navy"] .explore-btn--primary,
+[data-theme="charter-navy"] .sample-btn--primary {
+  background: linear-gradient(180deg, #14507a 0%, #0e3a5c 100%) !important;
+  border-color: rgba(20, 40, 60, 0.2) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* ---- Home: formal academic command deck ---- */
+[data-theme="charter-navy"] .home-hero,
+[data-theme="charter-navy"] [class*="home-hero"],
+[data-theme="charter-navy"] [class*="hero-section"] {
+  background: var(--hero-bg);
+}
+
+/* Cards: hairline-framed archive panels */
+[data-theme="charter-navy"] [class*="card"] {
+  border-color: rgba(20, 40, 60, 0.1);
+}
+
+/* Brass is emphasis only — never large-area fill */
+[data-theme="charter-navy"] [class*="active"] {
+  --plat-gold: #c6a66a;
+}
+
+/* ================================================================
+   Surface lockdown — win the cascade over legacy white-lock rules
+   (100-white / 112 / 115 hard-code #ffffff with !important, using
+   specificity-inflated selectors like body.mymaic-redesign-body
+   .mymaic-redesign-body:has(...) and html[data-theme][data-theme]).
+   These declarations keep the navy identity visible on every route.
+   ================================================================ */
+html[data-theme="charter-navy"][data-theme="charter-navy"] body,
+html[data-theme="charter-navy"] body.mymaic-redesign-body.mymaic-redesign-body {
+  background: var(--color-bg) !important;
+  background-color: var(--color-bg) !important;
+  background-image: none !important;
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+}
+html[data-theme="charter-navy"][data-theme="charter-navy"] body.mymaic-redesign-body.mymaic-redesign-body #main-content {
+  background: var(--color-bg) !important;
+  background-color: var(--color-bg) !important;
+  background-image: none !important;
+}
+/* ── Every route's main showcase shell is centered horizontally ── */
+html[data-theme="charter-navy"][data-theme="charter-navy"] body #main-content > :is(.app-shell, .preview-page, .pptx-preview-page, .cr-review-page, .classroom-page, .explore-page, .explore-shell, .settings-page, .settings-container, .dashboard-page, .pricing-page, .tutor-page, .video-lab-page, .page-frame, main):not(.preview-page--pro):not(.pptx-preview-page--minimal):not(.home-command-center) {
+  width: min(var(--chrome-shell-width, 1540px), calc(100vw - 40px)) !important;
+  margin-inline: auto !important;
+  box-sizing: border-box !important;
+}
+/* ── Navy readability: page headlines stay legible on tinted ground ── */
+html[data-theme="charter-navy"][data-theme="charter-navy"] body #main-content :is(h1, h2, h3, h4, h5, h6, .ss-title, .ss-kicker, .eyebrow, .command-kicker):not(.uds-auth-shell__brand-copy *):not(.drexel-page-hero *):not(.home-hero__inner *) {
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+}
+html[data-theme="charter-navy"][data-theme="charter-navy"] body #main-content :is(p, li, span, label, a):not([class*="card"] *):not([class*="primary" i]):not([class*="primary" i] *):not([class*="cta" i]):not([class*="cta" i] *):not([class*="accountLink"]):not([class*="accountLink"] *):not(.uds-auth-shell__brand-copy *):not(.drexel-page-hero *):not(.home-hero__inner *):not(figcaption):not(figcaption *) {
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+}

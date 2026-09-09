@@ -20,8 +20,8 @@ type Lang = 'zh-CN' | 'en-US' | 'es-ES';
 const DASH_COPY: Record<Lang, Record<string, string>> = {
   'zh-CN': {
     kicker: '学习仪表盘',
-    welcome: '欢迎回来',
-    streak: '你已连续学习 14 天。下一步：继续一堂课，或回到工作台复盘。',
+    welcome: '你的学习进展',
+    streak: '以下课程、时长与连续天数为示例数据，展示仪表盘如何汇总你的课堂进展。',
     coursesEnrolled: '已报名课程',
     learningHours: '学习时长',
     certificates: '证书',
@@ -35,8 +35,8 @@ const DASH_COPY: Record<Lang, Record<string, string>> = {
   },
   'en-US': {
     kicker: 'Learning dashboard',
-    welcome: 'Welcome back',
-    streak: "You're on a 14-day streak. Next: continue a class, or return to the workspace.",
+    welcome: 'Your learning progress',
+    streak: 'The courses, hours, and streak below are sample data showing how the dashboard summarizes your classroom progress.',
     coursesEnrolled: 'Courses enrolled',
     learningHours: 'Learning hours',
     certificates: 'Certificates',
@@ -50,8 +50,8 @@ const DASH_COPY: Record<Lang, Record<string, string>> = {
   },
   'es-ES': {
     kicker: 'Panel de aprendizaje',
-    welcome: 'Bienvenido de nuevo',
-    streak: 'Llevas 14 días seguidos. Siguiente: continúa una clase o vuelve al espacio de trabajo.',
+    welcome: 'Tu progreso de aprendizaje',
+    streak: 'Los cursos, horas y racha siguientes son datos de ejemplo que muestran como el panel resume el progreso de tus aulas.',
     coursesEnrolled: 'Cursos inscritos',
     learningHours: 'Horas de estudio',
     certificates: 'Certificados',

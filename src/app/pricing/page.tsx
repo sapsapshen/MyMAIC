@@ -17,8 +17,8 @@ const PLAN_ICONS = {
 } as const;
 
 const PRICING_THEME_CLASS: Record<ThemeId, string> = {
-  vivid: styles.themeVivid,
-  'high-contrast': styles.themeHighContrast,
+  'campus-light': styles.themeShell,
+  'charter-navy': styles.themeShell,
 };
 
 const UI_CHROME: Record<UiLanguage, {
@@ -194,7 +194,7 @@ function PricingPageContent() {
   const selectedPlanSummary = plans.find((plan) => plan.audience === selectedPlan);
   const hasTeacherAccess = session?.user?.entitlements.includes('teacher') ?? false;
   const hasStudentAccess = session?.user?.entitlements.includes('student') ?? false;
-  const shellClassName = `${styles.shell} ${PRICING_THEME_CLASS[themeId] ?? styles.themeVivid}`;
+  const shellClassName = `${styles.shell} ${PRICING_THEME_CLASS[themeId] ?? styles.themeShell}`;
 
   const accountLabel = useMemo(() => {
     if (!session?.authenticated || !session.user) {
@@ -228,67 +228,6 @@ function PricingPageContent() {
   useEffect(() => {
     void loadPricingData();
   }, [loadPricingData]);
-
-  useEffect(() => {
-    const prevHtmlBg = document.documentElement.style.background;
-    const prevBodyBg = document.body.style.background;
-    const highContrastMode = themeId === 'high-contrast';
-    const shellBg = highContrastMode ? '#000000' : '#ffffff';
-    const bodyBg = highContrastMode ? '#000000' : '#ffffff';
-    document.documentElement.style.background = shellBg;
-    document.body.style.background = bodyBg;
-
-    function applyRgDark(el: HTMLElement) {
-      el.style.setProperty('background', shellBg, 'important');
-      el.style.setProperty('box-shadow', highContrastMode ? 'none' : 'inset 0 0 0 1px rgba(0,0,0,0.08)', 'important');
-      el.style.setProperty('border', '0', 'important');
-      el.style.setProperty('color', highContrastMode ? '#000000' : '#1d1d1f', 'important');
-      el.querySelectorAll('[class*="board"]').forEach((child) => {
-        const c = child as HTMLElement;
-        c.style.setProperty('background', highContrastMode ? '#ffffff' : '#ffffff', 'important');
-        c.style.setProperty('border-color', highContrastMode ? '#000000' : 'rgba(0,0,0,0.08)', 'important');
-        c.style.setProperty('box-shadow', 'none', 'important');
-      });
-      el.querySelectorAll('[class*="node"]').forEach((child) => {
-        const c = child as HTMLElement;
-        c.style.setProperty('background', highContrastMode ? '#ffffff' : '#ffffff', 'important');
-        c.style.setProperty('border-color', highContrastMode ? '#000000' : 'rgba(0,0,0,0.08)', 'important');
-        c.style.setProperty('color', highContrastMode ? '#000000' : '#1d1d1f', 'important');
-      });
-      el.querySelectorAll('[class*="nodeActive"]').forEach((child) => {
-        const c = child as HTMLElement;
-        c.style.setProperty('background', highContrastMode ? '#000000' : '#f5f5f7', 'important');
-        c.style.setProperty('border-color', highContrastMode ? '#000000' : 'rgba(0,0,0,0.12)', 'important');
-        c.style.setProperty('color', highContrastMode ? '#ffffff' : '#1d1d1f', 'important');
-      });
-    }
-    function clearRgDark(el: HTMLElement) {
-      el.style.removeProperty('background');
-      el.style.removeProperty('box-shadow');
-      el.style.removeProperty('border');
-      el.style.removeProperty('color');
-      el.querySelectorAll('[class*="board"], [class*="node"], [class*="nodeActive"]').forEach((child) => {
-        const c = child as HTMLElement;
-        c.style.removeProperty('background');
-        c.style.removeProperty('border-color');
-        c.style.removeProperty('box-shadow');
-        c.style.removeProperty('color');
-      });
-    }
-
-    const timer = window.setTimeout(() => {
-      const rg = document.querySelector('.global-route-guide-shell') as HTMLElement | null;
-      if (rg) applyRgDark(rg);
-    }, 500);
-
-    return () => {
-      document.documentElement.style.background = prevHtmlBg;
-      document.body.style.background = prevBodyBg;
-      window.clearTimeout(timer);
-      const rg = document.querySelector('.global-route-guide-shell') as HTMLElement | null;
-      if (rg) clearRgDark(rg);
-    };
-  }, [themeId]);
 
   useEffect(() => {
     if (requiredAudience === 'teacher' || requiredAudience === 'student') {
@@ -590,7 +529,7 @@ function PricingPageContent() {
                   aria-checked={active}
                 >
                   <span className={styles.methodMark} data-method={method.id} aria-hidden="true">
-                    {renderMethodIcon(method.id, themeId === 'high-contrast')}
+                    {renderMethodIcon(method.id, false)}
                   </span>
                   <div className={styles.methodBody}>
                     <strong>{method.label}</strong>

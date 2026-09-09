@@ -391,8 +391,7 @@ export default function PracticePage() {
     <PlatformNav locale={uiLanguage} onLanguageChange={setLanguage} />
     <main className="app-shell app-shell--home app-shell--practice ss-page" style={{ marginTop: '0' }}>
       <style>{`
-        body.mymaic-redesign-body .app-shell--practice { border: 0; border-radius: 0; background: #f6f5f1; box-shadow: none; overflow: visible; min-height: 0 !important; height: auto !important; padding-bottom: 0 !important; padding-left: 140px !important; box-sizing: border-box !important; }
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .app-shell--practice { background: #fff !important; color: #000 !important; }
+        body.mymaic-redesign-body .app-shell--practice { border: 0; border-radius: 0; background: var(--settings-page-bg, var(--color-bg, #f6f5f1)); box-shadow: none; overflow: visible; min-height: 0 !important; height: auto !important; padding-bottom: 0 !important; padding-left: 140px !important; box-sizing: border-box !important; }
         .app-shell .composer-card { background: transparent; border: none; border-radius: 0; box-shadow: none; padding: 0; }
         .apple-hero-layout, .apple-hero-layout--focus-requirement { min-height: 0 !important; height: auto !important; }
         .brand-agent-row { display: flex; flex-direction: column; gap: 12px; }
@@ -419,36 +418,6 @@ export default function PracticePage() {
         html[data-theme] #main-content .brand-agent-row .brand-agent-row__classrooms select.classroom-list-select:not([type="checkbox"]):not(.plat-nav__search-input) { width: 100% !important; height: 40px !important; padding: 0 12px !important; font-size: 13px !important; box-sizing: border-box !important; border-radius: 10px !important; }
         .composer-status-chip { border-radius: 10px !important; }
         .feature-pill { border-radius: 980px !important; }
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-row,
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-row__label,
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-row__rounds,
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-chip,
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-chip__name,
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-chip__role,
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-chip__input,
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .composer-status-chip,
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .feature-pill {
-          color: #000 !important;
-          -webkit-text-fill-color: #000 !important;
-          border-color: #000 !important;
-          background: #fff !important;
-        }
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-chip--active,
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .composer-status-chip--active,
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .feature-pill--active,
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .feature-pill[aria-pressed="true"] {
-          color: #fff !important;
-          -webkit-text-fill-color: #fff !important;
-          border-color: #000 !important;
-          background: #000 !important;
-        }
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .brand-agent-chip--active *,
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .composer-status-chip--active *,
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .feature-pill--active *,
-        html[data-theme="high-contrast"] body.mymaic-redesign-body .feature-pill[aria-pressed="true"] * {
-          color: #fff !important;
-          -webkit-text-fill-color: #fff !important;
-        }
         @media (max-width: 640px) { .brand-agent-row__grid { grid-template-columns: 1fr; gap: 6px; } .brand-agent-chip { min-height: 40px; padding: 8px 12px; } }
       `}</style>
       <motion.section initial={{ opacity: 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }} className="hero apple-hero-layout apple-hero-layout--focus-requirement">

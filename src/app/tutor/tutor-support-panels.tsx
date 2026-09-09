@@ -1,6 +1,3 @@
-import Image from 'next/image';
-
-import { DISPLAY_SERIF_STYLE } from './tutor-config';
 import styles from './tutor.module.css';
 
 type SessionItem = {
@@ -20,43 +17,6 @@ type QuizPreview = {
     question: string;
   }>;
 };
-
-export function TutorContinuityPanel({
-  copy,
-  platformSurfaces,
-}: {
-  copy: {
-    continuityLabel: string;
-    continuityTitle: string;
-    continuityBadge: string;
-    continuityBody: string;
-  };
-  platformSurfaces: ReadonlyArray<{
-    title: string;
-    body: string;
-  }>;
-}) {
-  return (
-    <section className={styles.continuityCard}>
-      <div className={styles.continuityHeader}>
-        <div>
-          <p className={styles.sectionKicker}>{copy.continuityLabel}</p>
-          <h2 className={styles.continuityTitle} style={DISPLAY_SERIF_STYLE}>{copy.continuityTitle}</h2>
-        </div>
-        <span className={styles.continuityBadge}>{copy.continuityBadge}</span>
-      </div>
-      <p className={styles.continuityBody}>{copy.continuityBody}</p>
-      <div className={styles.continuityGrid}>
-        {platformSurfaces.map((surface) => (
-          <div key={surface.title} className={styles.continuityItem}>
-            <div className={styles.continuityItemTitle}>{surface.title}</div>
-            <p className={styles.continuityItemBody}>{surface.body}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 export function TutorQuizPreviewPanel({
   quizPreview,
@@ -211,52 +171,6 @@ export function TutorSessionsPanel({
             <div className={styles.emptyCard}>{copy.setLearnerHint}</div>
           )}
         </div>
-      </div>
-    </section>
-  );
-}
-
-export function TutorVisualCuesPanel({
-  copy,
-  showcaseLibrary,
-}: {
-  copy: {
-    visualCues: string;
-    visualIntro: string;
-  };
-  showcaseLibrary: ReadonlyArray<{
-    key: string;
-    title: string;
-    note: string;
-    src: string;
-    alt: string;
-  }>;
-}) {
-  return (
-    <section className={styles.visualCard}>
-      <div className={styles.sessionsHeader}>
-        <h3 className={styles.asideHeading}>{copy.visualCues}</h3>
-        <span className={styles.sessionsCount}>{showcaseLibrary.length}</span>
-      </div>
-      <p className={styles.visualIntro}>{copy.visualIntro}</p>
-      <div className={styles.visualGrid}>
-        {showcaseLibrary.map((item) => (
-          <div key={item.key} className={styles.visualItem}>
-            <div className={styles.visualThumb}>
-              <Image
-                src={item.src}
-                alt={item.alt}
-                fill
-                className={styles.visualImage}
-                sizes="56px"
-              />
-            </div>
-            <div className={styles.visualMeta}>
-              <div className={styles.visualTitle}>{item.title}</div>
-              <p className={styles.visualNote}>{item.note}</p>
-            </div>
-          </div>
-        ))}
       </div>
     </section>
   );

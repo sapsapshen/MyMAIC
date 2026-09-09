@@ -14,13 +14,11 @@ import {
   LogOut,
   Menu,
   Palette,
-  Search,
   Settings,
   X,
   Globe2,
 } from 'lucide-react';
 import { SiteLogo } from '@/components/site-logo';
-import { LiquidGlass } from '@/components/liquid-glass';
 import { useThemeStore, type ThemeId } from '@/lib/store/theme';
 import { useUiPreferences, type UiLanguage } from '@/lib/hooks/use-ui-preferences';
 
@@ -30,7 +28,6 @@ interface PlatformNavProps {
 }
 
 const NAV_COPY: Record<UiLanguage, {
-  search: string;
   home: string;
   practice: string;
   explore: string;
@@ -47,7 +44,6 @@ const NAV_COPY: Record<UiLanguage, {
   theme: string;
 }> = {
   'zh-CN': {
-    search: '搜索课程...',
     home: '首页',
     practice: '练习',
     explore: '探索',
@@ -56,7 +52,7 @@ const NAV_COPY: Record<UiLanguage, {
     signIn: '登录',
     signUp: '注册',
     settings: '设置',
-    signOut: '退出',
+    signOut: '退出登录',
     myLearning: '我的学习',
     menu: '菜单',
     close: '关闭',
@@ -64,7 +60,6 @@ const NAV_COPY: Record<UiLanguage, {
     theme: '页面风格',
   },
   'en-US': {
-    search: 'Search courses...',
     home: 'Home',
     practice: 'Practice',
     explore: 'Explore',
@@ -81,7 +76,6 @@ const NAV_COPY: Record<UiLanguage, {
     theme: 'Page style',
   },
   'es-ES': {
-    search: 'Buscar cursos...',
     home: 'Inicio',
     practice: 'Practicar',
     explore: 'Explorar',
@@ -106,8 +100,8 @@ const LANG_OPTIONS: Array<{ value: UiLanguage; short: string; full: string }> = 
 ];
 
 const THEME_OPTIONS: Array<{ value: ThemeId; labels: Record<UiLanguage, string> }> = [
-  { value: 'vivid', labels: { 'zh-CN': '温暖', 'en-US': 'Warm', 'es-ES': 'Calido' } },
-  { value: 'high-contrast', labels: { 'zh-CN': '高对比度', 'en-US': 'High Contrast', 'es-ES': 'Alto contraste' } },
+  { value: 'campus-light', labels: { 'zh-CN': '校园明亮', 'en-US': 'Campus Light', 'es-ES': 'Campus claro' } },
+  { value: 'charter-navy', labels: { 'zh-CN': '宪章藏青', 'en-US': 'Charter Navy', 'es-ES': 'Azul marino' } },
 ];
 
 const PROGRESS_STEPS: Array<{
@@ -116,13 +110,36 @@ const PROGRESS_STEPS: Array<{
   labels: Record<UiLanguage, string>;
   match: (pathname: string) => boolean;
 }> = [
-  { id: 'auth', href: '/auth', labels: { 'zh-CN': '登录', 'en-US': 'Sign in', 'es-ES': 'Entrar' }, match: (pathname) => pathname.startsWith('/auth') },
-  { id: 'brief', href: '/practice', labels: { 'zh-CN': '目标', 'en-US': 'Goal', 'es-ES': 'Meta' }, match: (pathname) => pathname === '/' || pathname.startsWith('/practice') },
-  { id: 'preview', href: '/pptx-preview', labels: { 'zh-CN': '预览', 'en-US': 'Preview', 'es-ES': 'Vista' }, match: (pathname) => pathname.startsWith('/pptx-preview') || pathname.startsWith('/generation-preview') },
-  { id: 'mentor', href: '/mentor', labels: { 'zh-CN': '辅导', 'en-US': 'Tutor', 'es-ES': 'Tutor' }, match: (pathname) => pathname.startsWith('/mentor') || pathname.startsWith('/dashboard') || pathname.startsWith('/courses') || pathname.startsWith('/classroom') },
-  { id: 'explore', href: '/explore', labels: { 'zh-CN': '探索', 'en-US': 'Explore', 'es-ES': 'Explorar' }, match: (pathname) => pathname.startsWith('/explore') },
-  { id: 'pricing', href: '/pricing', labels: { 'zh-CN': '订阅', 'en-US': 'Plan', 'es-ES': 'Plan' }, match: (pathname) => pathname.startsWith('/pricing') },
-  { id: 'theme', href: '/settings', labels: { 'zh-CN': '主题', 'en-US': 'Theme', 'es-ES': 'Tema' }, match: (pathname) => pathname.startsWith('/settings') },
+  {
+    id: 'brief',
+    href: '/practice',
+    labels: { 'zh-CN': '目标', 'en-US': 'Goal', 'es-ES': 'Meta' },
+    match: (pathname) => pathname.startsWith('/practice'),
+  },
+  {
+    id: 'preview',
+    href: '/pptx-preview',
+    labels: { 'zh-CN': '预览', 'en-US': 'Preview', 'es-ES': 'Vista' },
+    match: (pathname) => pathname.startsWith('/pptx-preview') || pathname.startsWith('/generation-preview'),
+  },
+  {
+    id: 'classrooms',
+    href: '/dashboard',
+    labels: { 'zh-CN': '课堂', 'en-US': 'Classrooms', 'es-ES': 'Aulas' },
+    match: (pathname) => pathname.startsWith('/dashboard') || pathname.startsWith('/classroom'),
+  },
+  {
+    id: 'mentor',
+    href: '/mentor',
+    labels: { 'zh-CN': '辅导', 'en-US': 'Tutor', 'es-ES': 'Tutoría' },
+    match: (pathname) => pathname.startsWith('/mentor'),
+  },
+  {
+    id: 'explore',
+    href: '/explore',
+    labels: { 'zh-CN': '探索', 'en-US': 'Explore', 'es-ES': 'Explorar' },
+    match: (pathname) => pathname.startsWith('/explore'),
+  },
 ];
 
 export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavProps) {
@@ -134,10 +151,14 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [authed, setAuthed] = useState(false);
+  const [accountName, setAccountName] = useState('');
+  const [avatarOpen, setAvatarOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   const langMenuRef = useRef<HTMLDivElement | null>(null);
   const themeMenuRef = useRef<HTMLDivElement | null>(null);
+  const avatarMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -151,7 +172,10 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
     fetch('/api/auth/session?lite=1', { cache: 'no-store' })
       .then((r) => r.json())
       .then((data) => {
-        if (active) setAuthed(Boolean(data?.session?.authenticated));
+        if (!active) return;
+        setAuthed(Boolean(data?.session?.authenticated));
+        const user = data?.session?.user;
+        setAccountName(user?.displayName || user?.email || '');
       })
       .catch(() => {});
     return () => {
@@ -171,6 +195,7 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
   const closeOverlays = useCallback(() => {
     setLangOpen(false);
     setThemeOpen(false);
+    setAvatarOpen(false);
     setMobileOpen(false);
   }, []);
 
@@ -183,12 +208,16 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
       if (themeMenuRef.current && !themeMenuRef.current.contains(target)) {
         setThemeOpen(false);
       }
+      if (avatarMenuRef.current && !avatarMenuRef.current.contains(target)) {
+        setAvatarOpen(false);
+      }
     };
 
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setLangOpen(false);
         setThemeOpen(false);
+        setAvatarOpen(false);
         setMobileOpen(false);
       }
     };
@@ -205,7 +234,7 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
     { href: '/', label: copy.home, icon: <GraduationCap size={17} />, active: pathname === '/' },
     { href: '/practice', label: copy.practice, icon: <BookOpen size={17} />, active: pathname.startsWith('/practice') },
     { href: '/explore', label: copy.explore, icon: <Compass size={17} />, active: pathname.startsWith('/explore') },
-    { href: '/mentor', label: copy.myLearning, icon: <Grid3X3 size={17} />, active: pathname.startsWith('/mentor') || pathname.startsWith('/dashboard') || pathname.startsWith('/courses') },
+    { href: '/mentor', label: copy.myLearning, icon: <Grid3X3 size={17} />, active: pathname.startsWith('/mentor') || pathname.startsWith('/dashboard') },
     { href: '/pricing', label: copy.pricing, icon: <CreditCard size={17} />, active: pathname.startsWith('/pricing') },
   ];
 
@@ -220,42 +249,32 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
     setTheme(nextTheme);
   };
 
+  const handleSignOut = useCallback(() => {
+    setSigningOut(true);
+    fetch('/api/auth/logout', { method: 'POST', cache: 'no-store' })
+      .catch(() => {})
+      .finally(() => {
+        setSigningOut(false);
+        setAuthed(false);
+        setAccountName('');
+        setAvatarOpen(false);
+        router.refresh();
+      });
+  }, [router]);
+
+  const avatarInitial = accountName.trim().charAt(0).toUpperCase() || 'M';
+
   const activeThemeLabel = THEME_OPTIONS.find((option) => option.value === themeId)?.labels[locale] ?? THEME_OPTIONS[0].labels[locale];
   const activeProgressId = PROGRESS_STEPS.find((step) => step.match(pathname || '/'))?.id;
-  const searchInputStyle = themeId === 'high-contrast'
-    ? { color: '#000000', WebkitTextFillColor: '#000000' }
-    : undefined;
-  const darkChrome = false; // Apple design: light frosted glass chrome
-  const logoSurface = 'default' as const;
 
   return (
     <>
-      <header className={`plat-chrome${scrolled ? ' plat-chrome--scrolled' : ''}${darkChrome ? ' plat-chrome--dark' : ''}`}>
+      <header className={`plat-chrome${scrolled ? ' plat-chrome--scrolled' : ''}`}>
       <nav className="plat-nav">
         <div className="plat-nav__inner">
           <Link href="/" className="plat-nav__brand" aria-label="MyMAIC" onClick={closeOverlays}>
-            <SiteLogo variant="full" surface={logoSurface} withLink={false} className="plat-nav__logo" />
+            <SiteLogo variant="full" withLink={false} className="plat-nav__logo" />
           </Link>
-
-          <LiquidGlass
-            backdropSelector=".plat-nav__inner"
-            shape="pill"
-            scale={35}
-            blur={2}
-            tint="linear-gradient(168deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7), rgba(255,255,255,0.5), rgba(255,255,255,0.6))"
-            highlightOpacity={0.4}
-            className="plat-nav__search"
-            contentClassName="plat-nav__search-field"
-          >
-            <Search className="plat-nav__search-icon" />
-            <input
-              className="plat-nav__search-input"
-              type="text"
-              placeholder={copy.search}
-              aria-label={copy.search}
-              style={searchInputStyle}
-            />
-          </LiquidGlass>
 
           <ul className="plat-nav__links">
             {navItems.map((item) => (
@@ -341,9 +360,55 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
 
           <div className="plat-nav__actions">
             {authed ? (
-              <Link href="/dashboard" className="plat-nav__avatar" aria-label={copy.dashboard} onClick={closeOverlays}>
-                M
-              </Link>
+              <div className="plat-nav__dropdown" ref={avatarMenuRef}>
+                <button
+                  type="button"
+                  className="plat-nav__avatar"
+                  onClick={() => {
+                    setAvatarOpen((open) => !open);
+                    setLangOpen(false);
+                    setThemeOpen(false);
+                  }}
+                  aria-haspopup="menu"
+                  aria-expanded={avatarOpen}
+                  aria-label={accountName || copy.dashboard}
+                  title={accountName || undefined}
+                >
+                  {avatarInitial}
+                </button>
+                {avatarOpen ? (
+                  <div className="plat-nav__menu plat-nav__menu--account" role="menu">
+                    <Link
+                      href="/dashboard"
+                      className="plat-nav__menu-item"
+                      role="menuitem"
+                      onClick={closeOverlays}
+                    >
+                      <Grid3X3 size={15} />
+                      {copy.myLearning}
+                    </Link>
+                    <Link
+                      href="/settings"
+                      className="plat-nav__menu-item"
+                      role="menuitem"
+                      onClick={closeOverlays}
+                    >
+                      <Settings size={15} />
+                      {copy.settings}
+                    </Link>
+                    <button
+                      type="button"
+                      className="plat-nav__menu-item"
+                      role="menuitem"
+                      onClick={handleSignOut}
+                      disabled={signingOut}
+                    >
+                      <LogOut size={15} />
+                      {copy.signOut}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
             ) : (
               <>
                 <Link
@@ -403,7 +468,7 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
       <aside className={`plat-mobile-drawer${mobileOpen ? ' plat-mobile-drawer--open' : ''}`}>
         <div className="plat-mobile-drawer__header">
           <Link href="/" className="plat-nav__brand" aria-label="MyMAIC" onClick={() => setMobileOpen(false)}>
-            <SiteLogo variant="full" surface={logoSurface} withLink={false} className="plat-nav__logo" />
+            <SiteLogo variant="full" withLink={false} className="plat-nav__logo" />
           </Link>
           <button className="plat-mobile-drawer__close" onClick={() => setMobileOpen(false)} aria-label={copy.close}>
             <X size={20} />

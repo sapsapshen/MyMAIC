@@ -33,6 +33,14 @@ type HomeCopy = {
   systemText: string;
   systemCta: string;
   systemImageAlt: string;
+  mediaBrand: string;
+  mediaLive: string;
+  mediaCaption: string;
+  loopLabel: string;
+  capabilitiesLabel: string;
+  mediaOutput: string;
+  traceLabel: string;
+  finalLabel: string;
   loopTitle: string;
   loopText: string;
   loop1: string;
@@ -79,6 +87,14 @@ const COPY: Record<UiLanguage, HomeCopy> = {
     systemText: '生成不是黑箱。你能看到角色如何协同、内容如何成形、哪些环节需要补充，以及课堂最终会怎样交付。',
     systemCta: '探索多智能体课堂',
     systemImageAlt: 'MyMAIC 多智能体课堂界面',
+    mediaBrand: 'MYMAIC / 课堂预览',
+    mediaLive: '实时预览',
+    mediaCaption: '多智能体正在协同备课',
+    loopLabel: '学习流程',
+    capabilitiesLabel: '核心能力',
+    mediaOutput: '输出 / 04',
+    traceLabel: '运行追踪',
+    finalLabel: '立即开始',
     loopTitle: '一条从目标到交付的学习闭环',
     loopText: '把准备、生成、演练和复盘放在同一个可回到的路径里。',
     loop1: '写清目标',
@@ -123,6 +139,14 @@ const COPY: Record<UiLanguage, HomeCopy> = {
     systemText: 'Generation is not a black box. See how roles collaborate, where content takes shape, what needs your input, and how the class will ship.',
     systemCta: 'Explore multi-agent classrooms',
     systemImageAlt: 'MyMAIC multi-agent classroom interface',
+    mediaBrand: 'MYMAIC / CLASSROOM PREVIEW',
+    mediaLive: 'Live preview',
+    mediaCaption: 'Multiple agents co-planning the class',
+    loopLabel: 'Learning loop',
+    capabilitiesLabel: 'Core capabilities',
+    mediaOutput: 'OUTPUT / 04',
+    traceLabel: 'Run trace',
+    finalLabel: 'Start now',
     loopTitle: 'A loop from brief to delivery',
     loopText: 'Keep preparation, generation, practice, and review on one path you can return to.',
     loop1: 'Write the goal',
@@ -167,6 +191,14 @@ const COPY: Record<UiLanguage, HomeCopy> = {
     systemText: 'La generación no es una caja negra. Puedes ver la colaboración, los huecos y la forma final de la clase.',
     systemCta: 'Explorar aulas multiagente',
     systemImageAlt: 'Interfaz de aula multiagente de MyMAIC',
+    mediaBrand: 'MYMAIC / VISTA DEL AULA',
+    mediaLive: 'Vista previa',
+    mediaCaption: 'Varios agentes co-planifican la clase',
+    loopLabel: 'Ciclo de aprendizaje',
+    capabilitiesLabel: 'Capacidades clave',
+    mediaOutput: 'SALIDA / 04',
+    traceLabel: 'Traza de ejecución',
+    finalLabel: 'Empieza ahora',
     loopTitle: 'Un ciclo del objetivo a la entrega',
     loopText: 'Preparación, generación, práctica y revisión viven en una ruta que puedes retomar.',
     loop1: 'Escribe el objetivo',
@@ -243,9 +275,9 @@ export default function HomePage() {
         <section className="command-system" aria-labelledby="system-title">
           <div className="command-container command-system__grid">
             <div className="command-system__media">
-              <div className="media-frame__top"><span>MYMAIC / 课堂预览</span><span>实时预览</span></div>
+              <div className="media-frame__top"><span>{copy.mediaBrand}</span><span>{copy.mediaLive}</span></div>
               <img src="/images/home-slides/interactive-classroom.jpg" alt={copy.systemImageAlt} loading="lazy" />
-              <div className="media-frame__caption"><span className="media-frame__signal" />多智能体正在协同备课</div>
+              <div className="media-frame__caption"><span className="media-frame__signal" />{copy.mediaCaption}</div>
             </div>
             <div className="command-system__copy">
               <span className="command-section-label"><span className="command-index">02</span>{copy.systemCta}</span>
@@ -260,7 +292,7 @@ export default function HomePage() {
         <section className="command-loop" aria-labelledby="loop-title">
           <div className="command-container">
             <div className="command-section-head">
-              <div><span className="command-section-label"><span className="command-index">03</span>学习流程</span><h2 id="loop-title">{copy.loopTitle}</h2></div>
+              <div><span className="command-section-label"><span className="command-index">03</span>{copy.loopLabel}</span><h2 id="loop-title">{copy.loopTitle}</h2></div>
               <p>{copy.loopText}</p>
             </div>
             <div className="workflow-rail">
@@ -282,18 +314,18 @@ export default function HomePage() {
 
         <section className="command-capabilities" aria-labelledby="capabilities-title">
           <div className="command-container">
-            <div className="command-section-head command-section-head--compact"><div><span className="command-section-label"><span className="command-index">04</span>核心能力</span><h2 id="capabilities-title">{copy.capabilitiesTitle}</h2></div></div>
+            <div className="command-section-head command-section-head--compact"><div><span className="command-section-label"><span className="command-index">04</span>{copy.capabilitiesLabel}</span><h2 id="capabilities-title">{copy.capabilitiesTitle}</h2></div></div>
             <div className="capabilities-grid">
               <article className="capability capability--wide"><div className="capability__visual capability__visual--agents"><UsersRound size={38} /><span /><span /><span /></div><div><h3>{copy.capability1Title}</h3><p>{copy.capability1Text}</p></div><ArrowUpRight className="capability__arrow" size={18} /></article>
-              <article className="capability"><div className="capability__visual capability__visual--media"><img src="/images/home-slides/presentation-workspace.jpg" alt="" loading="lazy" /><span>输出 / 04</span></div><h3>{copy.capability2Title}</h3><p>{copy.capability2Text}</p></article>
-              <article className="capability capability--dark"><div className="capability__trace"><span /><span /><span /><span /><span /></div><h3>{copy.capability3Title}</h3><p>{copy.capability3Text}</p><div className="capability__footer"><span>运行追踪</span><Check size={15} /></div></article>
+              <article className="capability"><div className="capability__visual capability__visual--media"><img src="/images/home-slides/presentation-workspace.jpg" alt="" loading="lazy" /><span>{copy.mediaOutput}</span></div><h3>{copy.capability2Title}</h3><p>{copy.capability2Text}</p></article>
+              <article className="capability capability--dark"><div className="capability__trace"><span /><span /><span /><span /><span /></div><h3>{copy.capability3Title}</h3><p>{copy.capability3Text}</p><div className="capability__footer"><span>{copy.traceLabel}</span><Check size={15} /></div></article>
             </div>
           </div>
         </section>
 
         <section className="command-final" aria-labelledby="final-title">
           <div className="command-container command-final__inner">
-            <div><span className="command-section-label"><span className="command-index">05</span>立即开始</span><h2 id="final-title"><span className="command-final__title">{copy.finalTitle}</span></h2><p>{copy.finalText}</p></div>
+            <div><span className="command-section-label"><span className="command-index">05</span>{copy.finalLabel}</span><h2 id="final-title"><span className="command-final__title">{copy.finalTitle}</span></h2><p>{copy.finalText}</p></div>
             <Link href="/practice" className="command-button command-button--primary">{copy.finalCta}<ArrowRight size={17} /></Link>
           </div>
         </section>

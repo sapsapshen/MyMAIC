@@ -11,7 +11,7 @@ interface AgentTraceTimelineProps {
   eventLabels: Record<AgentTraceEventType, string>;
 }
 
-function ThinkingBlock({ event }: { event: AgentTraceEvent }) {
+function ThinkingBlock({ event, label }: { event: AgentTraceEvent; label: string }) {
   const [expanded, setExpanded] = useState(false);
   const content = event.content || '';
   const shouldTruncate = content.length > 150;
@@ -26,7 +26,7 @@ function ThinkingBlock({ event }: { event: AgentTraceEvent }) {
         aria-expanded={expanded}
       >
         <span className="cr-trace-event__icon" aria-hidden="true"><Bot size={13} /></span>
-        <span className="cr-trace-event__label">Thinking</span>
+        <span className="cr-trace-event__label">{label}</span>
         <span className="cr-trace-event__seq">#{event.seq}</span>
       </button>
       <AnimatePresence>
@@ -48,7 +48,7 @@ function ThinkingBlock({ event }: { event: AgentTraceEvent }) {
   );
 }
 
-function ToolUseBlock({ event }: { event: AgentTraceEvent }) {
+function ToolUseBlock({ event, label }: { event: AgentTraceEvent; label: string }) {
   const [expanded, setExpanded] = useState(false);
   const inputStr = event.input ? JSON.stringify(event.input, null, 2) : '';
 
@@ -61,7 +61,7 @@ function ToolUseBlock({ event }: { event: AgentTraceEvent }) {
         aria-expanded={expanded}
       >
         <span className="cr-trace-event__icon" aria-hidden="true"><Wrench size={13} /></span>
-        <span className="cr-trace-event__label">Tool Call</span>
+        <span className="cr-trace-event__label">{label}</span>
         {event.tool ? <span className="cr-trace-event__tool">{event.tool}</span> : null}
         <span className="cr-trace-event__seq">#{event.seq}</span>
       </button>
@@ -82,7 +82,7 @@ function ToolUseBlock({ event }: { event: AgentTraceEvent }) {
   );
 }
 
-function ToolResultBlock({ event }: { event: AgentTraceEvent }) {
+function ToolResultBlock({ event, label }: { event: AgentTraceEvent; label: string }) {
   const [expanded, setExpanded] = useState(false);
   const outputStr = event.output || '';
   const shouldTruncate = outputStr.length > 200;
@@ -97,7 +97,7 @@ function ToolResultBlock({ event }: { event: AgentTraceEvent }) {
         aria-expanded={expanded}
       >
         <span className="cr-trace-event__icon" aria-hidden="true"><Check size={13} /></span>
-        <span className="cr-trace-event__label">Tool Result</span>
+        <span className="cr-trace-event__label">{label}</span>
         {event.tool ? <span className="cr-trace-event__tool">{event.tool}</span> : null}
         <span className="cr-trace-event__seq">#{event.seq}</span>
       </button>
@@ -167,11 +167,11 @@ export function AgentTraceTimeline({ events, language, eventLabels }: AgentTrace
 
         switch (event.type) {
           case 'thinking':
-            return <ThinkingBlock key={key} event={event} />;
+            return <ThinkingBlock key={key} event={event} label={label} />;
           case 'tool_use':
-            return <ToolUseBlock key={key} event={event} />;
+            return <ToolUseBlock key={key} event={event} label={label} />;
           case 'tool_result':
-            return <ToolResultBlock key={key} event={event} />;
+            return <ToolResultBlock key={key} event={event} label={label} />;
           case 'text':
             return <TextBlock key={key} event={event} />;
           case 'error':

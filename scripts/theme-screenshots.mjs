@@ -22,44 +22,22 @@ async function setTheme(page, themeId) {
   await page.waitForTimeout(800);
 }
 
+const ROUTES = ['', 'practice', 'pricing', 'explore', 'settings', 'mentor', 'auth', 'guide'];
+
 async function run() {
   const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  const page = await context.newPage();
 
-  // Warm theme - homepage
-  await page.goto(baseUrl, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(1000);
-  await screenshot(page, 'warm-home');
-
-  // Warm theme - practice
-  await page.goto(`${baseUrl}/practice`, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(1000);
-  await screenshot(page, 'warm-practice');
-
-  // High contrast - homepage
-  await setTheme(page, 'high-contrast');
-  await page.goto(baseUrl, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(1000);
-  await screenshot(page, 'contrast-home');
-
-  // High contrast - practice
-  await page.goto(`${baseUrl}/practice`, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(1000);
-  await screenshot(page, 'contrast-practice');
-
-  // Mobile warm
-  await setTheme(page, 'vivid');
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto(baseUrl, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(1000);
-  await screenshot(page, 'warm-home-mobile');
-
-  // Mobile contrast
-  await setTheme(page, 'high-contrast');
-  await page.goto(baseUrl, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(1000);
-  await screenshot(page, 'contrast-home-mobile');
+  for (const theme of ['campus-light', 'charter-navy']) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    for (const route of ROUTES) {
+      await page.goto(`${baseUrl}/${route}`, { waitUntil: 'networkidle' });
+      await setTheme(page, theme);
+      await page.waitForTimeout(700);
+      await screenshot(page, `${theme}-${route || 'home'}`);
+    }
+    await context.close();
+  }
 
   await browser.close();
 }

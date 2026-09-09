@@ -437,7 +437,7 @@ const SCENARIOS: Record<UiLanguage, ConflictScenario[]> = {
   ],
 };
 
-const EXPLORE_THEME_BACKGROUNDS: Record<ThemeId | 'dark' | 'classic', {
+const EXPLORE_THEME_BACKGROUNDS: Record<ThemeId, {
   page: string;
   glowLeft: string;
   glowRight: string;
@@ -456,81 +456,43 @@ const EXPLORE_THEME_BACKGROUNDS: Record<ThemeId | 'dark' | 'classic', {
   choiceActiveBorder: string;
   choiceActiveText: string;
 }> = {
-  vivid: {
-    page: 'linear-gradient(135deg, #fff7e8 0%, #ffe8ad 46%, #dcfce7 100%)',
-    glowLeft: 'rgba(255, 138, 61, 0.30)',
-    glowRight: 'rgba(45, 212, 191, 0.22)',
-    panel: 'rgba(255, 253, 247, 0.92)',
-    panelMuted: 'rgba(255, 246, 218, 0.92)',
-    card: 'rgba(255, 250, 240, 0.94)',
-    cardStrong: 'rgba(255, 239, 186, 0.9)',
-    input: 'rgba(255, 253, 247, 0.96)',
-    line: 'rgba(180, 83, 9, 0.2)',
-    text: '#2f1e10',
-    textMuted: '#5f3b1e',
-    choiceZone: 'rgba(250, 204, 21, 0.18)',
-    choiceZoneStrong: 'rgba(249, 115, 22, 0.18)',
-    choiceBorder: 'rgba(249, 115, 22, 0.42)',
-    choiceActive: 'linear-gradient(135deg, #ff8a3d 0%, #facc15 100%)',
-    choiceActiveBorder: '#f97316',
-    choiceActiveText: '#3b1b05',
-  },
-  dark: {
-    page: 'linear-gradient(180deg, #07111f 0%, #0b1526 48%, #0f172a 100%)',
-    glowLeft: 'rgba(59, 130, 246, 0.2)',
-    glowRight: 'rgba(6, 182, 212, 0.14)',
-    panel: 'rgba(12, 23, 40, 0.94)',
-    panelMuted: 'rgba(18, 32, 54, 0.94)',
-    card: 'rgba(14, 27, 46, 0.96)',
-    cardStrong: 'rgba(20, 36, 60, 0.98)',
-    input: 'rgba(9, 19, 34, 0.98)',
-    line: 'rgba(148, 163, 184, 0.22)',
-    text: 'rgba(248, 250, 252, 0.98)',
-    textMuted: 'rgba(226, 232, 240, 0.9)',
-    choiceZone: 'rgba(255, 170, 92, 0.1)',
-    choiceZoneStrong: 'rgba(255, 170, 92, 0.16)',
-    choiceBorder: 'rgba(255, 149, 58, 0.44)',
-    choiceActive: 'linear-gradient(135deg, #ffb15b 0%, #ff8a1f 100%)',
-    choiceActiveBorder: '#ff8a1f',
-    choiceActiveText: '#2f1603',
-  },
-  classic: {
-    page: 'linear-gradient(180deg, #f3e6c8 0%, #ead7af 48%, #e1cca1 100%)',
-    glowLeft: 'rgba(126, 83, 32, 0.18)',
-    glowRight: 'rgba(77, 106, 89, 0.14)',
-    panel: 'rgba(251, 242, 220, 0.96)',
-    panelMuted: 'rgba(239, 225, 195, 0.98)',
-    card: 'rgba(247, 235, 207, 0.96)',
-    cardStrong: 'rgba(229, 210, 172, 0.98)',
-    input: 'rgba(255, 248, 231, 0.98)',
-    line: 'rgba(82, 56, 32, 0.20)',
-    text: '#332719',
-    textMuted: '#6f5d43',
-    choiceZone: 'rgba(126, 83, 32, 0.10)',
-    choiceZoneStrong: 'rgba(126, 83, 32, 0.16)',
-    choiceBorder: 'rgba(82, 56, 32, 0.34)',
-    choiceActive: 'linear-gradient(135deg, #7e5320 0%, #a17635 100%)',
-    choiceActiveBorder: '#7e5320',
-    choiceActiveText: '#fbf2dc',
-  },
-  'high-contrast': {
-    page: '#ffffff',
-    glowLeft: 'transparent',
-    glowRight: 'transparent',
-    panel: '#ffffff',
-    panelMuted: '#ffffff',
-    card: '#ffffff',
-    cardStrong: '#ffffff',
-    input: '#ffffff',
-    line: '#000000',
-    text: '#000000',
-    textMuted: '#000000',
-    choiceZone: '#ffffff',
-    choiceZoneStrong: '#ffffff',
-    choiceBorder: '#000000',
-    choiceActive: '#000000',
-    choiceActiveBorder: '#000000',
+  'campus-light': {
+    page: 'linear-gradient(135deg, #f4f7f2 0%, #eaf1ec 46%, #eef4ff 100%)',
+    glowLeft: 'rgba(23, 107, 77, 0.16)',
+    glowRight: 'rgba(47, 107, 255, 0.10)',
+    panel: 'rgba(255, 255, 255, 0.92)',
+    panelMuted: 'rgba(234, 241, 236, 0.92)',
+    card: 'rgba(255, 255, 255, 0.96)',
+    cardStrong: 'rgba(240, 245, 241, 0.96)',
+    input: 'rgba(255, 255, 255, 0.98)',
+    line: 'rgba(19, 49, 37, 0.14)',
+    text: '#10231b',
+    textMuted: '#55635c',
+    choiceZone: 'rgba(23, 107, 77, 0.08)',
+    choiceZoneStrong: 'rgba(23, 107, 77, 0.14)',
+    choiceBorder: 'rgba(23, 107, 77, 0.34)',
+    choiceActive: 'linear-gradient(135deg, #176b4d 0%, #0e5138 100%)',
+    choiceActiveBorder: '#176b4d',
     choiceActiveText: '#ffffff',
+  },
+  'charter-navy': {
+    page: 'linear-gradient(180deg, #071525 0%, #0b1e33 52%, #0e233a 100%)',
+    glowLeft: 'rgba(198, 166, 106, 0.12)',
+    glowRight: 'rgba(169, 199, 245, 0.10)',
+    panel: 'rgba(14, 35, 58, 0.94)',
+    panelMuted: 'rgba(11, 30, 51, 0.94)',
+    card: 'rgba(16, 41, 67, 0.96)',
+    cardStrong: 'rgba(11, 30, 51, 0.98)',
+    input: 'rgba(7, 21, 37, 0.98)',
+    line: 'rgba(226, 235, 245, 0.16)',
+    text: 'rgba(246, 242, 232, 0.98)',
+    textMuted: 'rgba(184, 196, 208, 0.9)',
+    choiceZone: 'rgba(169, 199, 245, 0.08)',
+    choiceZoneStrong: 'rgba(169, 199, 245, 0.14)',
+    choiceBorder: 'rgba(169, 199, 245, 0.34)',
+    choiceActive: 'linear-gradient(135deg, #a9c7f5 0%, #8fb4ee 100%)',
+    choiceActiveBorder: '#a9c7f5',
+    choiceActiveText: '#071525',
   },
 };
 
@@ -605,88 +567,6 @@ export default function ExplorePage() {
     derivationTimersRef.current.forEach((timer) => window.clearTimeout(timer));
     derivationTimersRef.current = [];
   }, []);
-
-  useEffect(() => {
-    const prevHtmlBg = document.documentElement.style.background;
-    const prevBodyBg = document.body.style.background;
-    const mainContent = document.getElementById('main-content');
-    const prevMainContentBg = mainContent?.style.background ?? '';
-    const vividMode = themeId === 'vivid';
-    const classicMode = (themeId as string) === 'classic';
-    const highContrastMode = themeId === 'high-contrast';
-    const shellBg = vividMode ? '#fff7e8' : classicMode ? '#efe1c3' : highContrastMode ? '#000000' : '#1a1a1e';
-    const bodyBg = vividMode
-      ? 'linear-gradient(135deg, #fff7e8 0%, #ffe8ad 48%, #dcfce7 100%)'
-      : classicMode
-        ? 'radial-gradient(ellipse at 8% 0%, rgba(126, 83, 32, 0.12) 0%, transparent 45%), '
-          + 'radial-gradient(ellipse at 92% 100%, rgba(77, 106, 89, 0.10) 0%, transparent 38%), '
-          + 'linear-gradient(180deg, #f3e6c8 0%, #e8d4aa 100%)'
-        : highContrastMode
-          ? '#000000'
-        : 'radial-gradient(ellipse at 8% 0%, rgba(201, 162, 39, 0.06) 0%, transparent 45%), '
-        + 'radial-gradient(ellipse at 92% 100%, rgba(212, 175, 55, 0.04) 0%, transparent 38%), '
-        + '#1a1a1e';
-    document.documentElement.style.background = shellBg;
-    document.body.style.background = bodyBg;
-    if (mainContent) {
-      mainContent.style.background = bodyBg;
-    }
-
-    function applyRgDark(el: HTMLElement) {
-      el.style.setProperty('background', shellBg, 'important');
-      el.style.setProperty('box-shadow', vividMode ? 'inset 0 0 0 1px rgba(180,83,9,0.16)' : classicMode ? 'inset 0 0 0 1px rgba(82,56,32,0.16)' : 'inset 0 0 0 1px rgba(255,255,255,0.06)', 'important');
-      el.style.setProperty('border', '0', 'important');
-      el.style.setProperty('color', vividMode ? '#5f3b1e' : classicMode ? '#4d3a24' : 'rgba(255,255,255,0.8)', 'important');
-      el.querySelectorAll('[class*="board"]').forEach((child) => {
-        const c = child as HTMLElement;
-        c.style.setProperty('background', vividMode ? 'rgba(255,253,247,0.94)' : classicMode ? 'rgba(251,242,220,0.96)' : 'rgba(30,30,34,0.98)', 'important');
-        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.22)' : classicMode ? 'rgba(82,56,32,0.18)' : 'rgba(255,255,255,0.1)', 'important');
-        c.style.setProperty('box-shadow', 'none', 'important');
-      });
-      el.querySelectorAll('[class*="node"]').forEach((child) => {
-        const c = child as HTMLElement;
-        c.style.setProperty('background', vividMode ? 'rgba(255,246,218,0.96)' : classicMode ? 'rgba(239,225,195,0.98)' : 'rgba(38,38,42,0.98)', 'important');
-        c.style.setProperty('border-color', vividMode ? 'rgba(249,115,22,0.24)' : classicMode ? 'rgba(82,56,32,0.22)' : 'rgba(255,255,255,0.12)', 'important');
-        c.style.setProperty('color', vividMode ? '#5f3b1e' : classicMode ? '#6f5d43' : 'rgba(255,255,255,0.72)', 'important');
-      });
-      el.querySelectorAll('[class*="nodeActive"]').forEach((child) => {
-        const c = child as HTMLElement;
-        c.style.setProperty('background', vividMode ? 'rgba(250,204,21,0.28)' : classicMode ? 'rgba(126,83,32,0.18)' : 'rgba(201,162,39,0.22)', 'important');
-        c.style.setProperty('border-color', vividMode ? '#f97316' : classicMode ? '#7e5320' : '#c9a227', 'important');
-        c.style.setProperty('color', vividMode ? '#7c2d12' : classicMode ? '#4d3a24' : '#d4af37', 'important');
-      });
-    }
-    function clearRgDark(el: HTMLElement) {
-      el.style.removeProperty('background');
-      el.style.removeProperty('box-shadow');
-      el.style.removeProperty('border');
-      el.style.removeProperty('color');
-      el.querySelectorAll('[class*="board"], [class*="node"], [class*="nodeActive"]').forEach((child) => {
-        const c = child as HTMLElement;
-        c.style.removeProperty('background');
-        c.style.removeProperty('border-color');
-        c.style.removeProperty('box-shadow');
-        c.style.removeProperty('color');
-      });
-    }
-
-    // Delay: GlobalRouteGuide is Suspense-wrapped and may mount later
-    const timer = window.setTimeout(() => {
-      const rg = document.querySelector('.global-route-guide-shell') as HTMLElement | null;
-      if (rg) applyRgDark(rg);
-    }, 500);
-
-    return () => {
-      document.documentElement.style.background = prevHtmlBg;
-      document.body.style.background = prevBodyBg;
-      if (mainContent) {
-        mainContent.style.background = prevMainContentBg;
-      }
-      window.clearTimeout(timer);
-      const rg = document.querySelector('.global-route-guide-shell') as HTMLElement | null;
-      if (rg) clearRgDark(rg);
-    };
-  }, [themeId]);
 
   const activeScenario = useMemo(
     () => scenarios.find((item) => item.id === activeScenarioId) ?? scenarios[0] ?? null,
@@ -889,22 +769,6 @@ export default function ExplorePage() {
     '--explore-choice-active-border': pageBackground.choiceActiveBorder,
     '--explore-choice-active-text': pageBackground.choiceActiveText,
   } as CSSProperties;
-  const highContrastMode = themeId === 'high-contrast';
-  const highContrastHeroTitleStyle: CSSProperties | undefined = highContrastMode
-    ? { color: '#000000', WebkitTextFillColor: '#000000' }
-    : undefined;
-  const highContrastWhiteTextStyle: CSSProperties | undefined = highContrastMode
-    ? { color: '#000000', WebkitTextFillColor: '#000000' }
-    : undefined;
-  const highContrastMutedTextStyle: CSSProperties | undefined = highContrastMode
-    ? { color: '#000000', WebkitTextFillColor: '#000000' }
-    : undefined;
-  const highContrastEyebrowStyle: CSSProperties | undefined = highContrastMode
-    ? { color: '#000000', WebkitTextFillColor: '#000000' }
-    : undefined;
-  const highContrastActiveTextStyle: CSSProperties | undefined = highContrastMode
-    ? { color: '#000000', WebkitTextFillColor: '#000000' }
-    : undefined;
 
   useEffect(() => {
     if (typeof window === 'undefined' || !activeScenario) return;
@@ -967,9 +831,9 @@ export default function ExplorePage() {
         <header className="explore-hero ss-hero" style={{ padding: '48px 0 36px' }}>
           <div className="ss-container" style={{ display: 'grid', gap: 24 }}>
           <div className="explore-hero__copy">
-            <span className="ss-kicker" style={highContrastEyebrowStyle}>{copy.eyebrow}</span>
-            <h1 className="ss-title" style={highContrastHeroTitleStyle}>{copy.title}</h1>
-            <p className="ss-lead" style={highContrastMutedTextStyle}>{copy.subtitle}</p>
+            <span className="ss-kicker">{copy.eyebrow}</span>
+            <h1 className="ss-title">{copy.title}</h1>
+            <p className="ss-lead">{copy.subtitle}</p>
           </div>
           <div className="explore-hero__actions ss-actions" data-guide-focus="explore-workbench">
             <Link href={classroomHref} className="ss-btn ss-btn--primary explore-btn explore-btn--primary">
@@ -992,9 +856,9 @@ export default function ExplorePage() {
             <section className="selection-stage">
               <div className="selection-stage__head">
                 <div>
-                  <span className="eyebrow" style={highContrastEyebrowStyle}>{copy.scenarioRail}</span>
-                  <h2 style={highContrastWhiteTextStyle}>{activeScenario.hook}</h2>
-                  <p style={highContrastMutedTextStyle}>{activeScenario.context}</p>
+                  <span className="eyebrow">{copy.scenarioRail}</span>
+                  <h2>{activeScenario.hook}</h2>
+                  <p>{activeScenario.context}</p>
                 </div>
                 <div className="selection-stage__summary">
                   <span className="selection-pill">{copy.selectedTopicLabel} · {activeScenario.topic}</span>
@@ -1013,7 +877,7 @@ export default function ExplorePage() {
                     <span className="scenario-chip__index">{String(index + 1).padStart(2, '0')}</span>
                     <span className="scenario-chip__body">
                       <strong>{scenario.topic}</strong>
-                      <small style={scenario.id === activeScenario?.id ? highContrastActiveTextStyle : undefined}>{scenario.hook}</small>
+                      <small>{scenario.hook}</small>
                     </span>
                   </button>
                 ))}
@@ -1061,8 +925,8 @@ export default function ExplorePage() {
             <section className="result-stage">
               <div className="result-stage__head">
                 <div>
-                  <span className="eyebrow" style={highContrastEyebrowStyle}>{copy.labLabel}</span>
-                  <h2 style={highContrastWhiteTextStyle}>{copy.stepCollision}</h2>
+                  <span className="eyebrow">{copy.labLabel}</span>
+                  <h2>{copy.stepCollision}</h2>
                 </div>
                 <div className="result-stage__chips">
                   <span className="result-chip">{activeBlindspotLabel}</span>
@@ -1073,8 +937,8 @@ export default function ExplorePage() {
               <div className="lab-grid lab-grid--results">
                 <section className={`lab-card lab-card--collision${visibleDerivationCardIndex < 1 ? ' lab-card--pending' : ''}${visibleDerivationCardIndex === 1 ? ' lab-card--current' : ''}${visibleDerivationCardIndex > 1 ? ' lab-card--linked' : ''}`}>
                     <div className="lab-card__trace">{copy.linkedResultLabel} · {activeScenario.topic}</div>
-                    <h3 style={highContrastWhiteTextStyle}>{copy.stepCollision}</h3>
-                    <p style={highContrastMutedTextStyle}>{copy.collisionLabel}</p>
+                    <h3>{copy.stepCollision}</h3>
+                    <p>{copy.collisionLabel}</p>
                     <div className="collision-stack">
                       {activeScenario.collisionCards.map((card) => (
                         <article key={card.title} className="collision-card">
@@ -1090,8 +954,8 @@ export default function ExplorePage() {
 
                 <section className={`lab-card lab-card--route${visibleDerivationCardIndex < 2 ? ' lab-card--pending' : ''}${visibleDerivationCardIndex === 2 ? ' lab-card--current' : ''}${visibleDerivationCardIndex > 2 ? ' lab-card--linked' : ''}`}>
                     <div className="lab-card__trace">{copy.linkedResultLabel} · {activeScenario.topic}</div>
-                    <h3 style={highContrastWhiteTextStyle}>{copy.stepRoute}</h3>
-                    <p style={highContrastMutedTextStyle}>{copy.blindspotLabel}</p>
+                    <h3>{copy.stepRoute}</h3>
+                    <p>{copy.blindspotLabel}</p>
                     <div className="blindspot-list">
                       {sortedBlindspots.length === 0 ? (
                         <span className="blindspot-empty">{copy.blindspotEmpty}</span>
@@ -1681,72 +1545,6 @@ export default function ExplorePage() {
           color: var(--brand-contrast);
           border-color: var(--brand);
           background: var(--brand);
-        }
-
-        :global(html[data-theme="high-contrast"]) .explore-hero__copy h1,
-        :global(html[data-theme="high-contrast"]) .selection-stage__head h2,
-        :global(html[data-theme="high-contrast"]) .result-stage__head h2,
-        :global(html[data-theme="high-contrast"]) .lab-card h3 {
-          color: #000000 !important;
-          -webkit-text-fill-color: #000000 !important;
-        }
-
-        :global(html[data-theme="high-contrast"]) .explore-hero__copy h1 {
-          text-shadow: none !important;
-        }
-
-        :global(html[data-theme="high-contrast"]) .explore-hero__copy p,
-        :global(html[data-theme="high-contrast"]) .selection-stage__head p,
-        :global(html[data-theme="high-contrast"]) .scenario-chip__body small,
-        :global(html[data-theme="high-contrast"]) .lab-card > p,
-        :global(html[data-theme="high-contrast"]) .mentor-prompt-box span {
-          color: #000000 !important;
-          -webkit-text-fill-color: #000000 !important;
-        }
-
-        :global(html[data-theme="high-contrast"]) .scenario-chip__body,
-        :global(html[data-theme="high-contrast"]) .scenario-chip__body strong,
-        :global(html[data-theme="high-contrast"]) .scenario-chip__body small {
-          background: transparent !important;
-          background-image: none !important;
-          border: 0 !important;
-          box-shadow: none !important;
-          outline: none !important;
-        }
-
-        :global(html[data-theme="high-contrast"]) .scenario-chip:not(.scenario-chip--active) .scenario-chip__body strong,
-        :global(html[data-theme="high-contrast"]) .scenario-chip:not(.scenario-chip--active) .scenario-chip__body small {
-          color: #000000 !important;
-          -webkit-text-fill-color: #000000 !important;
-        }
-
-        :global(html[data-theme="high-contrast"]) .scenario-chip.scenario-chip--active .scenario-chip__body strong,
-        :global(html[data-theme="high-contrast"]) .scenario-chip.scenario-chip--active .scenario-chip__body small {
-          color: #ffffff !important;
-          -webkit-text-fill-color: #ffffff !important;
-        }
-
-        :global(html[data-theme="high-contrast"] .plat-nav__search-input) {
-          color: #000000 !important;
-          -webkit-text-fill-color: #000000 !important;
-        }
-
-        :global(html[data-theme="high-contrast"] .plat-nav__search-input::placeholder) {
-          color: #000000 !important;
-          -webkit-text-fill-color: #000000 !important;
-        }
-
-        :global(html[data-theme="high-contrast"]),
-        :global(html[data-theme="high-contrast"] body),
-        :global(html[data-theme="high-contrast"] #main-content),
-        :global(html[data-theme="high-contrast"] .global-route-guide-shell + #main-content),
-        :global(html[data-theme="high-contrast"] .global-route-guide-shell + #main-content > .explore-page),
-        :global(html[data-theme="high-contrast"] .explore-page),
-        :global(html[data-theme="high-contrast"] .explore-page .explore-shell),
-        :global(html[data-theme="high-contrast"] .explore-page .selection-stage),
-        :global(html[data-theme="high-contrast"] .explore-page .result-stage) {
-          background: #ffffff !important;
-          background-image: none !important;
         }
 
         @media (max-width: 1180px) {

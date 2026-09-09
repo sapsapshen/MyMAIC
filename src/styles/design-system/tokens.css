@@ -1,0 +1,223 @@
+/* ================================================================
+   design-system/tokens.css — Semantic token vocabulary + base layer
+   ================================================================
+   MyMAIC dual-theme design system.
+
+   Layer order (lowest → highest): tokens, base, components, pages,
+   utilities. Declared once here; theme + material files write into
+   these layers.
+
+   Theme-dependent values (color, radius scale, elevation, density,
+   glass tone) live in theme-campus-light.css and theme-charter-navy.css,
+   scoped under [data-theme]. This file owns what the two themes SHARE:
+   the type system, spacing rhythm, motion, z-index, layout gutters, and
+   the base element layer.
+   ================================================================ */
+
+@layer tokens, base, components, pages, utilities;
+
+@layer tokens {
+  /* ---- Fonts: legal Apple-like system stack, no downloaded fonts ---- */
+  :root {
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+      "Helvetica Neue", "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+      "Microsoft YaHei", sans-serif;
+    --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+      "Helvetica Neue", "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+      "Microsoft YaHei", sans-serif;
+    --font-mono: "SF Mono", SFMono-Regular, ui-monospace, "DejaVu Sans Mono",
+      Menlo, Consolas, monospace;
+
+    /* ---- Type scale (semantic, not mechanical) ---- */
+    --fs-display: clamp(2.5rem, 6vw, 4.5rem);
+    --fs-title: clamp(1.75rem, 3.5vw, 2.75rem);
+    --fs-section: clamp(1.25rem, 2.4vw, 1.75rem);
+    --fs-body: 1rem;
+    --fs-sm: 0.9rem;
+    --fs-caption: 0.8rem;
+    --fs-kicker: 0.72rem;
+
+    --lh-display: 1.06;
+    --lh-title: 1.15;
+    --lh-body: 1.65;
+    --lh-caption: 1.5;
+
+    --tracking-display: -0.022em;
+    --tracking-tight: -0.012em;
+    --tracking-caption: 0.04em;
+    --tracking-kicker: 0.16em;
+
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+
+    /* ---- Spacing rhythm ---- */
+    --sp-0: 0;
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-5: 20px;
+    --sp-6: 24px;
+    --sp-7: 32px;
+    --sp-8: 40px;
+    --sp-9: 48px;
+    --sp-10: 64px;
+    --sp-12: 96px;
+
+    /* ---- Motion ---- */
+    --dur-fast: 140ms;
+    --dur-base: 220ms;
+    --dur-slow: 380ms;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    /* ---- Z-index ---- */
+    --z-base: 1;
+    --z-header: 50;
+    --z-float: 60;
+    --z-drawer: 70;
+    --z-modal: 90;
+    --z-toast: 110;
+
+    /* ---- Layout ---- */
+    --maxw: 1200px;
+    --content-w: 72ch;
+    --gutter: clamp(16px, 4vw, 32px);
+    --nav-h: 64px;
+
+    /* ---- Accessibility ---- */
+    --focus-ring: currentColor;
+    --focus-offset: 3px;
+
+    /* ---- Numerals stay measured across themes ---- */
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ================================================================
+   Base layer — element defaults that both themes inherit.
+   Color-using declarations defer to the active theme's tokens so the
+   base layer itself stays theme-agnostic.
+   ================================================================ */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    letter-spacing: var(--tracking-caption);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    background: var(--c-page, #f4f7f2);
+    color: var(--c-ink, #10231b);
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    line-height: var(--lh-title);
+    letter-spacing: var(--tracking-tight);
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  img,
+  picture,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  /* Designed focus — every interactive element inherits this */
+  :focus-visible {
+    outline: 2px solid var(--c-line-focus, var(--c-primary));
+    outline-offset: var(--focus-offset);
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: var(--c-selection-bg, rgba(23, 107, 77, 0.22));
+    color: var(--c-selection-ink, #10231b);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb, rgba(16, 35, 27, 0.18));
+    border-radius: var(--r-pill, 9999px);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover, rgba(16, 35, 27, 0.3));
+  }
+}
+
+/* ================================================================
+   Utilities layer — intentionally small; no nuclear selectors.
+   ================================================================ */
+@layer utilities {
+  .ds-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .ds-wrap {
+    width: 100%;
+    max-width: var(--maxw);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .ds-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}

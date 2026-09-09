@@ -11,6 +11,18 @@ module.exports = defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${mentorRegressionPort}`,
     trace: 'on-first-retry',
+    launchOptions: {
+      args: [
+        '--no-sandbox',
+        '--disable-gpu',
+        '--disable-software-rasterizer',
+        '--disable-crash-reporter',
+        '--disable-breakpad',
+        '--disable-extensions',
+        '--disable-component-update',
+        '--disable-features=CrashpadHandler',
+      ],
+    },
   },
   webServer: {
     command: `npx next start --hostname 127.0.0.1 --port ${mentorRegressionPort}`,

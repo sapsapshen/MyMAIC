@@ -9,6 +9,7 @@ const config = [
   globalIgnores([
     '.agents/**',
     '.gstack/**',
+    '.local/**',
     'outputs/**',
     '.tmp/**',
     'tmp/**',
@@ -26,6 +27,10 @@ const config = [
       'react-hooks/purity': 'off',
       'react-hooks/refs': 'off',
       'react-hooks/set-state-in-effect': 'off',
+      // Manual useCallback deps are kept deliberately in sync with the app's
+      // state-sync pattern; the compiler's inferred deps differ but the
+      // existing runtime semantics are the source of truth.
+      'react-hooks/preserve-manual-memoization': 'off',
     },
   },
   {

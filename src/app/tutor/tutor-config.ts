@@ -102,7 +102,7 @@ const TUTOR_CONTENT = {
     landing: {
       kicker: 'MyMAIC Mentor Pal',
       title: '下一步想解决什么学习问题？',
-      body: '这是面向课堂上下文的学习工作区，只保留模式、会话和当前任务。',
+      body: '这是一个绑定课堂上下文的学习工作区，选好模式、带上当前任务就能立刻进入状态。',
       workspaceLabel: '工作台',
       learnerIdLabel: '学生或课堂 ID',
       learnerIdPlaceholder: '输入学生 ID，或直接输入课堂 ID',
@@ -123,7 +123,7 @@ const TUTOR_CONTENT = {
       workflowSteps: [
         '先选模式，再设学习者，再进入会话。',
         '有课堂 ID 时会优先绑定同一课堂。',
-        '图片只保留轻量提示。',
+        '进入后可随时切换模式或更换学习者。',
       ],
       selectedChip: '已选择',
       modeChip: '模式',
@@ -160,13 +160,13 @@ const TUTOR_CONTENT = {
       contextLabel: '上下文',
       contextClassroom: (classroomId?: string) => `课堂绑定：${classroomId || '未绑定'}`,
       contextMessages: (count: number) => `消息总数：${count}`,
-      contextSummary: '当前界面只保留对话、模式切换和会话信息三类核心内容。',
+      contextSummary: '这里聚焦当前对话、可用模式和这次会话的关键信息，方便你随时掌握进度。',
     },
     support: {
       continuityLabel: 'MyMAIC 连续性',
       continuityTitle: '带有课堂记忆的 Mentor Pal 界面',
       continuityBadge: '聚焦',
-      continuityBody: '重新收敛后的页面把主视觉让给学习动作本身。图片、延展说明和平台卖点都退到辅助层，只在需要时提供方向感和上下文提示。',
+      continuityBody: 'Mentor Pal 记得你绑定过的课堂、问过的问题和学习轨迹，课后回来就能接着上次的进度继续，不必从头说起。',
       quizReady: '快速测验已生成',
       quizCount: (count: number) => `${count} 题`,
       quizHint: (count: number) => `还有 ${count} 题，可切换到“复习测验”模式继续。`,
@@ -176,7 +176,7 @@ const TUTOR_CONTENT = {
       noSavedSessions: '这个学习者当前还没有已保存的 Mentor Pal 会话。',
       setLearnerHint: '先在左侧选择学生或课堂 ID。',
       visualCues: '视觉线索',
-      visualIntro: '图片缩为辅助缩略线索，用来提示当前学习语境，不再承担主要视觉叙事。',
+      visualIntro: '这些缩略图对应不同学习场景，帮你在进入某个模式前快速确认它是否适合当前任务。',
     },
     common: {
       justNow: '刚刚',
@@ -258,7 +258,7 @@ const TUTOR_CONTENT = {
         summary: '把课堂里的疑问、术语和步骤重新讲透。',
         detail: '适合课后追问、术语解释、举例重构与逐步拆解。',
         heroTitle: '把课后困惑变成清晰的下一步。',
-        heroDetail: '像参考图那样保持轻量入口，但把 MyMAIC 的课堂绑定、连续追问与上下文记忆放进同一张 Mentor Pal 学习桌。',
+        heroDetail: '把课堂绑定、连续追问和上下文记忆收进同一张 Mentor Pal 学习桌，课后的每个疑问都能接着课堂进度继续问下去。',
         promptPlaceholder: '例如：把刚才课堂里那道例题再慢一点讲一遍。',
       },
       'weakness-diagnosis': {
@@ -285,7 +285,7 @@ const TUTOR_CONTENT = {
         summary: '把 Mentor Pal 升级成多代理学习研究台。',
         detail: '适合深挖资料、扩展知识面和形成系统答案。',
         heroTitle: '把一个课堂问题扩展成结构化研究。',
-        heroDetail: '保留参考图的静态留白，同时突出 MyMAIC 的深挖资料、知识库依据与研究型回答。',
+        heroDetail: '围绕一个课堂问题深挖资料、对照知识库依据，给出有出处、成体系的研究型回答，而不只是零散结论。',
         promptPlaceholder: '例如：围绕这个主题拆成几个子问题，并给出系统梳理。',
       },
       'socratic-dialogue': {
@@ -331,7 +331,7 @@ const TUTOR_CONTENT = {
     landing: {
       kicker: 'Mentor Pal for MyMAIC',
       title: 'What would you like to work through next?',
-      body: 'This is a classroom-grounded study workspace with only mode, session, and current task.',
+      body: 'A classroom-grounded study workspace: pick a mode, bring your current task, and get straight into it.',
       workspaceLabel: 'Workspace',
       learnerIdLabel: 'Student or Classroom ID',
       learnerIdPlaceholder: 'Enter a student ID, or type a classroom ID directly',
@@ -352,7 +352,7 @@ const TUTOR_CONTENT = {
       workflowSteps: [
         'Choose the mode, then set the learner, then enter.',
         'A classroom ID reuses the same class context first.',
-        'Images stay as lightweight cues.',
+        'Once inside, switch modes or change the learner at any time.',
       ],
       selectedChip: 'Selected',
       modeChip: 'Mode',
@@ -389,13 +389,13 @@ const TUTOR_CONTENT = {
       contextLabel: 'Context',
       contextClassroom: (classroomId?: string) => `Classroom binding: ${classroomId || 'Not linked'}`,
       contextMessages: (count: number) => `Messages: ${count}`,
-      contextSummary: 'This surface keeps only the dialogue, mode switch, and session metadata in view.',
+      contextSummary: 'This view keeps the active conversation, the available modes, and the key session details in reach so you always know where you stand.',
     },
     support: {
       continuityLabel: 'MyMAIC Continuity',
       continuityTitle: 'A Mentor Pal surface with classroom memory',
       continuityBadge: 'Focused',
-      continuityBody: 'After the refactor, the main visual emphasis belongs to the learning action itself. Images, extended copy, and platform messaging step back into a support layer.',
+      continuityBody: 'Mentor Pal remembers the classrooms you have linked, the questions you asked, and your learning trail, so you can pick up after class right where you left off instead of starting over.',
       quizReady: 'Quick quiz ready',
       quizCount: (count: number) => `${count} questions`,
       quizHint: (count: number) => `${count} more questions remain. Switch to Review Quiz mode to continue.`,
@@ -405,7 +405,7 @@ const TUTOR_CONTENT = {
       noSavedSessions: 'This learner does not have any saved Mentor Pal sessions yet.',
       setLearnerHint: 'Set a student or classroom ID first and recoverable session traces will appear here.',
       visualCues: 'Visual Cues',
-      visualIntro: 'Images are reduced to supporting thumbnails that hint at the study context instead of carrying the main story.',
+      visualIntro: 'These thumbnails map to each study mode, so you can confirm at a glance which one fits the task in front of you before you enter.',
     },
     common: {
       justNow: 'Just now',
@@ -425,9 +425,9 @@ const TUTOR_CONTENT = {
     railItems: [
       { key: 'workspace', label: 'Mentor Pal Desk', note: 'Stay oriented around the current mode, learner, and class binding.', active: true },
       { key: 'continuity', label: 'Continuity', note: 'Reveal the classroom-memory layer only when you need it.', active: true },
-      { key: 'sessions', label: 'Sessions', note: 'Switch between saved study threads without opening a second panel stack.', active: true },
-      { key: 'quiz', label: 'Quiz Preview', note: 'Keep the latest review quiz one click away instead of permanently expanded.', active: true },
-      { key: 'visuals', label: 'Visual Cues', note: 'Use thumbnails as optional context, not as the page’s main surface.', active: true },
+      { key: 'sessions', label: 'Sessions', note: 'Switch between saved study threads for this learner.', active: true },
+      { key: 'quiz', label: 'Quiz Preview', note: 'Keep the latest review quiz one click away.', active: true },
+      { key: 'visuals', label: 'Visual Cues', note: 'Use thumbnails as an optional visual cue for each mode.', active: true },
     ],
     platformSurfaces: [
       {
@@ -487,7 +487,7 @@ const TUTOR_CONTENT = {
         summary: 'Re-explain classroom questions, terms, and steps until they are clear.',
         detail: 'Best for follow-up questions, terminology, example rewrites, and slow step-by-step explanation.',
         heroTitle: 'Turn post-class confusion into clear next steps.',
-        heroDetail: 'Keep the calm entry surface from the reference, but place classroom binding, follow-up continuity, and context memory on the same study desk.',
+        heroDetail: 'Classroom binding, follow-up continuity, and context memory all live on the same Mentor Pal study desk, so every after-class question picks up the thread from where the lesson left off.',
         promptPlaceholder: 'For example: explain that example problem again, but more slowly.',
       },
       'weakness-diagnosis': {
@@ -514,7 +514,7 @@ const TUTOR_CONTENT = {
         summary: 'Expand Mentor Pal into a multi-agent learning research desk.',
         detail: 'Best for source expansion, wider topic coverage, and structured synthesis.',
         heroTitle: 'Expand one classroom question into a structured inquiry.',
-        heroDetail: 'Keep the same quiet framing while foregrounding source expansion, knowledge-base grounding, and research-grade responses.',
+        heroDetail: 'Dig into sources around one classroom question, cross-check against the knowledge base, and get a structured, well-grounded research answer instead of scattered conclusions.',
         promptPlaceholder: 'For example: break this topic into sub-questions and give me a structured synthesis.',
       },
       'socratic-dialogue': {
@@ -560,7 +560,7 @@ const TUTOR_CONTENT = {
     landing: {
       kicker: 'Mentor Pal para MyMAIC',
       title: '¿Qué quieres trabajar ahora?',
-      body: 'Es un espacio de estudio ligado al aula con solo modo, sesión y tarea actual.',
+      body: 'Un espacio de estudio ligado al aula: elige un modo, trae tu tarea actual y entra de lleno.',
       workspaceLabel: 'Espacio',
       learnerIdLabel: 'ID del estudiante o clase',
       learnerIdPlaceholder: 'Introduce un ID de estudiante o escribe directamente un ID de clase',
@@ -581,7 +581,7 @@ const TUTOR_CONTENT = {
       workflowSteps: [
         'Elige el modo, define el alumno y entra.',
         'Si hay ID de clase, se reutiliza ese contexto primero.',
-        'Las imágenes quedan como pistas ligeras.',
+        'Una vez dentro, cambia de modo o de alumno cuando quieras.',
       ],
       selectedChip: 'Seleccionado',
       modeChip: 'Modo',
@@ -618,13 +618,13 @@ const TUTOR_CONTENT = {
       contextLabel: 'Contexto',
       contextClassroom: (classroomId?: string) => `Vinculación con la clase: ${classroomId || 'Sin vincular'}`,
       contextMessages: (count: number) => `Mensajes: ${count}`,
-      contextSummary: 'Esta superficie mantiene visibles solo el diálogo, el cambio de modo y los metadatos de la sesión.',
+      contextSummary: 'Esta vista mantiene a mano la conversación activa, los modos disponibles y los datos clave de la sesión para que sepas siempre en qué punto estás.',
     },
     support: {
       continuityLabel: 'Continuidad MyMAIC',
       continuityTitle: 'Una superficie de Mentor Pal con memoria de clase',
       continuityBadge: 'Enfoque',
-      continuityBody: 'Después del rediseño, el énfasis visual principal pertenece a la acción de aprendizaje. Las imágenes, el texto extendido y el mensaje de plataforma retroceden a una capa de apoyo.',
+      continuityBody: 'Mentor Pal recuerda las clases que has vinculado, las preguntas que hiciste y tu trayectoria de aprendizaje, para que después de clase continúes donde lo dejaste en lugar de empezar de cero.',
       quizReady: 'Prueba rápida lista',
       quizCount: (count: number) => `${count} preguntas`,
       quizHint: (count: number) => `Quedan ${count} preguntas. Cambia al modo de repaso para continuar.`,
@@ -634,7 +634,7 @@ const TUTOR_CONTENT = {
       noSavedSessions: 'Este alumno todavía no tiene sesiones guardadas de Mentor Pal.',
       setLearnerHint: 'Primero define un ID de estudiante o clase y aquí aparecerán las sesiones recuperables.',
       visualCues: 'Pistas visuales',
-      visualIntro: 'Las imágenes se reducen a miniaturas de apoyo que sugieren el contexto de estudio en lugar de llevar la narrativa principal.',
+      visualIntro: 'Estas miniaturas corresponden a cada modo de estudio, para que confirmes de un vistazo cuál encaja con la tarea actual antes de entrar.',
     },
     common: {
       justNow: 'Ahora mismo',
@@ -652,11 +652,11 @@ const TUTOR_CONTENT = {
       unnamedQuestion: 'Pregunta sin título',
     },
     railItems: [
-      { key: 'workspace', label: 'Mesa Mentor Pal', note: 'Mantén visible solo el modo actual, el alumno y la clase vinculada.', active: true },
+      { key: 'workspace', label: 'Mesa Mentor Pal', note: 'Orienta tu trabajo con el modo actual, el alumno y la clase vinculada.', active: true },
       { key: 'continuity', label: 'Continuidad', note: 'Abre la memoria de clase únicamente cuando aporte contexto real.', active: true },
-      { key: 'sessions', label: 'Sesiones', note: 'Cambia entre hilos previos sin volver a desplegar toda la página.', active: true },
-      { key: 'quiz', label: 'Vista previa del quiz', note: 'Mantén el repaso reciente disponible sin ocupar el centro de la pantalla.', active: true },
-      { key: 'visuals', label: 'Pistas visuales', note: 'Consulta miniaturas de apoyo solo cuando necesites orientación visual.', active: true },
+      { key: 'sessions', label: 'Sesiones', note: 'Cambia entre los hilos de estudio guardados de este alumno.', active: true },
+      { key: 'quiz', label: 'Vista previa del quiz', note: 'Mantén el último repaso a un clic de distancia.', active: true },
+      { key: 'visuals', label: 'Pistas visuales', note: 'Usa las miniaturas como pista visual opcional de cada modo.', active: true },
     ],
     platformSurfaces: [
       {
@@ -716,7 +716,7 @@ const TUTOR_CONTENT = {
         summary: 'Reexplica dudas, términos y pasos de la clase hasta que queden claros.',
         detail: 'Ideal para preguntas posteriores, terminología, rehacer ejemplos y explicar paso a paso con calma.',
         heroTitle: 'Convierte la confusión posterior a clase en próximos pasos claros.',
-        heroDetail: 'Mantén la misma entrada ligera de la referencia, pero coloca la vinculación con la clase, la continuidad y la memoria de contexto en la misma mesa de estudio.',
+        heroDetail: 'La vinculación con la clase, la continuidad de las preguntas y la memoria de contexto viven en la misma mesa de estudio de Mentor Pal, para que cada duda después de clase retome el hilo donde terminó la lección.',
         promptPlaceholder: 'Por ejemplo: vuelve a explicar ese ejercicio, pero más despacio.',
       },
       'weakness-diagnosis': {
@@ -743,7 +743,7 @@ const TUTOR_CONTENT = {
         summary: 'Amplía Mentor Pal hasta convertirlo en una mesa de investigación con agentes.',
         detail: 'Ideal para ampliar fuentes, cubrir más profundidad y construir síntesis estructuradas.',
         heroTitle: 'Expande una pregunta de clase en una investigación estructurada.',
-        heroDetail: 'Mantén el mismo marco sereno mientras das prioridad a la ampliación de fuentes, a la base de conocimiento fundamentada y a las respuestas de nivel investigativo.',
+        heroDetail: 'Profundiza en las fuentes alrededor de una pregunta de clase, contrasta con la base de conocimiento y obtén una respuesta estructurada y fundamentada, no solo conclusiones sueltas.',
         promptPlaceholder: 'Por ejemplo: divide este tema en subpreguntas y dame una síntesis estructurada.',
       },
       'socratic-dialogue': {

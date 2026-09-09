@@ -3,9 +3,23 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-export type ThemeId = 'vivid' | 'high-contrast';
+/**
+ * MyMAIC dual-theme contract.
+ *
+ * Only `campus-light` and `charter-navy` are valid. Any legacy persisted
+ * value (`vivid`, `high-contrast`, `classic`, `dark`, or anything unknown)
+ * is invalid and falls back to `campus-light` — no compatibility mapping.
+ * The storage key `mymaic-theme` is preserved.
+ */
+export type ThemeId = 'campus-light' | 'charter-navy';
 
-const VALID_THEME_IDS = new Set<ThemeId>(['vivid', 'high-contrast']);
+export const DEFAULT_THEME_ID: ThemeId = 'campus-light';
+
+const VALID_THEME_IDS = new Set<ThemeId>(['campus-light', 'charter-navy']);
+
+export function isThemeId(value: unknown): value is ThemeId {
+  return typeof value === 'string' && VALID_THEME_IDS.has(value as ThemeId);
+}
 
 interface ThemeStore {
   themeId: ThemeId;
@@ -15,21 +29,21 @@ interface ThemeStore {
 export const useThemeStore = create<ThemeStore>()(
   persist(
     (set) => ({
-      themeId: 'vivid',
+      themeId: DEFAULT_THEME_ID,
       setTheme: (themeId) => set({ themeId }),
     }),
     {
       name: 'mymaic-theme',
       merge: (persistedState, currentState) => {
-        const persistedTheme = (persistedState as { themeId?: string } | undefined)?.themeId;
+        const persistedTheme = (persistedState as { themeId?: unknown } | undefined)?.themeId;
 
-        if (!persistedTheme || !VALID_THEME_IDS.has(persistedTheme as ThemeId)) {
+        if (!isThemeId(persistedTheme)) {
           return currentState;
         }
 
         return {
           ...currentState,
-          themeId: persistedTheme as ThemeId,
+          themeId: persistedTheme,
         };
       },
     }

@@ -6,11 +6,11 @@ async function run() {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 
-  // High contrast home
+  // Charter navy home
   await page.goto(baseUrl, { waitUntil: 'networkidle' });
   await page.evaluate(() => {
-    localStorage.setItem('mymaic-theme', JSON.stringify({ state: { themeId: 'high-contrast' }, version: 0 }));
-    document.documentElement.setAttribute('data-theme', 'high-contrast');
+    localStorage.setItem('mymaic-theme', JSON.stringify({ state: { themeId: 'charter-navy' }, version: 0 }));
+    document.documentElement.setAttribute('data-theme', 'charter-navy');
   });
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForTimeout(800);
@@ -46,11 +46,11 @@ async function run() {
     }
   }
 
-  // High contrast practice
+  // Charter navy practice
   await page.goto(`${baseUrl}/practice`, { waitUntil: 'networkidle' });
   await page.evaluate(() => {
-    localStorage.setItem('mymaic-theme', JSON.stringify({ state: { themeId: 'high-contrast' }, version: 0 }));
-    document.documentElement.setAttribute('data-theme', 'high-contrast');
+    localStorage.setItem('mymaic-theme', JSON.stringify({ state: { themeId: 'charter-navy' }, version: 0 }));
+    document.documentElement.setAttribute('data-theme', 'charter-navy');
   });
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForTimeout(800);

@@ -5,21 +5,21 @@ import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 
 const ERROR_COPY = {
   'zh-CN': {
-    eyebrow: '课堂渲染失败',
+    eyebrow: '课堂状态',
     title: '无法加载课堂内容',
-    desc: '请把下面的错误信息截图发给我，我能据此进一步定位根因。',
+    desc: '课堂渲染时出现问题。请重新加载重试，或返回首页继续。',
     button: '重新加载',
   },
   'en-US': {
-    eyebrow: 'Classroom Error',
+    eyebrow: 'Classroom status',
     title: 'Unable to Load Classroom',
-    desc: 'Screenshot the error details below so we can trace the root cause.',
+    desc: 'Something went wrong while rendering this classroom. Reload to try again, or return home.',
     button: 'Reload',
   },
   'es-ES': {
-    eyebrow: 'Error de Aula',
+    eyebrow: 'Estado del aula',
     title: 'No se Pudo Cargar el Aula',
-    desc: 'Captura los detalles del error abajo para rastrear la causa.',
+    desc: 'Ocurrió un error al renderizar esta aula. Recarga para intentarlo de nuevo o vuelve al inicio.',
     button: 'Recargar',
   },
 };
@@ -57,28 +57,6 @@ export default function ClassroomError({ error, reset }: ClassroomErrorProps) {
       <span className="uds-eyebrow">{copy.eyebrow}</span>
       <h1 className="uds-error-state__title">{copy.title}</h1>
       <p className="uds-error-state__desc">{copy.desc}</p>
-      <pre
-        style={{
-          margin: 0,
-          padding: 16,
-          background: '#f5f5f7',
-          border: '1px solid #e8e8ed',
-          borderRadius: 12,
-          fontSize: 12,
-          lineHeight: 1.5,
-          whiteSpace: 'pre-wrap',
-          wordBreak: 'break-word',
-          maxHeight: 240,
-          overflow: 'auto',
-          maxWidth: 'min(640px, 100%)',
-          textAlign: 'left',
-          color: '#1d1d1f',
-        }}
-      >
-{`message: ${error?.message || 'unknown'}
-digest: ${error?.digest || '(none)'}
-stack: ${(error?.stack || '').split('\n').slice(0, 8).join('\n')}`}
-      </pre>
       <button type="button" onClick={() => reset()} className="uds-btn uds-btn--primary uds-btn--lg">
         {copy.button}
       </button>

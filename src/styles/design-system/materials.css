@@ -1,0 +1,416 @@
+/* ================================================================
+   design-system/materials.css — Glass, elevation, focus, primitives
+   ================================================================
+   Shared accessible material recipes for the MyMAIC design system.
+
+   Every recipe has three paths:
+   1. Enhanced — @supports (backdrop-filter: blur()) → glass
+   2. Solid fallback — no backdrop-filter support → opaque surface
+   3. prefers-reduced-transparency → opaque surface
+
+   Motion gates: prefers-reduced-motion disables transforms/animation.
+   ================================================================ */
+
+@layer components {
+  /* ================= GLASS ================= */
+
+  /* Base frosted surface — safe everywhere, enhanced when supported */
+  .glass {
+    background: var(--c-surface-solid, #ffffff);
+    border: 1px solid var(--glass-edge, rgba(255, 255, 255, 0.6));
+    border-radius: var(--r-panel, 20px);
+    box-shadow: var(--sh-1, none);
+    position: relative;
+  }
+
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    border-radius: inherit;
+    background: linear-gradient(90deg, transparent, var(--glass-highlight, rgba(255, 255, 255, 0.6)), transparent);
+    pointer-events: none;
+  }
+
+  .glass-strong {
+    background: var(--c-surface-strong, #ffffff);
+    border-color: var(--glass-edge, rgba(255, 255, 255, 0.8));
+    box-shadow: var(--sh-2, none);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .glass {
+      background: var(--glass-tint, var(--c-surface-solid, #ffffff));
+      -webkit-backdrop-filter: blur(var(--glass-blur, 14px)) saturate(var(--glass-saturate, 1.35));
+      backdrop-filter: blur(var(--glass-blur, 14px)) saturate(var(--glass-saturate, 1.35));
+    }
+
+    .glass-strong {
+      background: var(--glass-tint-strong, var(--c-surface-strong, #ffffff));
+      -webkit-backdrop-filter: blur(var(--glass-blur, 14px)) saturate(var(--glass-saturate, 1.35));
+      backdrop-filter: blur(var(--glass-blur, 14px)) saturate(var(--glass-saturate, 1.35));
+    }
+  }
+
+  /* Reduce-transparency users get a solid, legible surface */
+  @media (prefers-reduced-transparency: reduce) {
+    .glass,
+    .glass-strong {
+      background: var(--c-surface-solid, #ffffff);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-color: var(--c-line, rgba(0, 0, 0, 0.14));
+    }
+
+    .glass::before {
+      display: none;
+    }
+  }
+
+  /* ================= ELEVATION ================= */
+
+  .ds-raised-1 {
+    box-shadow: var(--sh-1, none);
+  }
+  .ds-raised-2 {
+    box-shadow: var(--sh-2, none);
+  }
+
+  /* ================= FOCUS ================= */
+
+  .ds-focusable:focus-visible {
+    outline: 2px solid var(--c-line-focus, currentColor);
+    outline-offset: var(--focus-offset, 3px);
+  }
+
+  /* ================= TYPE PRIMITIVES ================= */
+
+  .ds-eyebrow {
+    font-family: var(--font-mono, monospace);
+    font-size: var(--fs-kicker, 0.72rem);
+    font-weight: var(--weight-semibold, 600);
+    letter-spacing: var(--tracking-kicker, 0.16em);
+    text-transform: uppercase;
+    color: var(--c-primary, currentColor);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+  }
+
+  .ds-eyebrow::before {
+    content: "";
+    width: 20px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+    flex-shrink: 0;
+  }
+
+  .ds-kicker {
+    font-family: var(--font-mono, monospace);
+    font-size: var(--fs-caption, 0.8rem);
+    letter-spacing: var(--tracking-caption, 0.04em);
+    color: var(--c-muted, inherit);
+  }
+
+  .ds-display {
+    font-family: var(--font-display, sans-serif);
+    font-size: var(--fs-display);
+    line-height: var(--lh-display, 1.06);
+    letter-spacing: var(--tracking-display, -0.02em);
+    font-weight: var(--weight-bold, 700);
+    text-wrap: balance;
+  }
+
+  .ds-mono {
+    font-family: var(--font-mono, monospace);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ================= BUTTONS ================= */
+
+  .ds-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    min-height: 44px;
+    padding: 0.65em 1.4em;
+    font-weight: var(--weight-semibold, 600);
+    font-size: var(--fs-sm, 0.9rem);
+    letter-spacing: var(--tracking-caption, 0.04em);
+    color: var(--c-ink, currentColor);
+    -webkit-text-fill-color: var(--c-ink, currentColor);
+    background: var(--c-surface-solid, #ffffff);
+    border: 1px solid var(--c-line, rgba(0, 0, 0, 0.16));
+    border-radius: var(--r-pill, 9999px);
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform var(--dur-fast) var(--ease-snap),
+      background var(--dur-base) var(--ease-out),
+      border-color var(--dur-base) var(--ease-out),
+      color var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out);
+  }
+
+  .ds-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--c-line-strong, currentColor);
+  }
+
+  .ds-btn:active {
+    transform: translateY(0);
+  }
+
+  .ds-btn--primary {
+    background: var(--c-primary, #176b4d);
+    border-color: var(--c-primary, #176b4d);
+    color: var(--c-on-primary, #ffffff);
+    -webkit-text-fill-color: var(--c-on-primary, #ffffff);
+  }
+
+  .ds-btn--primary:hover {
+    background: var(--c-primary-strong, #0e5138);
+    border-color: var(--c-primary-strong, #0e5138);
+  }
+
+  .ds-btn--quiet {
+    background: transparent;
+    border-color: var(--c-line, rgba(0, 0, 0, 0.16));
+    color: var(--c-ink, currentColor);
+  }
+
+  .ds-btn--quiet:hover {
+    background: var(--c-surface-mute, rgba(0, 0, 0, 0.04));
+  }
+
+  .ds-btn--danger {
+    background: var(--c-danger, #b3261e);
+    border-color: var(--c-danger, #b3261e);
+    color: var(--c-on-danger, #ffffff);
+    -webkit-text-fill-color: var(--c-on-danger, #ffffff);
+  }
+
+  .ds-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ================= CHIPS / BADGES ================= */
+
+  .ds-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 28px;
+    padding: 0.2em 0.8em;
+    font-size: var(--fs-caption, 0.8rem);
+    font-weight: var(--weight-medium, 500);
+    color: var(--c-primary, currentColor);
+    background: var(--brand-soft, rgba(0, 0, 0, 0.06));
+    border: 1px solid transparent;
+    border-radius: var(--r-pill, 9999px);
+    white-space: nowrap;
+  }
+
+  .ds-chip--line {
+    background: transparent;
+    border-color: var(--c-line, rgba(0, 0, 0, 0.14));
+    color: var(--c-muted, inherit);
+  }
+
+  .ds-badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    font-size: 0.72rem;
+    font-weight: var(--weight-bold, 700);
+    font-variant-numeric: tabular-nums;
+    color: var(--c-on-primary, #fff);
+    background: var(--c-primary, #176b4d);
+    border-radius: var(--r-pill, 9999px);
+  }
+
+  /* ================= PANELS / CARDS ================= */
+
+  .ds-card {
+    background: var(--c-surface-solid, #ffffff);
+    border: 1px solid var(--c-line, rgba(0, 0, 0, 0.14));
+    border-radius: var(--r-card, 16px);
+    box-shadow: var(--sh-1, none);
+    padding: var(--sp-6, 24px);
+    transition: box-shadow var(--dur-base) var(--ease-out),
+      transform var(--dur-fast) var(--ease-snap),
+      border-color var(--dur-base) var(--ease-out);
+  }
+
+  .ds-card--hover:hover {
+    border-color: var(--c-line-strong, currentColor);
+    box-shadow: var(--sh-2, none);
+    transform: translateY(-2px);
+  }
+
+  .ds-panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sp-4, 16px);
+    padding-bottom: var(--sp-4, 16px);
+    border-bottom: 1px solid var(--c-line, rgba(0, 0, 0, 0.14));
+  }
+
+  .ds-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .ds-stat__value {
+    font-family: var(--font-mono, monospace);
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: var(--weight-bold, 700);
+    line-height: 1.1;
+    letter-spacing: var(--tracking-tight, -0.01em);
+    color: var(--c-ink, currentColor);
+  }
+
+  .ds-stat__label {
+    font-size: var(--fs-caption, 0.8rem);
+    color: var(--c-muted, inherit);
+  }
+
+  /* ================= FIELDS ================= */
+
+  .ds-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ds-field label,
+  .ds-field > span {
+    font-size: var(--fs-sm, 0.9rem);
+    font-weight: var(--weight-medium, 500);
+    color: var(--c-ink-2, currentColor);
+  }
+
+  .ds-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.6em 0.9em;
+    font-size: var(--fs-body, 1rem);
+    color: var(--c-ink, currentColor);
+    background: var(--input-bg, var(--c-surface-solid, #ffffff));
+    border: 1px solid var(--input-border, var(--c-line, rgba(0, 0, 0, 0.16)));
+    border-radius: var(--r-tile, 10px);
+    transition: border-color var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out);
+  }
+
+  .ds-input::placeholder {
+    color: var(--c-muted, inherit);
+  }
+
+  .ds-input:focus {
+    outline: none;
+    border-color: var(--input-border-focus, var(--c-primary, currentColor));
+    box-shadow: var(--input-shadow-focus, none);
+  }
+
+  /* ================= SECTION ================= */
+
+  .ds-section {
+    padding-block: var(--section-y, clamp(64px, 9vw, 120px));
+  }
+
+  .ds-section--band {
+    background: var(--band-bg, var(--c-page-alt, #eaf1ec));
+  }
+
+  .ds-divider {
+    height: 1px;
+    background: var(--c-line, rgba(0, 0, 0, 0.14));
+    border: 0;
+    margin: 0;
+  }
+
+  /* ================= MOTION GATES ================= */
+
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity var(--dur-slow) var(--ease-out),
+      transform var(--dur-slow) var(--ease-out);
+  }
+
+  [data-reveal].isIn {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    [data-reveal] {
+      opacity: 1;
+      transform: none;
+    }
+
+    .ds-btn:hover {
+      transform: none;
+    }
+
+    .ds-card--hover:hover {
+      transform: none;
+    }
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Interactive-control text-fill reset (unlayered).
+   The theme body lockdown sets `-webkit-text-fill-color: <ink> !important`
+   on <body>; that value is inherited and, because text-fill beats `color`
+   when painting glyphs, it leaks dark text into button-styled anchors and
+   buttons that only declare `color`. Pin text-fill to currentColor on every
+   interactive control so each follows its own color. A specified value on
+   the element beats the inherited one regardless of layer or !important
+   (same technique chrome.css uses for .plat-progress__step).
+   ───────────────────────────────────────────────────────────────────────── */
+button,
+[role="button"],
+a[class*="btn" i],
+a[class*="cta" i],
+a[class*="button" i],
+a[class*="action" i],
+a[class*="submit" i],
+a[class*="accountLink" i] {
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Anchor buttons: the universal unlayered `a { color: inherit }` reset beats
+   the @layer components `.ds-btn--*` colors, so restate them unlayered here
+   (0,1,1) — keeps both the label and any currentColor icon correct. */
+a.ds-btn {
+  color: var(--c-ink, currentColor);
+}
+a.ds-btn--primary {
+  color: var(--c-on-primary, #ffffff);
+}
+a.ds-btn--quiet {
+  color: var(--c-ink, currentColor);
+}
+a.ds-btn--danger {
+  color: var(--c-on-danger, #ffffff);
+}

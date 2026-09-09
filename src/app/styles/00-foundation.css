@@ -1,6 +1,5 @@
 :root {
   color-scheme: light;
-  --font-ui: "Plus Jakarta Sans", "SF Pro Text", "SF Pro Display", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Reference color-system variables with Vivid defaults */
   --bg: var(--color-bg, #f3f5f8);
@@ -532,26 +531,20 @@ select:focus-visible {
 .site-logo {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 14px;
-}
+  justify-content: center}
 
 .site-logo img {
   display: block;
   width: 100%;
   height: auto;
-  object-fit: contain;
-}
+  object-fit: contain}
 
 .site-logo--full {
-  width: clamp(140px, 32vw, 420px);
-}
+  width: clamp(140px, 32vw, 420px)}
 
 .site-logo--mark {
   width: clamp(36px, 6vw, 64px);
-  border-radius: 12px;
-  overflow: hidden;
-}
+  overflow: hidden}
 
 .hero-logo {
   width: min(220px, 100%);
@@ -574,17 +567,7 @@ select:focus-visible {
 }
 
 .site-logo--on-dark {
-  background: transparent;
-  border: 0;
-  padding: 0;
-}
-
-.plat-nav .site-logo--on-dark .site-logo__wordmark,
-.plat-nav .site-logo--on-dark .site-logo__wordmark strong,
-.plat-nav .site-logo--on-dark .site-logo__wordmark small {
-  color: #ffffff;
-  -webkit-text-fill-color: #ffffff;
-}
+  padding: 0}
 
 .page-logo-wrap {
   position: fixed;

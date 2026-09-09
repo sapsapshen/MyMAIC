@@ -1,159 +1,109 @@
 'use client';
 
 import Link from 'next/link';
-import {
-  ArrowRight,
-  Check,
-  Code2,
-  Eye,
-  LayoutTemplate,
-  Smartphone,
-  Palette,
-  Route,
-  ShieldCheck,
-  Workflow,
-} from 'lucide-react';
+import { ArrowRight, Compass, CreditCard, GraduationCap, LogIn, Palette, PenLine, PlayCircle } from 'lucide-react';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import styles from './guide.module.css';
 
 const COPY = {
   'zh-CN': {
-    kicker: 'MYMAIC / DESIGN GUIDE',
-    title: '全站重构说明：把产品说清楚，并把每一页放进同一套系统。',
-    intro: '旧站同时像门户、课程商城和 AI 宣传页。本次重构覆盖全部可达路由，统一为“教学工作台”叙事：从真实目标进入可运行课堂，并在信任、转化与系统边界上保持一致。',
+    kicker: '学习旅程',
+    title: '从一句话目标，到一节可运行的 AI 课堂。',
+    intro: 'MyMAIC 是一条连续的创作路径：先确认身份，再写清教学目标，预览结构后进入课堂。本页把主线与支线铺成一张路线图，点击节点直接跳进真实功能。',
     back: '回到首页',
-    problemsTitle: '原有问题与 redesign 目标',
-    problemsText: '视觉层叠过多、品牌色板分裂、首页信息过载、转化 CTA 偏“浏览”而非“创建”、部分页面仍像不同产品。目标是建立一套高端、可信、可维护的全站体验，同时保留业务逻辑与高对比黑白规则。',
-    coverageTitle: '页面范围与路由覆盖',
-    coverageText: '范围不是导航栏里的几个链接，而是源码路由 + 站内链接爬取后的全部可达页，包括动态详情、重定向、加载/错误/404，以及工作流中间页。',
-    visualTitle: '视觉方向与设计决策',
-    visualText: '深墨蓝承载工作台与首屏，珊瑚红承载行动，薄荷绿表示状态，纸白承载阅读。去掉装饰性玻璃与门户式统计堆叠，让品牌与任务同时成立。',
-    systemTitle: '颜色、字体、布局与组件系统',
-    systemText: '统一 token 落在 --ss-* / --mc-* / --qa-*：间距、圆角、按钮、表单焦点、容器宽度与动效缓动一致。组件优先复用 ss-hero / ss-btn / ss-card / PlatformNav，避免每页自造一套。',
-    iaTitle: '首页与主要页面如何重组',
-    iaText: '首页首屏直接进入教学目标输入；练习→预览→生成→课堂形成主路径；探索/工作台/仪表盘承接发现与复盘；定价与认证降低疑虑；设置与系统状态保证可控。',
-    uxTitle: 'UX 与转化路径改进',
-    uxText: '主 CTA 统一为创建/继续课堂；次 CTA 指向真实演示或工作台；表单、支付步骤与空/错/加载状态都给出下一步；导航进度条改为水平任务带，避免遮挡内容。',
-    motionTitle: '视觉资产与动效',
-    motionText: '保留真实课堂截图与校园图作为产品证据；动效克制：首屏进入、滚动 reveal、hover/focus、菜单过渡。全部尊重 prefers-reduced-motion，优先 transform/opacity。',
-    a11yTitle: '响应式与可访问性',
-    a11yText: '桌面/平板/窄屏均验收；下拉菜单 z-index 高于进度条与页面层；焦点环使用薄荷绿描边；高对比主题强制仅 #000/#FFF，不引入灰度或彩色。',
-    passTitle: '三轮迭代记录',
-    pass1: 'Pass 1 · 设计质量',
-    pass1Text: '统一墨蓝/珊瑚/薄荷/纸白；收束字号与留白；替换门户式 hero；清理卡片阴影与廉价渐变；校准 logo、导航与页脚节奏。',
-    pass2: 'Pass 2 · UX 与转化',
-    pass2Text: '首屏价值主张与输入区同屏；CTA 改为创建课堂；补齐页面间下一步；定价/认证降低阻力；仪表盘与设置给出明确行动。',
-    pass3: 'Pass 3 · 技术与响应式',
-    pass3Text: '全路由浏览、断点溢出、下拉遮挡、高对比黑白、键盘焦点、reduced-motion、lint/build 与部署验证。',
-    maintainTitle: '如何运行、维护与扩展',
-    maintainText: '开发：npm run dev（端口 8881）。样式入口：layout.tsx 末尾 110/111/112。扩展新页时复用 ss-* 与 PlatformNav，并在高对比下只使用黑白。新增路由后同步更新本页 ROUTE_GROUPS。',
-    closeTitle: '从一个真实目标开始',
-    closeText: '设计说明到这里结束。下一步直接进入课堂生成工作流。',
+    coreTitle: '核心主线',
+    coreSubtitle: '身份 → 目标 → 预览 → 工作台',
+    branchTitle: '补充支线',
+    branchSubtitle: '素材、探索、订阅、主题按需进入',
+    principlesTitle: '工作方式',
+    principlesText: '先写目标，再生成结构，最后在工作台里继续追问与打磨。每一步都有明确落点，不会把人留在空白页。',
+    quote: '把教学起点放在第一步，把装饰留在幕后。',
+    railLabel: '路径',
+    branchLabel: '按需进入',
+    closeTitle: '从一句话目标开始',
+    closeText: '路线图结束。下一步直接在创作页写下你的课堂目标。',
     closeCta: '开始创建课堂',
-    evidenceTitle: '可核验的实现位置',
+    coreSteps: [
+      { index: '01', tag: '账号', title: '登录', text: '先确认身份，后续工作台、订阅和课堂状态都复用这套账号。', href: '/auth?redirect=%2Fmentor&focus=auth-email', cta: '登录邮箱输入框' },
+      { index: '02', tag: '需求', title: '写目标', text: '在创作页需求框中写清学习对象、目标和预期产出。', href: '/practice?focus=requirement-composer-input', cta: '创作页需求输入框' },
+      { index: '03', tag: '预览', title: '看结构', text: '目标写清后进入预览入口，确认节奏、章节和素材方向。', href: '/practice?focus=home-preview-launch', cta: '创作页预览按钮' },
+      { index: '04', tag: '工作台', title: '继续辅导', text: '在工作台输入区继续追问、改写需求或推进课堂交付。', href: '/mentor?focus=tutor-message-input', cta: '工作台输入框' },
+    ],
+    branchSteps: [
+      { index: '05', tag: '探索', title: '做议题探索', text: '制造认知冲突或澄清议题时，跳到探索页主操作区。', href: '/explore?focus=explore-workbench', cta: '探索页主操作区' },
+      { index: '06', tag: '订阅', title: '开通能力', text: '需要解锁工作台或交付能力时，直接进入订阅方案区。', href: '/pricing?focus=pricing-plans', cta: '订阅方案区' },
+      { index: '07', tag: '主题', title: '改阅读面', text: '调整风格或可读性时，直接进入主题网格切换双主题。', href: '/settings?focus=theme-grid', cta: '主题选择区' },
+    ],
   },
   'en-US': {
-    kicker: 'MYMAIC / DESIGN GUIDE',
-    title: 'Full-site redesign notes: make the product legible, and put every page in one system.',
-    intro: 'The old site mixed a portal, course marketplace, and AI marketing page. This redesign covers every reachable route and reframes MyMAIC as a teaching workspace: from a real goal to a runnable classroom.',
+    kicker: 'Learning Journey',
+    title: 'From a one-line goal to a runnable AI classroom.',
+    intro: 'MyMAIC is one continuous path: lock identity, write a teaching brief, review the structure, then run the classroom. This page lays out the core and branch routes — click any node to jump into the real surface.',
     back: 'Back to home',
-    problemsTitle: 'Problems and redesign goals',
-    problemsText: 'Too many CSS layers, split brand palettes, overloaded homepage, browse-first CTAs, and pages that felt like different products. The goal is a premium, trustworthy, maintainable system without inventing product claims.',
-    coverageTitle: 'Scope and route coverage',
-    coverageText: 'Scope is not “nav links only”. It includes every reachable page from source routes and internal links: details, redirects, loading/error/404, and workflow middle pages.',
-    visualTitle: 'Visual direction',
-    visualText: 'Deep ink for workspace and heroes, coral for action, mint for state, paper for reading. Decorative glass and portal-stat stacks were removed so brand and task can coexist.',
-    systemTitle: 'Color, type, layout, components',
-    systemText: 'Shared tokens live in --ss-* / --mc-* / --qa-*. Spacing, radius, buttons, focus rings, containers, and easing stay consistent. Prefer ss-hero / ss-btn / ss-card / PlatformNav.',
-    iaTitle: 'How major pages were reorganized',
-    iaText: 'Home leads with a teaching brief; practice → preview → generation → classroom is the spine; explore/mentor/dashboard support discovery and review; pricing/auth reduce doubt; settings and system states keep control.',
-    uxTitle: 'UX and conversion changes',
-    uxText: 'Primary CTAs create or continue a classroom; secondary CTAs open demos or the workspace; forms, checkout steps, and empty/error/loading states always show a next action.',
-    motionTitle: 'Assets and motion',
-    motionText: 'Real classroom and campus imagery stay as evidence. Motion is restrained: entrance, scroll reveal, hover/focus, menu transitions. prefers-reduced-motion is respected.',
-    a11yTitle: 'Responsive and accessibility',
-    a11yText: 'Desktop, tablet, and narrow layouts are covered. Dropdowns sit above the progress rail. Focus rings use mint. High-contrast mode is pure black and white only.',
-    passTitle: 'Three iteration passes',
-    pass1: 'Pass 1 · Design quality',
-    pass1Text: 'Unified ink/coral/mint/paper; tightened type and whitespace; replaced portal heroes; removed cheap gradients and noisy shadows.',
-    pass2: 'Pass 2 · UX and conversion',
-    pass2Text: 'Brief composer in the first viewport; create-classroom CTAs; clearer next steps; lower friction on pricing/auth; actionable dashboard and settings.',
-    pass3: 'Pass 3 · Technical and responsive',
-    pass3Text: 'Full-route browsing, overflow checks, dropdown stacking, high-contrast B/W, keyboard focus, reduced motion, lint/build, and deploy verification.',
-    maintainTitle: 'Run, maintain, extend',
-    maintainText: 'Dev: npm run dev on port 8881. Style entry: layout.tsx ending in 110/111/112. New pages should reuse ss-* and PlatformNav, stay B/W in high-contrast, and update ROUTE_GROUPS here.',
+    coreTitle: 'Core route',
+    coreSubtitle: 'Identity → brief → preview → workspace',
+    branchTitle: 'Branch routes',
+    branchSubtitle: 'Media, exploration, access, and readability on demand',
+    principlesTitle: 'How it works',
+    principlesText: 'Write the goal first, review the generated structure, then keep iterating in the workspace. Every step lands somewhere real.',
+    quote: 'Teaching first; decoration stays backstage.',
+    railLabel: 'Route',
+    branchLabel: 'On demand',
     closeTitle: 'Start with a real goal',
-    closeText: 'The guide ends here. Next step: the classroom generation workflow.',
+    closeText: 'The map ends here. Next, write your classroom goal in the practice page.',
     closeCta: 'Create a classroom',
-    evidenceTitle: 'Implementation evidence',
+    coreSteps: [
+      { index: '01', tag: 'Account', title: 'Sign in', text: 'Lock identity first so workspace, subscription, and classroom state stay connected.', href: '/auth?redirect=%2Fmentor&focus=auth-email', cta: 'Auth email field' },
+      { index: '02', tag: 'Brief', title: 'Write the goal', text: 'State learner, objective, and outcome in the practice requirement box.', href: '/practice?focus=requirement-composer-input', cta: 'Practice requirement box' },
+      { index: '03', tag: 'Preview', title: 'Review structure', text: 'Use preview to validate pacing, section order, and material direction.', href: '/practice?focus=home-preview-launch', cta: 'Practice preview button' },
+      { index: '04', tag: 'Workspace', title: 'Continue in Mentor', text: 'Push follow-up questions, rewrites, or delivery steps through the workspace composer.', href: '/mentor?focus=tutor-message-input', cta: 'Workspace composer' },
+    ],
+    branchSteps: [
+      { index: '05', tag: 'Explore', title: 'Open a conflict', text: 'Start in Explore when you need productive tension or topic framing first.', href: '/explore?focus=explore-workbench', cta: 'Explore workbench' },
+      { index: '06', tag: 'Access', title: 'Unlock capability', text: 'Go to plans only when entitlement becomes the blocker in the product path.', href: '/pricing?focus=pricing-plans', cta: 'Pricing plan block' },
+      { index: '07', tag: 'Theme', title: 'Tune readability', text: 'Switch the reading surface between Campus Light and Charter Navy from the theme grid.', href: '/settings?focus=theme-grid', cta: 'Theme grid' },
+    ],
   },
   'es-ES': {
-    kicker: 'MYMAIC / GUÍA DE DISEÑO',
-    title: 'Notas de rediseño completo: hacer legible el producto y unificar cada página.',
-    intro: 'El sitio anterior mezclaba portal, catálogo y marketing de IA. Este rediseño cubre todas las rutas alcanzables y redefine MyMAIC como un espacio de trabajo docente.',
+    kicker: 'Recorrido de Aprendizaje',
+    title: 'De un objetivo de una línea a un aula IA ejecutable.',
+    intro: 'MyMAIC es un camino continuo: identidad, objetivo docente, vista previa y aula. Esta pagina muestra la ruta principal y las rutas laterales; haz clic en cualquier nodo para saltar a la superficie real.',
     back: 'Volver al inicio',
-    problemsTitle: 'Problemas y objetivos',
-    problemsText: 'Demasiadas capas CSS, paletas divididas, home sobrecargada y CTAs de “explorar”. El objetivo es un sistema premium, confiable y mantenible.',
-    coverageTitle: 'Alcance y cobertura de rutas',
-    coverageText: 'No solo la navegación: todas las páginas alcanzables, detalles, redirecciones, loading/error/404 y pasos intermedios del flujo.',
-    visualTitle: 'Dirección visual',
-    visualText: 'Tinta para el workspace, coral para acción, menta para estado y papel para lectura. Se eliminó el vidrio decorativo y el estilo portal.',
-    systemTitle: 'Color, tipografía, layout y componentes',
-    systemText: 'Tokens compartidos en --ss-* / --mc-* / --qa-*. Reutilizar ss-hero / ss-btn / ss-card / PlatformNav.',
-    iaTitle: 'Reorganización de páginas clave',
-    iaText: 'La home abre con el objetivo docente; practice → preview → generation → classroom es la columna vertebral; explore/mentor/dashboard apoyan descubrimiento y revisión.',
-    uxTitle: 'Mejoras de UX y conversión',
-    uxText: 'CTAs principales crean o continúan un aula; los estados vacíos/error/carga siempre muestran el siguiente paso.',
-    motionTitle: 'Activos y motion',
-    motionText: 'Imágenes reales de aula y campus. Motion contenido y compatible con reduced-motion.',
-    a11yTitle: 'Responsive y accesibilidad',
-    a11yText: 'Escritorio, tablet y móvil. Menús por encima del rail. Alto contraste solo en blanco y negro.',
-    passTitle: 'Tres pasadas de iteración',
-    pass1: 'Pass 1 · Calidad visual',
-    pass1Text: 'Unificación visual, tipografía, heroes y eliminación de ruido decorativo.',
-    pass2: 'Pass 2 · UX y conversión',
-    pass2Text: 'Composer en primer viewport, CTAs de creación y menos fricción en pricing/auth.',
-    pass3: 'Pass 3 · Técnica y responsive',
-    pass3Text: 'Rutas, overflow, stacking de menús, alto contraste, foco, reduced-motion, build y deploy.',
-    maintainTitle: 'Ejecutar, mantener y extender',
-    maintainText: 'npm run dev en 8881. Estilos finales en layout 110/111/112. Nuevas páginas reutilizan ss-* y actualizan ROUTE_GROUPS.',
+    coreTitle: 'Ruta principal',
+    coreSubtitle: 'Identidad → objetivo → vista previa → workspace',
+    branchTitle: 'Rutas laterales',
+    branchSubtitle: 'Video, exploracion, acceso y tema bajo demanda',
+    principlesTitle: 'Como funciona',
+    principlesText: 'Primero el objetivo, luego la estructura generada, y despues sigues iterando en el workspace. Cada paso aterriza en una pantalla real.',
+    quote: 'El trabajo docente va primero; la decoracion, detras.',
+    railLabel: 'Ruta',
+    branchLabel: 'Bajo demanda',
     closeTitle: 'Empieza con un objetivo real',
-    closeText: 'La guía termina aquí. El siguiente paso es crear un aula.',
+    closeText: 'El mapa termina aqui. El siguiente paso es escribir tu objetivo de aula en la pagina de practica.',
     closeCta: 'Crear un aula',
-    evidenceTitle: 'Evidencia de implementación',
+    coreSteps: [
+      { index: '01', tag: 'Cuenta', title: 'Entrar', text: 'Confirma identidad para reutilizar cuenta, suscripcion y estado del aula.', href: '/auth?redirect=%2Fmentor&focus=auth-email', cta: 'Correo de acceso' },
+      { index: '02', tag: 'Objetivo', title: 'Escribir meta', text: 'Resume alumno, meta y resultado esperado en el cuadro de requisitos.', href: '/practice?focus=requirement-composer-input', cta: 'Cuadro de requisitos' },
+      { index: '03', tag: 'Preview', title: 'Revisar estructura', text: 'Cuando el objetivo este claro, entra a la vista previa para validar el esquema.', href: '/practice?focus=home-preview-launch', cta: 'Boton de vista previa' },
+      { index: '04', tag: 'Workspace', title: 'Seguir en Mentor', text: 'Continua preguntas, ajustes o seguimiento desde el input del workspace.', href: '/mentor?focus=tutor-message-input', cta: 'Input del workspace' },
+    ],
+    branchSteps: [
+      { index: '05', tag: 'Explorar', title: 'Abrir conflicto', text: 'Entra al area de exploracion para provocar conflicto cognitivo antes del aula.', href: '/explore?focus=explore-workbench', cta: 'Workbench de exploracion' },
+      { index: '06', tag: 'Plan', title: 'Desbloquear', text: 'Si la capacidad bloquea el flujo, salta directo al bloque de planes.', href: '/pricing?focus=pricing-plans', cta: 'Bloque de planes' },
+      { index: '07', tag: 'Tema', title: 'Ajustar lectura', text: 'Cambia la superficie entre Campus Luminoso y Azul Marino desde la cuadricula de temas.', href: '/settings?focus=theme-grid', cta: 'Cuadricula de temas' },
+    ],
   },
 } as const;
 
-const ROUTE_GROUPS = [
-  {
-    path: '/ · /guide · /auth · /pricing',
-    labels: { 'zh-CN': '入口、信任与转化', 'en-US': 'Entry, trust, and conversion', 'es-ES': 'Entrada, confianza y conversión' },
-  },
-  {
-    path: '/practice · /pptx-preview · /generation-preview',
-    labels: { 'zh-CN': '从教学目标到可审核交付', 'en-US': 'From teaching brief to reviewable delivery', 'es-ES': 'Del objetivo a una entrega revisable' },
-  },
-  {
-    path: '/classroom/[id] · /classroom/[id]/agents · /mentor · /tutor→/mentor',
-    labels: { 'zh-CN': '课堂运行、协作追踪与辅导', 'en-US': 'Classroom runtime, traces, and tutoring', 'es-ES': 'Aula, trazas y tutoría' },
-  },
-  {
-    path: '/explore · /courses→/explore · /dashboard',
-    labels: { 'zh-CN': '发现、内容浏览与学习记录', 'en-US': 'Discovery, content, and learning history', 'es-ES': 'Exploración, contenido e historial' },
-  },
-  {
-    path: '/settings · /loading · /error · /not-found',
-    labels: { 'zh-CN': '偏好设置与所有系统边界状态', 'en-US': 'Preferences and system boundary states', 'es-ES': 'Preferencias y estados límite' },
-  },
-] as const;
-
-const EVIDENCE = [
-  { label: { 'zh-CN': '全站设计系统', 'en-US': 'Site system', 'es-ES': 'Sistema del sitio' }, path: 'src/app/styles/112-site-system.css' },
-  { label: { 'zh-CN': '首页 command-center', 'en-US': 'Homepage command-center', 'es-ES': 'Home command-center' }, path: 'src/app/styles/110-home-command-center.css' },
-  { label: { 'zh-CN': '路由质量收尾', 'en-US': 'Route quality pass', 'es-ES': 'Pase de calidad' }, path: 'src/app/styles/111-route-quality-pass.css' },
-  { label: { 'zh-CN': '样式加载顺序', 'en-US': 'Style load order', 'es-ES': 'Orden de estilos' }, path: 'src/app/layout.tsx' },
-  { label: { 'zh-CN': '本设计说明页', 'en-US': 'This guide page', 'es-ES': 'Esta guía' }, path: 'src/app/guide/page.tsx' },
-] as const;
+const STEP_ICONS = {
+  '01': LogIn,
+  '02': PenLine,
+  '03': PlayCircle,
+  '04': GraduationCap,
+  '05': Compass,
+  '06': CreditCard,
+  '07': Palette,
+} as const;
 
 export default function GuidePage() {
   const { isReady, language } = useUiPreferences();
@@ -161,21 +111,9 @@ export default function GuidePage() {
 
   if (!isReady) return <main className={styles.page} aria-busy="true" />;
 
-  const narrative = [
-    { icon: Eye, title: copy.problemsTitle, text: copy.problemsText },
-    { icon: Route, title: copy.coverageTitle, text: copy.coverageText },
-    { icon: Palette, title: copy.visualTitle, text: copy.visualText },
-    { icon: LayoutTemplate, title: copy.systemTitle, text: copy.systemText },
-    { icon: Workflow, title: copy.iaTitle, text: copy.iaText },
-    { icon: ArrowRight, title: copy.uxTitle, text: copy.uxText },
-    { icon: Code2, title: copy.motionTitle, text: copy.motionText },
-    { icon: ShieldCheck, title: copy.a11yTitle, text: copy.a11yText },
-    { icon: Smartphone, title: copy.maintainTitle, text: copy.maintainText },
-  ];
-
   return (
-    <main className={`${styles.page} redesign-guide-page`}>
-      <section className={`${styles.hero} guide-hero`}>
+    <main className={styles.page}>
+      <section className={styles.hero}>
         <div className={styles.heroInner}>
           <div className={styles.heroTop}>
             <span className={styles.kicker}>{copy.kicker}</span>
@@ -190,13 +128,10 @@ export default function GuidePage() {
           <p>{copy.intro}</p>
           <div className={styles.heroMeta}>
             <span>
-              <Eye size={15} /> full-route redesign
+              <GraduationCap size={15} /> {copy.coreSubtitle}
             </span>
             <span>
-              <Smartphone size={15} /> desktop / tablet / mobile
-            </span>
-            <span>
-              <ShieldCheck size={15} /> high-contrast B/W preserved
+              <Compass size={15} /> {copy.branchSubtitle}
             </span>
           </div>
         </div>
@@ -207,51 +142,43 @@ export default function GuidePage() {
           <div className={styles.sectionHeading}>
             <span className={styles.index}>01</span>
             <div>
-              <span className={styles.label}>{copy.passTitle}</span>
-              <h2>{copy.passTitle}</h2>
+              <span className={styles.label}>{copy.railLabel}</span>
+              <h2>{copy.coreTitle}</h2>
             </div>
           </div>
-          <div className={styles.passGrid}>
-            {[
-              { icon: LayoutTemplate, title: copy.pass1, text: copy.pass1Text },
-              { icon: ArrowRight, title: copy.pass2, text: copy.pass2Text },
-              { icon: Smartphone, title: copy.pass3, text: copy.pass3Text },
-            ].map(({ icon: Icon, title, text }) => (
-              <article className={styles.pass} key={title}>
-                <div className={styles.passIcon}>
-                  <Icon size={19} />
-                </div>
-                <h3>{title}</h3>
-                <p>{text}</p>
-                <span className={styles.passCheck}>
-                  <Check size={14} /> completed
-                </span>
-              </article>
-            ))}
+          <div className={styles.railGrid}>
+            {copy.coreSteps.map((step) => {
+              const Icon = STEP_ICONS[step.index as keyof typeof STEP_ICONS] ?? ArrowRight;
+              return (
+                <Link key={step.index} href={step.href} className={styles.railCard}>
+                  <div className={styles.railCardHead}>
+                    <Icon size={16} aria-hidden="true" />
+                    <span className={styles.railCardIndex}>{step.index}</span>
+                    <span>{step.tag}</span>
+                  </div>
+                  <span className={styles.railCardTitle}>{step.title}</span>
+                  <p className={styles.railCardText}>{step.text}</p>
+                  <span className={styles.railCardMeta}>
+                    <ArrowRight size={13} aria-hidden="true" />
+                    {step.cta}
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section className={`${styles.systemSection} guide-system-section`}>
+      <section className={styles.systemSection}>
         <div className={`${styles.contentInner} ${styles.systemGrid}`}>
           <div>
             <span className={styles.index}>02</span>
-            <span className={styles.label}>{copy.visualTitle}</span>
-            <h2>
-              <span className="redesign-guide-dark-title">{copy.systemTitle}</span>
-            </h2>
+            <span className={styles.label}>{copy.branchLabel}</span>
+            <h2>{copy.branchTitle}</h2>
           </div>
           <div>
-            <p className={`${styles.largeText} redesign-guide-large-text`}>{copy.systemText}</p>
-            <div className={styles.quote}>
-              “
-              {language === 'zh-CN'
-                ? '把教学工作放在首屏，把装饰退到幕后。'
-                : language === 'es-ES'
-                  ? 'El trabajo docente va primero; la decoración, detrás.'
-                  : 'Put the teaching work first, and let decoration stay backstage.'}
-              ”
-            </div>
+            <p className={styles.largeText}>{copy.branchSubtitle}。</p>
+            <div className={styles.quote}>{copy.quote}</div>
           </div>
         </div>
       </section>
@@ -261,75 +188,52 @@ export default function GuidePage() {
           <div className={styles.sectionHeading}>
             <span className={styles.index}>03</span>
             <div>
-              <span className={styles.label}>{copy.problemsTitle}</span>
-              <h2>{copy.iaTitle}</h2>
+              <span className={styles.label}>{copy.branchLabel}</span>
+              <h2>{copy.branchTitle}</h2>
             </div>
           </div>
-          <div className={styles.coverageGrid} style={{ marginLeft: 0 }}>
-            {narrative.map(({ icon: Icon, title, text }) => (
-              <article className={styles.coverageCard} key={title}>
-                <div style={{ display: 'inline-flex', marginBottom: 12, color: '#f46b5d' }}>
-                  <Icon size={18} />
-                </div>
-                <p style={{ marginTop: 0 }}>{title}</p>
-                <code style={{ marginTop: 12, color: '#586474' }}>{text}</code>
-              </article>
-            ))}
+          <div className={styles.railGrid}>
+            {copy.branchSteps.map((step) => {
+              const Icon = STEP_ICONS[step.index as keyof typeof STEP_ICONS] ?? Compass;
+              return (
+                <Link key={step.index} href={step.href} className={styles.railCard}>
+                  <div className={styles.railCardHead}>
+                    <Icon size={16} aria-hidden="true" />
+                    <span className={styles.railCardIndex}>{step.index}</span>
+                    <span>{step.tag}</span>
+                  </div>
+                  <span className={styles.railCardTitle}>{step.title}</span>
+                  <p className={styles.railCardText}>{step.text}</p>
+                  <span className={styles.railCardMeta}>
+                    <ArrowRight size={13} aria-hidden="true" />
+                    {step.cta}
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section className={styles.evidenceSection}>
+      <section className={styles.content}>
         <div className={styles.contentInner}>
           <div className={styles.sectionHeading}>
             <span className={styles.index}>04</span>
             <div>
-              <span className={styles.label}>{copy.evidenceTitle}</span>
-              <h2>{copy.evidenceTitle}</h2>
+              <span className={styles.label}>{copy.principlesTitle}</span>
+              <h2>{copy.principlesTitle}</h2>
             </div>
           </div>
-          <div className={styles.evidenceList}>
-            {EVIDENCE.map((item, index) => (
-              <div className={styles.evidenceRow} key={item.path}>
-                <span className={styles.evidenceNumber}>0{index + 1}</span>
-                <span>{item.label[language]}</span>
-                <code>{item.path}</code>
-              </div>
-            ))}
-          </div>
+          <p className={styles.largeText}>{copy.principlesText}</p>
         </div>
       </section>
 
-      <section className={styles.coverageSection}>
-        <div className={styles.contentInner}>
-          <div className={styles.sectionHeading}>
-            <span className={styles.index}>05</span>
-            <div>
-              <span className={styles.label}>{copy.coverageTitle}</span>
-              <h2>{copy.coverageTitle}</h2>
-            </div>
-          </div>
-          <p className={styles.coverageIntro}>{copy.coverageText}</p>
-          <div className={styles.coverageGrid}>
-            {ROUTE_GROUPS.map((group) => (
-              <article className={styles.coverageCard} key={group.path}>
-                <code>{group.path}</code>
-                <p>{group.labels[language]}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className={`${styles.closeSection} guide-close-section`}>
+      <section className={styles.closeSection}>
         <div className={`${styles.contentInner} ${styles.closeInner}`}>
           <div>
             <span className={styles.kicker}>{copy.kicker}</span>
-            <h2>
-              <span className="redesign-guide-dark-title">{copy.closeTitle}</span>
-            </h2>
+            <h2>{copy.closeTitle}</h2>
             <p>{copy.closeText}</p>
-            <p style={{ marginTop: 12, color: '#8fa5ba', fontSize: 13 }}>{copy.maintainText}</p>
           </div>
           <Link href="/practice" className={styles.cta}>
             {copy.closeCta}

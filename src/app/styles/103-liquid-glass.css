@@ -10,7 +10,7 @@
  *     .lg__content     真实可交互内容
  *
  * 注意：主题 CSS (100-white-apple-renovation.css, 101-unified-design-system.css)
- * 使用 html[data-theme] / html[data-theme="vivid"] 前缀的 !important 规则覆盖背景，
+ * 使用 html[data-theme] 前缀的 !important 规则覆盖背景，
  * 并在 .plat-nav__search::after 上设置蓝色渐变背景。本文件使用 html[data-theme]
  * 前缀获得更高优先级以确保覆盖，并禁用主题 ::after 伪元素。
  */
@@ -20,8 +20,7 @@
  * ------------------------------------------------------------------ */
 .lg {
   position: relative;
-  isolation: isolate;
-}
+  isolation: isolate}
 
 .lg--pill {
   border-radius: 999px;
@@ -130,107 +129,44 @@
 html[data-theme] .lg--active.plat-nav__search::after,
 html[data-theme] .lg--active.plat-nav__search::before {
   content: none !important;
-  display: none !important;
-}
-
-/* 搜索框改为最简形态：只保留图标、文案和圆角框体。 */
-html[data-theme] .lg--active.plat-nav__search {
-  background: #ffffff !important;
-  border: 1px solid color-mix(in srgb, var(--line) 82%, white 18%) !important;
-  border-radius: 999px !important;
-  box-shadow: none !important;
-}
+  display: none !important}
 
 html[data-theme] .lg--active.plat-nav__search .lg__refraction,
 html[data-theme] .lg--active.plat-nav__search .lg__tint {
-  display: none !important;
-}
+  display: none !important}
 
 .plat-nav__search-field {
   display: flex;
   align-items: center;
   width: 100%;
-  height: 42px;
-}
-
-html[data-theme] .lg--active .plat-nav__search-icon {
-  color: var(--text-secondary) !important;
-  -webkit-text-fill-color: var(--text-secondary) !important;
-  filter: none !important;
-}
-
-/* 激活后输入框透明 — 使用 html[data-theme] 前缀覆盖主题 CSS */
-html[data-theme] .lg--active .plat-nav__search-input,
-html[data-theme] .lg--active .plat-nav__search-input:focus {
-  background: transparent !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-html[data-theme] .lg--active .plat-nav__search-input,
-html[data-theme] .lg--active .plat-nav__search-input::placeholder {
-  color: var(--text-secondary) !important;
-  -webkit-text-fill-color: var(--text-secondary) !important;
-}
-
-html[data-theme="high-contrast"] .lg--active .plat-nav__search-icon,
-html[data-theme="high-contrast"] .lg--active .plat-nav__search-input,
-html[data-theme="high-contrast"] .lg--active .plat-nav__search-input::placeholder {
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-}
-
-/* ------------------------------------------------------------------ *
- * 集成：进度指示栏（.plat-progress__rail）
- * ------------------------------------------------------------------ */
-
-/* 进度区只保留步骤胶囊，不要外层整条玻璃底板。
-   否则会把导航内容折射进轨道里，形成灰色脏条纹，并显出白色圆角长条。 */
-html[data-theme] .plat-progress {
-  background: transparent !important;
-  background-image: none !important;
-  border-bottom: none !important;
-}
+  height: 42px}
 
 .plat-progress__rail-inner {
   width: 100%;
-  min-height: 58px;
-  padding: 8px 26px;
+  min-height: 76px;
+  padding: 12px 26px;
   display: grid;
-  grid-template-columns: repeat(7, minmax(82px, 1fr));
+  grid-template-columns: repeat(7, minmax(96px, 1fr));
   align-items: center;
-  gap: 14px;
+  gap: 20px;
   overflow-x: auto;
   scrollbar-width: none;
-  box-sizing: border-box;
-}
+  box-sizing: border-box}
 
 .plat-progress__rail-inner::-webkit-scrollbar {
-  display: none;
-}
+  display: none}
 
 /* 激活后轨道透明 — html[data-theme] 前缀获得 (0,3,2) 优先级 */
 html[data-theme] .lg--active.plat-progress__rail {
-  background: transparent !important;
-  border: none !important;
   display: block !important;
   padding: 0 !important;
   overflow: visible !important;
   grid-template-columns: none !important;
-  gap: 0 !important;
-  box-shadow: none !important;
-}
+  gap: 0 !important}
 
 html[data-theme] .lg--active.plat-progress__rail .lg__refraction,
 html[data-theme] .lg--active.plat-progress__rail .lg__tint {
-  display: none !important;
-}
-
-/* 步骤卡片保留玻璃质感（不使用 backdrop-filter 避免灰色条带） */
-html[data-theme] .lg--active .plat-progress__step {
-  background: rgba(255, 255, 255, 0.35);
-  border-color: rgba(125, 211, 252, 0.3);
-}
+  display: none !important}
 
 /* ------------------------------------------------------------------ *
  * 响应式
@@ -238,21 +174,13 @@ html[data-theme] .lg--active .plat-progress__step {
 @media (max-width: 900px) {
   .plat-progress__rail-inner {
     grid-template-columns: repeat(7, 92px);
-    padding-inline: 14px;
-  }
+    padding-inline: 14px}
 }
 
 /* ------------------------------------------------------------------ *
  * 无障碍
  * ------------------------------------------------------------------ */
 @media (prefers-reduced-transparency: reduce) {
-  .lg--active,
-  html[data-theme] .lg--active.plat-progress__rail {
-    background: rgba(255, 252, 247, 0.92) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    box-shadow: none !important;
-  }
   .lg__refraction,
   .lg__tint {
     display: none !important;

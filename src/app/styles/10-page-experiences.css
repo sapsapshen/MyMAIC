@@ -1901,15 +1901,15 @@
   border-radius: 10px;
   border: 1px solid var(--pptx-line-soft);
   background: rgba(255, 255, 255, 0.56);
-  opacity: 0.6;
+  color: var(--c-muted);
   transition: all 200ms ease;
 }
 
 .pptx-process-list li.is-active {
-  opacity: 1;
-  border-color: var(--brand-soft, rgba(0, 113, 227, 0.28));
-  background: var(--color-surface-tint, rgba(237, 245, 255, 0.92));
-  box-shadow: 0 1px 6px var(--brand-soft, rgba(10, 132, 255, 0.1));
+  color: var(--c-ink);
+  border-color: color-mix(in srgb, var(--c-primary) 28%, transparent);
+  background: color-mix(in srgb, var(--c-primary) 8%, var(--c-surface-solid));
+  box-shadow: 0 1px 6px color-mix(in srgb, var(--c-primary) 10%, transparent);
 }
 
 .pptx-process-list li span {
@@ -2529,26 +2529,8 @@ html[lang='en-US'] .settings-header h1 {
   .preview-inline-button {
     min-height: 44px;
   }
-}
-
-/* Transition pages: neutralize Pro Refresh card chrome from this file. */
-.pptx-preview-page--minimal :is(
-  .pptx-preview-card,
-  .pptx-preview-toolbar,
-  .pptx-minimal-toolbar,
-  .pptx-preview-state,
-  .pptx-generation-focus,
-  .pptx-process-list,
-  .pptx-process-list li,
-  .page-topbar
-),
-.preview-page--pro :is(
-  .preview-shell-header,
-  .gen-workflow-overview,
-  .gen-status-card,
-  .gen-video-console,
-  .gen-video-console__summary
-) {
+}.pptx-preview-page--minimal :is(.pptx-preview-card, .pptx-preview-toolbar, .pptx-minimal-toolbar, .pptx-preview-state, .pptx-generation-focus, .pptx-process-list, .pptx-process-list li, .page-topbar),
+.preview-page--pro :is(.preview-shell-header, .gen-workflow-overview, .gen-status-card, .gen-video-console, .gen-video-console__summary){
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;

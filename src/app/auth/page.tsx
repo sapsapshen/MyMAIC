@@ -37,7 +37,7 @@ export default function AuthPage() {
           padding-left: clamp(44px, 5vw, 96px);
           padding-right: clamp(18px, 2vw, 36px);
           box-sizing: border-box;
-          background: var(--uds-bg, #ffffff);
+          background: var(--uds-bg, var(--color-bg-elevated, #ffffff));
         }
         html[data-theme] .uds-auth-shell .uds-auth-shell__brand {
           position: relative;
@@ -58,9 +58,6 @@ export default function AuthPage() {
           pointer-events: none !important;
           background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.38) 48%, rgba(0,0,0,0.06) 100%) !important;
         }
-        html[data-theme="high-contrast"] .uds-auth-shell .uds-auth-shell__brand-shade {
-          display: none !important;
-        }
         html[data-theme] .uds-auth-shell .uds-auth-shell__brand-copy {
           position: relative;
           z-index: 2;
@@ -74,7 +71,7 @@ export default function AuthPage() {
           padding: clamp(36px, 5dvh, 56px) clamp(12px, 1.4vw, 20px) clamp(36px, 5dvh, 56px) clamp(28px, 3vw, 52px);
           color: #fff;
         }
-        .uds-auth-shell__brand-copy h2 {
+        html[data-theme] .uds-auth-shell__brand-copy h2 {
           margin: 0;
           font-family: var(--uds-font-display, "Montserrat", sans-serif);
           font-size: clamp(1.8rem, 3.5vw, 2.6rem);
@@ -83,11 +80,12 @@ export default function AuthPage() {
           letter-spacing: -0.02em;
           text-shadow: 0 2px 18px rgba(0,0,0,0.25);
         }
-        .uds-auth-shell__brand-copy p {
+        html[data-theme] .uds-auth-shell__brand-copy p {
           margin: 0;
           font-size: 1rem;
           line-height: 1.65;
-          color: rgba(255,255,255,0.88);
+          color: rgba(255,255,255,0.92);
+          -webkit-text-fill-color: rgba(255,255,255,0.92);
           max-width: 52ch;
         }
         html[data-theme] .uds-auth-shell .uds-auth-shell__form {
@@ -109,10 +107,10 @@ export default function AuthPage() {
           width: 100%;
           max-width: 460px;
           margin-top: 0;
-          border-radius: var(--uds-radius-md, 10px);
-          border: 1px solid var(--uds-border, rgba(17,17,17,0.10));
-          background: var(--uds-surface, #ffffff);
-          box-shadow: var(--uds-shadow-lg, 0 18px 40px rgba(7,41,77,0.12));
+          border-radius: var(--uds-radius-md, var(--r-panel, 20px));
+          border: 1px solid var(--uds-border, var(--color-line, rgba(0, 0, 0, 0.12)));
+          background: var(--uds-surface, var(--color-surface, #ffffff));
+          box-shadow: var(--uds-shadow-lg, var(--sh-2, none));
         }
         @media (max-width: 900px) {
           html[data-theme] .uds-auth-shell {
