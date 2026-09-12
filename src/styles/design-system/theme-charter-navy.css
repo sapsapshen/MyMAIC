@@ -361,7 +361,7 @@ html[data-theme="charter-navy"][data-theme="charter-navy"] body #main-content :i
   color: var(--color-text) !important;
   -webkit-text-fill-color: var(--color-text) !important;
 }
-html[data-theme="charter-navy"][data-theme="charter-navy"] body #main-content :is(p, li, span, label, a):not([class*="card"] *):not([class*="primary" i]):not([class*="primary" i] *):not([class*="cta" i]):not([class*="cta" i] *):not([class*="accountLink"]):not([class*="accountLink"] *):not(.uds-auth-shell__brand-copy *):not(.drexel-page-hero *):not(.home-hero__inner *):not(figcaption):not(figcaption *) {
+html[data-theme="charter-navy"][data-theme="charter-navy"] body #main-content :is(p, li, span, label, a):not([class*="card" i] *):not(button *):not(a *):not([class*="primary" i]):not([class*="primary" i] *):not([class*="cta" i]):not([class*="cta" i] *):not([class*="accountLink"]):not([class*="accountLink"] *):not(.uds-auth-shell__brand-copy *):not(.drexel-page-hero *):not(.home-hero__inner *):not(figcaption):not(figcaption *) {
   color: var(--color-text) !important;
   -webkit-text-fill-color: var(--color-text) !important;
 }
