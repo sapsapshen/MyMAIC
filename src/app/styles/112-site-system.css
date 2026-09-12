@@ -601,7 +601,7 @@ html[data-theme] body.mymaic-redesign-body .pricing-page [class*="stepActive"] [
   opacity: 1;
 }
 
-html[data-theme] body.mymaic-redesign-body .pricing-page :is([class*="check"], svg[stroke]:not(button svg):not(a svg)) {
+html[data-theme] body.mymaic-redesign-body .pricing-page :is([class*="check"]:not(button):not(a):not([class*="checkout" i]), svg[stroke]:not(button svg):not(a svg)) {
   color: var(--ss-coral);
 }
 

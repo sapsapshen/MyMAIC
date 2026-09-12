@@ -908,7 +908,7 @@ html[data-theme] body.mymaic-redesign-body .pricing-page :is([class*="planCardAc
   background-color: var(--c-surface-solid);
 }
 
-html[data-theme] body.mymaic-redesign-body .pricing-page :is([class*="check"], svg[stroke]:not(button svg):not(a svg)) {
+html[data-theme] body.mymaic-redesign-body .pricing-page :is([class*="check"]:not(button):not(a):not([class*="checkout" i]), svg[stroke]:not(button svg):not(a svg)) {
   color: var(--c-success);
 }
 
@@ -1697,10 +1697,11 @@ body.mymaic-redesign-body .plat-progress__step[aria-current="page"]{
 html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])):has(.tutor-page) .plat-progress {
   padding-left: var(--plat-progress-lane)}
 
-/* Mentor (tutor): #main-content already reserves the 176px lane; nudge the
-   tutor shell further right so its left column clears the rail card. */
-html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])):has(.tutor-page) #main-content .tutor-page {
-  padding-left: 114px;
+/* Mentor (tutor): same 140px shell inset as /practice and /explore so the
+   workspace card aligns with the other pages (doubled class wins the
+   specificity tie against the generic lane rule in 112-site-system). */
+html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])):has(.tutor-page) #main-content .tutor-page.tutor-page {
+  padding-left: 140px;
   box-sizing: border-box}
 
 /* Explore / Pricing: rail moved in from the far-left edge and tucked beside

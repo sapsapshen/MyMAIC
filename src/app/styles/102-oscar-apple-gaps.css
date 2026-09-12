@@ -523,7 +523,7 @@ html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell-
   color: var(--c-ink) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-}html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(.hero-panel--composer, .hero-panel--composer *:not(.composer-empty-note):not(.composer-hint):not(option), .composer-card, .composer-card *:not(.composer-empty-note):not(.composer-hint):not(option), .brand-agent-row, .brand-agent-row *:not(option), .hero-showcase__timeline, .hero-showcase__timeline *:not(option)){
+}html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(.hero-panel--composer, .hero-panel--composer *:not(.composer-empty-note):not(.composer-hint):not(option):not(button):not(a):not([class*="cta" i]):not([class*="btn" i]):not([class*="action" i]), .composer-card, .composer-card *:not(.composer-empty-note):not(.composer-hint):not(option):not(button):not(a):not([class*="cta" i]):not([class*="btn" i]):not([class*="action" i]), .brand-agent-row, .brand-agent-row *:not(option), .hero-showcase__timeline, .hero-showcase__timeline *:not(option)){
   color: var(--c-ink) !important;
   -webkit-text-fill-color: var(--c-ink) !important;
 }html[data-theme] body.mymaic-redesign-body .app-shell.app-shell--home.app-shell--practice :is(.panel-section__label, .brand-agent-row__label, .composer-meta, .eyebrow){
