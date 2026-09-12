@@ -1704,6 +1704,16 @@ html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])):has
   padding-left: 140px;
   box-sizing: border-box}
 
+/* Generation preview: center the frame like the other pages instead of
+   leaving the reserved rail lane as dead space (doubled class wins the
+   specificity tie against the generic lane rule in 112-site-system). */
+html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) #main-content > .preview-page--pro.preview-page--pro {
+  width: min(var(--chrome-shell-width, 1540px), calc(100vw - 40px)) !important;
+  margin-inline: auto !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  box-sizing: border-box !important}
+
 /* Explore / Pricing: rail moved in from the far-left edge and tucked beside
    the content (moderate rightward move, matching practice's intent). */
 html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])):is(:has(.explore-page), :has(.pricing-page)) .plat-progress {
