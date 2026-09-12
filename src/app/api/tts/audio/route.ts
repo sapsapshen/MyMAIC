@@ -3,6 +3,7 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { normalizeNarrationText } from '@/lib/server/tts-text';
+import { makeSystemTmpDir } from '@/lib/server/ensure-tmpdir';
 import { synthesizeSpeechToFile, TTSProviderError } from '@/lib/server/tts-providers';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, parseJsonBody } from '@/lib/server/api-utils';
 import { getRequestSession } from '@/lib/server/auth/session';
@@ -64,7 +65,7 @@ export async function POST(request: NextRequest) {
 
     const rate = clamp(body.rate ?? 1, 0.5, 2);
     const volume = clamp(body.volume ?? 1, 0, 1);
-    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'mymaic-edge-tts-'));
+    const tempDir = await makeSystemTmpDir('mymaic-edge-tts-');
     outputPath = path.join(tempDir, `${requestId}.wav`);
 
     const usedProvider = await synthesizeSpeechToFile({

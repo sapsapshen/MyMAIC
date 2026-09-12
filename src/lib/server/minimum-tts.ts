@@ -7,6 +7,7 @@ import { promises as fs } from 'node:fs';
 import { existsSync, readdirSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { makeSystemTmpDir } from './ensure-tmpdir';
 
 export interface MinimumTTSRuntimeOptions {
   pythonCommand?: string;
@@ -636,7 +637,7 @@ export async function synthesizeMinimumSpeechBatchToFiles(params: {
     throw new Error('Minimum local TTS batch requires at least one output item.');
   }
 
-  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'minimum-tts-batch-'));
+  const tempDir = await makeSystemTmpDir('minimum-tts-batch-');
   const manifestPath = path.join(tempDir, 'manifest.json');
   const placeholderOutputPath = path.join(tempDir, 'batch-placeholder.wav');
   const timeoutMs = Math.max(

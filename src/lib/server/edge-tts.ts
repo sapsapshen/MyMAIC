@@ -2,6 +2,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { makeSystemTmpDir } from './ensure-tmpdir';
 
 export interface EdgeTTSRuntimeOptions {
   voice?: string;
@@ -174,7 +175,7 @@ export async function synthesizeEdgeSpeechToFile(params: {
 
   await fs.mkdir(path.dirname(params.outputPath), { recursive: true });
 
-  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'edge-tts-'));
+  const tmpDir = await makeSystemTmpDir('edge-tts-');
   const textFilePath = path.join(tmpDir, 'input.txt');
 
   try {
