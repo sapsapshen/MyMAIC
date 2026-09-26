@@ -1,0 +1,1 @@
+Diagnosis: present perfect cannot pair with finished-time "yesterday"; use past simple. Which tense pairs with a finished time like yesterday? So: I saw him yesterday. 

@@ -1,0 +1,7 @@
+name: classroom-discussion
+description: mymaic classroom multi-agent discussion and aggregation
+version: 3
+thinking_level: medium
+runtime:
+  provider: deepseek
+  model_id: deepseek-chat

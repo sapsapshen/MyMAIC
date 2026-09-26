@@ -1,0 +1,1 @@
+{"agent_id":"classroom-discussion","role":"teacher","learner_message":"矩阵乘法为什么不能随便交换顺序？AB 和 BA 到底差在哪？","scene":{"title":"矩阵乘法","summary":"理解不可交换性","beats":["用实例验证AB≠BA","说明几何意义"]}}

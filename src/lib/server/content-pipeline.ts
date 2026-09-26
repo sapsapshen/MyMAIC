@@ -5,6 +5,7 @@ import {
 } from '@/lib/mock';
 import { resolveClassroomPrompt } from '@/lib/prompt-mapping';
 import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { loadEvolvedGuidance } from '@/lib/server/self-evolving/agent-state';
 import { registerCapability } from '@/lib/server/capability-registry';
 import { executeTool } from '@/lib/server/tool-registry';
 import type {
@@ -49,7 +50,8 @@ export async function generateSceneContent(
       {
         role: 'system',
         content:
-          'You are an instructional designer AI. Return strict JSON with keys: title (string), summary (string), beats (string[] of 3-5 concise items).',
+          'You are an instructional designer AI. Return strict JSON with keys: title (string), summary (string), beats (string[] of 3-5 concise items).\n' +
+          loadEvolvedGuidance('lesson-prep'),
       },
       {
         role: 'user',

@@ -12,6 +12,8 @@
     "start": "next start -p 8881",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "evolve:evaluate": "node evolve/scripts/evaluate.mjs",
+    "evolve": "node evolve/scripts/evolve.mjs",
     "playwright:install": "node scripts/mentor-playwright.cjs install",
     "test:mentor": "node scripts/mentor-playwright.cjs test",
     "test:mentor:headed": "node scripts/mentor-playwright.cjs test --headed"

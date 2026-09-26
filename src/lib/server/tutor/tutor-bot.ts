@@ -8,6 +8,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { callDeepSeekChat } from '@/lib/server/deepseek-client';
+import { loadEvolvedGuidance } from '@/lib/server/self-evolving/agent-state';
 import {
   getOrCreateLearnerProfile,
   formatProfileForPrompt,
@@ -994,6 +995,7 @@ export async function runTutorReply(input: TutorReplyInput): Promise<TutorReplyR
           role: 'system',
           content: [
             capabilityPrompts[capability],
+            loadEvolvedGuidance('post-tutor'),
             'Return concise, helpful replies.',
             memoryParts.length > 0 ? `Learner context:\n${memoryParts.join('\n')}` : '',
             session.linkedClassroomId ? `This session is linked to classroom: ${session.linkedClassroomId}` : '',

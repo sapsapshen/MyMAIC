@@ -1,0 +1,7 @@
+name: lesson-prep
+description: mymaic lesson preparation scene content generator
+version: 2
+thinking_level: medium
+runtime:
+  provider: deepseek
+  model_id: deepseek-chat

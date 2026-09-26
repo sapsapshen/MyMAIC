@@ -1,0 +1,7 @@
+name: post-tutor
+description: mymaic after-class tutor with diagnosis and review
+version: 4
+thinking_level: medium
+runtime:
+  provider: deepseek
+  model_id: deepseek-chat

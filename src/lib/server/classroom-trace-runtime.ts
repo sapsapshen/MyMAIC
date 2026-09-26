@@ -1,4 +1,5 @@
 import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { loadEvolvedGuidance } from '@/lib/server/self-evolving/agent-state';
 import { aggregateTraceReplies, type AggregationResult } from '@/lib/server/aggregation-engine';
 import {
   getOrCreateAgentMemory,
@@ -274,6 +275,7 @@ async function executeAgentRun(
         content: [
           `You are classroom role agent: ${agent.name} (${agent.role}).`,
           `Persona: ${agent.persona}`,
+          loadEvolvedGuidance('classroom-discussion'),
           'Return strict JSON with keys thinking, reply, and optional supportCard.',
           'thinking must contain your final raw reasoning in under 140 words.',
           input.supportMode
