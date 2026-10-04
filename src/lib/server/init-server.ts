@@ -9,6 +9,7 @@
  */
 
 import './tools';
+import './capabilities/curriculum-design';
 
 // Capabilities are self-registered within their own modules
-// (content-pipeline.ts registers its capabilities on module load)
+// (content-pipeline.ts and capabilities/curriculum-design.ts register on load)

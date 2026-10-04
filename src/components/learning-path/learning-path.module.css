@@ -1,0 +1,658 @@
+/*
+ * Learning Path — component styles (Phase 1)
+ *
+ * Study-Mate integration.
+ *
+ * Token strategy: everything resolves through the `--c-*` themed namespace, which
+ * `legacy-aliases.css` re-points for both bundled themes. That means this file
+ * needs no dark-mode variant and no `data-theme` branching — switching
+ * campus-light to charter-navy restyles the panel automatically.
+ *
+ * Status tones are the one place that introduces new colour. Study-Mate encoded
+ * them as CSS classes (`--todo`, `--learning`, `--done`, `--review`, `--verified`)
+ * declared in its templates; here they are `.lp-tone-*` classes resolved from the
+ * canonical enum by `labels.ts`, so the vocabulary is data rather than markup.
+ */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ============================================================
+   Card
+   ============================================================ */
+
+.card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sectionTitle {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--c-ink);
+  margin: 0;
+}
+
+.kicker {
+  font-size: var(--fs-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+  color: var(--c-muted);
+  margin: 0 0 4px;
+}
+
+.helperText {
+  font-size: var(--fs-sm);
+  color: var(--c-muted);
+  line-height: var(--lh-body);
+  margin: 0;
+}
+
+/* Reserved for information the learner must act on, not decoration. */
+.notice {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--c-ink-2);
+  background: var(--c-surface-mute);
+  border-left: 3px solid var(--c-line-focus);
+  border-radius: 0 10px 10px 0;
+  padding: 10px 14px;
+  margin: 0;
+}
+
+/* ============================================================
+   Meta list
+   ============================================================ */
+
+.metaList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.metaList > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metaList dt {
+  font-size: var(--fs-caption);
+  letter-spacing: var(--tracking-caption);
+  color: var(--c-muted);
+}
+
+.metaList dd {
+  font-size: 1.05rem;
+  font-weight: var(--weight-semibold);
+  color: var(--c-ink);
+  margin: 0;
+}
+
+.subjectPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 180px;
+}
+
+.subjectPicker select {
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--c-ink);
+  background: var(--c-surface-solid);
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+/* ============================================================
+   Roadmap
+   ============================================================ */
+
+.roadmap {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.node {
+  border: 1px solid var(--c-line);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--c-surface-solid);
+}
+
+.nodeHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.nodeIndex {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-caption);
+  font-weight: var(--weight-semibold);
+  color: var(--c-ink);
+  background: var(--c-surface-mute);
+}
+
+.nodeTitleGroup {
+  min-width: 0;
+}
+
+.nodeTitle {
+  font-size: 1.02rem;
+  font-weight: var(--weight-semibold);
+  color: var(--c-ink);
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.nodeMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.nodeKind {
+  font-size: var(--fs-caption);
+  color: var(--c-muted);
+}
+
+.nodeObjective {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--c-ink-2);
+  margin: 0;
+}
+
+.statusBadge {
+  font-size: var(--fs-caption);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caption);
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.badge {
+  font-size: var(--fs-caption);
+  color: var(--c-muted);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--c-surface-mute);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Status tones — the 6-level mastery ladder
+   ============================================================ */
+
+.lp-tone-todo {
+  color: var(--c-muted);
+}
+
+.lp-tone-learning {
+  color: #8a6d1f;
+}
+
+.lp-tone-understanding {
+  color: #1f6f8a;
+}
+
+.lp-tone-done {
+  color: var(--c-line-focus);
+}
+
+.lp-tone-review {
+  color: #a8482f;
+}
+
+.lp-tone-verified {
+  color: #4a3f9e;
+}
+
+/* ============================================================
+   Mastery meter
+   ============================================================ */
+
+.masteryRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.masteryTrack {
+  flex: 1 1 auto;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--c-surface-mute);
+  overflow: hidden;
+}
+
+.masteryFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--c-line-focus);
+  transition: width var(--dur-slow) var(--ease-out);
+}
+
+.masteryValue {
+  font-size: var(--fs-caption);
+  font-weight: var(--weight-semibold);
+  color: var(--c-ink);
+  min-width: 40px;
+  text-align: right;
+}
+
+/* ============================================================
+   Actions
+   ============================================================ */
+
+.nodeActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.primaryAction {
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--c-surface-solid);
+  background: var(--c-line-focus);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 8px 16px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.primaryAction:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.primaryAction:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.quietAction {
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--c-ink-2);
+  background: transparent;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.quietAction:hover:not(:disabled) {
+  background: var(--c-surface-mute);
+}
+
+.quietAction:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   Practice session
+   ============================================================ */
+
+.sessionHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sessionTitle {
+  font-size: 1.05rem;
+  font-weight: var(--weight-semibold);
+  color: var(--c-ink);
+  margin: 0;
+}
+
+.questionList {
+  list-style: none;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+.questionJump {
+  font: inherit;
+  font-size: var(--fs-caption);
+  font-weight: var(--weight-semibold);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--c-line-strong);
+  background: var(--c-surface-solid);
+  color: var(--c-ink-2);
+  cursor: pointer;
+}
+
+.questionJumpActive {
+  border-color: var(--c-line-focus);
+  color: var(--c-ink);
+  box-shadow: 0 0 0 2px var(--c-surface-mute);
+}
+
+.questionJumpAnswered {
+  background: var(--c-surface-mute);
+}
+
+.questionJumpCorrect {
+  background: var(--c-line-focus);
+  color: var(--c-surface-solid);
+  border-color: transparent;
+}
+
+.questionJumpWrong {
+  background: #a8482f;
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.questionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.questionText {
+  font-size: 1.02rem;
+  line-height: var(--lh-body);
+  color: var(--c-ink);
+  margin: 0;
+}
+
+.optionList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.optionRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.optionRow:hover {
+  background: var(--c-surface-mute);
+}
+
+.shortInput,
+.textarea {
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--c-ink);
+  background: var(--c-surface-solid);
+  border: 1px solid var(--c-line-strong);
+  border-radius: 10px;
+  padding: 10px 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.textarea {
+  font-family: var(--font-mono);
+  resize: vertical;
+  min-height: 90px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLabel {
+  font-size: var(--fs-caption);
+  letter-spacing: var(--tracking-caption);
+  color: var(--c-muted);
+}
+
+.feedbackBox {
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+}
+
+.feedbackBox p {
+  margin: 6px 0 0;
+}
+
+.feedbackCorrect {
+  background: rgba(23, 107, 77, 0.1);
+  color: var(--c-ink);
+}
+
+.feedbackWrong {
+  background: rgba(168, 72, 47, 0.1);
+  color: var(--c-ink);
+}
+
+.sessionFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pagerRow,
+.submitRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.resultBox {
+  border-top: 1px solid var(--c-line);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.resultVerdict {
+  font-size: 1.25rem;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+  margin: 0;
+  color: var(--c-ink);
+}
+
+.resultVerdict[data-verdict='pass'] {
+  color: var(--c-line-focus);
+}
+
+.resultVerdict[data-verdict='partial_pass'] {
+  color: #8a6d1f;
+}
+
+.resultVerdict[data-verdict='fail'] {
+  color: #a8482f;
+}
+
+.resultList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.resultList > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 160px) 1fr;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.resultList dt {
+  font-size: var(--fs-caption);
+  letter-spacing: var(--tracking-caption);
+  color: var(--c-muted);
+}
+
+.resultList dd {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--c-ink-2);
+  margin: 0;
+}
+
+/* ============================================================
+   Misconception ledger
+   ============================================================ */
+
+.insightList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.insight {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--c-ink-2);
+  background: var(--c-surface-mute);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.ledgerList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ledgerItem {
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ledgerItemResolved {
+  opacity: 0.6;
+}
+
+.ledgerHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ledgerHeader strong {
+  color: var(--c-ink);
+  font-size: var(--fs-sm);
+}
+
+.ledgerLine {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--c-ink-2);
+  margin: 0;
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 720px) {
+  .card {
+    padding: 16px;
+  }
+
+  .resultList > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .nodeActions,
+  .submitRow {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .primaryAction,
+  .quietAction {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .masteryFill,
+  .primaryAction,
+  .quietAction,
+  .optionRow {
+    transition: none;
+  }
+}

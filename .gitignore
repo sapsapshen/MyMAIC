@@ -17,7 +17,19 @@ test-results/
 logs/
 public/downloads/
 public/mymaic-latest.tar.gz
+# deploy bundles (~260 MB) produced for scp to shenmian
+*.tar.gz
+*.tar
 data/tutor-sessions/*.json
+# runtime learner state written by the app
+data/profiles/*.json
+data/sessions/*.json
+data/agent-memories/*.json
+# local agent/editor scratch
+.omo/
+.qoder/
+outputs/
+tmp/
 .DS_Store
 minimum/model/**/*.safetensors
 minimum/model/**/*.bin

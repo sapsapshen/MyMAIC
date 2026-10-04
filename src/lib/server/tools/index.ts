@@ -17,6 +17,9 @@ import './pdf-parse-tool';
 // Knowledge tools
 import './knowledge-retrieval-tool';
 
+// Study-Mate integration (Phase 2)
+import './curriculum-designer-tool';
+
 // Media tools
 import './tts-tool';
 import './asr-tool';
@@ -33,3 +36,9 @@ export { PdfParseToolInputSchema, type PdfParseToolInput } from './pdf-parse-too
 export { TtsToolInputSchema, type TtsToolInput } from './tts-tool';
 export { AsrToolInputSchema, type AsrToolInput } from './asr-tool';
 export { KnowledgeRetrievalInputSchema, type KnowledgeRetrievalInput } from './knowledge-retrieval-tool';
+export {
+  CurriculumDesignerInputSchema,
+  executeCurriculumDesigner,
+  type CurriculumDesignerInput,
+  type CurriculumDesignerOutput,
+} from './curriculum-designer-tool';

@@ -19,6 +19,16 @@ import { retrieveFromKnowledgeBase, formatRetrievalResultsForPrompt } from '@/li
 import { runClassroomTraceReply } from '@/lib/server/classroom-trace-runtime';
 import type { ClassroomChatMessage, GeneratedAgent } from '@/lib/types';
 import { runDeepResearch } from './deep-research-capability';
+// Study-Mate integration (Phase 4): structured learner memory.
+import {
+  getCurriculumGraph,
+  getTeachingPrefs,
+  listMisconceptions,
+  listSubjects,
+} from '@/lib/server/learning-paths-repo';
+import { buildLearnerContext, type LearnerContext } from '@/lib/learning-path/prompt';
+import type { LearningSubject, Misconception } from '@/lib/learning-path/schema';
+import type { UiLanguage } from '@/lib/i18n';
 
 const TUTOR_DIR = path.join(process.cwd(), 'data', 'tutor-sessions');
 
@@ -265,6 +275,43 @@ async function getCoWriterKnowledgeContext(classroomId: string | undefined, quer
   }
 
   return `\n\nSupplemental knowledge-base excerpts:\n${formatRetrievalResultsForPrompt(results)}`;
+}
+
+// ============================================================
+// Study-Mate integration (Phase 4): learner memory injection
+// ============================================================
+
+/**
+ * Assemble the learner's structured memory for prompt injection.
+ *
+ * Fails soft and always resolves: a missing database, an unconfigured provider
+ * or a query error yields an empty block rather than failing the tutor reply. A
+ * learner asking a question must never get an error because their memory could
+ * not be loaded.
+ */
+async function loadLearnerPathContext(
+  learnerId: string,
+  uiLanguage: UiLanguage,
+): Promise<LearnerContext> {
+  try {
+    const [prefs, misconceptions, subjects] = await Promise.all([
+      getTeachingPrefs(learnerId).catch(() => null),
+      listMisconceptions(learnerId, { limit: 20 }).catch(() => [] as Misconception[]),
+      listSubjects(learnerId).catch(() => [] as LearningSubject[]),
+    ]);
+
+    // Only load a graph when there is exactly one subject. With several, picking
+    // one arbitrarily would attach the wrong curriculum position to the prompt,
+    // which is worse than attaching none.
+    let graph = null;
+    if (subjects.length === 1) {
+      graph = await getCurriculumGraph(subjects[0].id, learnerId).catch(() => null);
+    }
+
+    return buildLearnerContext({ prefs, misconceptions, graph, language: uiLanguage });
+  } catch {
+    return { block: '', sources: [] };
+  }
 }
 
 export async function generateCoWriterDraft(input: CoWriterDraftInput): Promise<{ markdown: string }> {
@@ -904,6 +951,21 @@ export async function runTutorReply(input: TutorReplyInput): Promise<TutorReplyR
   if (tutorMemory) {
     const memoryText = formatAgentMemoryForPrompt(tutorMemory);
     if (memoryText) memoryParts.push(memoryText);
+  }
+
+  // Study-Mate integration (Phase 4): the learner's structured teaching
+  // preferences, misconception ledger and curriculum position.
+  //
+  // Placed after the file-based memory above because it is more authoritative:
+  // the preferences table and the ledger are explicit, structured and
+  // resolveable, whereas the profile/memory summaries are model-written prose.
+  // A conflict between the two should favour this block.
+  const learningPathContext = await loadLearnerPathContext(
+    learnerId,
+    (session.uiLanguage ?? 'en-US') as UiLanguage,
+  );
+  if (learningPathContext.block) {
+    memoryParts.push(learningPathContext.block);
   }
 
   // Knowledge base retrieval (optional)

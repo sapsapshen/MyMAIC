@@ -1,0 +1,282 @@
+/*
+ * /dashboard styles (Phase 3 rewrite)
+ *
+ * Extends the page's existing `ss-*` shell classes rather than replacing them, so
+ * the dashboard keeps the platform's typography and spacing while gaining the
+ * learning-path-specific surfaces. All colour resolves through `--c-*`, so both
+ * bundled themes apply without a dark-mode variant.
+ */
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.statIcon {
+  display: inline-flex;
+  margin-bottom: 12px;
+  color: var(--c-line-focus);
+}
+
+.statValue {
+  font-size: 1.8rem;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  color: var(--c-ink);
+  line-height: 1.1;
+}
+
+.statLabel {
+  margin-top: 6px;
+  color: var(--c-muted);
+  font-size: 13px;
+}
+
+.panel {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: 16px;
+  padding: 26px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panelTitle {
+  font-size: 1.25rem;
+  margin: 0;
+  color: var(--c-ink);
+}
+
+.panelFooter {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--c-line);
+  font-size: 14px;
+  color: var(--c-muted);
+}
+
+.panelFooter span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.panelFooter strong {
+  color: var(--c-ink);
+}
+
+.helper {
+  font-size: 14px;
+  color: var(--c-muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.notice {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--c-ink-2);
+  background: var(--c-surface-mute);
+  border-left: 3px solid var(--c-line-focus);
+  border-radius: 0 10px 10px 0;
+  padding: 12px 16px;
+  margin: 0 0 20px;
+}
+
+.subjectPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 280px;
+}
+
+.subjectPicker select {
+  font: inherit;
+  font-size: 14px;
+  color: var(--c-ink);
+  background: var(--c-surface-solid);
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+/* ============================================================
+   Activity chart
+   ============================================================ */
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  height: 160px;
+}
+
+.chartColumn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 8px;
+}
+
+.chartValue {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-ink);
+  min-height: 16px;
+}
+
+.chartBar {
+  width: 100%;
+  max-width: 44px;
+  min-height: 2px;
+  border-radius: 6px;
+  background: var(--c-surface-mute);
+  border: 1px solid var(--c-line);
+  transition: height var(--dur-slow) var(--ease-out);
+}
+
+.chartBarPeak {
+  background: var(--c-line-focus);
+  border-color: transparent;
+}
+
+.chartLabel {
+  font-size: 12px;
+  color: var(--c-muted);
+  font-weight: 600;
+}
+
+/* ============================================================
+   Ledger
+   ============================================================ */
+
+.insightList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.insightList li {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--c-ink-2);
+  background: var(--c-surface-mute);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.ledgerList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ledgerItem {
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ledgerHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ledgerHeader strong {
+  color: var(--c-ink);
+  font-size: 14px;
+}
+
+.ledgerLine {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--c-ink-2);
+  margin: 0;
+}
+
+.badge {
+  font-size: 12px;
+  color: var(--c-muted);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--c-surface-mute);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Node detail
+   ============================================================ */
+
+.detail {
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--c-surface-solid);
+}
+
+.detailHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.detailTitle {
+  font-size: 1.1rem;
+  font-weight: 650;
+  color: var(--c-ink);
+  margin: 0;
+}
+
+.detailLine {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--c-ink-2);
+  margin: 0;
+}
+
+.detailFooter {
+  padding-top: 10px;
+  border-top: 1px solid var(--c-line);
+}
+
+@media (max-width: 720px) {
+  .panel {
+    padding: 18px;
+  }
+
+  .chart {
+    gap: 6px;
+    height: 130px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chartBar {
+    transition: none;
+  }
+}

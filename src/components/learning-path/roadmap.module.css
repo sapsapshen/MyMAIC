@@ -1,0 +1,152 @@
+/*
+ * Learning Path — roadmap DAG styles (Phase 3)
+ *
+ * The one place in this feature that uses absolute positioning: the SVG edge
+ * layer and the CSS grid node layer must share a coordinate space, which absolute
+ * positioning against a relatively-positioned canvas is the simplest way to
+ * guarantee on both axes.
+ *
+ * Everything else resolves through `--c-*`, so both bundled themes apply without
+ * a dark-mode variant.
+ */
+
+.wrapper {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 8px;
+}
+
+.canvas {
+  position: relative;
+  display: inline-block;
+  padding: 12px 0;
+}
+
+.edges {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--c-line-strong);
+  overflow: visible;
+}
+
+.edge {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+/* An edge into an unlocked node has had its prerequisites met: draw it solid. */
+.edgeSatisfied {
+  stroke-dasharray: none;
+  stroke-width: 2;
+  color: var(--c-line-focus);
+  opacity: 0.75;
+}
+
+.layers {
+  position: relative;
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+}
+
+.layer {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  align-content: start;
+}
+
+/* ============================================================
+   Node
+   ============================================================ */
+
+.node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--c-line-strong);
+  background: var(--c-surface-solid);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.nodeUnlocked {
+  border-color: var(--c-line-focus);
+}
+
+.nodeLocked {
+  opacity: 0.62;
+}
+
+.nodeSelected {
+  box-shadow: 0 0 0 2px var(--c-surface-mute), 0 0 0 4px var(--c-line-focus);
+}
+
+.node:hover {
+  border-color: var(--c-line-focus);
+}
+
+.nodeLayer {
+  font-size: var(--fs-kicker);
+  letter-spacing: var(--tracking-kicker);
+  color: var(--c-muted);
+}
+
+.nodeTitle {
+  font-size: var(--fs-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--c-ink);
+  line-height: var(--lh-caption);
+  overflow-wrap: anywhere;
+}
+
+.nodeMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nodeStatus {
+  font-size: var(--fs-caption);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caption);
+}
+
+.nodeKind {
+  font-size: var(--fs-caption);
+  color: var(--c-muted);
+}
+
+.masteryTrack {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--c-surface-mute);
+  overflow: hidden;
+}
+
+.masteryFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: currentColor;
+  transition: width var(--dur-slow) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node,
+  .masteryFill {
+    transition: none;
+  }
+}

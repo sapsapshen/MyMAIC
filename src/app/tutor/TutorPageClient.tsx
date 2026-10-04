@@ -39,6 +39,7 @@ import {
   TutorSessionsPanel,
 } from './tutor-support-panels';
 import { TutorSessionView } from './TutorSessionView';
+import { GuidedLearningPanel } from '@/components/learning-path/guided-learning-panel';
 
 interface TutorMessage {
   id: string;
@@ -1962,6 +1963,19 @@ function TutorPageContent() {
 
       return (
         <div className={styles.surfaceStack}>
+              {/*
+                Study-Mate integration (Phase 1): the real guided-learning
+                workspace. Previously this view offered four buttons with no
+                prerequisite path behind them; `GuidedLearningPanel` replaces
+                that stub with the roadmap, layered practice and the
+                misconception ledger.
+
+                The classroom-scoped cards below are kept because they answer a
+                different question — "what happened in *this* class" — whereas
+                the panel answers "where am I in the subject".
+              */}
+              <GuidedLearningPanel />
+
               <section className={styles.routeCard}>
                 <p className={styles.sectionKicker}>{guidedLearningCopy.planLabel}</p>
                 <h3 className={styles.asideHeading}>{guidedLearningCopy.planTitle}</h3>

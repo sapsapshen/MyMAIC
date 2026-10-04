@@ -8,6 +8,7 @@ import {
 } from '@/lib/server/api-route-schemas';
 import { getRequestSession } from '@/lib/server/auth/session';
 import { saveServerClassroom } from '@/lib/server/classroom-repo';
+import { bootstrapSubjectFromClassroom } from '@/lib/server/learning-paths-repo';
 import { hasPaidTeacherAccess } from '@/lib/account';
 import type {
   GenerationDoneEvent,
@@ -85,6 +86,23 @@ export async function POST(request: NextRequest) {
           scenes: classroomScenes,
         });
         await saveServerClassroom(classroom, session.uid);
+
+        // Study-Mate integration (Phase 1): derive the learner's prerequisite
+        // path from the classroom that was just generated.
+        //
+        // Deterministic and cheap — a classroom scene sequence *is* a teaching
+        // order — so this runs inline rather than adding a step to the stream.
+        // Failures are swallowed on purpose: a missing learning path must never
+        // turn a successful classroom generation into an error, and the teacher
+        // can always create the subject explicitly from the panel.
+        try {
+          await bootstrapSubjectFromClassroom(session.uid, classroom);
+        } catch (error) {
+          console.warn('[learning-path] bootstrap failed after classroom generation', {
+            classroomId: classroom.id,
+            message: error instanceof Error ? error.message : String(error),
+          });
+        }
 
         controller.enqueue(
           encoder.encode(
