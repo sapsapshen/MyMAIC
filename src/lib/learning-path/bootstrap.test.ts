@@ -371,3 +371,53 @@ test('subjectFromClassroom always produces a slug matching the subject pattern',
     assert.match(subject.slug, /^[a-z0-9]+(-[a-z0-9]+)*$/, `bad slug for "${name}": ${subject.slug}`);
   }
 });
+// ============================================================
+// Co-reference term quality
+//
+// The prerequisite reason is the headline of the Study-Mate contract, so the
+// terms quoted in it must be real shared vocabulary. A term that appears in only
+// one scene is a fragment of that scene's own title (Chinese extraction works on
+// character windows, so "文本任务" yields fragments like "文本任") and cannot
+// justify a cross-scene dependency.
+// ============================================================
+
+test('a term appearing in only one scene produces no co-reference edge', () => {
+  const scenes = [
+    { id: 's1', title: 'Introduction to widgets', summary: 'A widget is a part.', beats: [] },
+    { id: 's2', title: 'Widgets in practice', summary: 'Assembling widgets.', beats: [] },
+    { id: 's3', title: 'Sprocket calibration', summary: 'Sprocket only.', beats: [] },
+  ];
+  const result = curriculumFromClassroom(classroom({ scenes, sceneCount: 3 }));
+  const coRef = result.curriculum.edges.filter((e) => e.reason.includes('relies on'));
+
+  for (const edge of coRef) {
+    const term = edge.reason.match(/"relies on "([^"]+)"/)?.[1];
+    assert.ok(term, `unparseable reason: ${edge.reason}`);
+    const shared = scenes.filter((s) =>
+      `${s.title} ${s.summary}`.toLowerCase().includes(term!.toLowerCase()),
+    );
+    assert.ok(shared.length >= 2, `term "${term}" appears in only ${shared.length} scene`);
+  }
+});
+
+test('a term genuinely shared across scenes still yields a co-reference edge', () => {
+  const scenes = [
+    { id: 's1', title: 'Eigenvalues basics', summary: 'An eigenvector is a direction that survives multiplication.', beats: [] },
+    { id: 's2', title: 'Diagonalisation', summary: 'Using eigenvectors to change basis.', beats: [] },
+    { id: 's3', title: 'Spectral methods', summary: 'Applying the eigenvalue decomposition.', beats: [] },
+  ];
+  const result = curriculumFromClassroom(classroom({ scenes, sceneCount: 3 }));
+  const coRef = result.curriculum.edges.filter((e) => e.reason.includes('relies on'));
+  assert.ok(coRef.length > 0, 'expected at least one co-reference edge for shared vocabulary');
+});
+
+test('every produced curriculum still passes validation after the filter', () => {
+  const scenes = [
+    { id: 's1', title: 'Vectors', summary: 'Magnitude and direction of a vector.', beats: [] },
+    { id: 's2', title: 'Matrices', summary: 'A rectangular array used to transform a vector.', beats: [] },
+    { id: 's3', title: 'Determinants', summary: 'A scalar computed from a matrix.', beats: [] },
+  ];
+  const result = curriculumFromClassroom(classroom({ scenes, sceneCount: 3 }));
+  const validated = validateCurriculum(result.curriculum.nodes, result.curriculum.edges);
+  assert.equal(validated.ok, true, JSON.stringify(validated.issues));
+});

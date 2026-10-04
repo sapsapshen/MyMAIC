@@ -156,6 +156,41 @@ function mentions(haystack: string, term: string): boolean {
   return haystack.toLowerCase().includes(term.toLowerCase());
 }
 
+/**
+ * Whether two extracted terms denote the same concept.
+ *
+ * Exact equality alone is too strict and silently loses real prerequisites:
+ * scene 1 yields "eigenvalues" (from a title) while scene 3 yields "eigenvalue"
+ * (from a sentence), and those are the same concept. So a containment match is
+ * accepted — but only for terms long enough that containment is meaningful.
+ *
+ * The length floor is what keeps this safe. "vector" and "matrix" never match,
+ * and a 3-letter Latin term would not be allowed to match by containment at all.
+ * CJK terms are typically 2-3 characters, so they require exact equality; that is
+ * why the document-frequency filter matters more for Chinese.
+ */
+function sameConcept(a: string, b: string): boolean {
+  const x = a.toLowerCase();
+  const y = b.toLowerCase();
+  if (x === y) return true;
+  if (Math.min(x.length, y.length) < 4) return false;
+  return x.includes(y) || y.includes(x);
+}
+
+/**
+ * How many nodes list `term` among their concepts.
+ *
+ * A term carried by a single node is not shared vocabulary, so it cannot
+ * justify a cross-scene prerequisite. Counted with `sameConcept` so that
+ * "eigenvalues" and "eigenvalue" are recognised as one term.
+ */
+function documentFrequency(nodes: readonly DraftCurriculumNode[], term: string): number {
+  return nodes.reduce(
+    (count, node) => (node.concepts.some((c) => sameConcept(c, term)) ? count + 1 : count),
+    0,
+  );
+}
+
 // ============================================================
 // Node kind inference
 // ============================================================
@@ -348,6 +383,13 @@ export function curriculumFromClassroom(payload: ClassroomPayload): BootstrapRes
   }
 
   // (2) Co-reference edges — the pedagogical structure a chain cannot express.
+  //
+  // Only terms that appear in TWO OR MORE scenes are eligible. A term unique to
+  // one scene is either a fragment of that scene's own title or a passing word,
+  // and a prerequisite justified by one is not a real prerequisite — it is noise.
+  // This matters most for Chinese, where concept extraction works on fixed-width
+  // character windows and therefore yields fragments such as "文本任" from
+  // "文本任务" unless they are filtered by real reuse.
   let coReferenceCount = 0;
   for (let i = 0; i < nodes.length; i += 1) {
     const sceneText = [scenes[i]?.summary, scenes[i]?.title, ...(scenes[i]?.beats ?? [])]
@@ -356,9 +398,11 @@ export function curriculumFromClassroom(payload: ClassroomPayload): BootstrapRes
     if (!sceneText) continue;
 
     for (const term of nodes[i].concepts) {
+      if (documentFrequency(nodes, term) < 2) continue;
+
       for (let j = 0; j < i - 1; j += 1) {
         if (!mentions(sceneText, term)) continue;
-        if (nodes[j].concepts.some((c) => c.toLowerCase() === term.toLowerCase())) {
+        if (nodes[j].concepts.some((c) => sameConcept(c, term))) {
           addEdge(
             nodes[j].nodeKey,
             nodes[i].nodeKey,

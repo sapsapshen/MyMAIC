@@ -262,22 +262,29 @@ CREATE TABLE IF NOT EXISTS learner_teaching_prefs (
 );
 
 -- ============================================================
--- Classroom bootstrap backfill helper
+-- Deliberately NO classroom backfill here.
 --
--- Idempotent: derives one subject per classroom the learner owns, then
--- curriculumFromClassroom() in TS fills nodes/edges. Kept as SQL only for the
--- subject row so re-running is safe.
+-- An earlier revision of this file inserted a `learning_subjects` row per
+-- classroom, on the theory that the curriculum could be filled in afterwards.
+-- That was wrong, and it shipped to production before it was caught:
+--
+--   * SQL cannot derive a curriculum. The rows it created had zero nodes and
+--     zero edges, so every learner's roadmap rendered permanently empty while
+--     the subject row claimed a path existed.
+--   * The slug was built with `regexp_replace(subject, '[^a-zA-Z0-9]+', '-')`,
+--     which yields 'ai-' for the subject "AI 课堂" — a trailing separator that
+--     violates SLUG_PATTERN in schema.ts. A later runtime bootstrap computing the
+--     correct slug 'ai' would then have inserted a SECOND subject for the same
+--     learner instead of updating the existing one.
+--
+-- A learning subject is only meaningful together with its curriculum, and the
+-- curriculum is derived by curriculumFromClassroom() in
+-- src/lib/learning-path/bootstrap.ts. So the backfill lives in application
+-- code, where it can call the real derivation:
+--
+--     npm run db:backfill-learning-paths
+--
+-- That script is idempotent (ids are derived, writes are upserts) and is also
+-- the correct way to populate subjects for classrooms generated before this
+-- feature existed.
 -- ============================================================
-
-INSERT INTO learning_subjects (id, learner_id, slug, name, goal, source_classroom_id, source)
-SELECT
-  'subj_' || md5(c.owner_user_id || ':' || c.id),
-  c.owner_user_id,
-  lower(regexp_replace(c.subject, '[^a-zA-Z0-9]+', '-', 'g')),
-  c.subject,
-  'Master the concepts covered in classroom "' || c.title || '".',
-  c.id,
-  'classroom_bootstrap'
-FROM classrooms c
-WHERE length(trim(c.subject)) > 0
-ON CONFLICT (learner_id, slug) DO NOTHING;
