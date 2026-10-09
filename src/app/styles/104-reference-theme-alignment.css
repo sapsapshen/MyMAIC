@@ -115,19 +115,24 @@ html[data-theme] :where(.feature-pill--active, .brand-agent-chip--active, .compo
   border-color: var(--color-brand) !important;
 }
 
-html[data-theme] :where(.home-landing, .explore-page, .settings-page, .pricing-page, .guide-page, .drexel-auth-shell, .drexel-auth-shell__form, .app-shell.app-shell--practice, .preview-page--pro, .pptx-preview-page--minimal, .preview-page.pptx-preview-page, .classroom-page--runtime, [class*="dashboard"], [class*="courses"], [class*="course-detail"]) {
+html[data-theme] :where(.home-landing, .explore-page, .settings-page, .pricing-page, .guide-page, .drexel-auth-shell, .drexel-auth-shell__form, .app-shell.app-shell--practice, .preview-page--pro, .pptx-preview-page--minimal, .preview-page.pptx-preview-page, .classroom-page--runtime, .dashboard-page, .dash-page) {
   background: var(--color-bg) !important;
   color: var(--color-text) !important;
 }
 
-html[data-theme] :where(.home-landing, .explore-page, .settings-page, .pricing-page, .guide-page, .drexel-auth-shell, .drexel-auth-shell__form, .preview-page--pro, .pptx-preview-page--minimal, .preview-page.pptx-preview-page, .classroom-page--runtime, [class*="dashboard"], [class*="courses"], [class*="course-detail"]) :is([class*="card"], [class*="Card"], [class*="panel"], [class*="Panel"], [class*="hero"], [class*="Hero"], [class*="metric"], [class*="Metric"], [class*="chip"], [class*="Chip"], [class*="preview"], [class*="Preview"], [class*="shell"], [class*="Shell"], [class*="surface"], [class*="Surface"]) {
+/* The surface reset for page shells.
+   `:not(svg *)` is load-bearing, not decoration: with `!important` on
+   background/color/border, any icon whose own class contains one of these
+   words gets a panel painted behind it. `lucide-credit-card` matched
+   `[class*="card"]` and received a surface fill and a box-shadow. */
+html[data-theme] :where(.home-landing, .explore-page, .settings-page, .pricing-page, .guide-page, .drexel-auth-shell, .drexel-auth-shell__form, .preview-page--pro, .pptx-preview-page--minimal, .preview-page.pptx-preview-page, .classroom-page--runtime, .dashboard-page, .dash-page) :is([class*="card"], [class*="Card"], [class*="panel"], [class*="Panel"], [class*="hero"], [class*="Hero"], [class*="metric"], [class*="Metric"], [class*="chip"], [class*="Chip"], [class*="preview"], [class*="Preview"], [class*="shell"], [class*="Shell"], [class*="surface"], [class*="Surface"]):not(svg *):not(svg) {
   background: var(--color-surface) !important;
   color: var(--color-text) !important;
   border-color: var(--color-line) !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
 }
 
-html[data-theme] :where(.home-landing, .explore-page, .settings-page, .pricing-page, .guide-page, .drexel-auth-shell, .drexel-auth-shell__form, .preview-page--pro, .pptx-preview-page--minimal, .preview-page.pptx-preview-page, .classroom-page--runtime, [class*="dashboard"], [class*="courses"], [class*="course-detail"]) :is(svg, path, circle, rect) {
+html[data-theme] :where(.home-landing, .explore-page, .settings-page, .pricing-page, .guide-page, .drexel-auth-shell, .drexel-auth-shell__form, .preview-page--pro, .pptx-preview-page--minimal, .preview-page.pptx-preview-page, .classroom-page--runtime, .dashboard-page, .dash-page) :is(svg, path, circle, rect) {
   stroke: currentColor;
 }
 

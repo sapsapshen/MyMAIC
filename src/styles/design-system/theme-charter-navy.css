@@ -313,8 +313,9 @@ html[data-theme="charter-navy"] {
   background: var(--hero-bg);
 }
 
-/* Cards: hairline-framed archive panels */
-[data-theme="charter-navy"] [class*="card"] {
+/* Cards: hairline-framed archive panels.
+   `:not(svg *)` keeps this off icon internals — see the campus-light twin. */
+[data-theme="charter-navy"] [class*="card"]:not(svg *):not(svg) {
   border-color: rgba(20, 40, 60, 0.1);
 }
 

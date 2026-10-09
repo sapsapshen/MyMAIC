@@ -41,8 +41,7 @@
 .edgeSatisfied {
   stroke-dasharray: none;
   stroke-width: 2;
-  color: var(--c-line-focus);
-  opacity: 0.75;
+  color: var(--c-primary);
 }
 
 .layers {
@@ -81,19 +80,35 @@
 }
 
 .nodeUnlocked {
-  border-color: var(--c-line-focus);
+  border-color: var(--c-primary);
 }
 
+/* A locked node is de-emphasised with the ground scale and a muted border, not
+   with opacity: the title is real text, and `opacity` on the card would drop it
+   to roughly 2:1 on this surface. The lock is also carried by the layer/status
+   labels, so nothing depends on the dim being subtle. */
 .nodeLocked {
-  opacity: 0.62;
+  background: var(--c-surface-mute);
+  border-color: var(--c-line);
 }
 
-.nodeSelected {
-  box-shadow: 0 0 0 2px var(--c-surface-mute), 0 0 0 4px var(--c-line-focus);
+.nodeLocked .nodeTitle,
+.nodeLocked .nodeStatus,
+.nodeLocked .nodeKind,
+.nodeLocked .nodeLayer {
+  color: var(--c-muted);
+}
+
+.nodeLocked .masteryFill {
+  background: var(--c-line-strong);
 }
 
 .node:hover {
-  border-color: var(--c-line-focus);
+  border-color: var(--c-primary);
+}
+
+.nodeSelected {
+  box-shadow: 0 0 0 2px var(--c-surface-mute), 0 0 0 4px var(--c-primary);
 }
 
 .nodeLayer {

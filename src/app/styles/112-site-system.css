@@ -660,7 +660,8 @@ html[data-theme] body.mymaic-redesign-body .explore-page :is(.explore-hero, [cla
   border-bottom: 1px solid var(--ss-line);
 }
 
-html[data-theme] body.mymaic-redesign-body .explore-page :is(.scenario-chip, .prediction-option, .blindspot-chip, .result-chip, [class*="card"]) {
+/* `:not(svg *)` keeps the substring off Lucide's `lucide-credit-card`. */
+html[data-theme] body.mymaic-redesign-body .explore-page :is(.scenario-chip, .prediction-option, .blindspot-chip, .result-chip, [class*="card"]):not(svg *):not(svg) {
   border-radius: var(--ss-radius-sm);
 }
 
@@ -695,7 +696,14 @@ html[data-theme] body.mymaic-redesign-body .dash-page {
   background: var(--ss-paper);
 }
 
-html[data-theme] body.mymaic-redesign-body [class*="dash"] :is(.stat-card, [class*="stat"]) {
+/* Legacy stat tiles only.
+   The old selector was `[class*="dash"] :is(.stat-card, [class*="stat"])`.
+   Both substrings are unsafe: CSS Modules names classes `<file>_<name>__<hash>`,
+   so `[class*="dash"]` matched every `dashboard_*` class in the file and
+   `[class*="stat"]` matched `statIcon` / `statValue` / `statLabel` individually —
+   wrapping each of the card's three lines in its own bordered pill. The tile is
+   the only element that ever carried `.plat-dash-stat`, so name it exactly. */
+html[data-theme] body.mymaic-redesign-body .dashboard-page :is(.stat-card, .plat-dash-stat) {
   border: 1px solid var(--ss-line);
   border-radius: var(--ss-radius);
   background: var(--ss-panel);

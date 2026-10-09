@@ -6,14 +6,18 @@
    data-theme-scoped composition vocabulary — not selector-by-selector
    recoloring.
 
-   Contrast notes (measured against WCAG 2.2 AA):
+   Contrast notes (measured against WCAG 2.2 AA, recomputed 2026-10-09):
    - ink #10231B on page #F4F7F2                 ≈ 13.9:1  pass
    - muted #55635C on page #F4F7F2               ≈  5.7:1  pass (text)
-   - muted-2 #5D6B64 on page                     ≈  5.0:1  pass
-   - white on primary #176B4D                    ≈  6.4:1  pass
+   - muted #55635C on surface-mute #F0F5F1       ≈  5.7:1  pass (text)
+   - white on primary #176B4D                    ≈  6.5:1  pass
    - ink on warm accent #C58A2B                  ≈  5.5:1  pass
-   - sky #2F6BFF used only as UI/signal (≥3:1), never as small text
-   Never set: white text on #C58A2B (≈2.6:1), sky as body text.
+   - info #2B62E0 on surface / page / mute       ≈ 5.3 / 5.0 / 4.9:1  pass (text)
+   --c-secondary remains #2F6BFF: it is a FILL token (on-secondary pairs it
+   with white), never small text. --c-info was darkened from #2F6BFF because
+   that value sat at 4.50:1 on white and 4.16:1 on the page — below the 4.5:1
+   floor with no headroom — and is now used as status text.
+   Never set: white text on #C58A2B (≈2.6:1), --c-secondary as body text.
    ================================================================ */
 
 html[data-theme="campus-light"] {
@@ -43,7 +47,12 @@ html[data-theme="campus-light"] {
   --c-on-warning: #ffffff !important;
   --c-danger: #b3261e !important;
   --c-on-danger: #ffffff !important;
-  --c-info: #2f6bff !important;
+  /* Was #2f6bff: 4.50:1 on --c-surface-solid and 4.16:1 on --c-page — under the
+     4.5:1 AA floor for body text on either ground, with zero headroom. Darkened
+     to clear 5.3:1 on white and 4.95:1 on the page tint. Same hue family, so it
+     still reads as the informational blue. charter-navy's --c-info is #14507a
+     (8.54:1) and needed no change. */
+  --c-info: #2b62e0 !important;
   --c-line: rgba(19, 49, 37, 0.12) !important;
   --c-line-strong: rgba(19, 49, 37, 0.22) !important;
   --c-line-focus: #176b4d !important;
@@ -306,8 +315,11 @@ html[data-theme="campus-light"] {
   background: transparent;
 }
 
-/* Cards: breathing, mostly unboxed — hairline + soft daylight */
-[data-theme="campus-light"] [class*="card"] {
+/* Cards: breathing, mostly unboxed — hairline + soft daylight.
+   `:not(svg *)` keeps this off icon internals: Lucide's `lucide-credit-card`
+   contains "card", and a border-color aimed at cards was landing on a 20px
+   glyph. */
+[data-theme="campus-light"] [class*="card"]:not(svg *):not(svg) {
   border-color: rgba(19, 49, 37, 0.1);
 }
 

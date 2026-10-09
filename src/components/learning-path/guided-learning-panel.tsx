@@ -22,9 +22,9 @@ import Link from 'next/link';
 import {
   nodeKindLabel,
   nodeStatusLabel,
-  nodeStatusTone,
   practiceTierLabel,
 } from '@/lib/learning-path/labels';
+import { nodeStatusToneClass } from './tones';
 import { guidedLearningCopy } from '@/lib/learning-path/copy';
 import { isTierUnlocked, maxTierForKind, nextTierFor } from '@/lib/learning-path/mastery';
 import type {
@@ -481,7 +481,7 @@ function RoadmapNode({
         <div className={styles.nodeTitleGroup}>
           <h4 className={styles.nodeTitle}>{node.title}</h4>
           <p className={styles.nodeMeta}>
-            <span className={`${styles.statusBadge} ${nodeStatusTone(node.effectiveStatus)}`}>
+            <span className={`${styles.statusBadge} ${nodeStatusToneClass(node.effectiveStatus)}`}>
               {nodeStatusLabel(language, node.effectiveStatus)}
             </span>
             <span className={styles.nodeKind}>{nodeKindLabel(language, node.kind)}</span>

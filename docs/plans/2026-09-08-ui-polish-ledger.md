@@ -509,3 +509,144 @@ grey veil gone; footer CTA a filled pill.
   incl. the body `-webkit-text-fill-color` lockdown (multi-session, per-surface); skip-link ink
   on the dark-slate band at rest; `.explore-btn` masked light-blue color; further audit-heuristic
   refinement.
+
+---
+
+# Re-sweep — 2026-10-09
+
+Batches 0a–10 closed 2026-09-08. This pass re-ran Phase A from scratch against the current
+tree. Traversal is **dry on dead code**: every `.tsx` / `.css` outside `hyperframes/` and
+`remotion-composition/` has at least one consumer. The prior sweep's own deferred rows stand.
+
+The payload is one thing: a **new surface family** landed after 2026-09-08 (`feat(learning-path)`
++ `feat: self-evolving teaching agents`) and was never audited. It is the Study-Mate integration —
+a full page, a workspace, three subcomponents, two CSS modules.
+
+## New inventory rows (Phase A, 2026-10-09)
+
+| Surface | Type | Routes | Status | Batch |
+|---|---|---|---|---|
+| /dashboard (Phase 3 rewrite) | route | — | done (11) | 11 |
+| dashboard.module.css | module | dashboard | done (11) | 11 |
+| GuidedLearningPanel | panel | mentor (guided-learning) | done (11) | 11 |
+| learning-path.module.css | module | mentor | done (11) | 11 |
+| PracticeSession | panel | mentor | done (11) | 11 |
+| EvidenceForm | panel | mentor | done (11) | 11 |
+| Roadmap (SVG DAG) | subpanel | dashboard | done (11) | 11 |
+| roadmap.module.css | module | dashboard | done (11) | 11 |
+| NodeDetail | panel | dashboard | done (11) | 11 |
+| tutor guided-learning workspace shell | panel | mentor | done (11) | 12 |
+| tutor capability workspaces (×4, incl. the 3 new agents) | panel | mentor | not-audited | 12 |
+| 4 unnamed tutor controls (sidebar target input, composer textarea) | a11y | mentor | not-audited | 12 |
+| remaining ~300 substring collisions (guide / pricing / tutor / settings / auth) | cascade | 5 surfaces | baselined, not fixed | 12+ |
+| theme `!important` wall teardown | tokens | all | deferred (multi-session) | — |
+| skip-link ink on dark band at rest | a11y | all | deferred | 12 |
+| `.explore-btn` masked light-blue color | tokens | explore | deferred | — |
+
+## Batch results
+
+### 11 — learning-path family + the substring-collision class (done, verified `final-b11/`)
+
+Phase A had to be re-run honestly: with no Postgres reachable (port 5432 down, no
+Docker on this host) both surfaces render **only their loading shell**, so a plain
+capture audits a surface no user sees. Added `capture-lp.mjs` +
+`capture-dashboard-tall.mjs`, which stub the four API routes with shape-correct
+fixtures (`tmp/ui-before/fixtures/learning-path-*.json`, matching
+`src/lib/learning-path/schema.ts`) so the populated panels actually render. Both
+harnesses click the workspace by `data-testid`, not by label text, and size the
+viewport to the content height so `fullPage` stops stitching past the fixed chrome.
+
+**Colour and type (presentation-only):**
+- 10 colour literals in `learning-path.module.css` → tokens. The six `lp-tone-*`
+  classes were the substantive one: they invented 5 hues (incl. a purple
+  `#4a3f9e`, which PRODUCT.md lists as an anti-reference) for what is a
+  *progression*, not six alerts. Now: neutral for the two "not yet" rungs, the
+  action hue climbing for the three progress rungs, `--c-warning` for
+  `needs_review`, `--c-success` for `verified`. All resolve per theme.
+- `dashboard.module.css` was already token-clean; its off-scale type
+  (`font-weight: 750`/`650`, `13px`/`14px`/`12px`, `letter-spacing: -0.04em`)
+  moved onto `--weight-*` / `--fs-*` / `--tracking-display`.
+- Every `--c-line-focus` used as an action fill → `--c-primary`. The accent token
+  was being used where the action token belongs, which also cost the ladder its
+  theme response.
+
+**Token fix at the source, not locally:** campus `--c-info` was `#2f6bff`, measuring
+**4.50:1 on white and 4.16:1 on the page** — under the AA floor with zero headroom,
+and about to be used as status text. Darkened to `#2b62e0` (5.35 / 4.95). Because
+`legacy-aliases.css` re-points `--ss-blue`, `--mc-blue`, `--plat-blue` and
+`--uds-info` at `--c-info`, that one edit also repaired two latent failures it had
+nothing to do with: `--uds-info` on its own 8% tint **4.05 → 4.78**, and
+`--plat-blue` on white **4.50 → 5.35**. charter-navy's `#14507a` (8.54) needed
+nothing. The theme header's stale contrast contract was rewritten to match.
+
+**Opacity-on-text removed** (the ship-blocker class from Batch 10, recurring in new
+code): `.ledgerItemResolved` 0.6 and `.nodeLocked` 0.62 dimmed whole cards on a
+light surface (~2:1). Both re-expressed with ink + ground. `.edgeSatisfied`'s 0.75
+became a solid `--c-primary` stroke. `:disabled` keeps a static opacity — the one
+legitimate case — normalised to the app-wide 0.5.
+
+**Accessibility (WCAG 4.1.2 / 1.1.1), three real blockers in the new components:**
+- the short-answer input had **no accessible name** (question text sat in a
+  sibling `<p>`), and the prev/next pager was two bare `←`/`→` glyphs announcing
+  "left arrow" with no destination — both labelled.
+- the roadmap's mastery meter is `aria-hidden`, so its percentage existed only
+  visually. Folded into the node's accessible name, keeping every visible string
+  inside it so 2.5.3 still holds.
+
+**The big one — substring selectors vs CSS Modules.** Three defects turned out to
+be one cause. CSS Modules names classes `<file>_<name>__<hash>`, so legacy
+`[class*="…"]` selectors written for one BEM element silently match every module
+class in that file:
+- `[class*="dashboard"]` (104) painted `--color-bg !important` onto all 27
+  `dashboard_*` classes — **the activity chart was entirely invisible**, every bar
+  the same colour as the page.
+- `[class*="dash"] :is(.stat-card, [class*="stat"])` (112 + 115, duplicated) drew
+  tile chrome around a stat card's **icon, value and label individually**.
+- `[class*="alert"]` (115) matched Lucide's own `lucide-circle-alert`, giving a
+  20px icon `padding: 16px 20px` and a border — it rendered **42x34** with an
+  empty-looking circle.
+
+All three narrowed to exact classes / BEM modifiers, plus `:not(svg *)` where a
+substring had to stay (`[class*="card"]` also reaches `lucide-credit-card`, and
+104's rule carries `!important`). A corpus scan put the real scale at **408 live
+collisions / ~300 module-class** hits across five surfaces — the previous sweep
+fixed these one at a time and left the pattern, which is why they recurred.
+
+**Guard shipped, mutation-tested.** `src/lib/guards/substring-selector-collision.test.ts`
+fails on any *new* collision and any icon-class capture, against a frozen baseline
+(`substring-collision-baseline.json`, refreshable via
+`scripts/refresh-substring-baseline.mts`) so the count can only shrink. The
+baseline had to be right for the guard to be worth anything, and four bugs in my
+own guard surfaced while building it: an over-aggressive hash-strip that collapsed
+distinct classes, `input[type="search"]` being read as a class substring, selectors
+inside `:is(...)` truncated at an inner comma, and `:not([class*=…])` exclusions
+counted as targets. `tmp/ui-before/mutation-check-guard.mts` reintroduces both the
+CircleAlert and stat-pill bugs and asserts the guard goes red, then green on
+restore: **mutation-sensitive, 0 problems**.
+
+**Verification** — `npx tsc --noEmit` clean · `eslint` clean · `next build`
+compiled · `npm run test:unit` **320/320 pass** (4 of them the new guard) ·
+`final-b11/` both themes: dashboard 12 painted colors, mentor 13, **0 unnamed
+controls** on the dashboard, **0 horizontal overflow** at 320/768/1440, and the
+only dimmed text is `:disabled` controls plus the skip-link's hidden-until-focus
+state. Charts render in the action hue with peaks solid and zero-days as a
+hairline; the roadmap DAG renders 6 nodes with the full tone ladder and re-tints
+per theme; the sixth stat tile sits even with a correctly sized icon.
+
+
+Baseline measurements for the new family, before any change:
+
+- Color literals outside the token files: **10** (all in `learning-path.module.css`):
+  `#8a6d1f`, `#1f6f8a`, `#a8482f` ×3, `#4a3f9e`, `#ffffff`, `rgba(23,107,77,.1)`, `rgba(168,72,47,.1)`.
+  `dashboard.module.css` and `roadmap.module.css` are **already 100% token-clean** — the debt is
+  confined to one file.
+- Bare `opacity` on text: `.ledgerItemResolved` 0.6, `.nodeLocked` 0.62, `.primaryAction:hover`
+  0.88, `.primaryAction:disabled` 0.45, `.quietAction:disabled` 0.4, `.edgeSatisfied` 0.75.
+- Off-system weight/size literals in `dashboard.module.css`: `font-weight: 750`, `650`,
+  `13px`, `14px`, `12px`, `letter-spacing: -0.04em` — the token scale has `--weight-semibold`
+  and `--fs-caption` for all of these.
+- Contrast of the six `lp-tone-*` literals on white: `#8a6d1f` 4.90, `#1f6f8a` 5.68,
+  `#a8482f` 5.78, `#4a3f9e` 8.41 — all clear AA, so the tones are a **hue-discipline** problem
+  (5 hues where the brief allows one accent + semantics), not a legibility one.
+- `#2f6bff` (campus `--c-info`) measures **4.50 on white** — exactly at the AA line, and it is
+  the one token in the set with no headroom. Recorded before any use of it as text.

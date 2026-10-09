@@ -203,9 +203,16 @@ export function PracticeSession({
         <p className={styles.questionText}>{current.question}</p>
 
         {current.type === 'short-answer' ? (
+          /*
+            The free-text answer had no accessible name: the question text sat
+            in a sibling <p>, so a screen reader announced a bare text field with
+            no indication of what to type. `questionProgress` is already the
+            localized "Question" string used by the jump buttons above.
+          */
           <input
             type="text"
             className={styles.shortInput}
+            aria-label={`${copy.questionProgress} ${currentIndex + 1}`}
             value={typeof answer === 'string' ? answer : ''}
             onChange={(event) =>
               setAnswers((prev) => ({ ...prev, [current.id]: event.target.value }))
@@ -273,9 +280,16 @@ export function PracticeSession({
 
       <footer className={styles.sessionFooter}>
         <div className={styles.pagerRow}>
+          {/*
+            Bare arrow glyphs: a screen reader announced "left arrow" with no
+            destination, so the label states which question the control lands
+            on. Disabled ends keep the same name so the reason for the disabled
+            state is the visible position, not a silently absent control.
+          */}
           <button
             type="button"
             className={styles.quietAction}
+            aria-label={`${copy.questionProgress} ${currentIndex}`}
             onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
             disabled={currentIndex === 0}
           >
@@ -284,6 +298,7 @@ export function PracticeSession({
           <button
             type="button"
             className={styles.quietAction}
+            aria-label={`${copy.questionProgress} ${currentIndex + 2}`}
             onClick={() =>
               setCurrentIndex((i) => Math.min(session.questions.length - 1, i + 1))
             }

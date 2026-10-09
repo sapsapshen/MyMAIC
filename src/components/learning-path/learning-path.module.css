@@ -72,7 +72,7 @@
   line-height: var(--lh-body);
   color: var(--c-ink-2);
   background: var(--c-surface-mute);
-  border-left: 3px solid var(--c-line-focus);
+  border-left: 3px solid var(--c-primary);
   border-radius: 0 10px 10px 0;
   padding: 10px 14px;
   margin: 0;
@@ -220,30 +220,52 @@
 
 /* ============================================================
    Status tones — the 6-level mastery ladder
+
+   This ladder is a PROGRESSION, not a set of alerts, so it does not
+   get six hues. Two rules keep it on-system:
+
+   1. Progression reads through the accent. `todo` and `learning` are
+      neutral (`--c-muted`); `understanding` through `done` climb the
+      action hue (`--c-info` → `--c-primary`).
+   2. Genuine exception states get the semantic channel that means
+      exactly that: `needs_review` is a warning, `verified` is success.
+
+   Every value below resolves per theme, so the ladder re-tints with
+   the rest of the app instead of freezing at these hues.
+
+   These stay LOCAL. `labels.ts` names each rung as a plain string
+   (`lp-tone-learning`), and both consumers used to splice that string straight
+   into className — but a local rule is emitted hashed
+   (`.learning-path_lp-tone-learning__FfR_6`) while the DOM carried the raw
+   name, so nothing matched and all six rungs silently rendered in inherited
+   ink. The classes are now resolved through `./tones.ts`, which reads them off
+   this styles object, so the hashed name and the applied name are the same
+   string by construction. Declaring them `:global()` is not an option either:
+   a rule with no local class fails the CSS Modules purity check.
    ============================================================ */
 
-.lp-tone-todo {
+.lpToneTodo {
   color: var(--c-muted);
 }
 
-.lp-tone-learning {
-  color: #8a6d1f;
+.lpToneLearning {
+  color: var(--c-info);
 }
 
-.lp-tone-understanding {
-  color: #1f6f8a;
+.lpToneUnderstanding {
+  color: var(--c-primary);
 }
 
-.lp-tone-done {
-  color: var(--c-line-focus);
+.lpToneDone {
+  color: var(--c-primary-strong);
 }
 
-.lp-tone-review {
-  color: #a8482f;
+.lpToneReview {
+  color: var(--c-warning);
 }
 
-.lp-tone-verified {
-  color: #4a3f9e;
+.lpToneVerified {
+  color: var(--c-success);
 }
 
 /* ============================================================
@@ -267,7 +289,7 @@
 .masteryFill {
   height: 100%;
   border-radius: 999px;
-  background: var(--c-line-focus);
+  background: var(--c-primary);
   transition: width var(--dur-slow) var(--ease-out);
 }
 
@@ -294,8 +316,13 @@
   font: inherit;
   font-size: var(--fs-sm);
   font-weight: var(--weight-semibold);
-  color: var(--c-surface-solid);
-  background: var(--c-line-focus);
+  /* Was `--c-surface-solid` on `--c-line-focus`: a fill whose label color was
+     borrowed from the surface token. That only works while the surface happens
+     to be white, and it inherits the exact `-webkit-text-fill-color` class of
+     bug Batch 7 traced. Use the action pair the rest of the app uses. */
+  color: var(--c-on-primary);
+  -webkit-text-fill-color: var(--c-on-primary);
+  background: var(--c-primary);
   border: 1px solid transparent;
   border-radius: 999px;
   padding: 8px 16px;
@@ -303,15 +330,19 @@
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  transition: opacity var(--dur-fast) var(--ease-out);
+  transition: background var(--dur-fast) var(--ease-out);
 }
 
 .primaryAction:hover:not(:disabled) {
-  opacity: 0.88;
+  background: var(--c-primary-strong);
 }
 
+/* Disabled controls are the one place a static opacity is legitimate (the
+   element is not interactive, so it is not read as information). 0.5 matches
+   the app-wide convention in 00-foundation and materials.css rather than
+   inventing a local value. */
 .primaryAction:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -332,7 +363,7 @@
 }
 
 .quietAction:disabled {
-  opacity: 0.4;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -378,7 +409,7 @@
 }
 
 .questionJumpActive {
-  border-color: var(--c-line-focus);
+  border-color: var(--c-primary);
   color: var(--c-ink);
   box-shadow: 0 0 0 2px var(--c-surface-mute);
 }
@@ -388,14 +419,14 @@
 }
 
 .questionJumpCorrect {
-  background: var(--c-line-focus);
-  color: var(--c-surface-solid);
+  background: var(--c-success);
+  color: var(--c-on-success);
   border-color: transparent;
 }
 
 .questionJumpWrong {
-  background: #a8482f;
-  color: #ffffff;
+  background: var(--c-danger);
+  color: var(--c-on-danger);
   border-color: transparent;
 }
 
@@ -479,12 +510,12 @@
 }
 
 .feedbackCorrect {
-  background: rgba(23, 107, 77, 0.1);
+  background: color-mix(in srgb, var(--c-success) 12%, var(--c-surface-solid));
   color: var(--c-ink);
 }
 
 .feedbackWrong {
-  background: rgba(168, 72, 47, 0.1);
+  background: color-mix(in srgb, var(--c-danger) 12%, var(--c-surface-solid));
   color: var(--c-ink);
 }
 
@@ -520,15 +551,15 @@
 }
 
 .resultVerdict[data-verdict='pass'] {
-  color: var(--c-line-focus);
+  color: var(--c-success);
 }
 
 .resultVerdict[data-verdict='partial_pass'] {
-  color: #8a6d1f;
+  color: var(--c-warning);
 }
 
 .resultVerdict[data-verdict='fail'] {
-  color: #a8482f;
+  color: var(--c-danger);
 }
 
 .resultList {
@@ -598,8 +629,20 @@
   gap: 6px;
 }
 
+/* Resolved entries are de-emphasised with ink + ground, never with opacity.
+   `opacity: 0.6` here dimmed every glyph inside the card — on a light surface
+   that lands around 2:1, and it compounded with any inherited alpha. The state
+   is still legible because the action label already flips between
+   resolve / reopen, so the dimming was carrying nothing the text does not. */
 .ledgerItemResolved {
-  opacity: 0.6;
+  background: var(--c-surface-mute);
+  border-color: transparent;
+}
+
+.ledgerItemResolved .ledgerHeader strong,
+.ledgerItemResolved .ledgerLine,
+.ledgerItemResolved .helperText {
+  color: var(--c-muted);
 }
 
 .ledgerHeader {

@@ -1473,7 +1473,11 @@ html[data-theme] body.mymaic-redesign-body .dash-page,
   background: var(--c-page-alt);
 }
 
-html[data-theme] body.mymaic-redesign-body [class*="dash"] :is(.stat-card, [class*="stat"]) {
+/* Same narrowing as the copy in 112. The old `[class*="dash"] :is(.stat-card,
+   [class*="stat"])` matched all 27 `dashboard_*` module classes and then each
+   `stat*` class on its own, painting tile chrome around the icon, the value and
+   the label separately. */
+html[data-theme] body.mymaic-redesign-body .dashboard-page :is(.stat-card, .plat-dash-stat) {
   border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 18px;
   background: var(--c-surface-solid);
@@ -2542,11 +2546,19 @@ html[data-theme] body.mymaic-redesign-body [class*="accordion-content"] {
 
 /* ─────────────────────────────────────────────────────────────────────────
    38. ALERT / CALLOUT / BANNER — Apple system style
-   ───────────────────────────────────────────────────────────────────────── */
+   ─────────────────────────────────────────────────────────────────────────
+   Scoped to the BEM modifier form (`.alert--info`) plus the bare component
+   class, rather than the bare substring. `[class*="alert"]` matched Lucide's
+   own `lucide-circle-alert` class, so a 20px dashboard icon received
+   `padding: 16px 20px` and rendered 42x34 inside a border. Any icon-library
+   class containing "alert", "callout" or "notice" hits the same trap. */
 
-html[data-theme] body.mymaic-redesign-body [class*="alert"],
-html[data-theme] body.mymaic-redesign-body [class*="callout"],
-html[data-theme] body.mymaic-redesign-body [class*="notice"] {
+html[data-theme] body.mymaic-redesign-body [class*="alert--"],
+html[data-theme] body.mymaic-redesign-body [class*="callout--"],
+html[data-theme] body.mymaic-redesign-body [class*="notice--"],
+html[data-theme] body.mymaic-redesign-body .alert,
+html[data-theme] body.mymaic-redesign-body .callout,
+html[data-theme] body.mymaic-redesign-body .notice {
   border-radius: 14px;
   padding: 16px 20px;
   border: 1px solid rgba(0, 0, 0, 0.06);

@@ -10,7 +10,8 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { nodeKindLabel, nodeStatusLabel, nodeStatusTone } from '@/lib/learning-path/labels';
+import { nodeKindLabel, nodeStatusLabel } from '@/lib/learning-path/labels';
+import { nodeStatusToneClass } from './tones';
 import {
   assignLayers,
   buildEdgeGeometry,
@@ -174,15 +175,30 @@ function RoadmapNodeButton({
   onSelect,
 }: RoadmapNodeButtonProps) {
   const { node } = layout;
+  const masteryPct = Math.round(node.effectiveMastery * 100);
 
   const classes = [
     styles.node,
-    nodeStatusTone(node.effectiveStatus),
+    nodeStatusToneClass(node.effectiveStatus),
     isUnlocked ? styles.nodeUnlocked : styles.nodeLocked,
     isSelected ? styles.nodeSelected : '',
   ]
     .filter(Boolean)
     .join(' ');
+
+  /*
+    The mastery meter is `aria-hidden`, so the percentage it encodes was
+    unavailable to a screen reader — a WCAG 1.1.1 failure (information
+    available visually only). Folding it into the accessible name fixes it
+    without adding a visible element, and keeps every visible string inside
+    the name so WCAG 2.5.3 (Label in Name) still holds.
+  */
+  const accessibleName = [
+    node.title,
+    nodeStatusLabel(language, node.effectiveStatus),
+    nodeKindLabel(language, node.kind),
+    `${masteryPct}%`,
+  ].join(' · ');
 
   return (
     <button
@@ -192,7 +208,8 @@ function RoadmapNodeButton({
       style={{ width: NODE_WIDTH }}
       onClick={() => onSelect(node.id)}
       aria-pressed={isSelected}
-      title={node.objective}
+      aria-label={accessibleName}
+      title={node.objective ?? undefined}
     >
       <span className={styles.nodeLayer}>{layout.layer + 1}</span>
       <span className={styles.nodeTitle}>{node.title}</span>
@@ -201,10 +218,7 @@ function RoadmapNodeButton({
         <span className={styles.nodeKind}>{nodeKindLabel(language, node.kind)}</span>
       </span>
       <span className={styles.masteryTrack} aria-hidden="true">
-        <span
-          className={styles.masteryFill}
-          style={{ width: `${Math.round(node.effectiveMastery * 100)}%` }}
-        />
+        <span className={styles.masteryFill} style={{ width: `${masteryPct}%` }} />
       </span>
     </button>
   );
