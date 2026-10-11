@@ -204,8 +204,8 @@ html[data-theme] body.mymaic-redesign-body .settings-page .settings-container {
   html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) .settings-page .ss-hero .ss-container,
   html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) .settings-page .settings-container,
   html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) .settings-page .subscribe-footer {
-    width: min(var(--ss-max, 1240px), calc(100vw - 176px));
-    margin-left: 152px;
+    width: min(var(--ss-max, 1240px), calc(100vw - 184px));
+    margin-left: 160px;
     margin-right: auto;
   }
 }html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) #main-content :is(.tutor-page [class*="shell"], [class*="tutor_shell"], .explore-page [class*="shell"], [class*="explore-shell"]){
