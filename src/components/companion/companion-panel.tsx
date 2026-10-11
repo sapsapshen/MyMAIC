@@ -58,8 +58,15 @@ function summarizePayload(event: CompanionEvent): string {
       return `v${p.fromVersion ?? '?'}→${p.toVersion ?? '?'} ${String(p.summary ?? '')}`.trim();
     case 'evolution.round':
       return `${p.version ?? '?'} mean=${p.mean ?? '?'} runs=${p.runs ?? '?'}`;
-    case 'evolution.accepted':
-      return `v${p.version ?? '?'} mean=${p.mean ?? '?'}`;
+    case 'evolution.accepted': {
+      // Two producers: a scoreboard accept carries a mean; a snapshot promotion
+      // carries only the version it promoted to. Show whichever is present so
+      // the log line never reads "mean=?".
+      if (p.mean === undefined || p.mean === null) {
+        return `v${p.version ?? '?'} ${String(p.reason ?? '')}`.trim();
+      }
+      return `v${p.version ?? '?'} mean=${p.mean}`;
+    }
     case 'evolution.rollback':
       return `cand ${p.candidateVersion ?? '?'} (${p.candidateMean ?? '?'}) ≤ best ${p.bestMean ?? '?'}`;
     case 'evolution.guidance-loaded':
