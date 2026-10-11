@@ -230,6 +230,7 @@ export async function deriveLearningState(
         kind: 'state.derived',
         source: 'signal',
         payload: {
+          language: options.language,
           engagement,
           subjectId: state.subjectId,
           nodeId,

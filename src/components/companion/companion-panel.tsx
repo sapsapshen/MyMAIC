@@ -50,7 +50,10 @@ function summarizePayload(event: CompanionEvent): string {
       return `${p.route ?? '/'} ${Math.round(Number(p.dwellMs ?? 0) / 1000)}s`;
     case 'state.derived': {
       const nudge = p.nudge as { kind?: string } | null | undefined;
-      return `${p.engagement ?? ''}${nudge?.kind ? ` · nudge:${nudge.kind}` : ''}`;
+      // The nudge text is generated in the page language, so the language tag
+      // is what makes "why is this line English" answerable from the log alone.
+      const parts = [p.engagement ?? '', p.language ?? ''].filter(Boolean);
+      return `${parts.join(' · ')}${nudge?.kind ? ` · nudge:${nudge.kind}` : ''}`;
     }
     case 'nudge.planned':
       return String(p.text ?? p.kind ?? '');
