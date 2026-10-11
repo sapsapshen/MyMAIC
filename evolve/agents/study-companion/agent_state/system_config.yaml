@@ -1,0 +1,7 @@
+name: study-companion
+description: mymaic always-on study companion that reads presence + runtime logs and nudges the learner
+version: 1
+thinking_level: low
+runtime:
+  provider: deepseek
+  model_id: deepseek-chat

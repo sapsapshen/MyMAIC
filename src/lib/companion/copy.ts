@@ -1,0 +1,258 @@
+/**
+ * 学习伴侣 · 界面文案（zh-CN / en-US / es-ES）
+ *
+ * 与 learning-path/copy.ts 同风格：语言 → 一组字符串，组件里取一份。
+ */
+
+import type { UiLanguage } from '@/lib/i18n';
+
+export interface CompanionCopy {
+  name: string;
+  tagline: string;
+  expand: string;
+  collapse: string;
+  mute: string;
+  unmute: string;
+  close: string;
+  loading: string;
+  offline: string;
+  anonymous: string;
+
+  engagement: Record<'focused' | 'idle' | 'away' | 'returning' | 'offline', string>;
+  statusTitle: string;
+  statusSubject: string;
+  statusNode: string;
+  statusWeakest: string;
+  statusStreak: string;
+  statusMomentum: string;
+  statusSession: string;
+  dueReview: string;
+  none: string;
+
+  actionPractice: string;
+  actionReview: string;
+  actionRest: string;
+  actionExplore: string;
+  askNudge: string;
+  openGuide: string;
+
+  logTitle: string;
+  logRefresh: string;
+  logEmpty: string;
+  logLive: string;
+  logDisconnected: string;
+
+  evolutionTitle: string;
+  evolutionVersion: string;
+  evolutionBest: string;
+  evolutionRounds: string;
+
+  evolutionPhase: Record<'observe' | 'evaluate' | 'accept' | 'rollback' | 'inject', string>;
+
+  sourceLabel: Record<string, string>;
+}
+
+const ZH: CompanionCopy = {
+  name: '学习伴侣',
+  tagline: '一直在看着你的学习节奏',
+  expand: '展开学习伴侣',
+  collapse: '收起',
+  mute: '静音提示',
+  unmute: '开启提示',
+  close: '关闭',
+  loading: '正在读取学习状态…',
+  offline: '当前离线',
+  anonymous: '登录后我才能记住你的学习状态',
+
+  engagement: {
+    focused: '专注中',
+    idle: '稍作停顿',
+    away: '暂时离开',
+    returning: '欢迎回来',
+    offline: '离线',
+  },
+  statusTitle: '当前状态',
+  statusSubject: '在学',
+  statusNode: '当前节点',
+  statusWeakest: '最薄弱',
+  statusStreak: '连续练习',
+  statusMomentum: '学习势能',
+  statusSession: '本次时长',
+  dueReview: '待复习错题',
+  none: '暂无',
+
+  actionPractice: '继续练习',
+  actionReview: '复习错题',
+  actionRest: '休息一下',
+  actionExplore: '去看看',
+  askNudge: '给我点建议',
+  openGuide: '打开导学',
+
+  logTitle: '运行日志',
+  logRefresh: '刷新',
+  logEmpty: '还没有日志',
+  logLive: '实时',
+  logDisconnected: '已断开，正在重连',
+
+  evolutionTitle: '自进化（PenguinHarness）',
+  evolutionVersion: '版本',
+  evolutionBest: '最佳分',
+  evolutionRounds: '评估轮次',
+
+  evolutionPhase: {
+    observe: '观察',
+    evaluate: '评估',
+    accept: '采纳',
+    rollback: '回滚',
+    inject: '注入',
+  },
+
+  sourceLabel: {
+    heartbeat: '心跳',
+    presence: '访问',
+    signal: '信号',
+    nudge: '提示',
+    evolution: '进化',
+    runtime: '运行时',
+  },
+};
+
+const EN: CompanionCopy = {
+  name: 'Study Companion',
+  tagline: 'Always watching your learning rhythm',
+  expand: 'Open study companion',
+  collapse: 'Collapse',
+  mute: 'Mute nudges',
+  unmute: 'Enable nudges',
+  close: 'Close',
+  loading: 'Reading your learning state…',
+  offline: 'Offline',
+  anonymous: 'Sign in so I can remember your learning state',
+
+  engagement: {
+    focused: 'Focused',
+    idle: 'Idle',
+    away: 'Away',
+    returning: 'Welcome back',
+    offline: 'Offline',
+  },
+  statusTitle: 'Current state',
+  statusSubject: 'Studying',
+  statusNode: 'Current node',
+  statusWeakest: 'Weakest',
+  statusStreak: 'Streak',
+  statusMomentum: 'Momentum',
+  statusSession: 'This session',
+  dueReview: 'Misconceptions to review',
+  none: 'None',
+
+  actionPractice: 'Keep practising',
+  actionReview: 'Review mistakes',
+  actionRest: 'Take a break',
+  actionExplore: 'Go take a look',
+  askNudge: 'Give me a suggestion',
+  openGuide: 'Open guided learning',
+
+  logTitle: 'Runtime log',
+  logRefresh: 'Refresh',
+  logEmpty: 'No log entries yet',
+  logLive: 'Live',
+  logDisconnected: 'Disconnected, reconnecting',
+
+  evolutionTitle: 'Self-evolution (PenguinHarness)',
+  evolutionVersion: 'Version',
+  evolutionBest: 'Best score',
+  evolutionRounds: 'Rounds',
+
+  evolutionPhase: {
+    observe: 'Observe',
+    evaluate: 'Evaluate',
+    accept: 'Accept',
+    rollback: 'Rollback',
+    inject: 'Inject',
+  },
+
+  sourceLabel: {
+    heartbeat: 'heartbeat',
+    presence: 'presence',
+    signal: 'signal',
+    nudge: 'nudge',
+    evolution: 'evolution',
+    runtime: 'runtime',
+  },
+};
+
+const ES: CompanionCopy = {
+  name: 'Companero de estudio',
+  tagline: 'Vigilando siempre tu ritmo de estudio',
+  expand: 'Abrir companero de estudio',
+  collapse: 'Contraer',
+  mute: 'Silenciar avisos',
+  unmute: 'Activar avisos',
+  close: 'Cerrar',
+  loading: 'Leyendo tu estado de aprendizaje…',
+  offline: 'Sin conexion',
+  anonymous: 'Inicia sesion para que recuerde tu estado',
+
+  engagement: {
+    focused: 'Concentrado',
+    idle: 'En pausa',
+    away: 'Ausente',
+    returning: 'Bienvenido',
+    offline: 'Sin conexion',
+  },
+  statusTitle: 'Estado actual',
+  statusSubject: 'Estudiando',
+  statusNode: 'Nodo actual',
+  statusWeakest: 'Mas debil',
+  statusStreak: 'Racha',
+  statusMomentum: 'Impulso',
+  statusSession: 'Esta sesion',
+  dueReview: 'Errores por repasar',
+  none: 'Ninguno',
+
+  actionPractice: 'Seguir practicando',
+  actionReview: 'Repasar errores',
+  actionRest: 'Descansar',
+  actionExplore: 'Echar un vistazo',
+  askNudge: 'Dame una sugerencia',
+  openGuide: 'Abrir aprendizaje guiado',
+
+  logTitle: 'Registro en tiempo real',
+  logRefresh: 'Actualizar',
+  logEmpty: 'Sin registros todavia',
+  logLive: 'En vivo',
+  logDisconnected: 'Desconectado, reconectando',
+
+  evolutionTitle: 'Autoevolucion (PenguinHarness)',
+  evolutionVersion: 'Version',
+  evolutionBest: 'Mejor puntaje',
+  evolutionRounds: 'Rondas',
+
+  evolutionPhase: {
+    observe: 'Observar',
+    evaluate: 'Evaluar',
+    accept: 'Aceptar',
+    rollback: 'Revertir',
+    inject: 'Inyectar',
+  },
+
+  sourceLabel: {
+    heartbeat: 'latido',
+    presence: 'presencia',
+    signal: 'senal',
+    nudge: 'aviso',
+    evolution: 'evolucion',
+    runtime: 'runtime',
+  },
+};
+
+const TABLE: Record<UiLanguage, CompanionCopy> = {
+  'zh-CN': ZH,
+  'en-US': EN,
+  'es-ES': ES,
+};
+
+export function companionCopy(language: UiLanguage): CompanionCopy {
+  return TABLE[language] ?? ZH;
+}

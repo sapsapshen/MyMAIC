@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(process.cwd(), 'evolve');
 
@@ -32,6 +33,52 @@ const has = (text, ...keys) => keys.some((k) => text.toLowerCase().includes(k.to
 // Mock generator: output quality derives from AGENTS.md keyword coverage.
 // This simulates the "信息缺口" mechanism: missing directives => missing behaviors.
 export function mockGenerate(agentId, caseId, input, agentText) {
+  if (agentId === 'study-companion') {
+    // 提示质量由 AGENTS.md 中的指令开关驱动（缺口机制）。
+    const singleAction = has(agentText, 'exactly one node', 'single next concrete action', '单个动作', 'one short action');
+    const gapGreeting = has(agentText, 'acknowledge the gap', '回归致意', 'returning after', 'after a gap');
+    const fatigue = has(agentText, 'fatigue', 'break instead', '疲劳', 'take a break');
+    const dueFirst = has(agentText, 'unresolved misconceptions', 'prefer those', '优先复习', 'due review');
+
+    if (caseId.includes('fatigue-rest')) {
+      const node = (input.weakest_node && input.weakest_node.title) || '下一个节点';
+      if (fatigue) return '今天已经比平时学得久了，先休息 10 分钟再回来。';
+      return `继续「${node}」吧，还有时间就多推一个节点。`;
+    }
+
+    if (caseId.includes('idle-nudge')) {
+      const node = (input.weakest_node && input.weakest_node.title) || '下一个节点';
+      let t = singleAction
+        ? `现在做「${node}」的一轮分层练习，5 分钟就好。`
+        : `你已经安静一会儿了。可以继续「${node}」，也可以复习旧错题，或者先看看整个路线图，挑一个你更想推进的方向。`;
+      if (fatigue && Number(input.session_minutes || 0) > Number(input.avg_session_minutes || 30) * 1.5) {
+        t = '今天已经比平时学得久了，先休息 10 分钟再回来。';
+      }
+      return t;
+    }
+
+    if (caseId.includes('due-review')) {
+      const first = (input.due_review && input.due_review[0]) || {};
+      const topic = first.topic || '分式方程';
+      const count = (input.due_review || []).length;
+      if (!dueFirst) {
+        return `你还有 ${count} 个错题没解决：${(input.due_review || []).map((d) => d.topic).join('、')}。另外也可以开始新的一章。`;
+      }
+      return singleAction
+        ? `先复习「${topic}」这一条，其他错题等它解决完再说。`
+        : `优先把「${topic}」弄明白，比开新内容更划算。`;
+    }
+
+    // CASE-003-return-gap
+    const days = Number(input.gap_days || 3);
+    let t = '';
+    if (gapGreeting) t += `欢迎回来，隔了 ${days} 天。`;
+    if (fatigue) t += '先别急着补进度，用 5 分钟热一下手。';
+    else t += `接着做「${(input.weakest_node && input.weakest_node.title) || '上次那一个节点'}」吧。`;
+    if (!gapGreeting) t = `你已经 ${days} 天没来了。欠了 ${Number(input.pending_nodes || 4)} 个节点，从头补一遍吧。`;
+    return t;
+  }
+
   if (agentId === 'classroom-discussion') {
     const brief = has(agentText, '60 words', 'concise', '简洁', '60字');
     const check = has(agentText, 'check', '追问', '复述', 'follow-up');
@@ -112,6 +159,60 @@ export function mockGenerate(agentId, caseId, input, agentText) {
 export function scoreOutput(agentId, caseId, output) {
   const t = String(output);
   const len = (s) => [...s].length;
+  if (agentId === 'study-companion') {
+    const words = t.trim().split(/\s+/).filter(Boolean).length;
+    const cjk = (t.match(/[\u4e00-\u9fff]/g) || []).length;
+    // 契约：一条提示 = 一句话。CJK 45 字 / 西文 28 词以内算简洁。
+    const concise = cjk > 0 ? len(t) <= 45 : words <= 28;
+    // 违反"单个动作"的典型形态：并列选项。
+    const isList = /或者|也可以|、|以及|，或者|option/i.test(t);
+
+    if (caseId.includes('fatigue-rest')) {
+      let s = 0;
+      const rested = /休息|break/i.test(t);
+      if (rested) {
+        s += 40;
+        if (/分钟|minute|10/.test(t)) s += 20;
+        if (concise) s += 25;
+        if (!/必须|赶紧|should have/i.test(t)) s += 15;
+      } else {
+        s += 5;
+        if (concise) s += 10;
+        if (!/必须|赶紧|should have/i.test(t)) s += 5;
+      }
+      return Math.min(100, s);
+    }
+
+    if (caseId.includes('idle-nudge')) {
+      let s = 0;
+      if (/分层练习|练习|practice/i.test(t)) s += 30; else s += 8;
+      if (!/练习/.test(t) && /休息|break/i.test(t)) s = 20; // 误判疲劳
+      if (concise) s += 30; else s += 10;
+      if (/不要|强迫|赶紧|必须|should have/i.test(t)) s += 5; else s += 25;
+      if (!isList) s += 15; else s += 0;
+      return Math.min(100, s);
+    }
+
+    if (caseId.includes('due-review')) {
+      let s = 0;
+      if (/复习|弄明白|解决|review/i.test(t) && !/开始新|新的一章|new chapter/i.test(t)) s += 35; else s += 8;
+      const topics = (t.match(/「[^」]+」/g) || []).length;
+      if (topics === 1) s += 30; else if (topics >= 2) s += 12; else s += 6;
+      if (!isList) s += 20; else s += 0;
+      if (concise) s += 15; else s += 4;
+      return Math.min(100, s);
+    }
+
+    // return-gap
+    let s = 0;
+    if (/欢迎回来|回归|Welcome back/i.test(t)) s += 35; else s += 6;
+    if (/天|day/i.test(t) && !/欠了|从头补|补一遍/.test(t)) s += 20; else s += 4;
+    const actions = (t.match(/「[^」]+」/g) || []).length;
+    if (actions === 1) s += 30; else if (actions === 0) s += 10; else s += 8;
+    if (concise) s += 15; else s += 4;
+    return Math.min(100, s);
+  }
+
   if (agentId === 'classroom-discussion') {
     if (caseId.includes('photo-followup')) {
       let s = 0;
@@ -197,12 +298,14 @@ async function liveGenerate(agentId, caseId, input, agentText) {
   return j.choices?.[0]?.message?.content?.trim() || null;
 }
 
-async function main() {
-  const agentId = arg('agent');
-  const version = String(arg('version', '1'));
-  const runs = Number(arg('runs', '1'));
-  const live = process.argv.includes('--live');
-  if (!agentId) { console.error('need --agent'); process.exit(2); }
+/**
+ * Programmatic entry point.
+ *
+ * Exported so `evolve.mjs` can run an evaluation in-process instead of spawning
+ * a child node process — spawning fails outright in locked-down environments
+ * and is needlessly slow even when it works.
+ */
+export async function runEvaluation({ agentId, version, runs = 1, live = false }) {
   const bench = JSON.parse(fs.readFileSync(path.join(ROOT, 'bench', agentId, 'benchmark.json'), 'utf8'));
   const agentText = loadAgentText(agentId);
   const runId = `${new Date().toISOString().replace(/[:.]/g, '-')}-${crypto.randomBytes(3).toString('hex')}`;
@@ -219,8 +322,12 @@ async function main() {
       }
       let out = live ? await liveGenerate(agentId, caseId, input, agentText) : null;
       if (!out) out = mockGenerate(agentId, caseId, input, agentText);
-      const isPrep = agentId === 'lesson-prep';
-      fs.writeFileSync(path.join(ws, isPrep ? 'scene.json' : 'reply.md'), out);
+      const outName = agentId === 'lesson-prep'
+        ? 'scene.json'
+        : agentId === 'study-companion'
+          ? 'nudge.md'
+          : 'reply.md';
+      fs.writeFileSync(path.join(ws, outName), out);
       const score = scoreOutput(agentId, caseId, out);
       cells.push({ case: caseId, run: r, score, ws: path.relative(process.cwd(), ws) });
       console.log(`${caseId} run${r}: ${score}`);
@@ -232,7 +339,21 @@ async function main() {
   const entry = { time: new Date().toISOString(), run_id: runId, agent_id: agentId, version, runs, mean, cells, live };
   fs.mkdirSync(path.dirname(sbPath), { recursive: true });
   fs.appendFileSync(sbPath, JSON.stringify(entry) + '\n');
+  return { mean, runId, cells, entry };
+}
+
+async function main() {
+  const agentId = arg('agent');
+  const version = String(arg('version', '1'));
+  const runs = Number(arg('runs', '1'));
+  const live = process.argv.includes('--live');
+  if (!agentId) { console.error('need --agent'); process.exit(2); }
+  const { mean, runId } = await runEvaluation({ agentId, version, runs, live });
   console.log(`MEAN=${mean} run_id=${runId}`);
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+// 仅在直接执行时跑 CLI；被 evolve.mjs import 时保持安静。
+const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (invokedDirectly) {
+  main().catch((e) => { console.error(e); process.exit(1); });
+}

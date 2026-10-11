@@ -39,7 +39,7 @@ import {
   TutorSessionsPanel,
 } from './tutor-support-panels';
 import { TutorSessionView } from './TutorSessionView';
-import { GuidedLearningPanel } from '@/components/learning-path/guided-learning-panel';
+import { openCompanion } from '@/lib/companion/events';
 
 interface TutorMessage {
   id: string;
@@ -1964,17 +1964,39 @@ function TutorPageContent() {
       return (
         <div className={styles.surfaceStack}>
               {/*
-                Study-Mate integration (Phase 1): the real guided-learning
-                workspace. Previously this view offered four buttons with no
-                prerequisite path behind them; `GuidedLearningPanel` replaces
-                that stub with the roadmap, layered practice and the
-                misconception ledger.
+                Study-Mate 已从"单页面"退役为常驻 Agent。
+                导学路线 / 分层练习 / 错题账本 (GuidedLearningPanel) 不再渲染在
+                本页，而是由右下角「学习伴侣」角色的导学侧栏承载 —— 入口
+                via openCompanion('guide')。
 
-                The classroom-scoped cards below are kept because they answer a
-                different question — "what happened in *this* class" — whereas
-                the panel answers "where am I in the subject".
+                本视图保留的是课堂范围内的诊断/复习动作（下面这些卡片回答
+                "这节课发生了什么"，与学习伴侣回答的"我在整个学科路线上的
+                位置"是两个问题）。
               */}
-              <GuidedLearningPanel />
+              <section className={styles.routeCard}>
+                <p className={styles.sectionKicker}>{guidedLearningCopy.planLabel}</p>
+                <h3 className={styles.asideHeading}>{guidedLearningCopy.planTitle}</h3>
+                <p className={styles.routeDetail}>
+                  {language === 'en-US'
+                    ? 'The guided roadmap, layered practice and misconception ledger now live in the Study Companion at the bottom-right of every page.'
+                    : language === 'es-ES'
+                      ? 'La ruta guiada, la practica por niveles y el registro de errores ahora viven en el Companero de estudio, abajo a la derecha en todas las paginas.'
+                      : '导学路线、分层练习与错题账本现在住在右下角的「学习伴侣」里，全站随行。'}
+                </p>
+                <div className={styles.actionGrid}>
+                  <button
+                    type="button"
+                    className={styles.sidebarAction}
+                    onClick={() => openCompanion('guide')}
+                  >
+                    {language === 'en-US'
+                      ? 'Open guided learning'
+                      : language === 'es-ES'
+                        ? 'Abrir aprendizaje guiado'
+                        : '打开导学'}
+                  </button>
+                </div>
+              </section>
 
               <section className={styles.routeCard}>
                 <p className={styles.sectionKicker}>{guidedLearningCopy.planLabel}</p>

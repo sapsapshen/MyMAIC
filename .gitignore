@@ -25,6 +25,8 @@ data/tutor-sessions/*.json
 data/profiles/*.json
 data/sessions/*.json
 data/agent-memories/*.json
+# Study-Mate 学习伴侣 Agent 运行日志 / 在线表 / 进化镜像
+data/companion/
 # local agent/editor scratch
 .omo/
 .qoder/

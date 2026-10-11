@@ -624,6 +624,36 @@ counted as targets. `tmp/ui-before/mutation-check-guard.mts` reintroduces both t
 CircleAlert and stat-pill bugs and asserts the guard goes red, then green on
 restore: **mutation-sensitive, 0 problems**.
 
+**A second bug the probes missed, found by reading pixels instead of counts.**
+The colour audit reported "12 distinct painted colors" and passed, because the
+defect's failure mode was *fewer* colors than expected, not more. Querying the
+computed style of each status badge directly showed `distinctColors: 1` — all six
+rungs of the mastery ladder rendering in identical inherited ink.
+
+Cause: `labels.ts` maps the enum to plain strings (`lp-tone-learning`) and both
+consumers spliced that into `className`, but the rules live in a `*.module.css`,
+so the build emits them hashed (`.learning-path_lp-tone-learning__FfR_6`). DOM
+carried the raw name, CSS carried the hashed one, nothing matched. `:global()`
+is not a fix — a rule with no local class fails the CSS Modules purity check, and
+a tone has to apply to two modules' elements anyway.
+
+Fixed by adding `src/components/learning-path/tones.ts`, which reads the class
+names off the imported styles object, so the applied and emitted names are the
+same string by construction. `labels.ts` stays pure. Verified in the live DOM:
+six distinct colors, each the intended token (`#55635c` muted → `#2b62e0` info →
+`#176b4d` primary → `#0e5138` → `#9a5b00` warning → `#1f7a3d` success).
+
+This is the same **root cause** as the substring collisions, seen from the other
+side: a string crossing a boundary that renames it. Both now have guards —
+`substring-selector-collision.test.ts` and `status-tone-seam.test.ts`, each
+mutation-tested (reintroduce the bug, guard goes red, restore, guard goes green).
+
+**Guard placement note.** `test:unit` globs `src/lib/**` and `src/app/**` only,
+so a test under `src/components/` would never run in CI. Widening the glob to
+`src/components/**` instead pulls in the vendored `hyperframes` suite, which uses
+a different toolchain and fails under `node --test` — so both guards live in
+`src/lib/guards/` and `package.json` is untouched. Suite: 320 → 326.
+
 **Verification** — `npx tsc --noEmit` clean · `eslint` clean · `next build`
 compiled · `npm run test:unit` **320/320 pass** (4 of them the new guard) ·
 `final-b11/` both themes: dashboard 12 painted colors, mentor 13, **0 unnamed
@@ -632,6 +662,17 @@ only dimmed text is `:disabled` controls plus the skip-link's hidden-until-focus
 state. Charts render in the action hue with peaks solid and zero-days as a
 hairline; the roadmap DAG renders 6 nodes with the full tone ladder and re-tints
 per theme; the sixth stat tile sits even with a correctly sized icon.
+
+**Deployed** to `/data/mymaic` (shenmian) via scp + pm2 restart, 2026-10-09.
+Surgical overlay of the 17 changed files rather than `deploy-run.sh`, which wipes
+the directory and reinstalls `node_modules` — unnecessary for a CSS/a11y change.
+Backup of every overwritten file at `/data/mymaic/.deploy-backups/b11-<ts>`.
+Server-side `tsc` clean, build compiled, all 8 routes 200, and the three bug
+selectors confirmed at **0 occurrences across all 17 built CSS bundles**.
+The server runs Node v22, which cannot strip TS types, so its 12 `.ts` test files
+fail to load — pre-existing and unrelated (it fails identically on files this
+deploy never touched).
+
 
 
 Baseline measurements for the new family, before any change:

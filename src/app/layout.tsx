@@ -46,6 +46,7 @@ import '@/styles/design-system/theme-charter-navy.css';
 import '@/styles/design-system/chrome.css';
 import { ConditionalChrome } from '@/components/conditional-chrome';
 import { GuideFocusManager } from '@/components/guide-focus-manager';
+import { StudyCompanionDock } from '@/components/companion/study-companion-dock';
 import { ThemeProvider } from '@/components/theme-provider';
 import { ScrollManager } from '@/components/scroll-manager';
 import { GsapAutoReveal } from '@/components/gsap-reveal';
@@ -78,6 +79,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div id="main-content" tabIndex={-1}>
             {children}
           </div>
+          {/*
+            Study-Mate 学习伴侣 Agent 的呈现层：常驻所有页面右下角。
+            刻意放在 ConditionalChrome 之外 —— 后者在 /、/practice、/dashboard
+            会返回 null（这些路由自渲染 chrome），而伴侣角色必须全站可见。
+          */}
+          <StudyCompanionDock />
         </ThemeProvider>
       </body>
     </html>
