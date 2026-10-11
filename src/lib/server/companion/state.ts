@@ -214,6 +214,7 @@ export async function deriveLearningState(
 
   if (options.emit !== false) {
     const fingerprint = JSON.stringify({
+      language: options.language,
       engagement,
       nodeId,
       weakestNodeId,

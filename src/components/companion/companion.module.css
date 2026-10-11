@@ -46,6 +46,15 @@
   outline-offset: 3px;
 }
 
+/* 拖拽中不要 hover 位移，否则头像会跟着指针"跳"一下 */
+.dock[data-dragging='true'] .orbButton {
+  transition: none;
+}
+
+.dock[data-dragging='true'] .orbButton:hover {
+  transform: none;
+}
+
 .orbStatusDot {
   position: absolute;
   right: 4px;
@@ -65,25 +74,59 @@
 
 .bubble {
   position: relative;
-  max-width: 250px;
-  padding: 10px 30px 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 262px;
+  padding: 8px;
   border-radius: 12px;
   background: var(--c-surface-solid, #ffffff);
   color: var(--c-ink, #1c2433);
-  font-size: 13px;
-  line-height: 1.5;
   box-shadow: 0 0 0 1px var(--c-line, rgba(15, 23, 42, 0.1)), 0 10px 26px rgba(15, 23, 42, 0.16);
   animation: companion-bubble-in 240ms ease-out;
 }
 
-.bubbleText {
-  display: block;
+/* 气泡主体就是"展开"按钮：整块可点，键盘也能聚焦。 */
+.bubbleToggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 2px 4px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
 }
 
-.bubbleClose {
-  position: absolute;
-  top: 4px;
-  right: 4px;
+.bubbleToggle:hover {
+  background: var(--c-surface-mute, rgba(15, 23, 42, 0.05));
+}
+
+.bubbleToggle:focus-visible {
+  outline: 2px solid var(--c-primary, #176b4d);
+  outline-offset: 1px;
+}
+
+.bubbleText {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.bubbleHint {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--c-primary, #176b4d);
+}
+
+.bubbleDismiss {
+  flex: none;
   width: 20px;
   height: 20px;
   display: grid;
@@ -96,7 +139,7 @@
   font-size: 11px;
 }
 
-.bubbleClose:hover {
+.bubbleDismiss:hover {
   background: var(--c-surface-mute, rgba(15, 23, 42, 0.06));
 }
 

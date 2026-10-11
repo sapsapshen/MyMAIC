@@ -8,12 +8,17 @@
  *   2. 订阅 SSE 拿实时状态与日志；SSE 不可用时降级为 30s 轮询
  *   3. 暴露静音开关与"给我建议"动作
  *
+ * 语言：页面语言只存在于浏览器，而提示文案由服务端生成，所以每一条伴侣
+ * 请求都带上 `?language=`；语言一变就重连 SSE 并立即补一次 presence，
+ * 否则服务端仍会按会话里的旧语言生成提示文案。
+ *
  * 静音只影响前端是否显示气泡，不停止服务端记录（日志连续性必须保留）。
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import type { UiLanguage } from '@/lib/i18n';
+import { companionLanguageQuery } from '@/lib/companion/language';
 import type { CompanionEvent, LearningState } from '@/lib/companion/types';
 
 const PRESENCE_INTERVAL_MS = 20_000;
@@ -132,6 +137,15 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
     };
   }, [reportPresence]);
 
+  // 语言切换：立刻补一次 presence。心跳按 presence 里记的语言推导状态，
+  // 所以这里晚一秒，右下角的气泡文案就晚一秒跟着页面语言变。
+  const languageReportedRef = useRef(language);
+  useEffect(() => {
+    if (languageReportedRef.current === language) return;
+    languageReportedRef.current = language;
+    reportPresence();
+  }, [language, reportPresence]);
+
   // ---- 日志首拉 ----
   const refreshLogs = useCallback(() => {
     void fetch(`/api/companion/log?tail=${LOG_BUFFER}`, { cache: 'no-store' })
@@ -152,12 +166,15 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
   }, [refreshLogs]);
 
   // ---- SSE（失败降级轮询）----
+  // `language` 在依赖里：切换页面语言即断开重连，服务端会用新语言重推首帧状态。
   useEffect(() => {
     stoppedRef.current = false;
 
     const startPolling = () => {
       const poll = setInterval(() => {
-        void fetch('/api/companion/state', { cache: 'no-store' })
+        void fetch(`/api/companion/state?${companionLanguageQuery(languageRef.current)}`, {
+          cache: 'no-store',
+        })
           .then(async (response) => {
             if (!response.ok) return;
             const data = (await response.json().catch(() => null)) as
@@ -182,7 +199,7 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
         return;
       }
 
-      const es = new EventSource('/api/companion/stream');
+      const es = new EventSource(`/api/companion/stream?${companionLanguageQuery(language)}`);
       esRef.current = es;
 
       es.addEventListener('ready', () => {
@@ -232,11 +249,14 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
       esRef.current = null;
       stopPolling?.();
     };
-  }, [pushEvent]);
+  }, [pushEvent, language]);
 
   const requestNudge = useCallback(async () => {
     try {
-      await fetch('/api/companion/nudge', { method: 'POST', cache: 'no-store' });
+      await fetch(`/api/companion/nudge?${companionLanguageQuery(languageRef.current)}`, {
+        method: 'POST',
+        cache: 'no-store',
+      });
       reportPresence();
       refreshLogs();
     } catch {

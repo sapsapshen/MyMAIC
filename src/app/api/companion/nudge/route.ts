@@ -4,6 +4,8 @@
  * 与心跳内的自动提示共用 nudge.ts 管线：先载入 PenguinHarness 产出的
  * 进化指令（loadEvolvedGuidance），再按规则模板生成，可选 LLM 改写。
  * 每次生成都写 nudge.planned 事件，使"提示由哪一版进化指令驱动"可回溯。
+ *
+ * `?language=` 同 state/stream：提示文案按页面语言生成。
  */
 
 import { NextRequest } from 'next/server';
@@ -12,6 +14,7 @@ import { getRequestSession } from '@/lib/server/auth/session';
 import { ensureCompanionStarted } from '@/lib/server/companion/heartbeat';
 import { deriveLearningState } from '@/lib/server/companion/state';
 import { appendEvent } from '@/lib/server/companion/ledger';
+import { resolveCompanionLanguage } from '@/lib/companion/language';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,7 +38,12 @@ export async function POST(request: NextRequest) {
 
   ensureCompanionStarted();
 
-  const state = await deriveLearningState(session.uid, { language: session.language, emit: true });
+  const language = resolveCompanionLanguage(
+    request.nextUrl.searchParams.get('language'),
+    session.language,
+  );
+
+  const state = await deriveLearningState(session.uid, { language, emit: true });
 
   const planned = await appendEvent({
     learnerId: session.uid,
@@ -43,6 +51,7 @@ export async function POST(request: NextRequest) {
     source: 'nudge',
     payload: {
       requestedBy: 'user',
+      language,
       kind: state.nudge?.kind ?? null,
       generator: state.nudge?.generator ?? null,
       guidanceHash: state.nudge?.guidanceHash ?? null,

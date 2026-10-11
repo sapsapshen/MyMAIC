@@ -112,7 +112,13 @@ export function CompanionPanel({
           >
             {muted ? '🔕' : '🔔'}
           </button>
-          <button type="button" className={styles.iconButton} onClick={onClose} title={copy.close}>
+          <button
+            type="button"
+            className={styles.iconButton}
+            onClick={onClose}
+            title={copy.collapse}
+            aria-label={copy.collapse}
+          >
             ✕
           </button>
         </div>

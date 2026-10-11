@@ -13,10 +13,15 @@ export interface CompanionCopy {
   collapse: string;
   mute: string;
   unmute: string;
-  close: string;
   loading: string;
   offline: string;
   anonymous: string;
+  /** 气泡里的"点我展开日志"提示——气泡本身就是展开按钮，所以要写出来。 */
+  bubbleExpandHint: string;
+  /** 仅关闭当前这条提示（不是永久静音，下次有新提示还会出现）。 */
+  dismissNudge: string;
+  /** 导学视图标题（原先是组件里硬编码的三元表达式）。 */
+  guideTitle: string;
 
   engagement: Record<'focused' | 'idle' | 'away' | 'returning' | 'offline', string>;
   statusTitle: string;
@@ -59,10 +64,12 @@ const ZH: CompanionCopy = {
   collapse: '收起',
   mute: '静音提示',
   unmute: '开启提示',
-  close: '关闭',
   loading: '正在读取学习状态…',
   offline: '当前离线',
   anonymous: '登录后我才能记住你的学习状态',
+  bubbleExpandHint: '点击展开实时日志',
+  dismissNudge: '关闭这条提示',
+  guideTitle: '导学',
 
   engagement: {
     focused: '专注中',
@@ -124,10 +131,12 @@ const EN: CompanionCopy = {
   collapse: 'Collapse',
   mute: 'Mute nudges',
   unmute: 'Enable nudges',
-  close: 'Close',
   loading: 'Reading your learning state…',
   offline: 'Offline',
   anonymous: 'Sign in so I can remember your learning state',
+  bubbleExpandHint: 'Tap to open the live log',
+  dismissNudge: 'Dismiss this nudge',
+  guideTitle: 'Guided learning',
 
   engagement: {
     focused: 'Focused',
@@ -189,10 +198,12 @@ const ES: CompanionCopy = {
   collapse: 'Contraer',
   mute: 'Silenciar avisos',
   unmute: 'Activar avisos',
-  close: 'Cerrar',
   loading: 'Leyendo tu estado de aprendizaje…',
   offline: 'Sin conexion',
   anonymous: 'Inicia sesion para que recuerde tu estado',
+  bubbleExpandHint: 'Toca para abrir el registro en vivo',
+  dismissNudge: 'Descartar este aviso',
+  guideTitle: 'Aprendizaje guiado',
 
   engagement: {
     focused: 'Concentrado',

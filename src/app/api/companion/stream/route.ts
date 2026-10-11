@@ -9,6 +9,9 @@
  *
  * 反代注意：nginx 需 proxy_buffering off（见 nginx-mymaic.conf），
  * 这里同时下发 X-Accel-Buffering: no 作为兜底。
+ *
+ * `?language=` 是页面当前 UI 语言：首帧状态（含 nudge.text）按它生成。
+ * 页面切语言时前端会带着新值重连，因此不需要在流内再传语言。
  */
 
 import { NextRequest } from 'next/server';
@@ -17,6 +20,7 @@ import { ensureCompanionStarted } from '@/lib/server/companion/heartbeat';
 import { subscribe } from '@/lib/server/companion/bus';
 import { deriveLearningState } from '@/lib/server/companion/state';
 import { SYSTEM_LEARNER } from '@/lib/server/companion/ledger';
+import { resolveCompanionLanguage } from '@/lib/companion/language';
 import type { CompanionBusMessage } from '@/lib/server/companion/bus';
 
 export const dynamic = 'force-dynamic';
@@ -40,6 +44,10 @@ export async function GET(request: NextRequest) {
   ensureCompanionStarted();
 
   const learnerId = session.uid;
+  const language = resolveCompanionLanguage(
+    request.nextUrl.searchParams.get('language'),
+    session.language,
+  );
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream<Uint8Array>({
@@ -87,7 +95,7 @@ export async function GET(request: NextRequest) {
       send(sseFrame('ready', { learnerId, at: Date.now() }));
 
       try {
-        const state = await deriveLearningState(learnerId, { language: session.language, emit: true });
+        const state = await deriveLearningState(learnerId, { language, emit: true });
         send(sseFrame('state', state));
       } catch {
         // 首帧状态失败不致命
