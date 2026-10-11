@@ -5,6 +5,7 @@
  */
 
 import type { UiLanguage } from '@/lib/i18n';
+import type { CompanionNudgeKind } from './types';
 
 export interface CompanionCopy {
   name: string;
@@ -53,6 +54,12 @@ export interface CompanionCopy {
   evolutionRounds: string;
 
   evolutionPhase: Record<'observe' | 'evaluate' | 'accept' | 'rollback' | 'inject', string>;
+
+  /**
+   * 运行日志里 nudge 的语言中性标签。只有当那条提示的生成语言与当前页面语言
+   * 不同时才用它——否则日志会把另一语言的整句话原样显示出来。
+   */
+  nudgeKinds: Record<CompanionNudgeKind, string>;
 
   sourceLabel: Record<string, string>;
 }
@@ -112,6 +119,15 @@ const ZH: CompanionCopy = {
     accept: '采纳',
     rollback: '回滚',
     inject: '注入',
+  },
+
+  nudgeKinds: {
+    rest: '休息提醒',
+    returning: '回归致意',
+    review: '错题复习',
+    practice: '薄弱点练习',
+    continue: '继续路线',
+    invite: '邀请继续学习',
   },
 
   sourceLabel: {
@@ -181,6 +197,15 @@ const EN: CompanionCopy = {
     inject: 'Inject',
   },
 
+  nudgeKinds: {
+    rest: 'Break reminder',
+    returning: 'Welcome back',
+    review: 'Mistake review',
+    practice: 'Weakest-node practice',
+    continue: 'Continue roadmap',
+    invite: 'Invitation to continue',
+  },
+
   sourceLabel: {
     heartbeat: 'heartbeat',
     presence: 'presence',
@@ -246,6 +271,15 @@ const ES: CompanionCopy = {
     accept: 'Aceptar',
     rollback: 'Revertir',
     inject: 'Inyectar',
+  },
+
+  nudgeKinds: {
+    rest: 'Recordatorio de descanso',
+    returning: 'Bienvenida',
+    review: 'Repaso de errores',
+    practice: 'Practica del punto debil',
+    continue: 'Continuar la ruta',
+    invite: 'Invitacion a continuar',
   },
 
   sourceLabel: {

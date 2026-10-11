@@ -258,6 +258,7 @@ export function StudyCompanionDock() {
       {view === 'panel' ? (
         <CompanionPanel
           copy={copy}
+          language={language}
           state={state}
           logs={logs}
           evolution={evolution}

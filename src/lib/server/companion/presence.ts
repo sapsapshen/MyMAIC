@@ -159,6 +159,27 @@ export function getPresence(learnerId: string): PresenceRecord | null {
   return store().get(learnerId) ?? null;
 }
 
+/**
+ * 页面语言的记忆时长。超过它就不再拿旧语言兜底——与 `restorePresence()`
+ * 的 24h 同一口径，避免一个长期运行的进程把几天前的选择当成本次页面语言。
+ */
+const LANGUAGE_MEMORY_MS = 86_400_000;
+
+/**
+ * 该 learner 最近一次上报的页面语言。
+ *
+ * 这是"用户此刻在看哪种语言"的权威来源：页面语言只存在于浏览器，
+ * 而提示文案在服务端生成，所以接口在缺少 `?language=` 时应当先问这里，
+ * 再退回会话（账号）语言。否则一个不带参数的客户端——例如部署前就加载好
+ * 的旧 bundle——会让英文页面收到账号语言（zh-CN）的提示文案。
+ */
+export function lastKnownLanguage(learnerId: string, now = Date.now()): UiLanguage | null {
+  const record = store().get(learnerId);
+  if (!record) return null;
+  if (now - record.lastSeenAt > LANGUAGE_MEMORY_MS) return null;
+  return record.language;
+}
+
 export function listPresence(): PresenceRecord[] {
   return Array.from(store().values());
 }

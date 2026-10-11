@@ -58,15 +58,17 @@ export async function POST(request: NextRequest) {
     return jsonSuccess(requestId, { ok: true, authenticated: false, state: null }, 200, logContext);
   }
 
-  await recordPresence({
+  const record = await recordPresence({
     learnerId: session.uid,
     route: parsed.data.route ?? null,
     visibility: parsed.data.visibility ?? null,
     language: parsed.data.language ?? session.language,
   });
 
+  // recordPresence 已经做过合并（本次上报 → 上次记录 → 会话语言），
+  // 这里直接用它，避免 body 缺 language 时又跳回账号语言。
   const state = await deriveLearningState(session.uid, {
-    language: parsed.data.language ?? session.language,
+    language: record.language,
     emit: true,
   });
 

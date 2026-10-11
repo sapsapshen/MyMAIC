@@ -12,6 +12,7 @@
  *
  * `?language=` 是页面当前 UI 语言：首帧状态（含 nudge.text）按它生成。
  * 页面切语言时前端会带着新值重连，因此不需要在流内再传语言。
+ * 缺省/非法时先落 presence 里的页面语言，再落会话语言（同 state 路由）。
  */
 
 import { NextRequest } from 'next/server';
@@ -19,6 +20,7 @@ import { getRequestSession } from '@/lib/server/auth/session';
 import { ensureCompanionStarted } from '@/lib/server/companion/heartbeat';
 import { subscribe } from '@/lib/server/companion/bus';
 import { deriveLearningState } from '@/lib/server/companion/state';
+import { lastKnownLanguage } from '@/lib/server/companion/presence';
 import { SYSTEM_LEARNER } from '@/lib/server/companion/ledger';
 import { resolveCompanionLanguage } from '@/lib/companion/language';
 import type { CompanionBusMessage } from '@/lib/server/companion/bus';
@@ -46,7 +48,7 @@ export async function GET(request: NextRequest) {
   const learnerId = session.uid;
   const language = resolveCompanionLanguage(
     request.nextUrl.searchParams.get('language'),
-    session.language,
+    lastKnownLanguage(learnerId) ?? session.language,
   );
   const encoder = new TextEncoder();
 

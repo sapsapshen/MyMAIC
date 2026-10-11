@@ -51,6 +51,20 @@ export interface CompanionNudge {
   generator: 'template' | 'llm' | 'fallback';
 }
 
+/**
+ * nudge 的语义类型：`nudge.ts` 的规则模板产出的 `kind`。
+ *
+ * 运行日志用它做"语言中性的摘要"——提示文案是一句话，只在它的生成语言与
+ * 页面语言一致时才直接显示；否则显示这里对应的标签，避免英文页面里冒出中文。
+ */
+export type CompanionNudgeKind =
+  | 'rest'
+  | 'returning'
+  | 'review'
+  | 'practice'
+  | 'continue'
+  | 'invite';
+
 export interface LearningState {
   learnerId: string;
   at: number;
