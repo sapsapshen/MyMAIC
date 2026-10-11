@@ -180,7 +180,9 @@ export default function DashboardPage() {
 
   const load = useCallback(async () => {
     try {
-      const response = await fetch('/api/dashboard', { cache: 'no-store' });
+      const response = await fetch(`/api/dashboard?language=${encodeURIComponent(language)}`, {
+        cache: 'no-store',
+      });
 
       if (response.status === 401) {
         setLoadState('anonymous');
@@ -201,7 +203,9 @@ export default function DashboardPage() {
     } catch {
       setLoadState('anonymous');
     }
-  }, []);
+    // Course names and misconception topics are user content translated
+    // server-side, so the page language is part of the request.
+  }, [language]);
 
   useEffect(() => {
     void load();

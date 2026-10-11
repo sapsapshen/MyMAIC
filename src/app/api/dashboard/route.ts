@@ -23,6 +23,11 @@ import {
 } from '@/lib/server/learning-paths-repo';
 import { isDatabaseConfigured } from '@/lib/server/db';
 import { deriveLedgerInsights } from '@/lib/learning-path/ledger';
+import {
+  localizeMisconceptions,
+  localizeSubjectSummaries,
+  resolveContentLanguage,
+} from '@/lib/server/i18n/localize-learning-content';
 
 export const dynamic = 'force-dynamic';
 
@@ -69,7 +74,15 @@ export async function GET(request: NextRequest) {
       weekly.push(byDay.get(key) ?? { day: key, attempts: 0, nodesTouched: 0, passed: 0 });
     }
 
-    const totals = summaries.reduce(
+    // 课程名与错题主题是用户内容，按页面语言翻译后再出网。
+    // 数字（nodeCount / mastery …）与枚举标签不受影响。
+    const language = resolveContentLanguage(request, session.uid, session.language);
+    const [localizedSummaries, localizedMisconceptions] = await Promise.all([
+      localizeSubjectSummaries(summaries, language),
+      localizeMisconceptions(misconceptions, language),
+    ]);
+
+    const totals = localizedSummaries.reduce(
       (acc, summary) => {
         acc.nodes += summary.nodeCount;
         acc.mastered += summary.masteredCount;
@@ -81,15 +94,15 @@ export async function GET(request: NextRequest) {
     );
 
     const averageMastery =
-      summaries.length > 0
-        ? summaries.reduce((sum, s) => sum + s.averageMastery, 0) / summaries.length
+      localizedSummaries.length > 0
+        ? localizedSummaries.reduce((sum, s) => sum + s.averageMastery, 0) / localizedSummaries.length
         : 0;
 
     return jsonSuccess(
       requestId,
       {
         stats: {
-          subjects: summaries.length,
+          subjects: localizedSummaries.length,
           nodes: totals.nodes,
           mastered: totals.mastered,
           inProgress: totals.inProgress,
@@ -97,12 +110,12 @@ export async function GET(request: NextRequest) {
           attempts,
           streak,
           averageMastery,
-          openMisconceptions: misconceptions.filter((m) => !m.resolved).length,
+          openMisconceptions: localizedMisconceptions.filter((m) => !m.resolved).length,
         },
-        subjects: summaries,
+        subjects: localizedSummaries,
         weekly,
-        misconceptions: misconceptions.slice(0, 8),
-        insights: deriveLedgerInsights(misconceptions),
+        misconceptions: localizedMisconceptions.slice(0, 8),
+        insights: deriveLedgerInsights(localizedMisconceptions),
         configured: true,
       },
       200,

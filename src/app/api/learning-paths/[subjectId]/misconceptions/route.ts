@@ -18,6 +18,10 @@ import { getRequestSession } from '@/lib/server/auth/session';
 import { listMisconceptions, resolveMisconception } from '@/lib/server/learning-paths-repo';
 import { deriveLedgerInsights, prioritizeMisconceptions } from '@/lib/learning-path/ledger';
 import { learningPathErrorResponse } from '@/lib/server/learning-path-errors';
+import {
+  localizeMisconceptions,
+  resolveContentLanguage,
+} from '@/lib/server/i18n/localize-learning-content';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,12 +62,16 @@ export async function GET(
       limit: 100,
     });
 
+    // 错题主题是用户内容：按页面语言翻译后再出网。
+    const language = resolveContentLanguage(request, session.uid, session.language);
+    const localized = await localizeMisconceptions(misconceptions, language);
+
     return jsonSuccess(
       requestId,
       {
-        misconceptions,
-        prioritized: prioritizeMisconceptions(misconceptions),
-        insights: deriveLedgerInsights(misconceptions),
+        misconceptions: localized,
+        prioritized: prioritizeMisconceptions(localized),
+        insights: deriveLedgerInsights(localized),
       },
       200,
       logContext,
@@ -111,7 +119,9 @@ export async function POST(
         includeResolved: parsed.data.includeResolved,
         limit: parsed.data.limit,
       });
-      return jsonSuccess(requestId, { misconceptions }, 200, logContext);
+      const language = resolveContentLanguage(request, session.uid, session.language);
+      const localized = await localizeMisconceptions(misconceptions, language);
+      return jsonSuccess(requestId, { misconceptions: localized }, 200, logContext);
     }
 
     // resolveMisconception scopes on learner_id, so an id belonging to another
@@ -126,9 +136,18 @@ export async function POST(
     }
 
     const remaining = await listMisconceptions(session.uid, { subjectId });
+    const language = resolveContentLanguage(request, session.uid, session.language);
+    const [localizedUpdated, localizedRemaining] = await Promise.all([
+      localizeMisconceptions([updated], language),
+      localizeMisconceptions(remaining, language),
+    ]);
     return jsonSuccess(
       requestId,
-      { misconception: updated, remaining, insights: deriveLedgerInsights(remaining) },
+      {
+        misconception: localizedUpdated[0] ?? updated,
+        remaining: localizedRemaining,
+        insights: deriveLedgerInsights(localizedRemaining),
+      },
       200,
       logContext,
     );

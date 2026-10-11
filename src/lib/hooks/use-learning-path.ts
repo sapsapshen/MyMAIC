@@ -19,6 +19,7 @@ import type {
 } from '@/lib/learning-path/schema';
 import type { LedgerInsight } from '@/lib/learning-path/ledger';
 import { deriveLedgerInsights, prioritizeMisconceptions } from '@/lib/learning-path/ledger';
+import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import type { UiLanguage } from '@/lib/i18n';
 
 // ============================================================
@@ -62,6 +63,10 @@ export interface UseLearningPathResult {
 // ============================================================
 
 export function useLearningPath(): UseLearningPathResult {
+  // The page language lives in the browser, and course/node names are user
+  // content the server now translates per language — so the language has to
+  // travel with every read, and a language switch has to refetch.
+  const { language } = useUiPreferences();
   const [state, setState] = useState<LearningPathState>('idle');
   const [error, setError] = useState<string | null>(null);
   const [subjects, setSubjects] = useState<LearningSubject[]>([]);
@@ -81,7 +86,7 @@ export function useLearningPath(): UseLearningPathResult {
 
   const loadLedger = useCallback(async (subjectId: string | null, language: UiLanguage) => {
     const path = subjectId
-      ? `/api/learning-paths/${encodeURIComponent(subjectId)}/misconceptions`
+      ? `/api/learning-paths/${encodeURIComponent(subjectId)}/misconceptions?language=${encodeURIComponent(language)}`
       : null;
 
     if (!path) {
@@ -89,7 +94,6 @@ export function useLearningPath(): UseLearningPathResult {
       return;
     }
 
-    void language;
     const response = await fetch(path, { cache: 'no-store' });
     const payload = (await response.json().catch(() => ({}))) as ApiEnvelope;
 
@@ -107,7 +111,10 @@ export function useLearningPath(): UseLearningPathResult {
     setRefreshing(true);
 
     try {
-      const response = await fetch('/api/learning-paths', { cache: 'no-store' });
+      const response = await fetch(
+        `/api/learning-paths?language=${encodeURIComponent(language)}`,
+        { cache: 'no-store' },
+      );
       const payload = (await response.json().catch(() => ({}))) as ApiEnvelope;
 
       if (seq !== requestSeq.current) return;
@@ -137,15 +144,16 @@ export function useLearningPath(): UseLearningPathResult {
     } finally {
       if (seq === requestSeq.current) setRefreshing(false);
     }
-  }, []);
+  }, [language]);
 
 const loadGraph = useCallback(
     async (subjectId: string, language: UiLanguage) => {
       const seq = requestSeq.current;
       try {
-        const response = await fetch(`/api/learning-paths/${encodeURIComponent(subjectId)}`, {
-          cache: 'no-store',
-        });
+        const response = await fetch(
+          `/api/learning-paths/${encodeURIComponent(subjectId)}?language=${encodeURIComponent(language)}`,
+          { cache: 'no-store' },
+        );
         const payload = (await response.json().catch(() => ({}))) as ApiEnvelope;
 
         if (seq !== requestSeq.current) return;
@@ -176,14 +184,15 @@ const loadGraph = useCallback(
   // Load the graph whenever the selection changes. `loadGraph` bumps nothing, so
   // its `seq` guard compares against the value captured at call time; switching
   // subjects mid-flight invalidates the older response.
+  //
+  // `language` IS a dependency: enums are still resolved client-side, but the
+  // node titles and the subject name are user content translated server-side,
+  // so switching language must refetch or the roadmap keeps the old language.
   useEffect(() => {
     if (!activeSubjectId) return;
     requestSeq.current += 1;
-    void loadGraph(activeSubjectId, 'en-US');
-    // `language` is deliberately excluded: the graph carries canonical enums
-    // only, and all copy is resolved client-side, so a language switch must not
-    // trigger a refetch.
-  }, [activeSubjectId, loadGraph]);
+    void loadGraph(activeSubjectId, language);
+  }, [activeSubjectId, loadGraph, language]);
 
   const selectSubject = useCallback((subjectId: string | null) => {
     setActiveSubjectId(subjectId);
@@ -213,7 +222,7 @@ const loadGraph = useCallback(
 
       try {
         const response = await fetch(
-          `/api/learning-paths/${encodeURIComponent(activeSubjectId)}/misconceptions`,
+          `/api/learning-paths/${encodeURIComponent(activeSubjectId)}/misconceptions?language=${encodeURIComponent(language)}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -232,10 +241,10 @@ const loadGraph = useCallback(
         }
       } catch {
         // Roll the optimistic update back by re-reading from the server.
-        await loadLedger(activeSubjectId, 'en-US');
+        await loadLedger(activeSubjectId, language);
       }
     },
-    [activeSubjectId, loadLedger],
+    [activeSubjectId, loadLedger, language],
   );
 
   return {

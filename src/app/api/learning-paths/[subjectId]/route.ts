@@ -10,6 +10,10 @@ import { NextRequest } from 'next/server';
 import { createRequestId, jsonError, jsonSuccess } from '@/lib/server/api-utils';
 import { getRequestSession } from '@/lib/server/auth/session';
 import { getCurriculumGraph } from '@/lib/server/learning-paths-repo';
+import {
+  localizeCurriculumGraph,
+  resolveContentLanguage,
+} from '@/lib/server/i18n/localize-learning-content';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,7 +44,11 @@ export async function GET(
       return jsonError(requestId, 'Subject not found', 404, 'SUBJECT_NOT_FOUND', undefined, logContext);
     }
 
-    return jsonSuccess(requestId, { graph }, 200, logContext);
+    // 课程名 + 节点标题是用户内容：按页面语言翻译后再出网。
+    const language = resolveContentLanguage(request, session.uid, session.language);
+    const localizedGraph = await localizeCurriculumGraph(graph, language);
+
+    return jsonSuccess(requestId, { graph: localizedGraph }, 200, logContext);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to load curriculum';
     return jsonError(requestId, message, 500, 'LEARNING_PATH_GRAPH_FAILED', undefined, logContext);

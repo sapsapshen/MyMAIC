@@ -34,6 +34,12 @@ import {
 } from '@/lib/server/learning-paths-repo';
 import { getServerClassroom } from '@/lib/server/classroom-repo';
 import { learningPathErrorResponse } from '@/lib/server/learning-path-errors';
+import {
+  localizeMisconceptions,
+  localizeSubjects,
+  localizeSubjectSummaries,
+  resolveContentLanguage,
+} from '@/lib/server/i18n/localize-learning-content';
 import type { ClassroomPayload } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -87,7 +93,14 @@ export async function GET(request: NextRequest) {
       summarizeSubjects(session.uid),
     ]);
 
-    return jsonSuccess(requestId, { subjects, summaries }, 200, logContext);
+    // 课程名是用户内容：按页面语言翻译后再出网（枚举/统计不受影响）。
+    const language = resolveContentLanguage(request, session.uid, session.language);
+    const [localizedSubjects, localizedSummaries] = await Promise.all([
+      localizeSubjects(subjects, language),
+      localizeSubjectSummaries(summaries, language),
+    ]);
+
+    return jsonSuccess(requestId, { subjects: localizedSubjects, summaries: localizedSummaries }, 200, logContext);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to list learning paths';
     return jsonError(requestId, message, 500, 'LEARNING_PATHS_LIST_FAILED', undefined, logContext);
@@ -214,7 +227,9 @@ export async function POST(request: NextRequest) {
           includeResolved: readBoolean(body, 'includeResolved') ?? false,
           limit: readNumber(body, 'limit'),
         });
-        return jsonSuccess(requestId, { misconceptions }, 200, logContext);
+        const language = resolveContentLanguage(request, session.uid, session.language);
+        const localized = await localizeMisconceptions(misconceptions, language);
+        return jsonSuccess(requestId, { misconceptions: localized }, 200, logContext);
       }
 
       default:
