@@ -51,8 +51,8 @@ html[data-theme] body.mymaic-redesign-body .plat-progress {
   left: 6px;
   right: auto;
   bottom: auto;
-  width: 120px;
-  max-width: 120px;
+  width: 176px;
+  max-width: 176px;
   height: auto;
   max-height: calc(100dvh - 100px);
   display: block;
@@ -64,8 +64,8 @@ html[data-theme] body.mymaic-redesign-body .plat-progress {
 
 html[data-theme] body.mymaic-redesign-body .plat-progress__rail {
   pointer-events: auto;
-  width: 120px;
-  max-width: 120px;
+  width: 176px;
+  max-width: 176px;
   min-height: 0;
   margin: 0;
   padding: 10px 8px;
@@ -112,9 +112,11 @@ html[data-theme] body.mymaic-redesign-body .plat-progress__step[aria-current="pa
 
 /* Progress rail lane: never pad #main-content itself — on /practice the
    chrome lives inside it, and padding + backdrop-filter would shift the
-   fixed rail to the right. Pad only non-chrome children instead. */
+   fixed rail to the right. Pad only non-chrome children instead.
+   Must stay >= the rail's width (176px, see 111-route-quality-pass.css) plus
+   its 6px left offset, hence 192px. */
 html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) {
-  --plat-progress-lane: 176px;
+  --plat-progress-lane: 192px;
   --chrome-shell-width: min(1540px, 100%)}
 
 html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) .plat-progress {
@@ -202,8 +204,8 @@ html[data-theme] body.mymaic-redesign-body .settings-page .settings-container {
   html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) .settings-page .ss-hero .ss-container,
   html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) .settings-page .settings-container,
   html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) .settings-page .subscribe-footer {
-    width: min(var(--ss-max, 1240px), calc(100vw - 164px));
-    margin-left: 140px;
+    width: min(var(--ss-max, 1240px), calc(100vw - 176px));
+    margin-left: 152px;
     margin-right: auto;
   }
 }html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) #main-content :is(.tutor-page [class*="shell"], [class*="tutor_shell"], .explore-page [class*="shell"], [class*="explore-shell"]){

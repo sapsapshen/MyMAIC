@@ -55,13 +55,30 @@ body.mymaic-redesign-body {
   height: auto}
 
 /* Fixed left vertical journey rail — out of flow so product pages are not
-   pushed down by a full-width sticky band. */
+   pushed down by a full-width sticky band.
+ *
+ * Width is driven by the longest step label, not by taste. A step is a nowrap
+ * row of [number][gap][label], so the label's budget is
+ *
+ *     width - 2 (border) - 16 (rail padding) - 28 (step padding) - 32 (number + gap)
+ *     = width - 78
+ *
+ * and the widest label our locales can produce is "Classrooms" at 85.4px
+ * (16px/600). The rail used to be 120px, which left 42px: the label overflowed
+ * and overflow-x:hidden cut it to "Classroom" with no ellipsis and no warning.
+ * 176px restores the width the 176px gutter var was always reserving, and
+ * leaves ~13px of slack for font-stack differences. Do not shrink it without
+ * re-measuring every step label in zh-CN / en-US / es-ES.
+ *
+ * The matching reserved gutters live in 112-site-system.css (lane and the
+ * per-page insets) and must stay >= width + left offset, or this card starts
+ * covering page copy. */
 html[data-theme] .plat-progress {
   position: fixed !important;
   top: 84px !important;
   left: 6px !important;
   right: auto !important;
-  width: 120px !important;
+  width: 176px !important;
   height: auto !important;
   max-height: calc(100dvh - 100px) !important;
   display: block !important;
@@ -73,8 +90,8 @@ html[data-theme] .plat-progress {
 
 html[data-theme] .plat-progress__rail {
   pointer-events: auto !important;
-  width: 120px !important;
-  max-width: 120px !important;
+  width: 176px !important;
+  max-width: 176px !important;
   min-height: 0 !important;
   padding: 10px 8px !important;
   margin: 0 !important;
