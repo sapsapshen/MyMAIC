@@ -21,6 +21,7 @@ import {
   listSubjects,
 } from '@/lib/server/learning-paths-repo';
 import { getLearnerProfile } from '@/lib/server/memory/learner-profile';
+import { localizeContents } from '@/lib/server/i18n/content-translation';
 import { readEvolutionState } from './evolution-watch.ts';
 import type {
   CompanionDueReview,
@@ -150,6 +151,23 @@ export async function deriveLearningState(
 
   const sessionMinutes = Math.max(0, Math.round(sessionMs / 60_000));
 
+  // ---- 内容本地化（用户内容按页面语言翻译）----
+  //
+  // 课程名 / 节点名 / 错题主题由课堂生成写库，只留下生成时的语言。英文或西语
+  // 页面直接渲染就是中英夹杂，所以在组装 state 之前按页面语言翻译一次。
+  // 命中缓存时近乎零开销；失败回退原文，绝不影响状态推导。
+  const localized = await localizeContents(
+    [activeSubject?.name, nodeTitle, weakestNodeTitle, ...dueReview.map((d) => d.topic)],
+    options.language,
+  );
+  const localizedSubjectName = localized[0] || null;
+  const localizedNodeTitle = localized[1] || null;
+  const localizedWeakestNodeTitle = localized[2] || null;
+  const localizedDueReview: CompanionDueReview[] = dueReview.map((item, index) => {
+    const topic = localized[3 + index];
+    return topic ? { ...item, topic } : item;
+  });
+
   // ---- 进化指令注入（写 inject 事件）----
   const evolution = await readEvolutionState();
   const guidance = await injectGuidance(evolution.version || 1);
@@ -163,24 +181,24 @@ export async function deriveLearningState(
       avgSessionMinutes,
       streak,
       gapMs: presence?.gapMs ?? 0,
-      subjectName: activeSubject?.name ?? null,
-      currentNodeTitle: nodeTitle,
-      weakestNodeTitle,
-      dueReview,
+      subjectName: localizedSubjectName,
+      currentNodeTitle: localizedNodeTitle,
+      weakestNodeTitle: localizedWeakestNodeTitle,
+      dueReview: localizedDueReview,
     },
     guidance,
   );
 
   // ---- 建议动作 ----
   let suggestedAction: CompanionSuggestedAction;
-  if (dueReview.length > 0) {
-    suggestedAction = { kind: 'review', nodeId: weakestNodeId, label: dueReview[0].topic };
+  if (localizedDueReview.length > 0) {
+    suggestedAction = { kind: 'review', nodeId: weakestNodeId, label: localizedDueReview[0].topic };
   } else if (nudge?.kind === 'rest') {
     suggestedAction = { kind: 'rest', nodeId: null, label: '' };
   } else if (weakestNodeId) {
-    suggestedAction = { kind: 'practice', nodeId: weakestNodeId, label: weakestNodeTitle ?? '' };
+    suggestedAction = { kind: 'practice', nodeId: weakestNodeId, label: localizedWeakestNodeTitle ?? '' };
   } else if (activeSubject) {
-    suggestedAction = { kind: 'explore', nodeId, label: activeSubject.name };
+    suggestedAction = { kind: 'explore', nodeId, label: localizedSubjectName ?? '' };
   } else {
     suggestedAction = { kind: 'explore', nodeId: null, label: '' };
   }
@@ -196,12 +214,12 @@ export async function deriveLearningState(
       dwellMs: sessionMs,
     },
     subjectId: activeSubject?.id ?? null,
-    subjectName: activeSubject?.name ?? null,
+    subjectName: localizedSubjectName,
     nodeId,
-    nodeTitle,
+    nodeTitle: localizedNodeTitle,
     weakestNodeId,
-    weakestNodeTitle,
-    dueReview,
+    weakestNodeTitle: localizedWeakestNodeTitle,
+    dueReview: localizedDueReview,
     momentum,
     sessionMinutes,
     streak,
@@ -218,7 +236,7 @@ export async function deriveLearningState(
       engagement,
       nodeId,
       weakestNodeId,
-      due: dueReview.map((d) => d.id),
+      due: localizedDueReview.map((d) => d.id),
       momentum,
       nudge: nudge?.text ?? null,
     });
@@ -235,7 +253,7 @@ export async function deriveLearningState(
           subjectId: state.subjectId,
           nodeId,
           weakestNodeId,
-          dueReview: dueReview.map((d) => ({ id: d.id, topic: d.topic, importance: d.importance })),
+          dueReview: localizedDueReview.map((d) => ({ id: d.id, topic: d.topic, importance: d.importance })),
           momentum,
           sessionMinutes,
           suggestedAction,
