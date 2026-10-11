@@ -24,6 +24,13 @@ import { appendEvent, SYSTEM_LEARNER, tailLedger } from './ledger.ts';
 import { checkEvolution } from './evolution-watch.ts';
 import { deriveLearningState } from './state.ts';
 import { listActiveLearners, restorePresence } from './presence.ts';
+import {
+  attachHeartbeatTimer,
+  claimHeartbeatStart,
+  companionHeartbeatAllowed,
+  heartbeatIsRunning,
+  releaseHeartbeatStart,
+} from './start-gate.ts';
 
 const STATE_FILE = path.join(process.cwd(), 'data', 'companion', 'heartbeat.json');
 
@@ -37,18 +44,9 @@ interface HeartbeatState {
 
 declare global {
   // eslint-disable-next-line no-var
-  var __mymaicCompanionTimer: ReturnType<typeof setInterval> | undefined;
-  // eslint-disable-next-line no-var
   var __mymaicCompanionTickIndex: number | undefined;
   // eslint-disable-next-line no-var
   var __mymaicCompanionStartedAt: number | undefined;
-}
-
-function canStart(): boolean {
-  if (typeof process === 'undefined') return false;
-  if (process.env.NEXT_PHASE === 'phase-production-build') return false;
-  if (process.env.COMPANION_HEARTBEAT_DISABLED === '1') return false;
-  return true;
 }
 
 async function readHeartbeatState(): Promise<HeartbeatState | null> {
@@ -115,67 +113,77 @@ async function tick(tickIndex: number): Promise<void> {
 }
 
 export function startCompanionHeartbeat(): void {
-  if (!canStart()) return;
-  if (globalThis.__mymaicCompanionTimer) return;
+  // 顺序很重要：先做环境判定，再同步抢占启动权，最后才进入有 await 的引导。
+  if (!companionHeartbeatAllowed()) return;
+  if (!claimHeartbeatStart()) return;
 
   const tickMs = Number.isFinite(DEFAULT_TICK_MS) && DEFAULT_TICK_MS >= 5_000 ? DEFAULT_TICK_MS : 30_000;
 
   void (async () => {
-    const previous = await readHeartbeatState();
-    const now = Date.now();
-    globalThis.__mymaicCompanionStartedAt = now;
+    try {
+      const previous = await readHeartbeatState();
+      const now = Date.now();
+      globalThis.__mymaicCompanionStartedAt = now;
 
-    await restorePresence();
+      await restorePresence();
 
-    // 检测断档并显式记录
-    if (previous && previous.lastTickAt > 0) {
-      const downtimeMs = now - previous.lastTickAt;
-      if (downtimeMs > tickMs * 2) {
-        await appendEvent({
-          learnerId: SYSTEM_LEARNER,
-          kind: 'runtime.resume',
-          source: 'runtime',
-          payload: {
-            lastTickAt: previous.lastTickAt,
-            downtimeMs,
-            missedTicks: Math.max(0, Math.round(downtimeMs / tickMs) - 1),
-            previousTickIndex: previous.tickIndex,
-          },
-        });
+      // 检测断档并显式记录
+      if (previous && previous.lastTickAt > 0) {
+        const downtimeMs = now - previous.lastTickAt;
+        if (downtimeMs > tickMs * 2) {
+          await appendEvent({
+            learnerId: SYSTEM_LEARNER,
+            kind: 'runtime.resume',
+            source: 'runtime',
+            payload: {
+              lastTickAt: previous.lastTickAt,
+              downtimeMs,
+              missedTicks: Math.max(0, Math.round(downtimeMs / tickMs) - 1),
+              previousTickIndex: previous.tickIndex,
+            },
+          });
+        }
       }
+
+      // 兜底：若 chain/state 文件丢失但日志仍在，用日志尾部补出"上一条时间"。
+      const tail = await tailLedger(SYSTEM_LEARNER, 1);
+      await appendEvent({
+        learnerId: SYSTEM_LEARNER,
+        kind: 'runtime.boot',
+        source: 'runtime',
+        payload: {
+          pid: process.pid,
+          nodeVersion: process.version,
+          tickMs,
+          lastEventAt: tail[0]?.at ?? null,
+        },
+      });
+
+      let index = previous?.tickIndex ?? 0;
+      globalThis.__mymaicCompanionTickIndex = index;
+
+      // 立即跑一次，避免等待首个间隔
+      index += 1;
+      globalThis.__mymaicCompanionTickIndex = index;
+      await tick(index);
+
+      const timer = setInterval(() => {
+        const next = (globalThis.__mymaicCompanionTickIndex ?? 0) + 1;
+        globalThis.__mymaicCompanionTickIndex = next;
+        void tick(next);
+      }, tickMs);
+      timer.unref?.();
+      attachHeartbeatTimer(timer);
+
+      console.info(`[companion] heartbeat started (pid=${process.pid}, tick=${tickMs}ms)`);
+    } catch (error) {
+      // 引导失败时放开闸门，让下一次调用重试，而不是让 agent 静默地永远不启动。
+      releaseHeartbeatStart();
+      console.warn(
+        '[companion] heartbeat bootstrap failed',
+        error instanceof Error ? error.message : error,
+      );
     }
-
-    // 兜底：若 chain/state 文件丢失但日志仍在，用日志尾部补出"上一条时间"。
-    const tail = await tailLedger(SYSTEM_LEARNER, 1);
-    await appendEvent({
-      learnerId: SYSTEM_LEARNER,
-      kind: 'runtime.boot',
-      source: 'runtime',
-      payload: {
-        pid: process.pid,
-        nodeVersion: process.version,
-        tickMs,
-        lastEventAt: tail[0]?.at ?? null,
-      },
-    });
-
-    let index = previous?.tickIndex ?? 0;
-    globalThis.__mymaicCompanionTickIndex = index;
-
-    // 立即跑一次，避免等待首个间隔
-    index += 1;
-    globalThis.__mymaicCompanionTickIndex = index;
-    await tick(index);
-
-    const timer = setInterval(() => {
-      const next = (globalThis.__mymaicCompanionTickIndex ?? 0) + 1;
-      globalThis.__mymaicCompanionTickIndex = next;
-      void tick(next);
-    }, tickMs);
-    timer.unref?.();
-    globalThis.__mymaicCompanionTimer = timer;
-
-    console.info(`[companion] heartbeat started (pid=${process.pid}, tick=${tickMs}ms)`);
   })();
 }
 
@@ -185,5 +193,5 @@ export function ensureCompanionStarted(): void {
 }
 
 export function companionHeartbeatRunning(): boolean {
-  return Boolean(globalThis.__mymaicCompanionTimer);
+  return heartbeatIsRunning();
 }
