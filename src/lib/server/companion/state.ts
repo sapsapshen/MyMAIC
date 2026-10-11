@@ -9,10 +9,10 @@
  * 是纯规则引擎：不依赖 LLM，结果确定、可单测。提示文案再交给 nudge.ts。
  */
 
-import { getPresence, RETURNING_GAP_MS } from './presence';
-import { injectGuidance, planNudge } from './nudge';
-import { appendEvent } from './ledger';
-import { publish } from './bus';
+import { getPresence, RETURNING_GAP_MS } from './presence.ts';
+import { injectGuidance, planNudge } from './nudge.ts';
+import { appendEvent } from './ledger.ts';
+import { publish } from './bus.ts';
 import {
   getCurriculumGraph,
   getPracticeStreak,
@@ -21,7 +21,7 @@ import {
   listSubjects,
 } from '@/lib/server/learning-paths-repo';
 import { getLearnerProfile } from '@/lib/server/memory/learner-profile';
-import { readEvolutionState } from './evolution-watch';
+import { readEvolutionState } from './evolution-watch.ts';
 import type {
   CompanionDueReview,
   CompanionEngagement,

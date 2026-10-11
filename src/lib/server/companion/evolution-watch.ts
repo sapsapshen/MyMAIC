@@ -20,8 +20,8 @@
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { appendEvent, SYSTEM_LEARNER } from './ledger';
-import { publish } from './bus';
+import { appendEvent, SYSTEM_LEARNER } from './ledger.ts';
+import { publish } from './bus.ts';
 
 export const COMPANION_AGENT_ID = 'study-companion';
 
@@ -114,9 +114,40 @@ interface ScoreboardLine {
   time?: string;
   run_id?: string;
   agent_id?: string;
-  version?: string;
+  /**
+   * A NUMBER in the baseline round (`1`) and a STRING in candidate rounds
+   * (`"2-cand"`). Both shapes are written by `evolve/scripts/evaluate.mjs`, so
+   * this must stay a union and be coerced before any string method is used.
+   */
+  version?: string | number;
   runs?: number;
   mean?: number;
+}
+
+export interface ClassifiedRound {
+  version: string;
+  isCandidate: boolean;
+  mean: number;
+  runs: number | null;
+}
+
+/**
+ * Normalise one scoreboard line.
+ *
+ * The baseline round writes a numeric `version` while candidate rounds write
+ * `"<n>-cand"`. Reading `version.endsWith('-cand')` directly threw
+ * `d.endsWith is not a function` on the numeric baseline and aborted the entire
+ * heartbeat tick — including the `runtime.tick` append — so the log silently
+ * stopped after `runtime.boot`. Coerce first, then classify.
+ */
+export function classifyRound(line: ScoreboardLine): ClassifiedRound {
+  const version = String(line.version ?? '?');
+  return {
+    version,
+    isCandidate: version.endsWith('-cand'),
+    mean: typeof line.mean === 'number' ? line.mean : 0,
+    runs: typeof line.runs === 'number' ? line.runs : null,
+  };
 }
 
 async function readScoreboard(agentId: string): Promise<ScoreboardLine[]> {
@@ -231,9 +262,7 @@ export async function checkEvolution(agentId = COMPANION_AGENT_ID): Promise<void
     let bestMean = previous.bestMean;
 
     for (const line of fresh) {
-      const mean = typeof line.mean === 'number' ? line.mean : 0;
-      const version = line.version ?? '?';
-      const isCandidate = version.endsWith('-cand');
+      const { version, isCandidate, mean, runs } = classifyRound(line);
 
       const roundEvent = await appendEvent({
         learnerId: SYSTEM_LEARNER,
@@ -241,7 +270,7 @@ export async function checkEvolution(agentId = COMPANION_AGENT_ID): Promise<void
         source: 'evolution',
         phase: 'evaluate',
         runId: line.run_id ?? null,
-        payload: { agentId, version, mean, runs: line.runs ?? null, candidate: isCandidate },
+        payload: { agentId, version, mean, runs, candidate: isCandidate },
       });
       publish({ learnerId: SYSTEM_LEARNER, event: roundEvent });
 

@@ -12,8 +12,8 @@
 
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { appendEvent } from './ledger';
-import { publish } from './bus';
+import { appendEvent } from './ledger.ts';
+import { publish } from './bus.ts';
 import type { UiLanguage } from '@/lib/i18n';
 
 const PRESENCE_FILE = path.join(process.cwd(), 'data', 'companion', 'presence.json');

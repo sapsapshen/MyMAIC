@@ -12,8 +12,8 @@ export {
   ledgerRootDir,
   SYSTEM_LEARNER,
   type ChainVerifyResult,
-} from './ledger';
-export { publish, subscribe, subscriberCount } from './bus';
+} from './ledger.ts';
+export { publish, subscribe, subscriberCount } from './bus.ts';
 export {
   recordPresence,
   getPresence,
@@ -22,12 +22,12 @@ export {
   restorePresence,
   RETURNING_GAP_MS,
   type PresenceRecord,
-} from './presence';
-export { deriveLearningState, peekEngagement } from './state';
-export { planNudge, injectGuidance, COMPANION_AGENT_ID } from './nudge';
-export { checkEvolution, readEvolutionState } from './evolution-watch';
+} from './presence.ts';
+export { deriveLearningState, peekEngagement } from './state.ts';
+export { planNudge, injectGuidance, COMPANION_AGENT_ID } from './nudge.ts';
+export { checkEvolution, readEvolutionState } from './evolution-watch.ts';
 export {
   startCompanionHeartbeat,
   ensureCompanionStarted,
   companionHeartbeatRunning,
-} from './heartbeat';
+} from './heartbeat.ts';

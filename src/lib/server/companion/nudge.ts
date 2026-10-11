@@ -14,8 +14,8 @@
  */
 
 import { createHash } from 'node:crypto';
-import { appendEvent, SYSTEM_LEARNER } from './ledger';
-import { publish } from './bus';
+import { appendEvent, SYSTEM_LEARNER } from './ledger.ts';
+import { publish } from './bus.ts';
 import { loadEvolvedGuidance } from '@/lib/server/self-evolving/agent-state';
 import { callDeepSeekChat } from '@/lib/server/deepseek-client';
 import type { CompanionDueReview, CompanionEngagement, CompanionNudge } from '@/lib/companion/types';

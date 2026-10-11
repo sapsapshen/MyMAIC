@@ -20,10 +20,10 @@
 
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { appendEvent, SYSTEM_LEARNER, tailLedger } from './ledger';
-import { checkEvolution } from './evolution-watch';
-import { deriveLearningState } from './state';
-import { listActiveLearners, restorePresence } from './presence';
+import { appendEvent, SYSTEM_LEARNER, tailLedger } from './ledger.ts';
+import { checkEvolution } from './evolution-watch.ts';
+import { deriveLearningState } from './state.ts';
+import { listActiveLearners, restorePresence } from './presence.ts';
 
 const STATE_FILE = path.join(process.cwd(), 'data', 'companion', 'heartbeat.json');
 
