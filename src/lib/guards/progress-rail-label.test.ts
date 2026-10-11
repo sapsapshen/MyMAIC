@@ -38,6 +38,8 @@ const NAV = join(SRC, 'components', 'platform-nav.tsx');
 
 const RAIL_OWNER = join(CSS, '111-route-quality-pass.css');
 const LANE_OWNER = join(CSS, '112-site-system.css');
+const PAGE_OWNER = join(CSS, '115-apple-design-system.css');
+const PRACTICE_PAGE = join(SRC, 'app', 'practice', 'page.tsx');
 
 const css = (file: string): string =>
   readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -218,5 +220,51 @@ test('the rail stays within the width that was verified against page layouts', (
     `The rail is ${railWidth}px, past the ${VERIFIED_MAX}px width that was measured\n` +
       `not to collide with page copy (at 180px /practice's "角色：" and /mentor's\n` +
       `"会话轨迹" end up under the card). Re-run the sweep before raising this.\n`,
+  );
+});
+
+/**
+ * The per-page inset used to be a 140px literal copied into five places: four
+ * rules across two stylesheets and one inline <style> in the practice page.
+ * Widening the rail meant updating all five, and the inline copy was missed --
+ * /practice alone kept a 3px clearance while every other page had 20px+. One
+ * declaration, referenced everywhere, is the fix for that class of bug.
+ */
+test('the rail inset is declared once and referenced, never re-hardcoded', () => {
+  const laneSheet = css(LANE_OWNER);
+  const declarations = [...laneSheet.matchAll(/--plat-progress-inset:\s*(-?[\d.]+)px/g)];
+  assert.equal(
+    declarations.length,
+    1,
+    `--plat-progress-inset is declared ${declarations.length} times in 112-site-system.css; ` +
+      `it must have exactly one source of truth.\n`,
+  );
+  const inset = Number(declarations[0]?.[1] ?? 0);
+  assert.ok(inset > 0, 'inset parsed as 0');
+
+  const references = [LANE_OWNER, PAGE_OWNER].reduce(
+    (n, file) => n + (css(file).match(/var\(--plat-progress-inset/g) ?? []).length,
+    0,
+  );
+  assert.ok(
+    references >= 4,
+    `Only ${references} rule(s) use var(--plat-progress-inset); the four page insets ` +
+      `(practice, explore/settings/pricing/dashboard/mentor, and the settings margin) ` +
+      `should all reference it.\n`,
+  );
+
+  // The practice page's inset lives in a JSX string, so it is the one copy a
+  // stylesheet-only search misses. Require the variable, not a literal.
+  const practice = readFileSync(PRACTICE_PAGE, 'utf8');
+  assert.ok(
+    practice.includes('var(--plat-progress-inset'),
+    `src/app/practice/page.tsx still positions .app-shell--practice without\n` +
+      `var(--plat-progress-inset). Its inline <style> uses !important, so it wins\n` +
+      `over the stylesheet and silently re-breaks this page on its own.\n`,
+  );
+  assert.ok(
+    !/\.app-shell--practice\s*\{[^}]*padding-left:\s*\d+px/.test(practice),
+    `src/app/practice/page.tsx hardcodes a px padding-left for .app-shell--practice; ` +
+      `use var(--plat-progress-inset) instead.\n`,
   );
 });

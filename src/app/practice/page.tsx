@@ -391,7 +391,7 @@ export default function PracticePage() {
     <PlatformNav locale={uiLanguage} onLanguageChange={setLanguage} />
     <main className="app-shell app-shell--home app-shell--practice ss-page" style={{ marginTop: '0' }}>
       <style>{`
-        body.mymaic-redesign-body .app-shell--practice { border: 0; border-radius: 0; background: var(--settings-page-bg, var(--color-bg, #f6f5f1)); box-shadow: none; overflow: visible; min-height: 0 !important; height: auto !important; padding-bottom: 0 !important; padding-left: 140px !important; box-sizing: border-box !important; }
+        body.mymaic-redesign-body .app-shell--practice { border: 0; border-radius: 0; background: var(--settings-page-bg, var(--color-bg, #f6f5f1)); box-shadow: none; overflow: visible; min-height: 0 !important; height: auto !important; padding-bottom: 0 !important; padding-left: var(--plat-progress-inset, 160px) !important; box-sizing: border-box !important; }
         .app-shell .composer-card { background: transparent; border: none; border-radius: 0; box-shadow: none; padding: 0; }
         .apple-hero-layout, .apple-hero-layout--focus-requirement { min-height: 0 !important; height: auto !important; }
         .brand-agent-row { display: flex; flex-direction: column; gap: 12px; }

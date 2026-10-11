@@ -114,9 +114,18 @@ html[data-theme] body.mymaic-redesign-body .plat-progress__step[aria-current="pa
    chrome lives inside it, and padding + backdrop-filter would shift the
    fixed rail to the right. Pad only non-chrome children instead.
    Must stay >= the rail's width (176px, see 111-route-quality-pass.css) plus
-   its 6px left offset, hence 192px. */
+   its 6px left offset, hence 192px.
+
+   The per-page inset is a second, smaller reserve: those page roots carry
+   their own inner padding on top of it, so it does not need to clear the rail
+   on its own. It is declared once here and referenced everywhere it is needed
+   (115-apple-design-system.css, and an inline <style> in
+   src/app/practice/page.tsx). It used to be a 140px literal copy-pasted into
+   five places, which is how /practice kept a 3px clearance after the rail
+   itself was widened: four copies were updated and the fifth was not. */
 html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) {
   --plat-progress-lane: 192px;
+  --plat-progress-inset: 160px;
   --chrome-shell-width: min(1540px, 100%)}
 
 html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) .plat-progress {
@@ -204,8 +213,8 @@ html[data-theme] body.mymaic-redesign-body .settings-page .settings-container {
   html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) .settings-page .ss-hero .ss-container,
   html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) .settings-page .settings-container,
   html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) .settings-page .subscribe-footer {
-    width: min(var(--ss-max, 1240px), calc(100vw - 184px));
-    margin-left: 160px;
+    width: min(var(--ss-max, 1240px), calc(100vw - (var(--plat-progress-inset) + 24px)));
+    margin-left: var(--plat-progress-inset);
     margin-right: auto;
   }
 }html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) #main-content :is(.tutor-page [class*="shell"], [class*="tutor_shell"], .explore-page [class*="shell"], [class*="explore-shell"]){

@@ -972,7 +972,7 @@ html[data-theme] body.mymaic-redesign-body #main-content .app-shell--practice .f
 /* ── Practice page: hero section clears progress rail (move right) ── */
 html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) #main-content > .app-shell.app-shell--practice,
 html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) #main-content > .app-shell--practice {
-  padding-left: 160px;
+  padding-left: var(--plat-progress-inset);
   box-sizing: border-box}
 
 /* ── Practice page: shrink main height so footer sits below section ── */
@@ -1223,9 +1223,9 @@ html[data-theme] body.mymaic-redesign-body #main-content .app-shell--practice .c
   -webkit-text-fill-color: var(--c-muted);
   font-size: 12px;
 }html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) #main-content > :is(.explore-page, .explore-shell, .settings-page, .pricing-page, .dashboard-page, .mentor-page, .tutor-page, .classroom-page, .preview-page, .pptx-preview-page, .cr-review-page){
-  padding-left: 160px;
+  padding-left: var(--plat-progress-inset);
   box-sizing: border-box}html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) #main-content > :is(.explore-page, .settings-page, .pricing-page, .dashboard-page).ss-page{
-  padding-left: 160px;
+  padding-left: var(--plat-progress-inset);
   box-sizing: border-box}/* ── Explore page: remove oval/pill borders,
 use Apple rounded rect ── */
 body.mymaic-redesign-body #main-content .explore-page .selection-stage,
@@ -1701,11 +1701,11 @@ body.mymaic-redesign-body .plat-progress__step[aria-current="page"]{
 html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])):has(.tutor-page) .plat-progress {
   padding-left: var(--plat-progress-lane)}
 
-/* Mentor (tutor): same 160px shell inset as /practice and /explore so the
+/* Mentor (tutor): same --plat-progress-inset as /practice and /explore so the
    workspace card aligns with the other pages (doubled class wins the
    specificity tie against the generic lane rule in 112-site-system). */
 html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])):has(.tutor-page) #main-content .tutor-page.tutor-page {
-  padding-left: 160px;
+  padding-left: var(--plat-progress-inset);
   box-sizing: border-box}
 
 /* Generation preview: center the frame like the other pages instead of
