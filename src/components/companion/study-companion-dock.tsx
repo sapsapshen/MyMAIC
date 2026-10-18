@@ -74,6 +74,7 @@ export function StudyCompanionDock() {
     evolution,
     connected,
     authenticated,
+    canViewDiagnostics,
     loading,
     muted,
     setMuted,
@@ -264,6 +265,7 @@ export function StudyCompanionDock() {
           evolution={evolution}
           connected={connected}
           authenticated={authenticated}
+          canViewDiagnostics={canViewDiagnostics}
           muted={muted}
           onToggleMute={() => setMuted(!muted)}
           onRefreshLogs={refreshLogs}

@@ -6,6 +6,11 @@
  * 四块：当前状态 / 建议动作 / 运行日志（含进化阶段）/ 自进化版本信息。
  * 这是 Study-Mate 从"单页面"搬进常驻角色后的承载面：导学能力仍然可达，
  * 但入口变成"右下角角色展开"，而不是"去某个页面"。
+ *
+ * 后两块（自进化 + 运行日志）是**教师侧**的内部观测面：版本号、最佳分、
+ * 评估轮次、逐条 tick 日志只对拥有教师权限的账号渲染，学生账号整块看不到。
+ * 服务端同样不会把这些数据发给无权限账号（见 api/companion/log 与 stream），
+ * 这里只是让界面不留下空洞的区块标题。
  */
 
 import type { CompanionEvent, LearningState } from '@/lib/companion/types';
@@ -24,6 +29,8 @@ export interface CompanionPanelProps {
   evolution: CompanionEvolutionInfo | null;
   connected: boolean;
   authenticated: boolean;
+  /** 教师权限才可见「自进化 / 运行日志」两块；默认 false，未确认前不渲染。 */
+  canViewDiagnostics: boolean;
   muted: boolean;
   onToggleMute: () => void;
   onRefreshLogs: () => void;
@@ -41,6 +48,7 @@ export function CompanionPanel({
   evolution,
   connected,
   authenticated,
+  canViewDiagnostics,
   muted,
   onToggleMute,
   onRefreshLogs,
@@ -163,65 +171,80 @@ export function CompanionPanel({
         </div>
       </section>
 
-      {/* ---- 自进化 ---- */}
-      <section className={styles.section}>
-        <h4 className={styles.sectionTitle}>{copy.evolutionTitle}</h4>
-        <dl className={styles.evoList}>
-          <div>
-            <dt>{copy.evolutionVersion}</dt>
-            <dd>v{evolution?.version ?? 0}</dd>
-          </div>
-          <div>
-            <dt>{copy.evolutionBest}</dt>
-            <dd>{evolution?.bestMean ?? 0}</dd>
-          </div>
-          <div>
-            <dt>{copy.evolutionRounds}</dt>
-            <dd>{evolution?.rounds ?? 0}</dd>
-          </div>
-        </dl>
-      </section>
+      {/*
+        自进化 + 运行日志：教师专属。无权限账号既拿不到这些数据（服务端不下发），
+        也不该看到空壳区块，所以整块不渲染。
+      */}
+      {canViewDiagnostics ? (
+        <>
+          {/* ---- 自进化 ---- */}
+          <section className={styles.section}>
+            <h4 className={styles.sectionTitle}>{copy.evolutionTitle}</h4>
+            <dl className={styles.evoList}>
+              <div>
+                <dt>{copy.evolutionVersion}</dt>
+                <dd>v{evolution?.version ?? 0}</dd>
+              </div>
+              <div>
+                <dt>{copy.evolutionBest}</dt>
+                <dd>{evolution?.bestMean ?? 0}</dd>
+              </div>
+              <div>
+                <dt>{copy.evolutionRounds}</dt>
+                <dd>{evolution?.rounds ?? 0}</dd>
+              </div>
+            </dl>
+          </section>
 
-      {/* ---- 运行日志 ---- */}
-      <section className={styles.section}>
-        <div className={styles.logHeader}>
-          <h4 className={styles.sectionTitle}>{copy.logTitle}</h4>
-          <div className={styles.logHeaderActions}>
-            <span className={styles.liveDot} data-connected={connected} />
-            <span className={styles.mutedText}>{connected ? copy.logLive : copy.logDisconnected}</span>
-            <button type="button" className={styles.iconButton} onClick={onRefreshLogs} title={copy.logRefresh}>
-              ⟳
-            </button>
-          </div>
-        </div>
+          {/* ---- 运行日志 ---- */}
+          <section className={styles.section}>
+            <div className={styles.logHeader}>
+              <h4 className={styles.sectionTitle}>{copy.logTitle}</h4>
+              <div className={styles.logHeaderActions}>
+                <span className={styles.liveDot} data-connected={connected} />
+                <span className={styles.mutedText}>{connected ? copy.logLive : copy.logDisconnected}</span>
+                <button
+                  type="button"
+                  className={styles.iconButton}
+                  onClick={onRefreshLogs}
+                  title={copy.logRefresh}
+                >
+                  ⟳
+                </button>
+              </div>
+            </div>
 
-        {logs.length === 0 ? (
-          <p className={styles.mutedText}>{copy.logEmpty}</p>
-        ) : (
-          <ul className={styles.logList}>
-            {logs.map((event) => {
-              const isEvolution = event.source === 'evolution';
-              const phase = event.phase as keyof CompanionCopy['evolutionPhase'] | null | undefined;
-              return (
-                <li key={event.id} className={styles.logItem} data-evolution={isEvolution}>
-                  <span className={styles.logTime}>{formatLogTime(event.at)}</span>
-                  <span className={styles.logKind}>{event.kind}</span>
-                  {isEvolution && phase ? (
-                    <span className={styles.phaseBadge} data-phase={phase}>
-                      {copy.evolutionPhase[phase] ?? phase}
-                    </span>
-                  ) : (
-                    <span className={styles.sourceBadge}>{copy.sourceLabel[event.source] ?? event.source}</span>
-                  )}
-                  <span className={styles.logSummary}>
-                    {summarizeCompanionEvent(event, { language, copy })}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+            {logs.length === 0 ? (
+              <p className={styles.mutedText}>{copy.logEmpty}</p>
+            ) : (
+              <ul className={styles.logList}>
+                {logs.map((event) => {
+                  const isEvolution = event.source === 'evolution';
+                  const phase = event.phase as keyof CompanionCopy['evolutionPhase'] | null | undefined;
+                  return (
+                    <li key={event.id} className={styles.logItem} data-evolution={isEvolution}>
+                      <span className={styles.logTime}>{formatLogTime(event.at)}</span>
+                      <span className={styles.logKind}>{event.kind}</span>
+                      {isEvolution && phase ? (
+                        <span className={styles.phaseBadge} data-phase={phase}>
+                          {copy.evolutionPhase[phase] ?? phase}
+                        </span>
+                      ) : (
+                        <span className={styles.sourceBadge}>
+                          {copy.sourceLabel[event.source] ?? event.source}
+                        </span>
+                      )}
+                      <span className={styles.logSummary}>
+                        {summarizeCompanionEvent(event, { language, copy })}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </>
+      ) : null}
     </div>
   );
 }

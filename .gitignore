@@ -44,3 +44,6 @@ video/
 .workbuddy/
 .gstack/
 .vercel
+
+# blurt (screen+voice recordings)
+.blurt/

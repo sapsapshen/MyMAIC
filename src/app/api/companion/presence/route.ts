@@ -19,6 +19,7 @@ import { getRequestSession } from '@/lib/server/auth/session';
 import { ensureCompanionStarted } from '@/lib/server/companion/heartbeat';
 import { recordPresence } from '@/lib/server/companion/presence';
 import { deriveLearningState } from '@/lib/server/companion/state';
+import { canViewInternalDiagnostics } from '@/lib/account';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,7 +56,12 @@ export async function POST(request: NextRequest) {
 
   const session = await getRequestSession(request);
   if (!session) {
-    return jsonSuccess(requestId, { ok: true, authenticated: false, state: null }, 200, logContext);
+    return jsonSuccess(
+      requestId,
+      { ok: true, authenticated: false, diagnostics: false, state: null },
+      200,
+      logContext,
+    );
   }
 
   const record = await recordPresence({
@@ -72,5 +78,10 @@ export async function POST(request: NextRequest) {
     emit: true,
   });
 
-  return jsonSuccess(requestId, { ok: true, authenticated: true, state }, 200, logContext);
+  return jsonSuccess(
+    requestId,
+    { ok: true, authenticated: true, diagnostics: canViewInternalDiagnostics(session), state },
+    200,
+    logContext,
+  );
 }

@@ -13,6 +13,9 @@
  * `?language=` 是页面当前 UI 语言：首帧状态（含 nudge.text）按它生成。
  * 页面切语言时前端会带着新值重连，因此不需要在流内再传语言。
  * 缺省/非法时先落 presence 里的页面语言，再落会话语言（同 state 路由）。
+ *
+ * 自进化事件（`source === 'evolution'` / 系统级 learnerId `*`）只推给拥有
+ * 教师权限的会话：订阅系统通道这一步就跳过，学生账号连事件都收不到。
  */
 
 import { NextRequest } from 'next/server';
@@ -23,6 +26,7 @@ import { deriveLearningState } from '@/lib/server/companion/state';
 import { lastKnownLanguage } from '@/lib/server/companion/presence';
 import { SYSTEM_LEARNER } from '@/lib/server/companion/ledger';
 import { resolveCompanionLanguage } from '@/lib/companion/language';
+import { canViewInternalDiagnostics } from '@/lib/account';
 import type { CompanionBusMessage } from '@/lib/server/companion/bus';
 
 export const dynamic = 'force-dynamic';
@@ -46,6 +50,7 @@ export async function GET(request: NextRequest) {
   ensureCompanionStarted();
 
   const learnerId = session.uid;
+  const canViewDiagnostics = canViewInternalDiagnostics(session);
   const language = resolveCompanionLanguage(
     request.nextUrl.searchParams.get('language'),
     lastKnownLanguage(learnerId) ?? session.language,
@@ -67,14 +72,19 @@ export async function GET(request: NextRequest) {
 
       const handle = (message: CompanionBusMessage) => {
         if (message.state) send(sseFrame('state', message.state));
-        if (message.event) send(sseFrame('log', message.event));
+        if (!message.event) return;
+        // 个人通道理论上不含进化事件；仍然过一道闸，避免将来写错通道时泄漏。
+        if (!canViewDiagnostics && message.event.source === 'evolution') return;
+        send(sseFrame('log', message.event));
       };
 
-      // 只推本 learner 的状态；进化事件走系统通道。
+      // 只推本 learner 的状态；进化事件走系统通道，且仅教师权限订阅。
       const unsubscribeLearner = subscribe(learnerId, handle);
-      const unsubscribeSystem = subscribe(SYSTEM_LEARNER, (message) => {
-        if (message.event?.source === 'evolution') send(sseFrame('log', message.event));
-      });
+      const unsubscribeSystem = canViewDiagnostics
+        ? subscribe(SYSTEM_LEARNER, (message) => {
+            if (message.event?.source === 'evolution') send(sseFrame('log', message.event));
+          })
+        : () => {};
 
       const ping = setInterval(() => send(': ping\n\n'), PING_INTERVAL_MS);
       ping.unref?.();
@@ -94,7 +104,7 @@ export async function GET(request: NextRequest) {
 
       request.signal.addEventListener('abort', cleanup);
 
-      send(sseFrame('ready', { learnerId, at: Date.now() }));
+      send(sseFrame('ready', { learnerId, at: Date.now(), diagnostics: canViewDiagnostics }));
 
       try {
         const state = await deriveLearningState(learnerId, { language, emit: true });

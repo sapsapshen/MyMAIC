@@ -19,6 +19,7 @@ import { ensureCompanionStarted } from '@/lib/server/companion/heartbeat';
 import { deriveLearningState } from '@/lib/server/companion/state';
 import { lastKnownLanguage } from '@/lib/server/companion/presence';
 import { resolveCompanionLanguage } from '@/lib/companion/language';
+import { canViewInternalDiagnostics } from '@/lib/account';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest) {
 
   const session = await getRequestSession(request);
   if (!session) {
-    return jsonSuccess(requestId, { authenticated: false, state: null }, 200, logContext);
+    return jsonSuccess(requestId, { authenticated: false, diagnostics: false, state: null }, 200, logContext);
   }
 
   const language = resolveCompanionLanguage(
@@ -40,5 +41,10 @@ export async function GET(request: NextRequest) {
   );
 
   const state = await deriveLearningState(session.uid, { language, emit: true });
-  return jsonSuccess(requestId, { authenticated: true, state }, 200, logContext);
+  return jsonSuccess(
+    requestId,
+    { authenticated: true, diagnostics: canViewInternalDiagnostics(session), state },
+    200,
+    logContext,
+  );
 }

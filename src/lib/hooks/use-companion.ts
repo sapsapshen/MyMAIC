@@ -41,6 +41,12 @@ export interface UseCompanionResult {
   evolution: CompanionEvolutionInfo | null;
   connected: boolean;
   authenticated: boolean;
+  /**
+   * 当前账号能否看到「自进化 / 运行日志」—— 由服务端按教师权限判定
+   * （见 `lib/account.ts#canViewInternalDiagnostics`）。
+   * 默认 `false`：服务端确认之前一律不渲染，宁可不闪也不误显。
+   */
+  canViewDiagnostics: boolean;
   loading: boolean;
   muted: boolean;
   setMuted: (next: boolean) => void;
@@ -64,6 +70,7 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
   const [evolution, setEvolution] = useState<CompanionEvolutionInfo | null>(null);
   const [connected, setConnected] = useState(false);
   const [authenticated, setAuthenticated] = useState(true);
+  const [canViewDiagnostics, setCanViewDiagnostics] = useState(false);
   const [loading, setLoading] = useState(true);
   const [muted, setMutedState] = useState(false);
 
@@ -111,10 +118,11 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
       .then(async (response) => {
         if (!response.ok) return;
         const data = (await response.json().catch(() => null)) as
-          | { authenticated?: boolean; state?: LearningState | null }
+          | { authenticated?: boolean; diagnostics?: boolean; state?: LearningState | null }
           | null;
         if (!data) return;
         setAuthenticated(data.authenticated !== false);
+        setCanViewDiagnostics(data.diagnostics === true);
         if (data.state) setState(data.state);
       })
       .catch(() => {
@@ -152,11 +160,12 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
       .then(async (response) => {
         if (!response.ok) return;
         const data = (await response.json().catch(() => null)) as
-          | { events?: CompanionEvent[]; evolution?: CompanionEvolutionInfo }
+          | { events?: CompanionEvent[]; evolution?: CompanionEvolutionInfo | null; diagnostics?: boolean }
           | null;
         if (!data) return;
+        setCanViewDiagnostics(data.diagnostics === true);
         if (data.events) setLogs(data.events);
-        if (data.evolution) setEvolution(data.evolution);
+        setEvolution(data.evolution ?? null);
       })
       .catch(() => undefined);
   }, []);
@@ -178,10 +187,11 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
           .then(async (response) => {
             if (!response.ok) return;
             const data = (await response.json().catch(() => null)) as
-              | { authenticated?: boolean; state?: LearningState | null }
+              | { authenticated?: boolean; diagnostics?: boolean; state?: LearningState | null }
               | null;
             if (!data) return;
             setAuthenticated(data.authenticated !== false);
+            setCanViewDiagnostics(data.diagnostics === true);
             if (data.state) setState(data.state);
             setLoading(false);
           })
@@ -202,7 +212,13 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
       const es = new EventSource(`/api/companion/stream?${companionLanguageQuery(language)}`);
       esRef.current = es;
 
-      es.addEventListener('ready', () => {
+      es.addEventListener('ready', (event) => {
+        try {
+          const data = JSON.parse((event as MessageEvent).data) as { diagnostics?: boolean };
+          setCanViewDiagnostics(data.diagnostics === true);
+        } catch {
+          // 坏帧不影响连接状态
+        }
         setConnected(true);
         setLoading(false);
       });
@@ -270,6 +286,7 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
     evolution,
     connected,
     authenticated,
+    canViewDiagnostics,
     loading,
     muted,
     setMuted,
