@@ -6,7 +6,7 @@ import { normalizeNarrationText } from '@/lib/server/tts-text';
 import { makeSystemTmpDir } from '@/lib/server/ensure-tmpdir';
 import { synthesizeSpeechToFile, TTSProviderError } from '@/lib/server/tts-providers';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, parseJsonBody } from '@/lib/server/api-utils';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 
 interface EdgeTTSRequest {
   text?: string;

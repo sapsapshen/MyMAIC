@@ -26,6 +26,7 @@ export interface CourseDraft {
   };
   pdfName?: string;
   pdfSizeBytes?: number;
+  pdfUploadId?: string;
   uploadedPpt?: {
     sourceUrl: string;
     sourceName?: string;
@@ -196,6 +197,8 @@ export interface ExternalVideoResult {
   url: string;
   durationSec: number;
   relevance: number;
+  thumbnailUrl?: string;
+  author?: string;
 }
 
 export interface InternalVideoChunkResult {
@@ -350,6 +353,11 @@ export interface ClassroomPayload {
   maxDiscussionRounds?: number;
   interaction?: ClassroomInteractionSession;
   generatedVideo?: GeneratedClassroomVideo;
+  generation?: {
+    engine: 'llm' | 'deck' | 'deterministic';
+    warnings: string[];
+    generatedAt: number;
+  };
 }
 
 export interface DemoClassroom {

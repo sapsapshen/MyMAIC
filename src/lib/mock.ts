@@ -2,21 +2,15 @@ import { createEmptyClassroomInteractionSession } from '@/lib/classroom-trace';
 import type {
   ClassroomPayload,
   CourseDraft,
-  ExternalVideoResult,
   GeneratedAgent,
   GeneratedScene,
   GenerationStep,
-  InternalVideoChunkResult,
-  PdfAnalysisResult,
   PptPreviewSnapshot,
   ResearchSource,
   SceneActionResult,
   SceneContentResult,
-  VideoGenerationTask,
-  WebSearchResult,
 } from '@/lib/types';
 import { resolveAgentsFromDraft } from '@/lib/agent-profiles';
-import { resolveVideoPrompt } from '@/lib/prompt-mapping';
 
 export const generationSteps = [
   {
@@ -76,7 +70,7 @@ function buildVisualGradient(palette: string[]) {
   return `linear-gradient(135deg, ${deep} 0%, ${mid} 54%, ${light} 100%)`;
 }
 
-function buildSceneVisual(
+export function buildSceneVisual(
   options: {
     language: CourseDraft['language'] | PptPreviewSnapshot['language'];
     sceneIndex: number;
@@ -465,39 +459,6 @@ export function buildAgentsFromDraft(draft: CourseDraft): GeneratedAgent[] {
   }));
 }
 
-export function buildSourcesFromDraft(draft: CourseDraft): ResearchSource[] {
-  const topic = encodeURIComponent(draft.requirement.slice(0, 80));
-  const sources: ResearchSource[] = [];
-
-  if (draft.webSearch) {
-    sources.push(
-      {
-        id: 'source-web-1',
-        title: 'Background article for lesson grounding',
-        url: `https://example.com/search?q=${topic}`,
-        kind: 'web',
-      },
-      {
-        id: 'source-web-2',
-        title: 'Reference notes and supporting explanation',
-        url: `https://example.org/context?q=${topic}`,
-        kind: 'web',
-      },
-    );
-  }
-
-  if (draft.includeVideoSearch) {
-    sources.push({
-      id: 'source-video-1',
-      title: 'Suggested video reference clip',
-      url: `https://video.example.com/watch?q=${topic}`,
-      kind: 'video',
-    });
-  }
-
-  return sources;
-}
-
 export function buildClassroomPayload(
   classroomId: string,
   classroomTitle: string,
@@ -510,7 +471,6 @@ export function buildClassroomPayload(
     ? options.scenes
     : buildScenesFromDraft(draft);
   const agents = buildAgentsFromDraft(draft);
-  const sources = buildSourcesFromDraft(draft);
 
   return {
     id: classroomId,
@@ -520,39 +480,9 @@ export function buildClassroomPayload(
     sceneCount: scenes.length,
     scenes,
     agents,
-    sources,
+    sources: [],
     maxDiscussionRounds: draft.agentConfig?.maxDiscussionRounds,
     interaction: createEmptyClassroomInteractionSession(),
-  };
-}
-
-export function buildPdfAnalysisFromDraft(draft: CourseDraft): PdfAnalysisResult {
-  const topic = draft.requirement.split(/[\n。.!?]/)[0]?.trim() || 'Untitled lesson';
-  const fileSizeText = draft.pdfSizeBytes
-    ? ` (${(draft.pdfSizeBytes / (1024 * 1024)).toFixed(2)} MB)`
-    : '';
-
-  return {
-    documentName: draft.pdfName ? `${draft.pdfName}${fileSizeText}` : 'No uploaded document',
-    summary: `${topic} source packet extracted into teaching notes, examples, and reference constraints.`,
-    warnings: draft.pdfName
-      ? [
-          'Large figures are converted into textual descriptions for the MVP pipeline.',
-          draft.pdfSizeBytes
-            ? `Attached PDF metadata captured: ${(draft.pdfSizeBytes / 1024).toFixed(0)} KB.`
-            : 'Attached PDF metadata captured.',
-        ]
-      : [],
-  };
-}
-
-export function buildWebSearchResultFromDraft(draft: CourseDraft): WebSearchResult {
-  const sources = buildSourcesFromDraft(draft);
-  const topic = draft.requirement.split(/[\n。.!?]/)[0]?.trim() || 'the requested topic';
-
-  return {
-    context: `Collected background context for ${topic}, including definitions, examples, and one related video reference.`,
-    sources,
   };
 }
 
@@ -579,74 +509,5 @@ export function buildSceneActionsFromContent(content: SceneContentResult): Scene
       'discussion:checkpoint-question',
       'whiteboard:summary-note',
     ],
-  };
-}
-
-export function buildExternalVideoResultsFromDraft(draft: CourseDraft): ExternalVideoResult[] {
-  const topic = draft.requirement.split(/[\n。.!?]/)[0]?.trim() || 'lesson topic';
-  const topicToken = encodeURIComponent(topic.slice(0, 60));
-
-  return [
-    {
-      id: 'ext-video-1',
-      title: `${topic} explained in 10 minutes`,
-      platform: 'YouTube',
-      url: `https://www.youtube.com/results?search_query=${topicToken}`,
-      durationSec: 620,
-      relevance: 0.93,
-    },
-    {
-      id: 'ext-video-2',
-      title: `${topic} visual intuition and examples`,
-      platform: 'Bilibili',
-      url: `https://search.bilibili.com/all?keyword=${topicToken}`,
-      durationSec: 810,
-      relevance: 0.89,
-    },
-  ];
-}
-
-export function buildInternalVideoChunksFromDraft(draft: CourseDraft): InternalVideoChunkResult[] {
-  const topic = draft.requirement.split(/[\n。.!?]/)[0]?.trim() || 'requested topic';
-
-  return [
-    {
-      id: 'internal-chunk-1',
-      libraryVideoId: 'library-teaching-archive-01',
-      title: `Archived lecture: ${topic}`,
-      startSec: 75,
-      endSec: 168,
-      summary: 'Clear conceptual setup with one practical analogy and pacing suitable for intro scenes.',
-      relevance: 0.91,
-    },
-    {
-      id: 'internal-chunk-2',
-      libraryVideoId: 'library-teaching-archive-07',
-      title: `${topic} worked example clip`,
-      startSec: 240,
-      endSec: 356,
-      summary: 'Step-by-step walkthrough matching guided practice scene structure.',
-      relevance: 0.87,
-    },
-  ];
-}
-
-export function buildVideoGenerationTaskFromDraft(
-  draft: CourseDraft,
-  mode: 'local-ppt-slideshow' = 'local-ppt-slideshow',
-): VideoGenerationTask {
-  const topic = resolveVideoPrompt(draft).split(/[\n。.!?]/)[0]?.trim() || 'lesson concept';
-  const now = Date.now();
-
-  return {
-    id: `video-task-${Math.random().toString(36).slice(2, 10)}`,
-    status: 'queued',
-    progress: 0,
-    mode,
-    activeEngine: 'local-workspace',
-    renderEngine: 'remotion',
-    prompt: `Generate a concise educational explainer clip for: ${topic}`,
-    createdAt: now,
-    updatedAt: now,
   };
 }

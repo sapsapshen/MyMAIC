@@ -13,7 +13,7 @@
 
 import { NextRequest } from 'next/server';
 import { createRequestId, jsonError, jsonSuccess } from '@/lib/server/api-utils';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 import { tailLedger, tailSystemLedger } from '@/lib/server/companion/ledger';
 import { readEvolutionState } from '@/lib/server/companion/evolution-watch';
 import { companionHeartbeatRunning } from '@/lib/server/companion/heartbeat';

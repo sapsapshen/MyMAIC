@@ -188,6 +188,7 @@ function PricingPageContent() {
   const requiredAudience = searchParams.get('required');
   const providerStatus = searchParams.get('status');
   const providerName = searchParams.get('provider');
+  const paypalOrderId = searchParams.get('orderId');
   const activePlan = content.plans.find((plan) => plan.id === selectedPlan) ?? content.plans[0];
   const activeMethod = content.paymentMethods.find((method) => method.id === selectedMethod) ?? content.paymentMethods[0];
   const ActivePlanIcon = PLAN_ICONS[activePlan.id];
@@ -243,6 +244,48 @@ function PricingPageContent() {
     setQrImageUrl('');
 
     if (providerStatus === 'success') {
+      if (providerName === 'paypal' && paypalOrderId) {
+        void (async () => {
+          try {
+            const response = await fetch('/api/billing/providers/paypal/capture', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ orderId: paypalOrderId }),
+            });
+            const payload = await response.json().catch(() => null) as { error?: string } | null;
+            await loadPricingData();
+            if (response.ok) {
+              setCheckoutMessage(
+                language === 'zh-CN'
+                  ? 'PayPal 支付已确认，账号权益已刷新。'
+                  : language === 'es-ES'
+                    ? 'El pago con PayPal se confirmo y los permisos de la cuenta se actualizaron.'
+                    : 'PayPal payment confirmed and account entitlements have been refreshed.',
+              );
+              return;
+            }
+            setCheckoutMessage(
+              payload?.error
+                || (language === 'zh-CN'
+                  ? 'PayPal 支付确认失败，请联系支持。'
+                  : language === 'es-ES'
+                    ? 'No se pudo confirmar el pago con PayPal. Contacta con soporte.'
+                    : 'PayPal payment could not be confirmed. Contact support.'),
+            );
+          } catch {
+            await loadPricingData();
+            setCheckoutMessage(
+              language === 'zh-CN'
+                ? 'PayPal 支付确认请求失败，请刷新后重试。'
+                : language === 'es-ES'
+                  ? 'La confirmacion del pago con PayPal fallo. Actualiza e intentalo de nuevo.'
+                  : 'The PayPal confirmation request failed. Refresh and try again.',
+            );
+          }
+        })();
+        return;
+      }
+
       void loadPricingData();
       if (checkoutMode === 'managed') {
         setCheckoutMessage(
@@ -272,7 +315,7 @@ function PricingPageContent() {
     if (providerStatus === 'pending') {
       setCheckoutMessage(language === 'zh-CN' ? '支付已创建，请在所选渠道完成确认。' : language === 'es-ES' ? 'El pago ya fue creado. Completa la confirmacion en el canal elegido.' : 'Checkout was created. Complete confirmation in the selected payment rail.');
     }
-  }, [checkoutMode, language, loadPricingData, providerName, providerStatus]);
+  }, [checkoutMode, language, loadPricingData, paypalOrderId, providerName, providerStatus]);
 
   useEffect(() => {
     if (!qrCheckout?.qrContent) {

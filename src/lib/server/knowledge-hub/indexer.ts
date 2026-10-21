@@ -116,10 +116,12 @@ export async function listKnowledgeBases(): Promise<Array<{ baseId: string; name
       entries
         .filter((e) => e.isDirectory())
         .map(async (e) => {
-          const idx = await loadIndex(e.name);
+          const decoded = Buffer.from(e.name, 'base64url').toString('utf8');
+          const baseId = decoded || e.name;
+          const idx = await loadIndex(baseId);
           return {
-            baseId: e.name,
-            name: idx?.name || e.name,
+            baseId: idx?.baseId ?? baseId,
+            name: idx?.name ?? baseId,
             updatedAt: idx?.updatedAt || 0,
             docCount: idx?.documents.length || 0,
           };

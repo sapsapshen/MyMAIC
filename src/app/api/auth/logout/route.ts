@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRequestId, jsonError } from '@/lib/server/api-utils';
-import { clearSessionCookie, getRequestSession, revokeSession } from '@/lib/server/auth/session';
+import { clearSessionCookie, getRequestSession, revokeSession } from '@/modules/identity';
 
 export async function POST(request: NextRequest) {
   const startMs = Date.now();

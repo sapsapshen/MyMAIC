@@ -12,7 +12,7 @@
  * can be wrong.
  */
 
-import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { callDeepSeekJson } from '@/modules/kernel';
 import { getTeachingPrefs } from '@/lib/server/learning-paths-repo';
 import { formatTeachingPrefs } from '@/lib/learning-path/mastery';
 import { generatedPracticeBankSchema, type GeneratedPracticeBank } from '@/lib/learning-path/schema';

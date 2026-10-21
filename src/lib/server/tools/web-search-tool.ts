@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { performWebSearch } from '@/lib/server/web-search';
+import { performWebSearch } from '@/modules/generation';
 import { registerTool } from '@/lib/server/tool-registry';
 import type { WebSearchResult } from '@/lib/types';
 

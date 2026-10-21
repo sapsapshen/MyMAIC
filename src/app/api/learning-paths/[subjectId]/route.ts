@@ -8,7 +8,7 @@
 
 import { NextRequest } from 'next/server';
 import { createRequestId, jsonError, jsonSuccess } from '@/lib/server/api-utils';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 import { getCurriculumGraph } from '@/lib/server/learning-paths-repo';
 import {
   localizeCurriculumGraph,

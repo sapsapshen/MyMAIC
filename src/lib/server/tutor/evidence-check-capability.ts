@@ -10,7 +10,7 @@
  * actually moves a node to `project_verified` instead of sitting in a log.
  */
 
-import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { callDeepSeekJson } from '@/modules/kernel';
 import { formatTeachingPrefs } from '@/lib/learning-path/mastery';
 import {
   generatedMisconceptionsSchema,

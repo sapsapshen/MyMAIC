@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRequestId, jsonError, parseJsonBody } from '@/lib/server/api-utils';
 import { loginBodySchema, mapZodIssues, type LoginBody } from '@/lib/server/api-route-schemas';
-import { buildAuthSessionView } from '@/lib/server/auth/auth-view';
-import { verifyPassword } from '@/lib/server/auth/password';
-import { attachSessionCookie, createSession, findUserByEmail } from '@/lib/server/auth/session';
+import { buildAuthSessionView } from '@/modules/identity';
+import { verifyPassword } from '@/modules/identity';
+import { attachSessionCookie, createSession, findUserByEmail } from '@/modules/identity';
 
 export async function POST(request: NextRequest) {
   const startMs = Date.now();

@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { createRequestId, jsonError, jsonSuccess } from '@/lib/server/api-utils';
-import { listBillingPlans } from '@/lib/server/billing/service';
+import { listBillingPlans } from '@/modules/billing';
 
 export async function GET(request: NextRequest) {
   const startMs = Date.now();

@@ -11,7 +11,7 @@
 
 import { NextRequest } from 'next/server';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, jsonSuccess } from '@/lib/server/api-utils';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 import { ensureCompanionStarted } from '@/lib/server/companion/heartbeat';
 import { deriveLearningState } from '@/lib/server/companion/state';
 import { lastKnownLanguage } from '@/lib/server/companion/presence';

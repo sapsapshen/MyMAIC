@@ -1,4 +1,4 @@
-import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { callDeepSeekJson } from '@/modules/kernel';
 import { loadEvolvedGuidance } from '@/lib/server/self-evolving/agent-state';
 import { aggregateTraceReplies, type AggregationResult } from '@/lib/server/aggregation-engine';
 import {

@@ -1,27 +1,26 @@
 import { NextRequest } from 'next/server';
-import { buildClassroomPayload, buildScenesFromPptPreview, getGenerationStepsForDraft } from '@/lib/mock';
+import { getGenerationStepsForDraft } from '@/lib/mock';
 import { checkRateLimit, createRequestId, getClientIp, jsonError } from '@/lib/server/api-utils';
 import {
   generateClassroomStreamBodySchema,
   mapZodIssues,
   type GenerateClassroomStreamBody,
 } from '@/lib/server/api-route-schemas';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 import { saveServerClassroom } from '@/lib/server/classroom-repo';
 import { bootstrapSubjectFromClassroom } from '@/lib/server/learning-paths-repo';
 import { hasPaidTeacherAccess } from '@/lib/account';
+import { generateClassroom } from '@/modules/generation';
 import type {
   GenerationDoneEvent,
   GenerationErrorEvent,
   GenerationStepEvent,
 } from '@/lib/types';
 
+export const runtime = 'nodejs';
+
 function sse(data: GenerationStepEvent | GenerationDoneEvent | GenerationErrorEvent) {
   return `data: ${JSON.stringify(data)}\n\n`;
-}
-
-function wait(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function buildGenerationStepsForStream(draft: GenerateClassroomStreamBody['draft']) {
@@ -65,41 +64,33 @@ export async function POST(request: NextRequest) {
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
+      const emitStep = (stepId: GenerationStepEvent['stepId'], statusMessage: string) => {
+        const step = steps.find((candidate) => candidate.id === stepId);
+        if (!step) return;
+        controller.enqueue(encoder.encode(sse({ type: 'step', stepId, statusMessage })));
+      };
+
       try {
-        for (const step of steps) {
-          controller.enqueue(
-            encoder.encode(
-              sse({
-                type: 'step',
-                stepId: step.id,
-                statusMessage: step.description,
-              }),
-            ),
-          );
-          await wait(380);
-        }
-
-        const classroomScenes = payload.pptPreview?.slides?.length
-          ? buildScenesFromPptPreview(payload.pptPreview)
-          : undefined;
-        const classroom = buildClassroomPayload(payload.classroomId, payload.classroomTitle, payload.draft, {
-          scenes: classroomScenes,
+        const result = await generateClassroom({
+          classroomId: payload.classroomId,
+          classroomTitle: payload.classroomTitle,
+          draft: payload.draft,
+          sources: payload.sources ?? [],
+          parsedPdf: payload.parsedPdf ?? null,
+          pptPreview: payload.pptPreview ?? null,
+        }, {
+          onStep: emitStep,
         });
-        await saveServerClassroom(classroom, session.uid);
 
-        // Study-Mate integration (Phase 1): derive the learner's prerequisite
-        // path from the classroom that was just generated.
-        //
-        // Deterministic and cheap — a classroom scene sequence *is* a teaching
-        // order — so this runs inline rather than adding a step to the stream.
-        // Failures are swallowed on purpose: a missing learning path must never
-        // turn a successful classroom generation into an error, and the teacher
-        // can always create the subject explicitly from the panel.
+        await saveServerClassroom(result.classroom, session.uid);
+
+        // A classroom scene sequence is a teaching order, so the learner path can
+        // be derived inline. A bootstrap failure must not fail generation.
         try {
-          await bootstrapSubjectFromClassroom(session.uid, classroom);
+          await bootstrapSubjectFromClassroom(session.uid, result.classroom);
         } catch (error) {
           console.warn('[learning-path] bootstrap failed after classroom generation', {
-            classroomId: classroom.id,
+            classroomId: result.classroom.id,
             message: error instanceof Error ? error.message : String(error),
           });
         }
@@ -108,7 +99,7 @@ export async function POST(request: NextRequest) {
           encoder.encode(
             sse({
               type: 'done',
-              classroom,
+              classroom: result.classroom,
             }),
           ),
         );

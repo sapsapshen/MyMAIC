@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { getTTSProviderCapabilities } from '@/lib/server/tts-providers';
 import { normalizeNarrationText } from '@/lib/server/tts-text';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, jsonSuccess, parseJsonBody } from '@/lib/server/api-utils';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 
 interface TTSRequest {
   text?: string;

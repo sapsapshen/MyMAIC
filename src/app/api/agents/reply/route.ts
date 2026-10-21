@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
-import { callDeepSeekChat, callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { callDeepSeekChat, callDeepSeekJson } from '@/modules/kernel';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, jsonSuccess, parseJsonBody } from '@/lib/server/api-utils';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 import type { GeneratedAgent } from '@/lib/types';
 
 interface AgentReplyRequest {

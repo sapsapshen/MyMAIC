@@ -16,7 +16,7 @@
  *    empty arrays; only writes throw.
  */
 
-import { firstRow, isDatabaseConfigured, query, withTransaction } from '@/lib/server/db';
+import { firstRow, isDatabaseConfigured, query, withTransaction } from '@/modules/kernel';
 import { curriculumFromClassroom, subjectFromClassroom } from '@/lib/learning-path/bootstrap';
 import {
   edgeKeyMap,

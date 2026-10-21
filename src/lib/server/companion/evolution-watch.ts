@@ -21,7 +21,7 @@ import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { appendEvent, SYSTEM_LEARNER } from './ledger.ts';
-import { publish } from './bus.ts';
+import { publish } from '@/modules/companion';
 
 export const COMPANION_AGENT_ID = 'study-companion';
 

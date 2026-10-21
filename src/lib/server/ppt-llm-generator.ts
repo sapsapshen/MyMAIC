@@ -1,4 +1,4 @@
-import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { callDeepSeekJson } from '@/modules/kernel';
 import type { CourseDraft, SlideVisual } from '@/lib/types';
 
 interface LlmSlideDraft {

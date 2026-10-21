@@ -1,7 +1,16 @@
 import { NextRequest } from 'next/server';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, jsonSuccess, parseJsonBody } from '@/lib/server/api-utils';
 import { mapZodIssues, parsePdfBodySchema, type ParsePdfBody } from '@/lib/server/api-route-schemas';
+import { getRequestSession } from '@/modules/identity';
 import { parsePdfDocument } from '@/lib/server/content-pipeline';
+
+export const runtime = 'nodejs';
+
+function pdfErrorStatus(message: string) {
+  if (message.startsWith('PDF_UPLOAD_FORBIDDEN')) return { status: 401, code: 'PDF_UPLOAD_FORBIDDEN' };
+  if (message.startsWith('PDF_UPLOAD_NOT_FOUND')) return { status: 404, code: 'PDF_UPLOAD_NOT_FOUND' };
+  return { status: 400, code: 'PDF_UPLOAD_REQUIRED' };
+}
 
 export async function POST(request: NextRequest) {
   const startMs = Date.now();
@@ -28,18 +37,17 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const session = await getRequestSession(request);
+  if (parsedBody.data.draft.pdfName && !session) {
+    return jsonError(requestId, 'Sign in to parse an attached PDF.', 401, 'AUTH_REQUIRED', undefined, logContext);
+  }
+
   try {
-    const result = await parsePdfDocument(parsedBody.data.draft);
+    const result = await parsePdfDocument(parsedBody.data.draft, { userId: session?.uid });
     return jsonSuccess(requestId, result, 200, logContext);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'PDF parsing failed unexpectedly.';
-    return jsonError(
-      requestId,
-      'PDF parsing failed at provider.',
-      502,
-      'PARSE_PDF_PROVIDER_FAILED',
-      { detail: message },
-      logContext,
-    );
+    const { status, code } = pdfErrorStatus(message);
+    return jsonError(requestId, message, status, code, undefined, logContext);
   }
 }

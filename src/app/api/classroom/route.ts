@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 import { listServerClassrooms } from '@/lib/server/classroom-repo';
 import { createRequestId, jsonSuccess } from '@/lib/server/api-utils';
 

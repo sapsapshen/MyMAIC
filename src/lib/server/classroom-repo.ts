@@ -1,5 +1,5 @@
 import type { ClassroomPayload } from '@/lib/types';
-import { firstRow, query } from '@/lib/server/db';
+import { firstRow, query } from '@/modules/kernel';
 
 interface ClassroomRow {
   payload: ClassroomPayload;

@@ -12,7 +12,7 @@
 import { getPresence, RETURNING_GAP_MS } from './presence.ts';
 import { injectGuidance, planNudge } from './nudge.ts';
 import { appendEvent } from './ledger.ts';
-import { publish } from './bus.ts';
+import { publish } from '@/modules/companion';
 import {
   getCurriculumGraph,
   getPracticeStreak,

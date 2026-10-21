@@ -1,5 +1,5 @@
 import { createSign, randomUUID } from 'node:crypto';
-import { firstRow, query, withTransaction } from '@/lib/server/db';
+import { firstRow, query, withTransaction } from '@/modules/kernel';
 import type {
   BillingPlanSummary,
   CheckoutIntentResult,
@@ -465,21 +465,25 @@ function createManagedCheckout(orderId: string, provider: PaymentProviderId): Pr
   };
 }
 
-async function activateSubscriptionForOrder(userId: string, orderId: string, plan: BillingPlanSummary, provider: PaymentProviderId) {
+export async function activateSubscriptionForOrder(userId: string, orderId: string, planId: string, provider: PaymentProviderId) {
   const now = new Date();
   const nextMonth = new Date(now);
   nextMonth.setMonth(nextMonth.getMonth() + 1);
   const subscriptionId = `sub_${randomUUID()}`;
 
-  await withTransaction(async (client) => {
-    await client.query(
+  return withTransaction(async (client) => {
+    const updated = await client.query(
       `
         UPDATE payment_orders
         SET status = 'paid', paid_at = NOW(), updated_at = NOW()
-        WHERE id = $1 AND user_id = $2
+        WHERE id = $1 AND user_id = $2 AND status <> 'paid'
       `,
       [orderId, userId],
     );
+
+    if ((updated.rowCount ?? 0) === 0) {
+      return false;
+    }
 
     await client.query(
       `
@@ -489,7 +493,7 @@ async function activateSubscriptionForOrder(userId: string, orderId: string, pla
           AND plan_id = $2
           AND status IN ('active', 'past_due', 'incomplete')
       `,
-      [userId, plan.id],
+      [userId, planId],
     );
 
     await client.query(
@@ -499,8 +503,10 @@ async function activateSubscriptionForOrder(userId: string, orderId: string, pla
         )
         VALUES ($1, $2, $3, $4, 'active', $5, $6)
       `,
-      [subscriptionId, userId, plan.id, provider, now, nextMonth],
+      [subscriptionId, userId, planId, provider, now, nextMonth],
     );
+
+    return true;
   });
 }
 
@@ -575,7 +581,7 @@ export async function createCheckoutIntent(args: {
   );
 
   if (providerResult.autoActivate) {
-    await activateSubscriptionForOrder(args.userId, orderId, plan, args.provider);
+    await activateSubscriptionForOrder(args.userId, orderId, plan.id, args.provider);
   }
 
   return {

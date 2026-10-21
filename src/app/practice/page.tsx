@@ -324,7 +324,7 @@ export default function PracticePage() {
 
   const handleAttachSourceClick = () => {
     if (draft.pdfName || draft.uploadedPpt) {
-      setDraft((current) => ({ ...current, pdfName: undefined, pdfSizeBytes: undefined, uploadedPpt: undefined }));
+      setDraft((current) => ({ ...current, pdfName: undefined, pdfSizeBytes: undefined, pdfUploadId: undefined, uploadedPpt: undefined }));
       if (sourceInputRef.current) sourceInputRef.current.value = '';
       return;
     }
@@ -339,7 +339,28 @@ export default function PracticePage() {
     const isPptByType = ['application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'].includes(file.type);
     const isPptByName = /\.(ppt|pptx)$/i.test(file.name);
     if (isPdfByType || isPdfByName) {
-      setDraft((current) => ({ ...current, pdfName: file.name, pdfSizeBytes: file.size, uploadedPpt: undefined }));
+      try {
+        setIsUploadingPpt(true);
+        const formData = new FormData();
+        formData.append('file', file);
+        const uploadResponse = await fetch('/api/uploads/pdf', { method: 'POST', body: formData });
+        const uploadPayload = (await uploadResponse.json().catch(() => ({}))) as { uploadId?: string; error?: string };
+        if (!uploadResponse.ok || !uploadPayload.uploadId) {
+          throw new Error(uploadPayload.error || text.pdfUploadFailed);
+        }
+        setDraft((current) => ({
+          ...current,
+          pdfName: file.name,
+          pdfSizeBytes: file.size,
+          pdfUploadId: uploadPayload.uploadId,
+          uploadedPpt: undefined,
+        }));
+      } catch (uploadError) {
+        window.alert(uploadError instanceof Error ? uploadError.message : text.pdfUploadFailed);
+        event.target.value = '';
+      } finally {
+        setIsUploadingPpt(false);
+      }
       return;
     }
     if (isPptByType || isPptByName) {
@@ -352,7 +373,7 @@ export default function PracticePage() {
         if (!uploadResponse.ok || !uploadPayload.outputUrl || !uploadPayload.deckId) {
           throw new Error(uploadPayload.error || text.pptUploadFailed);
         }
-        setDraft((current) => ({ ...current, pdfName: undefined, pdfSizeBytes: undefined, uploadedPpt: { sourceUrl: uploadPayload.outputUrl!, sourceName: uploadPayload.sourceName || file.name, sourceDeckId: uploadPayload.deckId! } }));
+        setDraft((current) => ({ ...current, pdfName: undefined, pdfSizeBytes: undefined, pdfUploadId: undefined, uploadedPpt: { sourceUrl: uploadPayload.outputUrl!, sourceName: uploadPayload.sourceName || file.name, sourceDeckId: uploadPayload.deckId! } }));
       } catch (uploadError) {
         window.alert(uploadError instanceof Error ? uploadError.message : text.pptUploadFailed);
       } finally { setIsUploadingPpt(false); }

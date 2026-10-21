@@ -4,7 +4,7 @@
  * Generates spaced-repetition-style quizzes targeting weak concepts.
  */
 
-import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { callDeepSeekJson } from '@/modules/kernel';
 import { getOrCreateLearnerProfile } from '@/lib/server/memory';
 import type { QuizQuestion, QuizQuestionType } from '@/lib/types';
 

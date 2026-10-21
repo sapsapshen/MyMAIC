@@ -22,7 +22,7 @@
  * behave sensibly when it does.
  */
 
-import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { callDeepSeekJson } from '@/modules/kernel';
 import {
   degradeToLinearChain,
   validateCurriculum,

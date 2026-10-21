@@ -10,8 +10,16 @@ import path from 'node:path';
  * wiped by a fresh deploy. `fs.mkdtemp` requires the parent to exist, so
  * create it recursively first — no-op when it already exists.
  */
+// Resolve the env overrides explicitly instead of relying on os.tmpdir() alone:
+// @vercel/nft evaluates os.tmpdir() at build time and turns the recursive mkdir
+// into a glob over the machine's entire temp directory (which can be unreadable).
+function resolveSystemTmpDir(): string {
+  const configured = process.env.TMPDIR?.trim() || process.env.TMP?.trim() || process.env.TEMP?.trim();
+  return configured || os.tmpdir();
+}
+
 export async function ensureSystemTmpDir(): Promise<string> {
-  const base = os.tmpdir();
+  const base = resolveSystemTmpDir();
   await fs.mkdir(base, { recursive: true });
   return base;
 }

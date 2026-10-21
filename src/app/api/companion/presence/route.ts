@@ -15,7 +15,7 @@ import {
   jsonSuccess,
   parseJsonBody,
 } from '@/lib/server/api-utils';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 import { ensureCompanionStarted } from '@/lib/server/companion/heartbeat';
 import { recordPresence } from '@/lib/server/companion/presence';
 import { deriveLearningState } from '@/lib/server/companion/state';

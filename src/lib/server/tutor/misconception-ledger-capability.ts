@@ -15,7 +15,7 @@
  * entries — and back into prompt context.
  */
 
-import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { callDeepSeekJson } from '@/modules/kernel';
 import {
   generatedMisconceptionsSchema,
   type CurriculumNode,

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { NextRequest } from 'next/server';
 import { createRequestId, jsonError } from '@/lib/server/api-utils';
 import { resolveStoredPptDeck } from '@/lib/server/pptx-preview-extractor';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 import { hasPaidTeacherAccess } from '@/lib/account';
 
 interface RouteContext {

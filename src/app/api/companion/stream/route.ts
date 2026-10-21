@@ -19,15 +19,15 @@
  */
 
 import { NextRequest } from 'next/server';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 import { ensureCompanionStarted } from '@/lib/server/companion/heartbeat';
-import { subscribe } from '@/lib/server/companion/bus';
+import { subscribe } from '@/modules/companion';
 import { deriveLearningState } from '@/lib/server/companion/state';
 import { lastKnownLanguage } from '@/lib/server/companion/presence';
 import { SYSTEM_LEARNER } from '@/lib/server/companion/ledger';
 import { resolveCompanionLanguage } from '@/lib/companion/language';
 import { canViewInternalDiagnostics } from '@/lib/account';
-import type { CompanionBusMessage } from '@/lib/server/companion/bus';
+import type { CompanionBusMessage } from '@/modules/companion';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';

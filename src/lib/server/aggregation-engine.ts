@@ -1,4 +1,4 @@
-import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { callDeepSeekJson } from '@/modules/kernel';
 import type { AgentRun, ClassroomTraceReply } from '@/lib/types';
 
 export type ScoreTier = 'TIER_1' | 'TIER_2' | 'TIER_3';

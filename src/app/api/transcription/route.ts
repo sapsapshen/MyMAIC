@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { ASRProviderError, transcribeAudio } from '@/lib/server/asr-providers';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, jsonSuccess, parseJsonBody } from '@/lib/server/api-utils';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 
 const MAX_AUDIO_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 

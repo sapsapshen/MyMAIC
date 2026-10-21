@@ -7,7 +7,7 @@
 
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { callDeepSeekChat } from '@/lib/server/deepseek-client';
+import { callDeepSeekChat } from '@/modules/kernel';
 import { loadEvolvedGuidance } from '@/lib/server/self-evolving/agent-state';
 import {
   getOrCreateLearnerProfile,

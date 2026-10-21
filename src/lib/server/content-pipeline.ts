@@ -1,10 +1,10 @@
 import {
-  buildPdfAnalysisFromDraft,
   buildSceneActionsFromContent,
   buildSceneContentFromDraft,
 } from '@/lib/mock';
 import { resolveClassroomPrompt } from '@/lib/prompt-mapping';
-import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { callDeepSeekJson } from '@/modules/kernel';
+import { analyzePdf, readPdfUpload } from '@/modules/generation';
 import { loadEvolvedGuidance } from '@/lib/server/self-evolving/agent-state';
 import { registerCapability } from '@/lib/server/capability-registry';
 import { executeTool } from '@/lib/server/tool-registry';
@@ -19,17 +19,39 @@ import type {
   SceneContentPatch,
 } from '@/lib/types';
 
-function wait(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 /* ============================================================
-   Core pipeline functions — unchanged signatures for backward compatibility
+   Core pipeline functions
    ============================================================ */
 
-export async function parsePdfDocument(draft: CourseDraft): Promise<PdfAnalysisResult> {
-  await wait(220);
-  return buildPdfAnalysisFromDraft(draft);
+export async function parsePdfDocument(
+  draft: CourseDraft,
+  options?: { userId?: string },
+): Promise<PdfAnalysisResult> {
+  if (!draft.pdfName) {
+    return {
+      documentName: 'No uploaded document',
+      summary: 'No PDF was attached to this draft.',
+      warnings: [],
+    };
+  }
+
+  if (!draft.pdfUploadId) {
+    throw new Error('PDF_UPLOAD_REQUIRED: Re-attach the PDF so its contents can be uploaded for parsing.');
+  }
+
+  if (!options?.userId) {
+    throw new Error('PDF_UPLOAD_FORBIDDEN: Sign in to parse an attached PDF.');
+  }
+
+  const stored = await readPdfUpload(options.userId, draft.pdfUploadId);
+  if (!stored) {
+    throw new Error('PDF_UPLOAD_NOT_FOUND: The uploaded PDF expired or does not belong to this account.');
+  }
+
+  return analyzePdf(
+    { name: stored.meta.name, bytes: stored.bytes, sizeBytes: stored.meta.sizeBytes },
+    { language: draft.language },
+  );
 }
 
 export async function generateSceneContent(
@@ -37,7 +59,6 @@ export async function generateSceneContent(
   sceneIndex: number,
   sources: ResearchSource[] = [],
 ): Promise<SceneContentResult> {
-  await wait(120);
   const classroomPrompt = resolveClassroomPrompt(draft);
 
   try {
@@ -83,8 +104,6 @@ export async function generateSceneContent(
 }
 
 export async function generateSceneActions(content: SceneContentResult): Promise<SceneActionResult> {
-  await wait(120);
-
   try {
     const response = await callDeepSeekJson<SceneActionResult>([
       {
@@ -178,7 +197,7 @@ registerCapability({
   description: 'Parse and summarize a PDF document referenced in a course draft.',
   domain: 'generation',
   requiredToolIds: [],
-  execute: async (input: { draft: CourseDraft }) => parsePdfDocument(input.draft),
+  execute: async (input: { draft: CourseDraft; userId?: string }) => parsePdfDocument(input.draft, { userId: input.userId }),
 });
 
 registerCapability({

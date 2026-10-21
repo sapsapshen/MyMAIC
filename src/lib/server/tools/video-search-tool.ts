@@ -1,14 +1,7 @@
 import { z } from 'zod';
-import {
-  buildExternalVideoResultsFromDraft,
-  buildInternalVideoChunksFromDraft,
-} from '@/lib/mock';
+import { searchExternalVideos, searchInternalVideoChunks } from '@/modules/generation';
 import { registerTool } from '@/lib/server/tool-registry';
-import type { ExternalVideoResult, InternalVideoChunkResult } from '@/lib/types';
-
-function wait(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+import type { CourseDraft, ExternalVideoResult, InternalVideoChunkResult } from '@/lib/types';
 
 /* ── External Video Search ── */
 
@@ -26,8 +19,8 @@ const externalVideoSearchTool = {
   category: 'search' as const,
   inputSchema: ExternalVideoSearchInputSchema,
   async execute(input: ExternalVideoSearchInput): Promise<ExternalVideoResult[]> {
-    await wait(240);
-    return buildExternalVideoResultsFromDraft(input.draft);
+    if (!input.draft) return [];
+    return searchExternalVideos(input.draft as CourseDraft);
   },
 };
 
@@ -49,8 +42,8 @@ const internalVideoSearchTool = {
   category: 'search' as const,
   inputSchema: InternalVideoSearchInputSchema,
   async execute(input: InternalVideoSearchInput): Promise<InternalVideoChunkResult[]> {
-    await wait(260);
-    return buildInternalVideoChunksFromDraft(input.draft);
+    if (!input.draft) return [];
+    return searchInternalVideoChunks(input.draft as CourseDraft);
   },
 };
 

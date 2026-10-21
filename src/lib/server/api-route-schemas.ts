@@ -13,6 +13,7 @@ export const draftSchema = z.object({
   includeVideoGeneration: z.boolean(),
   pdfName: z.string().optional(),
   pdfSizeBytes: z.number().finite().optional(),
+  pdfUploadId: z.string().optional(),
 }).passthrough();
 
 export const parsePdfBodySchema = z.object({
@@ -82,6 +83,11 @@ export const generateClassroomStreamBodySchema = z.object({
   classroomId: z.string().min(1),
   classroomTitle: z.string().min(1),
   pptPreview: pptPreviewSchema.nullable().optional(),
+  parsedPdf: z.object({
+    documentName: z.string(),
+    summary: z.string(),
+    warnings: z.array(z.string()),
+  }).nullable().optional(),
   sources: z.array(researchSourceSchema).optional(),
 }).passthrough();
 

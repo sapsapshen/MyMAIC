@@ -1,5 +1,5 @@
 import { createRequestId, jsonSuccess } from '@/lib/server/api-utils';
-import { query } from '@/lib/server/db';
+import { query } from '@/modules/kernel';
 import type { ClassroomPayload } from '@/lib/types';
 
 interface ClassroomRow {

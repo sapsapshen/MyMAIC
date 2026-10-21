@@ -14,7 +14,7 @@ import {
   jsonSuccess,
   parseJsonBody,
 } from '@/lib/server/api-utils';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 import { listMisconceptions, resolveMisconception } from '@/lib/server/learning-paths-repo';
 import { deriveLedgerInsights, prioritizeMisconceptions } from '@/lib/learning-path/ledger';
 import { learningPathErrorResponse } from '@/lib/server/learning-path-errors';

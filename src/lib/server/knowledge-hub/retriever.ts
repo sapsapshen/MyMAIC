@@ -12,22 +12,8 @@ import { extractKeywords } from './chunker';
 const BM25_K1 = 1.2;
 const BM25_B = 0.75;
 
-// In-memory index cache with TTL
-const INDEX_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
-const indexCache = new Map<string, { data: KnowledgeIndex; loadedAt: number }>();
-
-async function getCachedIndex(baseId: string): Promise<KnowledgeIndex | null> {
-  const cached = indexCache.get(baseId);
-  if (cached && Date.now() - cached.loadedAt < INDEX_CACHE_TTL_MS) {
-    return cached.data;
-  }
-  const index = await loadIndex(baseId);
-  if (index) {
-    indexCache.set(baseId, { data: index, loadedAt: Date.now() });
-  } else {
-    indexCache.delete(baseId);
-  }
-  return index;
+async function getIndex(baseId: string): Promise<KnowledgeIndex | null> {
+  return loadIndex(baseId);
 }
 
 /** Tokenize text into terms (same logic as extractKeywords but returns all tokens). */
@@ -124,7 +110,7 @@ export async function retrieveFromKnowledgeBase(
 ): Promise<RetrievalResult[]> {
   const { topK = 5, keywordWeight = 1.0, semanticWeight = 0.0, filterDocIds } = options;
 
-  const index = await getCachedIndex(baseId);
+  const index = await getIndex(baseId);
   if (!index || index.chunks.length === 0) {
     return [];
   }

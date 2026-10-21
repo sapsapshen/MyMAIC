@@ -60,11 +60,19 @@ function getWhisperConfigFromRuntime(options?: ASRProviderRuntimeOptions): OpenA
 }
 
 function resolveProviderId(requested?: string, runtimeFallback?: string): ASRProviderId {
-  const normalized = (requested || runtimeFallback || process.env.ASR_PROVIDER || 'mock').trim().toLowerCase();
-  if (normalized === 'openai-whisper' || normalized === 'openai' || normalized === 'whisper') {
-    return 'openai-whisper';
+  const explicit = (requested || runtimeFallback || '').trim().toLowerCase();
+  if (explicit) {
+    return explicit === 'openai-whisper' || explicit === 'openai' || explicit === 'whisper'
+      ? 'openai-whisper'
+      : 'mock';
   }
-  return 'mock';
+
+  const configured = (process.env.ASR_PROVIDER || '').trim().toLowerCase();
+  if (configured === 'mock') return 'mock';
+
+  return process.env.OPENAI_API_KEY || process.env.ASR_OPENAI_API_KEY
+    ? 'openai-whisper'
+    : 'mock';
 }
 
 export async function transcribeWithMockProvider(
@@ -79,23 +87,14 @@ export async function transcribeWithMockProvider(
   }
 
   if (!input.audio || input.audio.byteLength === 0) {
-    throw new Error('No audio payload found for transcription.');
+    throw new ASRProviderError('No audio payload found for transcription.', 400, 'ASR_EMPTY_AUDIO');
   }
 
-  // Mock transcript based on payload size; replace with real provider SDK/API call later.
-  const secondsApprox = Math.max(1, Math.round(input.audio.byteLength / 18_000));
-  const transcript =
-    input.language === 'zh-CN'
-      ? `已收到语音上传，时长约 ${secondsApprox} 秒。这里是服务端转写示例文本。`
-      : input.language === 'es-ES'
-        ? `ASR del servidor recibio audio, aproximadamente ${secondsApprox} segundos. Este es un resultado de transcripcion simulado.`
-        : `Server ASR received audio, roughly ${secondsApprox} seconds. This is a mock transcription result.`;
-
-  return {
-    transcript,
-    provider: 'mock-transcription-audio',
-    language: input.language,
-  };
+  throw new ASRProviderError(
+    'Server-side ASR is not configured. Set OPENAI_API_KEY (Whisper) or send a client transcript.',
+    412,
+    'ASR_NOT_CONFIGURED',
+  );
 }
 
 async function transcribeWithOpenAIWhisper(

@@ -1,4 +1,4 @@
-import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { callDeepSeekJson } from '@/modules/kernel';
 import type { ClassroomChatMessage, GeneratedAgent } from '@/lib/types';
 
 export interface DiscussionRoundInput {

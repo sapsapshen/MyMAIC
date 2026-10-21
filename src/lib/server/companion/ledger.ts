@@ -115,9 +115,9 @@ async function writeChain(learnerId: string, state: ChainState): Promise<void> {
 async function persistToDatabase(event: CompanionEvent): Promise<void> {
   // 惰性引入：ledger 是"文件即真相"层，不该因为 DB 模块（pg pool）而让
   // 依赖图变重，也让本模块可以被纯文件单测直接 import。
-  let db: typeof import('@/lib/server/db');
+  let db: typeof import('@/modules/kernel');
   try {
-    db = await import('@/lib/server/db');
+    db = await import('@/modules/kernel');
   } catch {
     return;
   }

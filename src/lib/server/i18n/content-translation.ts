@@ -14,8 +14,8 @@
  * 问题。模型不可用时静默回退原文，行为退化为改动前，不会更糟。
  */
 
-import { isDatabaseConfigured, query } from '@/lib/server/db';
-import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { isDatabaseConfigured, query } from '@/modules/kernel';
+import { callDeepSeekJson } from '@/modules/kernel';
 import {
   buildContentTranslationPrompt,
   contentFingerprint,

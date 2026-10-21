@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRequestId } from '@/lib/server/api-utils';
-import { buildAuthSessionView } from '@/lib/server/auth/auth-view';
-import { attachSessionCookie, getRequestSession, refreshSession } from '@/lib/server/auth/session';
+import { buildAuthSessionView } from '@/modules/identity';
+import { attachSessionCookie, getRequestSession, refreshSession } from '@/modules/identity';
 
 export async function GET(request: NextRequest) {
   const requestId = createRequestId();

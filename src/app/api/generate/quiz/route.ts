@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, jsonSuccess, parseJsonBody } from '@/lib/server/api-utils';
-import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { callDeepSeekJson } from '@/modules/kernel';
 import type { QuizQuestion, QuizQuestionType } from '@/lib/types';
 
 const QUIZ_LANG_MAP: Record<string, string> = {

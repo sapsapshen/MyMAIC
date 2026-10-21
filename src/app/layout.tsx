@@ -22,7 +22,6 @@ import './styles/99-generation-preview-redesign.css';
 import './styles/100-white-apple-renovation.css';
 import './styles/101-unified-design-system.css';
 import './styles/102-oscar-apple-gaps.css';
-import './styles/103-liquid-glass.css';
 import './styles/104-reference-theme-alignment.css';
 import './styles/105-warm-refinement.css';
 import './styles/108-local-demo-polish.css';

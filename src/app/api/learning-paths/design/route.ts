@@ -26,7 +26,7 @@ import {
   jsonSuccess,
   parseJsonBody,
 } from '@/lib/server/api-utils';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 import { bootstrapSubjectFromClassroom, getCurriculumGraph } from '@/lib/server/learning-paths-repo';
 import { executeCurriculumDesigner } from '@/lib/server/tools/curriculum-designer-tool';
 import { getServerClassroom } from '@/lib/server/classroom-repo';

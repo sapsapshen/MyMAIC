@@ -4,7 +4,7 @@
  * Generates targeted diagnostic questions based on learner profile weak concepts.
  */
 
-import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { callDeepSeekJson } from '@/modules/kernel';
 import { getOrCreateLearnerProfile } from '@/lib/server/memory';
 
 export interface DiagnosticQuestion {

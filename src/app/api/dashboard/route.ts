@@ -13,7 +13,7 @@
 
 import { NextRequest } from 'next/server';
 import { createRequestId, jsonError, jsonSuccess } from '@/lib/server/api-utils';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 import {
   countAttempts,
   getPracticeStreak,
@@ -21,7 +21,7 @@ import {
   listMisconceptions,
   summarizeSubjects,
 } from '@/lib/server/learning-paths-repo';
-import { isDatabaseConfigured } from '@/lib/server/db';
+import { isDatabaseConfigured } from '@/modules/kernel';
 import { deriveLedgerInsights } from '@/lib/learning-path/ledger';
 import {
   localizeMisconceptions,

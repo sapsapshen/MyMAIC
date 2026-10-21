@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createRequestId, jsonError, parseJsonBody } from '@/lib/server/api-utils';
 import { checkoutBodySchema, mapZodIssues, type CheckoutBody } from '@/lib/server/api-route-schemas';
-import { createCheckoutIntent } from '@/lib/server/billing/service';
-import { buildAuthSessionView } from '@/lib/server/auth/auth-view';
-import { attachSessionCookie, getRequestSession, refreshSession } from '@/lib/server/auth/session';
+import { createCheckoutIntent } from '@/modules/billing';
+import { buildAuthSessionView } from '@/modules/identity';
+import { attachSessionCookie, getRequestSession, refreshSession } from '@/modules/identity';
 
 export async function POST(request: NextRequest) {
   const startMs = Date.now();

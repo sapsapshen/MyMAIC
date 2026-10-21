@@ -14,7 +14,7 @@ const pdfParseTool = {
   category: 'parse' as const,
   inputSchema: PdfParseToolInputSchema,
   async execute(input: PdfParseToolInput): Promise<PdfAnalysisResult> {
-    return parsePdfDocument(input.draft);
+    return parsePdfDocument(input.draft, { userId: input.userId });
   },
 };
 

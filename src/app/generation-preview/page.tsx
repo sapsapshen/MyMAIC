@@ -8,7 +8,7 @@ import { GenerationAgentReveal } from '@/components/generation-agent-reveal';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { getMessages, getStepTitles, getStepDescriptions } from '@/lib/i18n';
 import { SubscribeFooter } from '@/components/subscribe-footer';
-import { buildAgentsFromDraft, buildClassroomPayload, buildScenesFromDraft, buildScenesFromPptPreview, buildSourcesFromDraft, generationSteps, getGenerationStepsForDraft } from '@/lib/mock';
+import { buildAgentsFromDraft, buildScenesFromDraft, buildScenesFromPptPreview, generationSteps, getGenerationStepsForDraft } from '@/lib/mock';
 import { buildVideoGenerationRuntimeSettings } from '@/lib/provider-settings';
 import { sanitizeForUiLanguage } from '@/lib/ui-text-sanitizer';
 import {
@@ -334,26 +334,6 @@ export default function GenerationPreviewPage() {
     [router, text.classroomReady],
   );
 
-  const buildLocalClassroomFallback = useCallback(
-    (currentSession: GenerationSession) => {
-      const pptScenes = currentSession.pptPreview?.slides?.length
-        ? buildScenesFromPptPreview(currentSession.pptPreview)
-        : currentSession.scenes?.length
-          ? currentSession.scenes
-          : undefined;
-
-      return buildClassroomPayload(
-        currentSession.classroomId,
-        currentSession.classroomTitle,
-        currentSession.draft,
-        {
-          scenes: pptScenes,
-        },
-      );
-    },
-    [],
-  );
-
   useEffect(() => {
     if (!session || startedRef.current) return;
     if (!session.pptDeck?.outputUrl) return;
@@ -406,11 +386,10 @@ export default function GenerationPreviewPage() {
 
             if (!searchResponse.ok) {
               console.warn('[generation-preview] Web search returned non-2xx:', searchResponse.status, '– continuing without web sources');
-              const fallbackSources = buildSourcesFromDraft(session.draft);
-              setSources(fallbackSources.filter((s) => s.kind === 'web'));
+              setSources([]);
               research = {
-                context: 'Web search unavailable – continuing with draft-only context.',
-                sources: fallbackSources.filter((s) => s.kind === 'web'),
+                context: 'Web search was unavailable; generation continues with the draft only.',
+                sources: [],
               };
             } else {
               research = (await searchResponse.json()) as WebSearchResult;
@@ -418,11 +397,10 @@ export default function GenerationPreviewPage() {
             }
           } catch (searchErr) {
             console.warn('[generation-preview] Web search request failed:', searchErr, '– continuing without web sources');
-            const fallbackSources = buildSourcesFromDraft(session.draft);
-            setSources(fallbackSources.filter((s) => s.kind === 'web'));
+            setSources([]);
             research = {
-              context: 'Web search unavailable – continuing with draft-only context.',
-              sources: fallbackSources.filter((s) => s.kind === 'web'),
+              context: 'Web search was unavailable; generation continues with the draft only.',
+              sources: [],
             };
           }
         }
@@ -675,8 +653,7 @@ export default function GenerationPreviewPage() {
             response.status === 401
             || (response.status === 403 && errorPayload?.code === 'AUTH_TEACHER_REQUIRED')
           ) {
-            finalizeGeneration(session, buildLocalClassroomFallback(session));
-            return;
+            throw new Error(text.teacherRequired);
           }
 
           throw new Error(text.streamFailed);
@@ -824,7 +801,6 @@ export default function GenerationPreviewPage() {
     return () => controller.abort();
   }, [
     activeSteps,
-    buildLocalClassroomFallback,
     estimatedVideoSlideCount,
     finalizeGeneration,
     localizedActiveSteps,
@@ -836,6 +812,7 @@ export default function GenerationPreviewPage() {
     text.generationFailed,
     text.internalVideoSearchFailed,
     text.pdfFailed,
+    text.teacherRequired,
     text.readingPdf,
     text.sceneActionsFailed,
     text.sceneContentFailed,

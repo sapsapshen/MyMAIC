@@ -13,7 +13,7 @@ export {
   SYSTEM_LEARNER,
   type ChainVerifyResult,
 } from './ledger.ts';
-export { publish, subscribe, subscriberCount } from './bus.ts';
+export { publish, subscribe, subscriberCount } from '@/modules/companion';
 export {
   recordPresence,
   getPresence,

@@ -20,7 +20,7 @@ import {
   jsonSuccess,
   parseJsonBody,
 } from '@/lib/server/api-utils';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 import {
   gradePractice,
   LearningPathError,

@@ -3,7 +3,7 @@ import { access, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { NextRequest } from 'next/server';
 import { createRequestId, jsonError } from '@/lib/server/api-utils';
-import { getRequestSession } from '@/lib/server/auth/session';
+import { getRequestSession } from '@/modules/identity';
 import { VIDEO_OUTPUT_DIR } from '@/lib/server/video-task-state';
 import { hasPaidTeacherAccess } from '@/lib/account';
 

@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, jsonSuccess, parseJsonBody } from '@/lib/server/api-utils';
 import { mapZodIssues, webSearchBodySchema, type WebSearchBody } from '@/lib/server/api-route-schemas';
-import { performWebSearch } from '@/lib/server/web-search';
+import { performWebSearch } from '@/modules/generation';
 
 export async function POST(request: NextRequest) {
   const startMs = Date.now();

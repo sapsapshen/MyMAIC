@@ -6,7 +6,7 @@
  */
 
 import { executeToolsBatch } from '@/lib/server/tool-registry';
-import { callDeepSeekJson } from '@/lib/server/deepseek-client';
+import { callDeepSeekJson } from '@/modules/kernel';
 
 export interface DeepResearchRequest {
   topic: string;
