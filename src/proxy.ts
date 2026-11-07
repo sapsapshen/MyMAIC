@@ -88,6 +88,9 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith('/api') ||
     pathname.startsWith('/auth') ||
     pathname.startsWith('/pricing') ||
+    pathname.startsWith('/demo') ||
+    pathname.startsWith('/privacy') ||
+    pathname.startsWith('/terms') ||
     pathname.startsWith('/favicon') ||
     STATIC_EXTENSIONS.test(pathname)
   ) {

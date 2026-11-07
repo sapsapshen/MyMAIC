@@ -3,10 +3,10 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowRight, BookOpen, Check, GraduationCap, Lock } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, GraduationCap, Landmark, Lock, ReceiptText } from 'lucide-react';
 import { useUiPreferences, type UiLanguage } from '@/lib/hooks/use-ui-preferences';
 import { useThemeStore, type ThemeId } from '@/lib/store/theme';
-import type { AuthSessionView, BillingPlanSummary } from '@/lib/account';
+import type { AuthSessionView, BillingPlanSummary, PaymentOrderSummary } from '@/lib/account';
 import { getPricingContent, type PaymentMethodId, type PricingPlanId } from './pricing-content';
 import { SubscribeFooter } from '@/components/subscribe-footer';
 import styles from './pricing.module.css';
@@ -173,7 +173,8 @@ function PricingPageContent() {
   const searchParams = useSearchParams();
   const checkoutMode = searchParams.get('mode');
   const [selectedPlan, setSelectedPlan] = useState<PricingPlanId>('teacher');
-  const [selectedMethod, setSelectedMethod] = useState<PaymentMethodId>('paypal');
+  // 人民币定价的买家在国内：支付宝默认置顶，PayPal 排最后。
+  const [selectedMethod, setSelectedMethod] = useState<PaymentMethodId>('alipay');
   const [session, setSession] = useState<AuthSessionView | null>(null);
   const [plans, setPlans] = useState<BillingPlanSummary[]>([]);
   const [sessionLoading, setSessionLoading] = useState(true);
@@ -181,6 +182,15 @@ function PricingPageContent() {
   const [checkoutMessage, setCheckoutMessage] = useState('');
   const [qrCheckout, setQrCheckout] = useState<QrCheckoutState | null>(null);
   const [qrImageUrl, setQrImageUrl] = useState('');
+  const [invoiceOpen, setInvoiceOpen] = useState(false);
+  const [invoiceTitleType, setInvoiceTitleType] = useState<'personal' | 'company'>('company');
+  const [invoiceBuyerTitle, setInvoiceBuyerTitle] = useState('');
+  const [invoiceTaxId, setInvoiceTaxId] = useState('');
+  const [invoiceEmail, setInvoiceEmail] = useState('');
+  const [invoiceRemark, setInvoiceRemark] = useState('');
+  const [invoiceOrderId, setInvoiceOrderId] = useState('');
+  const [invoiceState, setInvoiceState] = useState<'idle' | 'submitting' | 'success' | 'failed'>('idle');
+  const [invoiceMessage, setInvoiceMessage] = useState('');
 
   const content = getPricingContent(language);
   const ui = UI_CHROME[language] ?? UI_CHROME['en-US'];
@@ -207,7 +217,8 @@ function PricingPageContent() {
     setSessionLoading(true);
     try {
       const [sessionRes, plansRes] = await Promise.all([
-        fetch('/api/auth/session?lite=1', { cache: 'no-store' }),
+        // 不用 lite：发票申请需要 recentOrders 里的已支付订单。
+        fetch('/api/auth/session', { cache: 'no-store' }),
         fetch('/api/billing/plans', { cache: 'no-store' }),
       ]);
 
@@ -355,6 +366,60 @@ function PricingPageContent() {
     setQrImageUrl('');
   }, [selectedMethod, selectedPlan]);
 
+  // 扫码支付轮询：回调写库后订单变 paid，这里把「付完款要手点刷新」的掉单
+  // 体感补掉 —— 最多轮 10 分钟，paid 即刷新权益并清空二维码。
+  const qrOrderId = qrCheckout?.orderId;
+  useEffect(() => {
+    if (!qrOrderId) {
+      return;
+    }
+    let stopped = false;
+    let timer: number | undefined;
+    let attempts = 0;
+    const maxAttempts = 150; // 4s × 150 ≈ 10 min
+
+    const poll = async () => {
+      if (stopped) {
+        return;
+      }
+      attempts += 1;
+      try {
+        const response = await fetch(`/api/billing/orders/${qrOrderId}`, { cache: 'no-store' });
+        const payload = (await response.json().catch(() => null)) as
+          | { order?: { status?: PaymentOrderSummary['status'] } }
+          | null;
+        if (payload?.order?.status === 'paid') {
+          await loadPricingData();
+          if (!stopped) {
+            setQrCheckout(null);
+            setQrImageUrl('');
+            setCheckoutMessage(
+              language === 'zh-CN'
+                ? '支付已确认，账号权益已自动开通。'
+                : language === 'es-ES'
+                  ? 'El pago se confirmo y los permisos se activaron automaticamente.'
+                  : 'Payment confirmed — entitlements have been activated automatically.',
+            );
+          }
+          return;
+        }
+      } catch {
+        // 网络抖动继续轮询
+      }
+      if (attempts < maxAttempts && !stopped) {
+        timer = window.setTimeout(() => void poll(), 4000);
+      }
+    };
+
+    timer = window.setTimeout(() => void poll(), 4000);
+    return () => {
+      stopped = true;
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+      }
+    };
+  }, [qrOrderId, loadPricingData, language]);
+
   const handlePlanSelect = (planId: PricingPlanId) => {
     setSelectedPlan(planId);
     setTimeout(() => {
@@ -430,10 +495,54 @@ function PricingPageContent() {
     return <main className="uds-page-skeleton" aria-busy="true" aria-label="Loading" />;
   }
 
-  const methodOrder: PaymentMethodId[] = ['paypal', 'alipay', 'wechat'];
+  const methodOrder: PaymentMethodId[] = ['alipay', 'wechat', 'paypal'];
   const sortedMethods = [...content.paymentMethods].sort(
     (a, b) => methodOrder.indexOf(a.id) - methodOrder.indexOf(b.id)
   );
+  const paidOrders = useMemo(
+    () => (session?.recentOrders ?? []).filter((order) => order.status === 'paid'),
+    [session],
+  );
+  const schoolMailto = `mailto:sapsap@qq.com?subject=${encodeURIComponent(
+    language === 'zh-CN'
+      ? 'MyMAIC 学校与团队询价'
+      : language === 'es-ES'
+        ? 'MyMAIC - presupuesto para escuelas y equipos'
+        : 'MyMAIC — schools and teams quote request',
+  )}`;
+
+  async function handleInvoiceSubmit() {
+    if (!session?.authenticated || !invoiceOrderId || !invoiceBuyerTitle.trim() || !invoiceEmail.trim()) {
+      return;
+    }
+    setInvoiceState('submitting');
+    setInvoiceMessage('');
+    try {
+      const response = await fetch('/api/billing/invoices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId: invoiceOrderId,
+          titleType: invoiceTitleType,
+          buyerTitle: invoiceBuyerTitle,
+          taxId: invoiceTaxId,
+          email: invoiceEmail,
+          remark: invoiceRemark,
+        }),
+      });
+      if (response.ok) {
+        setInvoiceState('success');
+        setInvoiceMessage(content.invoice.success);
+        return;
+      }
+      const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+      setInvoiceState('failed');
+      setInvoiceMessage(payload?.error || content.invoice.failed);
+    } catch {
+      setInvoiceState('failed');
+      setInvoiceMessage(content.invoice.failed);
+    }
+  }
 
   return (
     <>
@@ -552,6 +661,38 @@ function PricingPageContent() {
               </div>
             );
           })}
+
+          {/* 学校与团队：询价档，不走线上收款（采购走对公与合同）。 */}
+          <div className={`${styles.planCard} drx-hover-lift`} role="group" aria-label={content.schoolPlan.name}>
+            <div className={styles.planHeader}>
+              <div className={styles.planIcon}><Landmark size={22} /></div>
+              <div className={styles.planHeaderText}>
+                <span className={styles.planBadge}>{content.schoolPlan.badge}</span>
+                <h3 className={styles.planName}>{content.schoolPlan.name}</h3>
+              </div>
+            </div>
+
+            <div className={styles.planPriceBlock}>
+              <div className={styles.planPrice}>{content.schoolPlan.price}</div>
+            </div>
+
+            <p className={styles.schoolNote}>{content.schoolPlan.audience}</p>
+
+            <ul className={styles.featureList}>
+              {content.schoolPlan.features.map((feature) => (
+                <li key={feature}>
+                  <Check size={16} aria-hidden="true" />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+
+            <a className={styles.planCta} href={schoolMailto}>
+              <span>{content.schoolPlan.cta}</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </a>
+            <p className={styles.schoolNote}>{content.schoolPlan.note}</p>
+          </div>
         </div>
       </section>
 
@@ -668,6 +809,129 @@ function PricingPageContent() {
             >
               {ui.refreshAccess}
             </button>
+
+            {/* 数电票开票申请：采购流程（学校 / 机构）必需。 */}
+            <div className={styles.invoiceBlock}>
+              <button
+                type="button"
+                className={styles.invoiceToggle}
+                onClick={() => setInvoiceOpen((open) => !open)}
+                aria-expanded={invoiceOpen}
+              >
+                <span><ReceiptText size={15} aria-hidden="true" style={{ marginRight: 6, verticalAlign: -2 }} />{content.invoice.label}</span>
+                <ChevronDown size={16} aria-hidden="true" />
+              </button>
+
+              {invoiceOpen ? (
+                session?.authenticated ? (
+                  paidOrders.length === 0 ? (
+                    <p className={styles.invoiceHint}>{content.invoice.noPaidOrder}</p>
+                  ) : (
+                    <>
+                      <p className={styles.invoiceHint}>{content.invoice.hint}</p>
+                      <div className={styles.invoiceGrid}>
+                        <div>
+                          <label className={styles.invoiceLabel} htmlFor="invoice-order">{content.invoice.orderLabel}</label>
+                          <select
+                            id="invoice-order"
+                            className={styles.invoiceSelect}
+                            value={invoiceOrderId || paidOrders[0].id}
+                            onChange={(event) => setInvoiceOrderId(event.target.value)}
+                          >
+                            {paidOrders.map((order) => (
+                              <option key={order.id} value={order.id}>
+                                {`${order.id.slice(0, 14)}… · ${order.currency} ${(order.amountMinor / 100).toFixed(0)} · ${order.provider}`}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <span className={styles.invoiceLabel}>{content.invoice.titleTypeLabel}</span>
+                          <div className={styles.invoiceSegment}>
+                            <button type="button" data-active={invoiceTitleType === 'personal'} onClick={() => setInvoiceTitleType('personal')}>
+                              {content.invoice.personalTitle}
+                            </button>
+                            <button type="button" data-active={invoiceTitleType === 'company'} onClick={() => setInvoiceTitleType('company')}>
+                              {content.invoice.companyTitle}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className={styles.invoiceLabel} htmlFor="invoice-title">{content.invoice.buyerTitleLabel}</label>
+                          <input
+                            id="invoice-title"
+                            className={styles.invoiceInput}
+                            value={invoiceBuyerTitle}
+                            onChange={(event) => setInvoiceBuyerTitle(event.target.value)}
+                          />
+                        </div>
+
+                        {invoiceTitleType === 'company' ? (
+                          <div>
+                            <label className={styles.invoiceLabel} htmlFor="invoice-tax">{content.invoice.taxIdLabel}</label>
+                            <input
+                              id="invoice-tax"
+                              className={styles.invoiceInput}
+                              value={invoiceTaxId}
+                              onChange={(event) => setInvoiceTaxId(event.target.value)}
+                            />
+                          </div>
+                        ) : null}
+
+                        <div>
+                          <label className={styles.invoiceLabel} htmlFor="invoice-email">{content.invoice.emailLabel}</label>
+                          <input
+                            id="invoice-email"
+                            type="email"
+                            className={styles.invoiceInput}
+                            value={invoiceEmail}
+                            onChange={(event) => setInvoiceEmail(event.target.value)}
+                          />
+                        </div>
+
+                        <div>
+                          <label className={styles.invoiceLabel} htmlFor="invoice-remark">
+                            {`${content.invoice.remarkLabel}（${content.invoice.optional}）`}
+                          </label>
+                          <input
+                            id="invoice-remark"
+                            className={styles.invoiceInput}
+                            value={invoiceRemark}
+                            onChange={(event) => setInvoiceRemark(event.target.value)}
+                          />
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        className={styles.checkoutButton}
+                        style={{ marginTop: 12 }}
+                        onClick={() => void handleInvoiceSubmit()}
+                        disabled={
+                          invoiceState === 'submitting'
+                          || !invoiceBuyerTitle.trim()
+                          || !invoiceEmail.trim()
+                          || (invoiceTitleType === 'company' && !invoiceTaxId.trim())
+                        }
+                      >
+                        <span>{invoiceState === 'submitting' ? content.invoice.submitting : content.invoice.submit}</span>
+                        <ArrowRight size={16} aria-hidden="true" />
+                      </button>
+
+                      {invoiceMessage ? (
+                        <p className={styles.invoiceStatus} data-state={invoiceState === 'failed' ? 'failed' : 'success'} role="status">
+                          {invoiceMessage}
+                        </p>
+                      ) : null}
+                    </>
+                  )
+                ) : (
+                  <p className={styles.invoiceHint}>{ui.signInBody}</p>
+                )
+              ) : null}
+            </div>
           </aside>
         </div>
       </section>

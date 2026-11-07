@@ -1368,3 +1368,105 @@
   }
 }
 
+
+/* ---- Invoice (e-invoice) request block ---- */
+.invoiceBlock {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+.invoiceToggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  color: inherit;
+}
+.invoiceToggle svg {
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+}
+.invoiceToggle[data-open="true"] svg {
+  transform: rotate(180deg);
+}
+.invoiceHint {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  opacity: 0.75;
+}
+.invoiceGrid {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.invoiceLabel {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0.8;
+  margin-bottom: 4px;
+}
+.invoiceInput,
+.invoiceSelect {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 0.86rem;
+}
+.invoiceInput:focus,
+.invoiceSelect:focus {
+  outline: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  outline-offset: 1px;
+}
+.invoiceSegment {
+  display: flex;
+  gap: 8px;
+}
+.invoiceSegment button {
+  flex: 1;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.invoiceSegment button[data-active="true"] {
+  font-weight: 700;
+  border-color: color-mix(in srgb, currentColor 55%, transparent);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.invoiceStatus {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.invoiceStatus[data-state="success"] {
+  color: #0f8a43;
+}
+.invoiceStatus[data-state="failed"] {
+  color: #b42318;
+}
+/* ---- Schools / institutional card ---- */
+.schoolNote {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  opacity: 0.75;
+}

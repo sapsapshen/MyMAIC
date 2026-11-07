@@ -2,11 +2,18 @@ export {
   activateSubscriptionForOrder,
   createCheckoutIntent,
   ensureOrderPaid,
+  getOrderForUser,
   getPlanByAudience,
   listBillingPlans,
   listRecentOrders,
   listUserSubscriptions,
 } from './service.ts';
+export {
+  createInvoiceRequest,
+  listInvoiceRequests,
+  InvoiceRequestError,
+  type InvoiceRequestSummary,
+} from './invoices.ts';
 export { capturePaypalOrder, parsePaypalWebhookEvent, verifyPaypalWebhookSignature } from './paypal.ts';
 export {
   buildAlipaySignContent,

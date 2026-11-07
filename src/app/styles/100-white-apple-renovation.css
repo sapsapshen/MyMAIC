@@ -1544,3 +1544,54 @@ html[data-theme] .drexel-auth-shell__form .auth-form__input:focus {
 
 
 
+
+/* ============ Subscribe footer legal links (privacy / terms) ============ */
+.subscribe-footer__legal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 12px;
+}
+.subscribe-footer__legal a {
+  color: inherit;
+  opacity: 0.75;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.subscribe-footer__legal a:hover {
+  opacity: 1;
+}
+html[data-theme] .subscribe-footer__legal {
+  margin-left: 12px;
+}
+html[data-theme] .subscribe-footer__legal a {
+  color: var(--w-text-2);
+  -webkit-text-fill-color: var(--w-text-2);
+  opacity: 0.85;
+}
+
+/* ============ /demo sample classroom banner ============ */
+.plat-demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px auto 0;
+  padding: 10px 16px;
+  width: min(1080px, calc(100% - 24px));
+  border: 1px dashed color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: 12px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  opacity: 0.92;
+}
+.plat-demo-banner__kicker {
+  font-weight: 700;
+  white-space: nowrap;
+}
+html[data-theme] .plat-demo-banner {
+  color: var(--w-text);
+}
+html[data-theme] .plat-demo-banner__kicker {
+  color: var(--w-navy);
+}

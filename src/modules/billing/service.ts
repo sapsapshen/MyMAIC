@@ -147,6 +147,47 @@ export async function getPlanByAudience(audience: WorkspaceAudience) {
   return BILLING_PLAN_FALLBACKS.find((plan) => plan.audience === audience) ?? null;
 }
 
+/**
+ * 读取当前用户自己的订单状态（支付结果轮询用）。
+ * 严格限定 user_id：订单 id 是页面可见的，不能让别人拿着 id 探测他人订单。
+ */
+export async function getOrderForUser(
+  orderId: string,
+  userId: string,
+): Promise<PaymentOrderSummary | null> {
+  try {
+    const result = await query<OrderRow>(
+      `
+        SELECT id, provider, status, amount_minor, currency, checkout_url, created_at
+        FROM payment_orders
+        WHERE id = $1 AND user_id = $2
+        LIMIT 1
+      `,
+      [orderId, userId],
+    );
+
+    const row = firstRow(result);
+    if (!row) {
+      return null;
+    }
+
+    return {
+      id: row.id,
+      provider: row.provider,
+      status: row.status,
+      amountMinor: row.amount_minor,
+      currency: row.currency,
+      checkoutUrl: row.checkout_url,
+      createdAt: row.created_at.toISOString(),
+    };
+  } catch (error) {
+    if (process.env.NODE_ENV === 'production') {
+      throw error;
+    }
+    return null;
+  }
+}
+
 export async function listUserSubscriptions(userId: string): Promise<SubscriptionSummary[]> {
   const result = await query<SubscriptionRow>(
     `

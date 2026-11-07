@@ -77,7 +77,7 @@ const COPY: Record<UiLanguage, HomeCopy> = {
     titleAccent: '能运行的课。',
     subtitle: '从一段目标开始，生成结构、讲义、互动、演练与交付素材。每一步都能看见、能修改，也能继续追问。',
     primary: '开始创建课堂',
-    secondary: '查看真实课堂',
+    secondary: '查看样例课堂',
     scrollHint: '向下探索',
     bridgeLabel: '先看见结果，再决定下一步',
     bridgeTitle: '不是聊天机器人，是一条可检查的教学生产线。',
@@ -129,7 +129,7 @@ const COPY: Record<UiLanguage, HomeCopy> = {
     titleAccent: ' you can run.',
     subtitle: 'Start with a goal, then shape the structure, lesson notes, interactions, practice, and delivery assets. Every step stays visible and editable.',
     primary: 'Create a classroom',
-    secondary: 'View a real classroom',
+    secondary: 'View a sample classroom',
     scrollHint: 'Scroll to explore',
     bridgeLabel: 'See the result, then choose the next move',
     bridgeTitle: 'A checked teaching pipeline, not a chatbot window.',
@@ -181,7 +181,7 @@ const COPY: Record<UiLanguage, HomeCopy> = {
     titleAccent: ' que puedes ejecutar.',
     subtitle: 'Empieza con un objetivo y construye estructura, materiales, interacciones, practica y entregables. Cada paso queda visible y editable.',
     primary: 'Crear un aula',
-    secondary: 'Ver un aula real',
+    secondary: 'Ver un aula de ejemplo',
     scrollHint: 'Desplázate para explorar',
     bridgeLabel: 'Mira el resultado y elige el siguiente paso',
     bridgeTitle: 'Una línea de producción docente que puedes revisar.',
@@ -252,7 +252,7 @@ export default function HomePage() {
                 <Link href="/practice" className="command-button command-button--primary">
                   {copy.primary}<ArrowRight size={17} aria-hidden="true" />
                 </Link>
-                <Link href="/classroom/classroom-xi68e3ai" className="command-button command-button--quiet">
+                <Link href="/demo" className="command-button command-button--quiet">
                   <Play size={15} fill="currentColor" aria-hidden="true" />{copy.secondary}
                 </Link>
               </div>

@@ -45,6 +45,33 @@ interface PricingContent {
   stepsTitle: string;
   steps: string[];
   trustStrip: Array<{ title: string; body: string }>;
+  invoice: {
+    label: string;
+    hint: string;
+    orderLabel: string;
+    noPaidOrder: string;
+    titleTypeLabel: string;
+    personalTitle: string;
+    companyTitle: string;
+    buyerTitleLabel: string;
+    taxIdLabel: string;
+    emailLabel: string;
+    remarkLabel: string;
+    optional: string;
+    submit: string;
+    submitting: string;
+    success: string;
+    failed: string;
+  };
+  schoolPlan: {
+    name: string;
+    audience: string;
+    price: string;
+    badge: string;
+    features: string[];
+    cta: string;
+    note: string;
+  };
 }
 
 const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
@@ -91,25 +118,25 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
     paymentSectionBody: 'PayPal 走跳转式收银台；支付宝与微信支付走扫码支付。若商户参数或公网回调域名未配置，系统会直接提示缺失项。',
     paymentMethods: [
       {
-        id: 'paypal',
-        label: 'PayPal',
-        mark: 'PP',
-        note: '适合国际卡、跨地区采购与企业财务流程。',
-        detail: '当前为正式跳转式结算，适合国际用户与需要统一财务留痕的团队场景。',
-      },
-      {
         id: 'alipay',
         label: '支付宝',
         mark: '支',
-        note: '适合国内采购与网页扫码开通月付。',
-        detail: '优先生成支付宝二维码；若缺少 AppID、私钥或回调地址，会返回明确配置提示。',
+        note: '国内采购首选，网页扫码即可开通月付。',
+        detail: '生成支付宝二维码，支付回调确认后权益自动开通；若缺少 AppID、私钥或回调地址，会返回明确配置提示。',
       },
       {
         id: 'wechat',
         label: '微信支付',
         mark: '微',
-        note: '适合移动端扫码完成订阅与续费。',
-        detail: '优先生成微信原生支付二维码；若缺少商户号、证书序列号、私钥或回调地址，会返回明确配置提示。',
+        note: '移动端扫码完成订阅与续费。',
+        detail: '生成微信原生支付二维码，支付回调确认后权益自动开通；若缺少商户号、证书序列号、私钥或回调地址，会返回明确配置提示。',
+      },
+      {
+        id: 'paypal',
+        label: 'PayPal',
+        mark: 'PP',
+        note: '适合国际卡、跨地区采购与企业财务流程。',
+        detail: '正式跳转式结算，适合国际用户与需要统一财务留痕的团队场景。',
       },
     ],
     selectedPlanLabel: '已选方案',
@@ -122,6 +149,33 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
       { title: '双角色隔离', body: '教师与学生看到的权益与入口完全区分，避免混淆。' },
       { title: '三语切换', body: '可在顶部直接切换中文、English、Espanol。' },
     ],
+    invoice: {
+      label: '申请开票（数电票）',
+      hint: '关联一笔已支付订单，开具数电票（全面数字化电子发票）。开票后发送到你的邮箱。',
+      orderLabel: '关联订单',
+      noPaidOrder: '还没有可开票的已支付订单——完成一次订阅后再回来申请。',
+      titleTypeLabel: '抬头类型',
+      personalTitle: '个人',
+      companyTitle: '企业 / 单位',
+      buyerTitleLabel: '抬头名称',
+      taxIdLabel: '税号（统一社会信用代码）',
+      emailLabel: '接收邮箱',
+      remarkLabel: '备注',
+      optional: '选填',
+      submit: '提交开票申请',
+      submitting: '正在提交…',
+      success: '开票申请已登记，我们会在开票后发送到你的邮箱。',
+      failed: '开票申请提交失败，请稍后再试或联系支持。',
+    },
+    schoolPlan: {
+      name: '学校与团队',
+      audience: '适合学校、教研组、培训机构与政府采购',
+      price: '按需报价',
+      badge: '校级采购',
+      features: ['教师席位批量开通与管理员控制台', '对公转账、合同与采购流程支持', '数电票开票与财务留痕', '实施与培训服务'],
+      cta: '邮件询价',
+      note: '注明学校 / 机构名称、教师人数与期望开通时间，我们会回复报价与合同样本。',
+    },
   },
   'en-US': {
     navLabel: 'Pricing',
@@ -167,25 +221,25 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
       'PayPal uses a redirect checkout. Alipay and WeChat Pay generate scannable QR checkout when merchant credentials and a public callback URL are configured; otherwise the page returns an explicit setup blocker.',
     paymentMethods: [
       {
-        id: 'paypal',
-        label: 'PayPal',
-        mark: 'PP',
-        note: 'Best for international cards, cross-region procurement, and finance teams.',
-        detail: 'Live redirect checkout for global users or teams that need clean finance records.',
-      },
-      {
         id: 'alipay',
         label: 'Alipay',
         mark: 'A',
         note: 'Fast for domestic procurement and QR payment from web.',
-        detail: 'Generates an Alipay QR code when AppID, private key, and callback URL are available.',
+        detail: 'Generates an Alipay QR code; entitlements activate automatically once the callback confirms. Returns an explicit setup blocker if AppID, private key, or callback URL are missing.',
       },
       {
         id: 'wechat',
         label: 'WeChat Pay',
         mark: 'W',
         note: 'Designed for mobile-first QR subscription and renewal moments.',
-        detail: 'Generates a native WeChat Pay QR code when merchant credentials, serial number, private key, and callback URL are available.',
+        detail: 'Generates a native WeChat Pay QR code; entitlements activate automatically once the callback confirms. Returns an explicit setup blocker if merchant credentials, serial, private key, or callback URL are missing.',
+      },
+      {
+        id: 'paypal',
+        label: 'PayPal',
+        mark: 'PP',
+        note: 'Best for international cards, cross-region procurement, and finance teams.',
+        detail: 'Live redirect checkout for global users or teams that need clean finance records.',
       },
     ],
     selectedPlanLabel: 'Selected plan',
@@ -198,6 +252,33 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
       { title: 'Role separation', body: 'Teacher and student benefits stay clearly separated at every step.' },
       { title: 'Language ready', body: 'Switch between Chinese, English, and Spanish from the top bar.' },
     ],
+    invoice: {
+      label: 'Request an e-invoice (China digital invoice)',
+      hint: 'Attach a paid order and request a digital e-invoice. It will be emailed to you once issued.',
+      orderLabel: 'Order',
+      noPaidOrder: 'No paid order to invoice yet — subscribe once and come back.',
+      titleTypeLabel: 'Title type',
+      personalTitle: 'Personal',
+      companyTitle: 'Company / institution',
+      buyerTitleLabel: 'Buyer title',
+      taxIdLabel: 'Tax ID (unified social credit code)',
+      emailLabel: 'Delivery email',
+      remarkLabel: 'Remark',
+      optional: 'optional',
+      submit: 'Submit invoice request',
+      submitting: 'Submitting...',
+      success: 'Invoice request recorded. We will email it once issued.',
+      failed: 'The invoice request failed. Try again later or contact support.',
+    },
+    schoolPlan: {
+      name: 'Schools and teams',
+      audience: 'For schools, curriculum groups, training providers, and procurement',
+      price: 'Quote-based',
+      badge: 'Institutional',
+      features: ['Bulk teacher seats and an admin console', 'Contract, procurement, and bank transfer support', 'China digital e-invoicing and finance records', 'Onboarding and training services'],
+      cta: 'Email for a quote',
+      note: 'Include the school name, number of teacher seats, and expected start date; we will reply with a quote and a contract sample.',
+    },
   },
   'es-ES': {
     navLabel: 'Planes',
@@ -243,25 +324,25 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
       'PayPal usa checkout con redireccion. Alipay y WeChat Pay generan QR escaneable cuando existen credenciales de comercio y una URL publica de callback; si falta algo, la interfaz muestra el bloqueo exacto.',
     paymentMethods: [
       {
-        id: 'paypal',
-        label: 'PayPal',
-        mark: 'PP',
-        note: 'Ideal para tarjetas internacionales, compras entre regiones y equipos financieros.',
-        detail: 'Checkout redirigido listo para usuarios globales o procesos con trazabilidad contable.',
-      },
-      {
         id: 'alipay',
         label: 'Alipay',
         mark: 'A',
         note: 'Rapido para compras nacionales y QR desde web.',
-        detail: 'Genera QR de Alipay cuando existen AppID, clave privada y URL de callback.',
+        detail: 'Genera QR de Alipay; los permisos se activan automaticamente cuando el callback confirma. Muestra el bloqueo exacto si faltan AppID, clave privada o URL de callback.',
       },
       {
         id: 'wechat',
         label: 'WeChat Pay',
         mark: 'W',
         note: 'Pensado para renovaciones y suscripciones por QR desde movil.',
-        detail: 'Genera QR nativo de WeChat Pay cuando existen credenciales de comercio, serial, clave privada y callback.',
+        detail: 'Genera QR nativo de WeChat Pay; los permisos se activan automaticamente cuando el callback confirma. Muestra el bloqueo exacto si faltan credenciales, serial, clave privada o callback.',
+      },
+      {
+        id: 'paypal',
+        label: 'PayPal',
+        mark: 'PP',
+        note: 'Ideal para tarjetas internacionales, compras entre regiones y equipos financieros.',
+        detail: 'Checkout redirigido listo para usuarios globales o procesos con trazabilidad contable.',
       },
     ],
     selectedPlanLabel: 'Plan seleccionado',
@@ -274,6 +355,33 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
       { title: 'Roles separados', body: 'Los beneficios de docente y estudiante se distinguen claramente.' },
       { title: 'Cambio de idioma', body: 'Puedes alternar entre 中文, English y Espanol desde arriba.' },
     ],
+    invoice: {
+      label: 'Solicitar factura electronica (China)',
+      hint: 'Vincula un pedido pagado y solicita la factura electronica digital. Se enviara a tu correo al emitirse.',
+      orderLabel: 'Pedido',
+      noPaidOrder: 'Todavia no hay un pedido pagado para facturar — suscribete una vez y vuelve.',
+      titleTypeLabel: 'Tipo de titulo',
+      personalTitle: 'Personal',
+      companyTitle: 'Empresa / institucion',
+      buyerTitleLabel: 'Titulo del comprador',
+      taxIdLabel: 'NIF (codigo unico de credito social)',
+      emailLabel: 'Correo de entrega',
+      remarkLabel: 'Nota',
+      optional: 'opcional',
+      submit: 'Enviar solicitud',
+      submitting: 'Enviando...',
+      success: 'Solicitud registrada. Te la enviaremos por correo al emitirse.',
+      failed: 'La solicitud fallo. Intentalo de nuevo o contacta soporte.',
+    },
+    schoolPlan: {
+      name: 'Escuelas y equipos',
+      audience: 'Para escuelas, coordinaciones academicas, centros de formacion y compras institucionales',
+      price: 'Segun presupuesto',
+      badge: 'Institucional',
+      features: ['Puestos docentes por volumen y consola de administracion', 'Contrato, proceso de compra y transferencia bancaria', 'Factura electronica digital y trazabilidad', 'Implementacion y formacion'],
+      cta: 'Pedir presupuesto por correo',
+      note: 'Indica el nombre de la institucion, el numero de puestos docentes y la fecha de inicio prevista; responderemos con presupuesto y modelo de contrato.',
+    },
   },
 };
 

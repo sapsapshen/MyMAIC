@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import PptxGenJS from 'pptxgenjs';
+import { aiContentCoverLabel } from '@/lib/ai-content-label';
 import type { SlideVisual } from '@/lib/types';
 
 export interface VideoPptSlide {
@@ -681,6 +682,18 @@ export async function generateVideoPptDeck(input: VideoPptDocument): Promise<Gen
         h: 5.75,
         fill: { color: PALETTE.pearl, transparency: 4 },
         line: { color: PALETTE.pearl, transparency: 100 },
+      });
+
+      // 显式 AI 生成内容标识（《人工智能生成合成内容标识办法》）。
+      slide.addText(aiContentCoverLabel(input.language), {
+        x: 1.1,
+        y: 1.02,
+        w: 11.2,
+        h: 0.35,
+        fontFace: 'Microsoft YaHei',
+        fontSize: 11,
+        color: PALETTE.slate,
+        align: 'left',
       });
 
       slide.addText(safeTitle, {

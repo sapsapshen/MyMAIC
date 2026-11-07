@@ -6,6 +6,7 @@
  */
 
 import PptxGenJS from 'pptxgenjs';
+import { aiContentCoverLabel, aiContentNotice } from './ai-content-label.ts';
 
 export interface ClassroomSlide {
   title: string;
@@ -79,6 +80,16 @@ export async function exportClassroomToPptx(options: ClassroomExportOptions): Pr
     h: 0.4,
     fontSize: 12,
     color: 'AAAAAA',
+    align: 'left',
+  });
+  // 显式 AI 生成内容标识（《人工智能生成合成内容标识办法》）。
+  cover.addText(aiContentCoverLabel(language), {
+    x: 0.6,
+    y: 5.2,
+    w: 12.88,
+    h: 0.4,
+    fontSize: 12,
+    color: 'DDDDDD',
     align: 'left',
   });
 
@@ -192,6 +203,16 @@ export async function exportClassroomToPptx(options: ClassroomExportOptions): Pr
     fontSize: 13,
     color: '94A3B8',
     align: 'left',
+  });
+  summary.addText(aiContentNotice(language), {
+    x: 0.6,
+    y: 3.6,
+    w: 12.1,
+    h: 1.2,
+    fontSize: 12,
+    color: '64748B',
+    align: 'left',
+    valign: 'top',
   });
 
   const buffer = await pptx.write({ outputType: 'uint8array' });
