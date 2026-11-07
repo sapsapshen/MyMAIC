@@ -9,6 +9,11 @@
 
 html:has(.home-command-center), html:has(.redesign-guide-page) { height: auto !important; overflow-x: hidden !important; overflow-y: scroll !important; }
 
+/* The guide keeps the portal progress rail, so it opts into window scrolling
+   without inheriting the marketing page's rail/padding overrides. */
+html:has(.guide-window-scroll) { height: auto !important; overflow-x: hidden !important; overflow-y: scroll !important; }
+body:has(.guide-window-scroll) { overflow-x: clip; }
+
 html[data-theme] body.mymaic-redesign-body .home-command-center .command-hero h1 { color: var(--c-ink) !important; -webkit-text-fill-color: var(--c-ink) !important; }
 html[data-theme] body.mymaic-redesign-body .home-command-center .command-hero h1 em { color: var(--c-primary) !important; -webkit-text-fill-color: var(--c-primary) !important; }
 html[data-theme] body.mymaic-redesign-body .redesign-guide-page .hero h1 { color: #f8fbff !important; -webkit-text-fill-color: #f8fbff !important; }
@@ -139,7 +144,7 @@ body:has(.redesign-guide-page) .plat-progress { display: none !important}
 .capability__visual--media span { position: absolute; right: 10px; bottom: 10px; padding: 5px 7px; color: var(--c-on-primary); background: color-mix(in srgb, var(--c-ink) 78%, transparent); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 9px; }
 .capability--dark { color: var(--c-ink); border-color: var(--c-line); background: var(--c-surface-solid); }
 .capability--dark p { color: var(--c-muted); }
-.capability__trace { display: flex; align-items: end; gap: 6px; min-height: 155px; padding: 22px; border: 1px solid var(--c-line); background: var(--c-page-alt); }
+.capability__trace { display: flex; align-items: end; gap: 6px; height: 155px; min-height: 155px; padding: 22px; border: 1px solid var(--c-line); background: var(--c-page-alt); }
 .capability__trace span { flex: 1; min-width: 8px; background: var(--c-success); }
 .capability__trace span:nth-child(1) { height: 34%; opacity: 0.55; }
 .capability__trace span:nth-child(2) { height: 70%; opacity: 0.75; }
@@ -224,6 +229,38 @@ body:has(.redesign-guide-page) .plat-progress { display: none !important}
   .home-command-footer__inner, .home-command-footer__brand { align-items: start; flex-direction: column; }
   .home-command-footer__brand small { margin-left: 0; }
   .home-command-footer__links { flex-wrap: wrap; }
+}
+
+@keyframes command-rise {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes command-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.82); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .command-hero__copy > * { animation: command-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .command-hero__copy > :nth-child(1) { animation-delay: 40ms; }
+  .command-hero__copy > :nth-child(2) { animation-delay: 110ms; }
+  .command-hero__copy > :nth-child(3) { animation-delay: 190ms; }
+  .command-hero__copy > :nth-child(4) { animation-delay: 270ms; }
+  .command-hero__copy > :nth-child(5) { animation-delay: 350ms; }
+  .command-hero__scroll { animation: command-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) 520ms both; }
+  .command-kicker__dot { animation: command-pulse 2800ms ease-in-out infinite; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .capability { transition: border-color 220ms ease, box-shadow 220ms ease; }
+  .capability:hover { border-color: color-mix(in srgb, var(--c-primary) 38%, var(--c-line)); box-shadow: 0 18px 40px color-mix(in srgb, var(--c-ink) 10%, transparent); }
+  .capability__visual--media img { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1), filter 400ms ease; }
+  .capability:hover .capability__visual--media img { transform: scale(1.04); filter: saturate(0.9) contrast(1.04); }
+  .command-system__media img { transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .command-system__media:hover img { transform: scale(1.03); }
+  .workflow-step { transition: background 220ms ease; }
+  .workflow-step:hover { background: color-mix(in srgb, var(--c-primary) 4%, transparent); }
 }
 
 @media (prefers-reduced-motion: reduce) {

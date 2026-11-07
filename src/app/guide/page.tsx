@@ -109,7 +109,7 @@ export default function GuidePage() {
   if (!isReady) return <main className={styles.page} aria-busy="true" />;
 
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} guide-window-scroll`}>
       <section className={styles.hero}>
         <div className={styles.heroInner}>
           <div className={styles.heroTop}>
@@ -136,14 +136,14 @@ export default function GuidePage() {
 
       <section className={styles.content}>
         <div className={styles.contentInner}>
-          <div className={styles.sectionHeading}>
+          <div className={styles.sectionHeading} data-gsap-reveal>
             <span className={styles.index}>01</span>
             <div>
               <span className={styles.label}>{copy.railLabel}</span>
               <h2>{copy.coreTitle}</h2>
             </div>
           </div>
-          <div className={styles.railGrid}>
+          <div className={styles.railGrid} data-gsap-stagger>
             {copy.coreSteps.map((step) => {
               const Icon = STEP_ICONS[step.index as keyof typeof STEP_ICONS] ?? ArrowRight;
               return (
@@ -168,14 +168,14 @@ export default function GuidePage() {
 
       <section className={styles.content}>
         <div className={styles.contentInner}>
-          <div className={styles.sectionHeading}>
+          <div className={styles.sectionHeading} data-gsap-reveal>
             <span className={styles.index}>02</span>
             <div>
               <span className={styles.label}>{copy.branchLabel}</span>
               <h2>{copy.branchTitle}</h2>
             </div>
           </div>
-          <div className={styles.railGrid}>
+          <div className={styles.railGrid} data-gsap-stagger>
             {copy.branchSteps.map((step) => {
               const Icon = STEP_ICONS[step.index as keyof typeof STEP_ICONS] ?? Compass;
               return (
@@ -200,19 +200,19 @@ export default function GuidePage() {
 
       <section className={styles.content}>
         <div className={styles.contentInner}>
-          <div className={styles.sectionHeading}>
+          <div className={styles.sectionHeading} data-gsap-reveal>
             <span className={styles.index}>03</span>
             <div>
               <span className={styles.label}>{copy.principlesTitle}</span>
               <h2>{copy.principlesTitle}</h2>
             </div>
           </div>
-          <p className={styles.largeText}>{copy.principlesText}</p>
+          <p className={styles.largeText} data-gsap-reveal>{copy.principlesText}</p>
         </div>
       </section>
 
       <section className={styles.closeSection}>
-        <div className={`${styles.contentInner} ${styles.closeInner}`}>
+        <div className={`${styles.contentInner} ${styles.closeInner}`} data-gsap-reveal>
           <div>
             <span className={styles.kicker}>{copy.kicker}</span>
             <h2>{copy.closeTitle}</h2>

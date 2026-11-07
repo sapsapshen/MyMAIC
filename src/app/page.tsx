@@ -264,7 +264,7 @@ export default function HomePage() {
         </section>
 
         <section className="command-proof" aria-label={copy.bridgeLabel}>
-          <div className="command-container command-proof__inner">
+          <div className="command-container command-proof__inner" data-gsap-reveal>
             <div className="command-proof__lead"><span className="command-index">01</span><span>{copy.bridgeLabel}</span></div>
             <h2>{copy.bridgeTitle}</h2>
             <p>{copy.bridgeText}</p>
@@ -274,12 +274,12 @@ export default function HomePage() {
 
         <section className="command-system" aria-labelledby="system-title">
           <div className="command-container command-system__grid">
-            <div className="command-system__media">
+            <div className="command-system__media" data-gsap-reveal data-gsap-direction="right">
               <div className="media-frame__top"><span>{copy.mediaBrand}</span><span>{copy.mediaLive}</span></div>
               <img src="/images/home-slides/interactive-classroom.jpg" alt={copy.systemImageAlt} loading="lazy" />
               <div className="media-frame__caption"><span className="media-frame__signal" />{copy.mediaCaption}</div>
             </div>
-            <div className="command-system__copy">
+            <div className="command-system__copy" data-gsap-reveal data-gsap-direction="left" data-gsap-delay="0.08">
               <span className="command-section-label"><span className="command-index">02</span>{copy.systemCta}</span>
               <h2 id="system-title">{copy.systemTitle}</h2>
               <p>{copy.systemText}</p>
@@ -291,11 +291,11 @@ export default function HomePage() {
 
         <section className="command-loop" aria-labelledby="loop-title">
           <div className="command-container">
-            <div className="command-section-head">
+            <div className="command-section-head" data-gsap-reveal>
               <div><span className="command-section-label"><span className="command-index">03</span>{copy.loopLabel}</span><h2 id="loop-title">{copy.loopTitle}</h2></div>
               <p>{copy.loopText}</p>
             </div>
-            <div className="workflow-rail">
+            <div className="workflow-rail" data-gsap-stagger>
               {[
                 { icon: FileText, title: copy.loop1, text: copy.loop1Text },
                 { icon: Bot, title: copy.loop2, text: copy.loop2Text },
@@ -314,8 +314,8 @@ export default function HomePage() {
 
         <section className="command-capabilities" aria-labelledby="capabilities-title">
           <div className="command-container">
-            <div className="command-section-head command-section-head--compact"><div><span className="command-section-label"><span className="command-index">04</span>{copy.capabilitiesLabel}</span><h2 id="capabilities-title">{copy.capabilitiesTitle}</h2></div></div>
-            <div className="capabilities-grid">
+            <div className="command-section-head command-section-head--compact" data-gsap-reveal><div><span className="command-section-label"><span className="command-index">04</span>{copy.capabilitiesLabel}</span><h2 id="capabilities-title">{copy.capabilitiesTitle}</h2></div></div>
+            <div className="capabilities-grid" data-gsap-stagger>
               <article className="capability capability--wide"><div className="capability__visual capability__visual--agents"><UsersRound size={38} /><span /><span /><span /></div><div><h3>{copy.capability1Title}</h3><p>{copy.capability1Text}</p></div><ArrowUpRight className="capability__arrow" size={18} /></article>
               <article className="capability"><div className="capability__visual capability__visual--media"><img src="/images/home-slides/presentation-workspace.jpg" alt="" loading="lazy" /><span>{copy.mediaOutput}</span></div><h3>{copy.capability2Title}</h3><p>{copy.capability2Text}</p></article>
               <article className="capability capability--dark"><div className="capability__trace"><span /><span /><span /><span /><span /></div><h3>{copy.capability3Title}</h3><p>{copy.capability3Text}</p><div className="capability__footer"><span>{copy.traceLabel}</span><Check size={15} /></div></article>
@@ -324,7 +324,7 @@ export default function HomePage() {
         </section>
 
         <section className="command-final" aria-labelledby="final-title">
-          <div className="command-container command-final__inner">
+          <div className="command-container command-final__inner" data-gsap-reveal>
             <div><span className="command-section-label"><span className="command-index">05</span>{copy.finalLabel}</span><h2 id="final-title"><span className="command-final__title">{copy.finalTitle}</span></h2><p>{copy.finalText}</p></div>
             <Link href="/practice" className="command-button command-button--primary">{copy.finalCta}<ArrowRight size={17} /></Link>
           </div>

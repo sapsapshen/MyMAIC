@@ -296,6 +296,12 @@
   transform: translateY(-2px);
 }
 
+/* The global content-link underline leaks into card and nav surfaces; both
+   already carry their own affordances. */
+.page :where(.railCard, .backLink) {
+  text-decoration: none !important;
+}
+
 .page :where(a, button):focus-visible {
   outline: 2px solid var(--c-line-focus, var(--c-primary));
   outline-offset: 3px;

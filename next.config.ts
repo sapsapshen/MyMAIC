@@ -28,10 +28,21 @@ const nextConfig: NextConfig = {
 	// that Turbopack cannot resolve. Mark them as external so they are loaded
 	// at runtime from node_modules instead of being bundled.
 	serverExternalPackages: ['@remotion/bundler', '@remotion/renderer'],
+	images: {
+		// Optimized variants of the marketing stills change rarely; keep them
+		// on disk instead of re-encoding on every cold cache.
+		minimumCacheTTL: 60 * 60 * 24 * 7,
+	},
 	// CORS 配置 - 仅允许显式配置的域名跨域访问
 	async headers() {
 		const allowedOrigin = process.env.APP_URL?.replace(/\/$/, '') || 'http://localhost:3000';
 		return [
+			{
+				source: '/images/:path*',
+				headers: [
+					{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' },
+				],
+			},
 			{
 				source: '/api/:path*',
 				headers: [

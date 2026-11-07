@@ -160,31 +160,59 @@ export function GsapAutoReveal() {
   useGSAP(
     () => {
       if (prefersReducedMotion()) return;
-      // Query the whole document; animations are tracked by useGSAP's context for cleanup.
+
+      const viewport = window.innerHeight;
+      const pending = new Map<Element, () => void>();
+      const revealSkipped = () => {
+        // A scrollbar drag or anchor jump can skip past an element without ever
+        // intersecting it; play everything already above the fold.
+        pending.forEach((play, el) => {
+          if (el.getBoundingClientRect().top >= window.innerHeight) return;
+          pending.delete(el);
+          observer.unobserve(el);
+          play();
+        });
+      };
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const play = pending.get(entry.target);
+            pending.delete(entry.target);
+            observer.unobserve(entry.target);
+            play?.();
+          });
+          revealSkipped();
+        },
+        // Match the previous ScrollTrigger start line (top 88%) while never
+        // hiding content that is already on screen when the page hydrates.
+        { rootMargin: '0px 0px -12% 0px' },
+      );
+
       const singles = gsap.utils.toArray<HTMLElement>('[data-gsap-reveal]');
       singles.forEach((el) => {
+        if (el.getBoundingClientRect().top < viewport) return;
         const dir = (el.dataset.gsapDirection ?? 'up') as Direction;
         const delay = parseFloat(el.dataset.gsapDelay ?? '0') || 0;
         const o = OFFSET[dir] ?? OFFSET.up;
-        gsap.from(el, {
-          opacity: 0,
-          x: o.x,
-          y: o.y,
-          duration: 0.8,
-          delay,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 88%',
-            toggleActions: 'play none none none',
-            once: true,
-          },
-        });
+        gsap.set(el, { opacity: 0, x: o.x, y: o.y });
+        pending.set(el, () =>
+          gsap.to(el, {
+            opacity: 1,
+            x: 0,
+            y: 0,
+            duration: 0.8,
+            delay,
+            ease: 'power3.out',
+            overwrite: true,
+          }),
+        );
+        observer.observe(el);
       });
 
-      // stagger containers
       const containers = gsap.utils.toArray<HTMLElement>('[data-gsap-stagger]');
       containers.forEach((container) => {
+        if (container.getBoundingClientRect().top < viewport) return;
         const items = Array.from(container.children).filter(
           (c): c is HTMLElement => c instanceof HTMLElement,
         );
@@ -192,24 +220,21 @@ export function GsapAutoReveal() {
         const dir = (container.dataset.gsapDirection ?? 'up') as Direction;
         const o = OFFSET[dir] ?? OFFSET.up;
         gsap.set(items, { opacity: 0, x: o.x, y: o.y });
-        ScrollTrigger.batch(items, {
-          start: 'top 90%',
-          interval: 0.12,
-          batchMax: 8,
-          onEnter: (batch) =>
-            gsap.to(batch, {
-              opacity: 1,
-              x: 0,
-              y: 0,
-              duration: 0.7,
-              stagger: 0.1,
-              ease: 'power3.out',
-              overwrite: true,
-            }),
-        });
+        pending.set(container, () =>
+          gsap.to(items, {
+            opacity: 1,
+            x: 0,
+            y: 0,
+            duration: 0.7,
+            stagger: 0.1,
+            ease: 'power3.out',
+            overwrite: true,
+          }),
+        );
+        observer.observe(container);
       });
 
-      ScrollTrigger.refresh();
+      return () => observer.disconnect();
     },
     { dependencies: [pathname], revertOnUpdate: true },
   );

@@ -70,6 +70,7 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
   const [evolution, setEvolution] = useState<CompanionEvolutionInfo | null>(null);
   const [connected, setConnected] = useState(false);
   const [authenticated, setAuthenticated] = useState(true);
+  const [authResolved, setAuthResolved] = useState(false);
   const [canViewDiagnostics, setCanViewDiagnostics] = useState(false);
   const [loading, setLoading] = useState(true);
   const [muted, setMutedState] = useState(false);
@@ -121,9 +122,16 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
           | { authenticated?: boolean; diagnostics?: boolean; state?: LearningState | null }
           | null;
         if (!data) return;
-        setAuthenticated(data.authenticated !== false);
+        const isAuthenticated = data.authenticated !== false;
+        setAuthenticated(isAuthenticated);
+        setAuthResolved(true);
         setCanViewDiagnostics(data.diagnostics === true);
-        if (data.state) setState(data.state);
+        if (isAuthenticated) {
+          if (data.state) setState(data.state);
+        } else {
+          setConnected(false);
+          setLoading(false);
+        }
       })
       .catch(() => {
         // 上报失败不影响界面
@@ -156,6 +164,7 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
 
   // ---- 日志首拉 ----
   const refreshLogs = useCallback(() => {
+    if (!authResolved || !authenticated) return;
     void fetch(`/api/companion/log?tail=${LOG_BUFFER}`, { cache: 'no-store' })
       .then(async (response) => {
         if (!response.ok) return;
@@ -168,7 +177,7 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
         setEvolution(data.evolution ?? null);
       })
       .catch(() => undefined);
-  }, []);
+  }, [authResolved, authenticated]);
 
   useEffect(() => {
     refreshLogs();
@@ -178,6 +187,9 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
   // `language` 在依赖里：切换页面语言即断开重连，服务端会用新语言重推首帧状态。
   useEffect(() => {
     stoppedRef.current = false;
+
+    // Anonymous visitors have no stream: opening one only yields repeated 401s.
+    if (!authResolved || !authenticated) return;
 
     const startPolling = () => {
       const poll = setInterval(() => {
@@ -265,9 +277,10 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
       esRef.current = null;
       stopPolling?.();
     };
-  }, [pushEvent, language]);
+  }, [pushEvent, language, authResolved, authenticated]);
 
   const requestNudge = useCallback(async () => {
+    if (!authenticated) return;
     try {
       await fetch(`/api/companion/nudge?${companionLanguageQuery(languageRef.current)}`, {
         method: 'POST',
@@ -278,7 +291,7 @@ export function useCompanion(language: UiLanguage): UseCompanionResult {
     } catch {
       // 静默失败
     }
-  }, [reportPresence, refreshLogs]);
+  }, [reportPresence, refreshLogs, authenticated]);
 
   return {
     state,

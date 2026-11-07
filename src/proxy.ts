@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isMalformedServerActionHeader } from '@/lib/guards/server-action-header';
 
 type UserRole = 'teacher' | 'student' | 'admin';
 type WorkspaceAudience = 'teacher' | 'student';
@@ -68,6 +69,11 @@ async function validateSession(request: NextRequest): Promise<SessionClaims | nu
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Malformed ids would reach Next's action handler and log an error per hit.
+  if (isMalformedServerActionHeader(request.method, request.headers.get('next-action'))) {
+    return new NextResponse(null, { status: 400 });
+  }
 
   // Redirect removed /courses to /explore
   if (pathname === '/courses' || pathname.startsWith('/courses/')) {
