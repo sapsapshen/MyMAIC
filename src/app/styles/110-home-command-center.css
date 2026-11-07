@@ -18,7 +18,10 @@ html[data-theme] body.mymaic-redesign-body .home-command-center .command-hero h1
 html[data-theme] body.mymaic-redesign-body .home-command-center .command-hero h1 em { color: var(--c-primary) !important; -webkit-text-fill-color: var(--c-primary) !important; }
 html[data-theme] body.mymaic-redesign-body .redesign-guide-page .hero h1 { color: #f8fbff !important; -webkit-text-fill-color: #f8fbff !important; }
 
-body:has(.home-command-center) { overflow-x: clip; background: var(--mc-paper); }
+/* 首页是 window 滚动（html overflow-y: scroll），body 必须保持 visible：
+   overflow-y: auto 会让 body 变成一个"从不滚动"的滚动容器，sticky 的
+   .plat-chrome 会锚在 body 里跟着窗口一起滚走（见 guards/home-nav-sticky）。 */
+body:has(.home-command-center) { overflow-x: clip; overflow-y: visible; background: var(--mc-paper); }
 body:has(.home-command-center) .plat-progress { display: none !important}
 body:has(.home-command-center) .plat-chrome { position: sticky !important; top: 0}
 body:has(.home-command-center) .plat-chrome .plat-nav { height: 68px}
