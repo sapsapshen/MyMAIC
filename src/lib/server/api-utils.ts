@@ -6,7 +6,7 @@ interface RateLimitBucket {
   windowStartMs: number;
 }
 
-interface ApiLogContext {
+export interface ApiLogContext {
   request: Request | NextRequest;
   routeKey: string;
   startMs: number;

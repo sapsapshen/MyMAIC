@@ -12,7 +12,7 @@ type SessionClaims = {
   exp: number;
 };
 
-const AUTH_REQUIRED_PATHS = ['/video-lab', '/classroom'];
+const AUTH_REQUIRED_PATHS = ['/video-lab', '/classroom', '/assessment', '/admin'];
 const PAID_WORKSPACE_PATHS: string[] = [];
 const AUTH_PATH = '/auth';
 const PRICING_PATH = '/pricing';

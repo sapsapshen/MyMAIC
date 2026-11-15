@@ -1,0 +1,340 @@
+.asmRoot {
+  min-height: 100vh;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  background: var(--bg);
+  color: var(--text);
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 2rem);
+  justify-items: center;
+}
+
+.asmRoot > * {
+  width: min(68rem, 100%);
+}
+
+.asmLead,
+.asmForm,
+.asmList {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-sm);
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+}
+
+.asmKicker {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.asmTitle {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.4rem, 2.6vw, 2rem);
+  line-height: 1.25;
+}
+
+.asmBlurb {
+  margin: 0;
+  color: var(--text-tertiary);
+  line-height: 1.65;
+}
+
+.asmHeading {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+.asmForm {
+  display: grid;
+  gap: 1rem;
+}
+
+.asmField {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.asmLabel {
+  font-size: 0.85rem;
+  color: var(--text-tertiary);
+}
+
+.asmPair {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+
+.asmBox,
+.asmWide,
+.asmPick {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.7rem;
+}
+
+.asmWide {
+  resize: vertical;
+  min-height: 6rem;
+}
+
+.asmBox:focus-visible,
+.asmWide:focus-visible,
+.asmPick:focus-visible,
+.asmGo:focus-visible,
+.asmGoQuiet:focus-visible,
+.asmLink:focus-visible,
+.asmChoice:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 2px;
+}
+
+.asmChoices {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+
+.asmChoice {
+  display: grid;
+  gap: 0.3rem;
+  text-align: left;
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.7rem;
+  border: 1px solid var(--line);
+  background: var(--surface-mute);
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.asmChoice[data-state='on'] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.asmChoice strong {
+  font-size: 0.95rem;
+}
+
+.asmChoice span {
+  font-size: 0.82rem;
+  color: var(--text-tertiary);
+  line-height: 1.5;
+}
+
+.asmGo,
+.asmGoQuiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font: inherit;
+  border-radius: 0.6rem;
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+  justify-self: start;
+}
+
+.asmGo {
+  border: none;
+  background: var(--brand);
+  color: #fff;
+}
+
+.asmGo[disabled] {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.asmGoQuiet {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: inherit;
+}
+
+.asmTurn {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.asmProblem {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+.asmNote,
+.asmQuiet {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.85rem;
+}
+
+.asmList {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.asmSheets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.asmSheet {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--surface-strong);
+}
+
+.asmSheetHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.asmSheetTitle {
+  margin: 0 0 0.2rem;
+  font-size: 1rem;
+}
+
+.asmSheetMeta {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-tertiary);
+}
+
+.asmRoom {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--text-tertiary);
+}
+
+.asmRoom strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.12em;
+  color: var(--text);
+}
+
+.asmRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.asmLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--brand);
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.asmEvidence {
+  display: grid;
+  gap: 0.7rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--line);
+}
+
+.asmEvidenceTitle {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.asmFigures {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  margin: 0;
+}
+
+.asmFigures div {
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  background: var(--surface);
+}
+
+.asmFigures dt {
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.asmFigures dd {
+  margin: 0.2rem 0 0;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.asmFigures dd[data-broken='true'] {
+  color: var(--danger);
+}
+
+.asmMatrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.asmMatrix th,
+.asmMatrix td {
+  text-align: left;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.asmProbe {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  align-items: end;
+}
+
+.asmVerdicts {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+  color: var(--text-tertiary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asmTurn {
+    animation: none;
+  }
+}

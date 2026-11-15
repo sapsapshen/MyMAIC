@@ -16,13 +16,18 @@ import {
 } from '@/lib/billing/invoice-fields.ts';
 
 export class InvoiceRequestError extends Error {
+  code: 'ORDER_NOT_FOUND' | 'ORDER_NOT_PAID' | 'INVOICE_EXISTS' | 'INVALID_FIELDS';
+  issues?: Array<{ field: string; message: string }>;
+
   constructor(
     message: string,
-    readonly code: 'ORDER_NOT_FOUND' | 'ORDER_NOT_PAID' | 'INVOICE_EXISTS' | 'INVALID_FIELDS',
-    readonly issues?: Array<{ field: string; message: string }>,
+    code: InvoiceRequestError['code'],
+    issues?: InvoiceRequestError['issues'],
   ) {
     super(message);
     this.name = 'InvoiceRequestError';
+    this.code = code;
+    this.issues = issues;
   }
 }
 

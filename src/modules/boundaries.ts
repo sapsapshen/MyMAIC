@@ -9,6 +9,8 @@ export const MODULE_DEPENDENCIES = {
   generation: ['kernel'],
   billing: ['kernel'],
   companion: ['kernel'],
+  assessment: ['kernel'],
+  organization: ['kernel'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type ModuleName = keyof typeof MODULE_DEPENDENCIES;

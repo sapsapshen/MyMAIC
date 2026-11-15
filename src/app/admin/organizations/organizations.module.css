@@ -1,0 +1,356 @@
+.orgRoot {
+  min-height: 100vh;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  background: var(--bg);
+  color: var(--text);
+  display: grid;
+  gap: clamp(1rem, 2.5vw, 1.6rem);
+  justify-items: center;
+}
+
+.orgRoot > * {
+  width: min(76rem, 100%);
+}
+
+.orgIntro,
+.orgCreate,
+.orgSplit {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-sm);
+  padding: clamp(0.9rem, 2.4vw, 1.5rem);
+}
+
+.orgKicker {
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.orgTitle {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+  line-height: 1.25;
+}
+
+.orgBlurb,
+.orgQuiet {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.orgHeading {
+  margin: 0 0 0.7rem;
+  font-size: 1.02rem;
+}
+
+.orgSubHeading {
+  margin: 1.1rem 0 0.5rem;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.orgFields {
+  display: grid;
+  gap: 0.7rem;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  margin-bottom: 0.8rem;
+}
+
+.orgLabel {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+}
+
+.orgBox {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.55rem 0.7rem;
+}
+
+.orgGo,
+.orgGoQuiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font: inherit;
+  border-radius: 0.6rem;
+  padding: 0.55rem 0.95rem;
+  cursor: pointer;
+}
+
+.orgGo {
+  border: none;
+  background: var(--brand);
+  color: #fff;
+}
+
+.orgGoQuiet {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: inherit;
+}
+
+.orgGo[disabled],
+.orgGoQuiet[disabled] {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.orgGo:focus-visible,
+.orgGoQuiet:focus-visible,
+.orgPick:focus-visible,
+.orgBox:focus-visible,
+.orgQuietButton:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 2px;
+}
+
+.orgTurn {
+  animation: orgSpin 1s linear infinite;
+}
+
+@keyframes orgSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orgProblem {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.6rem;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+.orgSplit {
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  align-items: start;
+}
+
+.orgColumn {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.orgList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.orgPick {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--surface-mute);
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  padding: 0.55rem 0.7rem;
+  cursor: pointer;
+}
+
+.orgPick[data-state='on'] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.orgPick em {
+  font-style: normal;
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+}
+
+.orgMembers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.orgMembers li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--surface-strong);
+  font-size: 0.85rem;
+}
+
+.orgMembers li[data-state='revoked'] {
+  opacity: 0.55;
+}
+
+.orgMembers em {
+  font-style: normal;
+  color: var(--text-tertiary);
+  font-size: 0.78rem;
+}
+
+.orgQuietButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: none;
+  border: none;
+  color: var(--danger);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 0;
+}
+
+.orgSeatRow {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  align-items: end;
+}
+
+.orgReport {
+  margin-top: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  padding: 0.8rem;
+  background: var(--surface-strong);
+}
+
+.orgReport header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.orgReportTitle {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.orgVerdict {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.orgVerdict[data-verdict='pass'] {
+  color: var(--success);
+}
+
+.orgVerdict[data-verdict='conditional'] {
+  color: var(--warning);
+}
+
+.orgVerdict[data-verdict='fail'] {
+  color: var(--danger);
+}
+
+.orgReasons {
+  margin: 0.7rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+  color: var(--text-tertiary);
+}
+
+.orgFigures {
+  margin: 0.7rem 0 0;
+  display: grid;
+  gap: 0.4rem;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+}
+
+.orgFigures div {
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  padding: 0.45rem 0.55rem;
+  background: var(--surface);
+}
+
+.orgFigures dt {
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+}
+
+.orgFigures dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.orgCoverage {
+  margin: 0.6rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.orgReportFoot {
+  margin-top: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: flex-end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orgTurn {
+    animation: none;
+  }
+}
+
+/* 打印只留验收报告：CSS Modules 不接受 body * 这类非局部选择器，改用根容器压暗、报告子树点亮。 */
+@media print {
+  .orgRoot {
+    visibility: hidden;
+  }
+
+  .orgReport,
+  .orgReport * {
+    visibility: visible;
+  }
+
+  .orgReport {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: none;
+    box-shadow: none;
+  }
+
+  .orgReportFoot {
+    display: none;
+  }
+}

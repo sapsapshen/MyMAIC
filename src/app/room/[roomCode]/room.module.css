@@ -1,0 +1,240 @@
+.pwRoot {
+  min-height: 100vh;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--bg);
+  color: var(--text);
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+}
+
+.pwRoot > * {
+  width: min(48rem, 100%);
+}
+
+.pwJoin,
+.pwHead,
+.pwLadder,
+.pwState,
+.pwProblem,
+.pwBanner {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  box-shadow: var(--shadow-xs);
+  padding: clamp(0.9rem, 2.2vw, 1.4rem);
+}
+
+.pwJoinForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.pwTitle {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.15rem, 2.3vw, 1.5rem);
+  line-height: 1.3;
+}
+
+.pwHint,
+.pwMeta,
+.pwState {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.pwProblem {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--danger);
+  border-color: var(--danger-soft);
+  font-size: 0.85rem;
+}
+
+.pwBanner {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--warning-soft);
+  border-color: var(--warning);
+  font-size: 0.85rem;
+}
+
+.pwHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.pwIdentity {
+  margin: 0;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  color: var(--text-tertiary);
+  justify-items: end;
+}
+
+.pwBox,
+.pwWide {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.7rem;
+}
+
+.pwWide {
+  resize: vertical;
+  min-height: 7rem;
+}
+
+.pwBox:focus-visible,
+.pwWide:focus-visible,
+.pwGo:focus-visible,
+.pwSwap:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 2px;
+}
+
+.pwGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font: inherit;
+  border: none;
+  border-radius: 0.6rem;
+  padding: 0.6rem 1rem;
+  background: var(--brand);
+  color: #fff;
+  cursor: pointer;
+}
+
+.pwGo[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pwSwap {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--brand);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.pwLadder {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.pwRung {
+  display: grid;
+  gap: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  padding: clamp(0.9rem, 2.2vw, 1.3rem);
+}
+
+.pwRungTitle {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.pwRungMeta {
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.pwRungMeta dt {
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.pwRungMeta dd {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.pwLabel {
+  font-size: 0.82rem;
+  color: var(--text-tertiary);
+}
+
+.pwDeclare {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.pwTick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+}
+
+.pwTick input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--brand);
+}
+
+.pwRungFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.pwPolicy {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+}
+
+.pwVersion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+}
+
+.pwTurn {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwTurn {
+    animation: none;
+  }
+}
