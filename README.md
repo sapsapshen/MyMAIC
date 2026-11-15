@@ -254,3 +254,16 @@ LOCAL_PPT_ALLOW_UNSAFE_OFFICE_SNAPSHOT=1
 - 不要把 API Key、数据库密码或模型私有路径提交到仓库。
 - 生产环境统一用环境变量或密钥注入系统管理敏感配置。
 - 对生成接口、登录接口和支付接口增加限流、鉴权与审计日志。
+
+## 生产部署
+
+正式环境要求：`https://ai.alphalio.cn` + nginx 终止 TLS + 应用只监听
+`127.0.0.1:8881`（Docker 为 `127.0.0.1:3002`）。仓库已提供：
+
+- `nginx-mymaic.conf` / `nginx-mymaic-map.conf`：80→443、证书、SSE 与下载策略；
+- `deploy/README.md`：DNS、certbot、防火墙、支付回调与上线验收清单；
+- `.env.production.example`：生产环境变量模板（不含密钥）；
+- `docs/production-readiness-2026-11-14.md`：2026-11-14 生产级考核整改记录。
+
+上线前请先按 `deploy/README.md` 完成证书与端口收敛；否则应用仍可能只在
+明文端口上可访问。

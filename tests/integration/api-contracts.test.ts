@@ -31,15 +31,31 @@ test('health endpoint reports capabilities without authentication', async () => 
   assert.equal(payload.status, 'ok');
   assert.equal(typeof payload.requestId, 'string');
   const capabilities = payload.capabilities as {
-    asr: { selectedProvider: string };
+    asr: { selectedProvider: string; serverTranscriptionConfigured: boolean };
     tts: { selectedProvider: string };
     video: { externalSearch: boolean; internalSearch: boolean; generation: boolean };
   };
   assert.equal(typeof capabilities.asr.selectedProvider, 'string');
+  assert.equal(typeof capabilities.asr.serverTranscriptionConfigured, 'boolean');
   assert.equal(typeof capabilities.tts.selectedProvider, 'string');
   assert.equal(capabilities.video.externalSearch, true);
   assert.equal(capabilities.video.internalSearch, true);
   assert.equal(capabilities.video.generation, true);
+
+  // The health payload is anonymous. It may say whether a provider is
+  // configured; it must never enumerate local paths, usernames or model dirs.
+  const serialized = JSON.stringify(payload);
+  for (const privateField of [
+    'edgeTtsCommand',
+    'gttsCommand',
+    'pythonCommand',
+    'cliPath',
+    'modelDir',
+    'openaiBaseUrl',
+    'baseUrl',
+  ]) {
+    assert.equal(serialized.includes(privateField), false, `health leaked ${privateField}`);
+  }
 });
 
 test('protected routes reject anonymous requests with documented error codes', async () => {

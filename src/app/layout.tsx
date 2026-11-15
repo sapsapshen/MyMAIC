@@ -49,11 +49,49 @@ import { StudyCompanionDock } from '@/components/companion/study-companion-dock'
 import { ThemeProvider } from '@/components/theme-provider';
 import { ScrollManager } from '@/components/scroll-manager';
 import { GsapAutoReveal } from '@/components/gsap-reveal';
+import { getSiteUrl } from '@/lib/site';
 
+/**
+ * 站点级元数据。metadataBase 让所有相对 OG/canonical 地址在生产域名下解析，
+ * 而不是回落到 localhost；子路由可以覆盖 title/description，但不需要重复站点名。
+ */
 export const metadata: Metadata = {
-  title: 'MyMAIC',
+  metadataBase: new URL(getSiteUrl()),
+  title: {
+    default: 'MyMAIC · AI 教学工作台',
+    template: '%s · MyMAIC',
+  },
   description:
     'MyMAIC 教学工作台：把真实教学目标变成可运行的多智能体互动课堂，课后继续答疑、诊断与复习辅导。',
+  applicationName: 'MyMAIC',
+  authors: [{ name: 'MyMAIC' }],
+  creator: 'MyMAIC',
+  keywords: ['AI 教学', '课堂生成', '教师备课', '多智能体课堂', 'AI 教育', 'MyMAIC'],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'zh_CN',
+    siteName: 'MyMAIC',
+    title: 'MyMAIC · AI 教学工作台',
+    description:
+      '把一句教学目标变成结构、讲义、互动与课后辅导都可运行的课堂。',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'MyMAIC · AI 教学工作台',
+    description:
+      '把一句教学目标变成结构、讲义、互动与课后辅导都可运行的课堂。',
+  },
   icons: {
     icon: '/icon.png',
     apple: '/apple-icon.png',

@@ -1,0 +1,53 @@
+# 构建上下文最小化 + 密钥隔离。
+# 没有这份文件时，.env.production、部署 tar 包、测试产物都会被 COPY 进镜像层。
+
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+node_modules
+.next
+out
+dist
+coverage
+playwright-report
+test-results
+.playwright-browsers
+*.tsbuildinfo
+
+# 本地部署包 / 运行时产物
+*.tar
+*.tar.gz
+tmp
+.tmp
+outputs
+video
+.data
+data/tutor-sessions
+data/profiles
+data/sessions
+data/agent-memories
+data/companion
+
+# 编辑器与代理缓存
+.vscode
+.idea
+.qoder
+.omo
+.workbuddy
+.gstack
+.cache-backup
+.reasonix
+.blurt
+.codegraph
+.codex
+.agents
+.minimum
+
+# 文档与截图不参与运行（minimum/ 是本地 TTS 运行时代码，必须保留）
+docs
+pics
+lat.md

@@ -414,6 +414,7 @@ export function ClassroomShell({
           seedTeacherText: '欢迎来到课堂。我们会先做简要概览，再进入引导练习。',
           seedStudentText: '我们可以在第一段讲解后暂停，并用语音提问吗？',
           providerFallbackAsr: 'OpenAI Whisper 未在服务端配置，已回退为 mock。',
+          serverAsrMockNotice: '服务器语音识别未配置：语音输入使用浏览器识别；上传音频转写需要先配置 Whisper。',
           providerFallbackTts: 'OpenAI TTS 未在服务端配置，已回退为 mock。',
           ttsGpuRequiredAlert: TTS_GPU_REQUIRED_ALERT,
           agentReplyFailed: '智能体回复服务暂时不可用，请稍后重试。',
@@ -599,6 +600,7 @@ export function ClassroomShell({
             seedTeacherText: 'Bienvenido al aula. Empezaremos con una vista general breve y despues pasaremos a practica guiada.',
             seedStudentText: 'Podemos pausar despues de la primera explicacion y hacer una pregunta por voz?',
             providerFallbackAsr: 'OpenAI Whisper no esta configurado en el servidor. Se usa proveedor mock.',
+            serverAsrMockNotice: 'El ASR del servidor no esta configurado: la voz usa el reconocimiento del navegador; subir audio para transcribir requiere Whisper.',
             providerFallbackTts: 'OpenAI TTS no esta configurado en el servidor. Se usa proveedor mock.',
             ttsGpuRequiredAlert: TTS_GPU_REQUIRED_ALERT,
             agentReplyFailed: 'El servicio de respuesta del agente no esta disponible temporalmente. Intentalo de nuevo.',
@@ -783,6 +785,7 @@ export function ClassroomShell({
           seedTeacherText: 'Welcome to the classroom. We will start with a concise overview, then shift into guided practice.',
           seedStudentText: 'Can we pause after the first explanation and ask a voice question?',
           providerFallbackAsr: 'OpenAI Whisper is not configured on server. Falling back to mock provider.',
+          serverAsrMockNotice: 'Server ASR is not configured: voice input uses browser recognition; uploading audio for transcription requires Whisper.',
           providerFallbackTts: 'OpenAI TTS is not configured on server. Falling back to mock provider.',
           ttsGpuRequiredAlert: TTS_GPU_REQUIRED_ALERT,
           agentReplyFailed: 'Agent LLM service is temporarily unavailable. Please retry your question.',
@@ -1979,6 +1982,10 @@ export function ClassroomShell({
         if (!openaiEnabled && asrProviderId === 'openai-whisper') {
           setAsrProviderId('mock');
           setServerVoiceStatus(ui.providerFallbackAsr);
+        } else if (!openaiEnabled && voiceEnabled) {
+          // 服务器 ASR 仍是 mock 时不要把「语音已开启」当成服务端识别可用。
+          // 浏览器识别照常可用，这条提示只说明音频上传转写尚未配置。
+          setServerVoiceStatus((current) => current ?? ui.serverAsrMockNotice);
         }
 
       } catch {
@@ -1991,7 +1998,7 @@ export function ClassroomShell({
     return () => {
       cancelled = true;
     };
-  }, [asrProviderId, providerSettings, ui.providerFallbackAsr]);
+  }, [asrProviderId, providerSettings, ui.providerFallbackAsr, ui.serverAsrMockNotice, voiceEnabled]);
 
   const flashPricingEntry = useCallback(() => {
     if (typeof window === 'undefined') return;

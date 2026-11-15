@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, BookOpen, Check, ChevronDown, GraduationCap, Landmark, Lock, ReceiptText } from 'lucide-react';
 import { useUiPreferences, type UiLanguage } from '@/lib/hooks/use-ui-preferences';
 import { useThemeStore, type ThemeId } from '@/lib/store/theme';
+import { SUPPORT_EMAIL } from '@/lib/site';
 import type { AuthSessionView, BillingPlanSummary, PaymentOrderSummary } from '@/lib/account';
 import { getPricingContent, type PaymentMethodId, type PricingPlanId } from './pricing-content';
 import { SubscribeFooter } from '@/components/subscribe-footer';
@@ -499,11 +500,10 @@ function PricingPageContent() {
   const sortedMethods = [...content.paymentMethods].sort(
     (a, b) => methodOrder.indexOf(a.id) - methodOrder.indexOf(b.id)
   );
-  const paidOrders = useMemo(
-    () => (session?.recentOrders ?? []).filter((order) => order.status === 'paid'),
-    [session],
-  );
-  const schoolMailto = `mailto:sapsap@qq.com?subject=${encodeURIComponent(
+  // A plain filter, not useMemo: this lives after the `!isReady` early return,
+  // and a hook here would change the hook order between renders.
+  const paidOrders = (session?.recentOrders ?? []).filter((order) => order.status === 'paid');
+  const schoolMailto = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
     language === 'zh-CN'
       ? 'MyMAIC 学校与团队询价'
       : language === 'es-ES'

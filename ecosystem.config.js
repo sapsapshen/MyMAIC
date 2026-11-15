@@ -3,7 +3,9 @@ module.exports = {
     {
       name: 'mymaic',
       script: 'npm',
-      args: 'start',
+      // 只绑定回环地址：公网入口统一交给 nginx 的 80/443。
+      // 审计时 8881 可被公网直连，等于绕过了证书、限流与统一日志。
+      args: 'start -- -H 127.0.0.1',
       cwd: '/data/mymaic',
       env: {
         NODE_ENV: 'production',

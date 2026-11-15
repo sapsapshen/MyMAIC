@@ -5,6 +5,10 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 .env*
+# 模板不含密钥，必须入库；真实 .env.production / .env.local 仍然忽略。
+!.env.example
+!.env.local.example
+!.env.production.example
 dist
 .omc/
 .local/

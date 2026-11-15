@@ -14,6 +14,13 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
+# 构建期需要公网 origin：metadataBase、robots.txt、sitemap.xml 都会把
+# APP_URL 烘焙进静态产物。.env.production 被 .dockerignore 排除（避免密钥
+# 进入镜像层），所以这里用 build arg 显式传入。
+ARG APP_URL
+ARG NEXT_PUBLIC_SUPPORT_EMAIL=support@alphalio.cn
+ENV APP_URL=$APP_URL
+ENV NEXT_PUBLIC_SUPPORT_EMAIL=$NEXT_PUBLIC_SUPPORT_EMAIL
 ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN npm run build

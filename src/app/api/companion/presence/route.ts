@@ -5,7 +5,7 @@
  * 未登录用户返回轻量结果，不写个体日志。
  */
 
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import {
   checkRateLimit,
@@ -28,6 +28,20 @@ const presenceSchema = z.object({
   visibility: z.enum(['visible', 'hidden']).nullable().optional(),
   language: z.enum(['zh-CN', 'en-US', 'es-ES']).optional(),
 });
+
+/**
+ * GET 不写任何状态。显式返回带 Allow 的 405，而不是让框架给出空体，
+ * 这样探针和前端调试时能直接看到“这里只接受 POST”。
+ */
+export function GET() {
+  return NextResponse.json(
+    {
+      code: 'METHOD_NOT_ALLOWED',
+      message: 'Use POST /api/companion/presence to report presence.',
+    },
+    { status: 405, headers: { Allow: 'POST' } },
+  );
+}
 
 export async function POST(request: NextRequest) {
   const startMs = Date.now();

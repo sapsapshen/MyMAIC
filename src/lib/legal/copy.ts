@@ -7,6 +7,8 @@
  *   * 输出内容为 AI 生成，平台显式标识并要求教师审核后使用。
  */
 
+import { SUPPORT_EMAIL } from '@/lib/site';
+
 export interface LegalSection {
   heading: string;
   body: string[];
@@ -21,7 +23,7 @@ export interface LegalDoc {
   contact: string;
 }
 
-const CONTACT_ZH = '本页未尽事宜，请联系 sapsap@qq.com。';
+const CONTACT_ZH = `本页未尽事宜，请联系 ${SUPPORT_EMAIL}。`;
 
 const PRIVACY_ZH: LegalDoc = {
   kicker: 'Legal',
@@ -142,7 +144,7 @@ const TERMS_ZH: LegalDoc = {
   contact: CONTACT_ZH,
 };
 
-const CONTACT_EN = 'For anything not covered here, contact sapsap@qq.com.';
+const CONTACT_EN = `For anything not covered here, contact ${SUPPORT_EMAIL}.`;
 
 const PRIVACY_EN: LegalDoc = {
   kicker: 'Legal',
@@ -263,7 +265,7 @@ const TERMS_EN: LegalDoc = {
   contact: CONTACT_EN,
 };
 
-const CONTACT_ES = 'Para cualquier tema no cubierto aqui, contacta con sapsap@qq.com.';
+const CONTACT_ES = `Para cualquier tema no cubierto aqui, contacta con ${SUPPORT_EMAIL}.`;
 
 const PRIVACY_ES: LegalDoc = {
   kicker: 'Legal',

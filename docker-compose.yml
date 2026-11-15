@@ -5,14 +5,20 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        APP_URL: ${APP_URL:?APP_URL is required}
+        NEXT_PUBLIC_SUPPORT_EMAIL: ${NEXT_PUBLIC_SUPPORT_EMAIL:-support@alphalio.cn}
     container_name: mymaic-app
     restart: unless-stopped
     ports:
-      - "3002:3002"
+      # 只映射到宿主机回环，由 nginx 终止 TLS 后转发；不要写成 "3002:3002"。
+      - "127.0.0.1:3002:3002"
     environment:
       - NODE_ENV=production
       - PORT=3002
       - APP_URL=${APP_URL:?APP_URL is required}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-}
+      - NEXT_PUBLIC_SUPPORT_EMAIL=${NEXT_PUBLIC_SUPPORT_EMAIL:-support@alphalio.cn}
       - DATABASE_URL=${DATABASE_URL:?DATABASE_URL must point to your local PostgreSQL instance}
       - SESSION_SECRET=${SESSION_SECRET:?SESSION_SECRET is required}
       - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}

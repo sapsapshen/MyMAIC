@@ -2,10 +2,12 @@
 
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 
+// 这是路由切换时的瞬时骨架，不是故障页。此前文案写「系统状态 / 加载中」，
+// 被预渲染进 HTML 后看起来像站点坏了；现在用产品名与进行时提示。
 const LOADING_COPY = {
-  'zh-CN': { kicker: '系统状态', title: '加载中', desc: '正在准备内容，请稍候…' },
-  'en-US': { kicker: 'System state', title: 'Loading', desc: 'Preparing content, please wait…' },
-  'es-ES': { kicker: 'Estado del sistema', title: 'Cargando', desc: 'Preparando contenido, espera…' },
+  'zh-CN': { kicker: 'MYMAIC', title: '正在打开工作台', desc: '内容马上就好，无需刷新。' },
+  'en-US': { kicker: 'MYMAIC', title: 'Opening your workspace', desc: 'Content is on its way — no need to refresh.' },
+  'es-ES': { kicker: 'MYMAIC', title: 'Abriendo tu espacio de trabajo', desc: 'El contenido está en camino; no hace falta recargar.' },
 };
 
 export default function Loading() {
