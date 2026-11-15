@@ -101,8 +101,18 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" data-theme="campus-light" suppressHydrationWarning>
       <body className="mymaic-redesign-body" suppressHydrationWarning>
+        {/*
+          主题必须在首次绘制前落到 <html>：整套 chrome 规则都以 html[data-theme]
+          为前缀，晚一步（等 React effect）首屏就会按未主题化级联排版，导航与进度条
+          落地时把正文整体推下去几百像素。
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var s=JSON.parse(localStorage.getItem('mymaic-theme')||'{}').state.themeId;document.documentElement.setAttribute('data-theme',s==='charter-navy'?'charter-navy':'campus-light')}catch(e){document.documentElement.setAttribute('data-theme','campus-light')}`,
+          }}
+        />
         <ThemeProvider>
           <ScrollManager />
           <Suspense fallback={null}>
