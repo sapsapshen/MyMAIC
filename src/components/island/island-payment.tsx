@@ -6,12 +6,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { PaymentOrderSummary } from '@/lib/account';
 import { useIslandActions } from '@/lib/island';
 import { ExpandedBottom } from '@/lib/island/content/island-layout';
-import { Caption, CompactText, ExpandedValue, NumberText, TitleStack } from '@/lib/island/content/island-text';
-import { islandAccent } from '@/lib/island/content/theme';
+import { Caption, CompactText, ExpandedSubtitle, ExpandedTitle, ExpandedValue, NumberText } from '@/lib/island/content/island-text';
 import { useActivity } from '@/lib/island/content/use-activity';
 
 import { formatClock, formatShortClock, type IslandCopy } from './island-copy';
 import { IslandGlyph, IslandTile } from './island-icon';
+import { islandLightAccent, islandLightInk } from './island-palette';
 import { IslandRing } from './island-ring';
 
 export interface IslandPaymentProps {
@@ -95,7 +95,7 @@ function PaymentActivity({
 }) {
   const island = useIslandActions();
   const waiting = phase === 'waiting';
-  const accent = phase === 'paid' ? islandAccent.green : phase === 'rejected' ? islandAccent.red : islandAccent.sky;
+  const accent = phase === 'paid' ? islandLightAccent.green : phase === 'rejected' ? islandLightAccent.red : islandLightAccent.sky;
   const clock = formatClock(elapsed);
   const badge = phase === 'paid' ? copy.paymentPaid : phase === 'rejected' ? copy.paymentRejected : formatShortClock(elapsed);
 
@@ -122,21 +122,26 @@ function PaymentActivity({
           // Plain text, not a steady number: the detached capsule of a two-activity split is a
           // fixed 62 pt and ellipsizes anything wider, and the ticking digits' measurement box is
           // wider than the glyphs. The expanded view keeps the animated figure.
-          <CompactText>{badge}</CompactText>
+          <CompactText color={islandLightInk.primary}>{badge}</CompactText>
         ),
       },
       minimal: <IslandRing value={waiting ? null : 1} color={accent} />,
       expanded: {
         leading: <IslandTile icon={QrCode} accent={accent} />,
-        center: <TitleStack title={waiting ? copy.paymentTitle : badge} subtitle={`${providerLabel} · ${amountLabel}`} />,
+        center: (
+          <div style={{ display: 'grid', gap: 1, minWidth: 0 }}>
+            <ExpandedTitle color={islandLightInk.primary}>{waiting ? copy.paymentTitle : badge}</ExpandedTitle>
+            <ExpandedSubtitle color={islandLightInk.secondary}>{`${providerLabel} · ${amountLabel}`}</ExpandedSubtitle>
+          </div>
+        ),
         trailing: waiting ? (
-          <ExpandedValue>
+          <ExpandedValue color={islandLightInk.primary}>
             <NumberText value={clock} motion="steady" />
           </ExpandedValue>
         ) : undefined,
         bottom: (
           <ExpandedBottom reach="lift">
-            <Caption>{waiting ? copy.paymentHint : copy.paymentPaidHint}</Caption>
+            <Caption color={islandLightInk.secondary}>{waiting ? copy.paymentHint : copy.paymentPaidHint}</Caption>
           </ExpandedBottom>
         ),
       },

@@ -1,0 +1,32 @@
+/*
+ * Transparent island surface.
+ *
+ * islandcn paints its pill, bridge, bubble and sensor cutout with `fill="#000"` presentation
+ * attributes. A CSS `fill` outranks a presentation attribute, so this removes the black without
+ * touching the vendored engine: the SVG silhouette still drives layout, the content clip and the
+ * press hit-areas, it just no longer paints a background.
+ *
+ * Scoped to the shape SVGs (direct children of the stage div) on purpose — a broader
+ * `[data-islandcn] svg path` would also reach lucide icons inside the content layer.
+ */
+[data-islandcn] > div > svg path {
+  fill: transparent;
+}
+
+/*
+ * The pill is a drag handle as well as a button. `manipulation` (the engine's default) lets the
+ * browser claim a touch for scrolling, which would cancel a drag mid-gesture.
+ */
+[data-islandcn-hit] {
+  touch-action: none;
+}
+
+/*
+ * With no background, legibility has to come from the glyphs themselves. A single light
+ * drop-shadow puts a halo behind text and rings so dark ink stays readable even when the island
+ * is dragged over a dark hero band or an image. One shadow, not two: this filter repaints with
+ * every island frame.
+ */
+.mymaic-island-stage {
+  filter: drop-shadow(0 0 6px rgba(248, 250, 252, 0.9));
+}

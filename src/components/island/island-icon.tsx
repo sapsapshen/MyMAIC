@@ -2,7 +2,9 @@
 
 import type { ComponentType, CSSProperties } from 'react';
 
-import { islandInk, islandSize, tint } from '@/lib/island/content/theme';
+import { islandSize, tint } from '@/lib/island/content/theme';
+
+import { islandLightInk } from './island-palette';
 
 /** Any icon set component that takes a size, a colour and a stroke — lucide-react qualifies. */
 export type IslandIconComponent = ComponentType<{ size?: number; color?: string; strokeWidth?: number; style?: CSSProperties }>;
@@ -24,7 +26,7 @@ interface IslandGlyphProps {
   strokeWidth?: number;
 }
 
-export function IslandGlyph({ icon: Icon, color = islandInk.primary, size = islandSize.compactGlyph, strokeWidth = 2.2 }: IslandGlyphProps) {
+export function IslandGlyph({ icon: Icon, color = islandLightInk.primary, size = islandSize.compactGlyph, strokeWidth = 2.2 }: IslandGlyphProps) {
   const overflow = (size * (inkScale - 1)) / 2;
 
   return (

@@ -8,7 +8,7 @@ import { FileUp } from 'lucide-react';
 import { PlatformNav } from '@/components/platform-nav';
 import { IslandTask } from '@/components/island/island-task';
 import { getIslandCopy } from '@/components/island/island-copy';
-import { islandAccent } from '@/lib/island/content/theme';
+import { islandLightAccent } from '@/components/island/island-palette';
 import { SubscribeFooter } from '@/components/subscribe-footer';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { getMessages } from '@/lib/i18n';
@@ -419,7 +419,7 @@ export default function PracticePage() {
     <IslandTask
       id="mymaic-upload"
       icon={FileUp}
-      accent={islandAccent.sky}
+      accent={islandLightAccent.sky}
       title={islandCopy.uploadTitle}
       pill={islandCopy.uploadPill}
       detail={islandCopy.uploadDetail}

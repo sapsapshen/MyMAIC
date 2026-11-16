@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { Presentation } from 'lucide-react';
 import { IslandTask } from '@/components/island/island-task';
 import { getIslandCopy } from '@/components/island/island-copy';
-import { islandAccent } from '@/lib/island/content/theme';
+import { islandLightAccent } from '@/components/island/island-palette';
 import { hasPaidTeacherAccess, type AuthSessionView } from '@/lib/account';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { SubscribeFooter } from '@/components/subscribe-footer';
@@ -709,7 +709,7 @@ function PptxPreviewContent() {
     <IslandTask
       id="mymaic-ppt"
       icon={Presentation}
-      accent={islandAccent.orange}
+      accent={islandLightAccent.orange}
       title={islandCopy.pptTitle}
       pill={`${Math.round(pptProgressValue)}%`}
       detail={stageMessage}

@@ -5,11 +5,11 @@ import { useEffect, useRef, useState } from 'react';
 
 import { IslandProgress, useIslandActions } from '@/lib/island';
 import { ExpandedBottom } from '@/lib/island/content/island-layout';
-import { CompactText, ExpandedValue, NumberText, TitleStack } from '@/lib/island/content/island-text';
-import { islandAccent, islandInk } from '@/lib/island/content/theme';
+import { CompactText, ExpandedSubtitle, ExpandedTitle, ExpandedValue, NumberText } from '@/lib/island/content/island-text';
 import { useActivity } from '@/lib/island/content/use-activity';
 
 import { IslandGlyph, IslandTile, type IslandIconComponent } from './island-icon';
+import { islandLightAccent, islandLightInk } from './island-palette';
 import { IslandRing } from './island-ring';
 
 export interface IslandTaskProps {
@@ -102,7 +102,7 @@ export function IslandTask(props: IslandTaskProps) {
 function TaskActivity({ phase, ...props }: IslandTaskProps & { phase: Exclude<Phase, 'idle'> }) {
   const island = useIslandActions();
   const settled = phase !== 'running';
-  const accent = phase === 'failed' ? islandAccent.red : (props.accent ?? islandAccent.blue);
+  const accent = phase === 'failed' ? islandLightAccent.red : (props.accent ?? islandLightAccent.blue);
   const badge = phase === 'done' ? props.doneLabel : phase === 'failed' ? props.errorLabel : props.pill;
   const detail = settled ? (props.settledDetail ?? props.detail) : props.detail;
   const percent = props.value === null || props.value === undefined ? null : Math.round(clamp01(props.value) * 100);
@@ -133,9 +133,9 @@ function TaskActivity({ phase, ...props }: IslandTaskProps & { phase: Exclude<Ph
         // number: in a two-activity split the detached capsule is a fixed 62.18 pt that clips past
         // two glyphs, so "42%" would read "4…". The expanded view keeps the unit and the wording.
         trailing: settled ? undefined : percent === null ? (
-          <CompactText>{props.pill}</CompactText>
+          <CompactText color={islandLightInk.primary}>{props.pill}</CompactText>
         ) : (
-          <CompactText>
+          <CompactText color={islandLightInk.primary}>
             <NumberText value={percent} motion="steady" />
           </CompactText>
         ),
@@ -143,9 +143,16 @@ function TaskActivity({ phase, ...props }: IslandTaskProps & { phase: Exclude<Ph
       minimal: <IslandRing value={settled ? 1 : (props.value ?? null)} color={accent} />,
       expanded: {
         leading: <IslandTile icon={props.icon} accent={accent} />,
-        center: <TitleStack title={props.title} subtitle={detail} />,
+        // Composed from the kit's primitives rather than TitleStack: TitleStack hard-codes the
+        // kit's white-on-black ink, which is invisible on a transparent pill over a light page.
+        center: (
+          <div style={{ display: 'grid', gap: 1, minWidth: 0 }}>
+            <ExpandedTitle color={islandLightInk.primary}>{props.title}</ExpandedTitle>
+            <ExpandedSubtitle color={islandLightInk.secondary}>{detail}</ExpandedSubtitle>
+          </div>
+        ),
         trailing: percent === null ? undefined : (
-          <ExpandedValue unit="%">
+          <ExpandedValue unit="%" color={islandLightInk.primary}>
             <NumberText value={percent} motion="steady" />
           </ExpandedValue>
         ),
@@ -154,7 +161,7 @@ function TaskActivity({ phase, ...props }: IslandTaskProps & { phase: Exclude<Ph
             <IslandProgress
               value={phase === 'done' ? 1 : (props.value ?? 0)}
               color={accent}
-              track={islandInk.track}
+              track={islandLightInk.track}
               height={6}
             />
           </ExpandedBottom>

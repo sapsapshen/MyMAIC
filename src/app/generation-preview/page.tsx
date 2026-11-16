@@ -7,7 +7,7 @@ import { Clapperboard, GraduationCap } from 'lucide-react';
 import { GenerationAgentReveal } from '@/components/generation-agent-reveal';
 import { IslandTask } from '@/components/island/island-task';
 import { getIslandCopy } from '@/components/island/island-copy';
-import { islandAccent } from '@/lib/island/content/theme';
+import { islandLightAccent } from '@/components/island/island-palette';
 
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { getMessages, getStepTitles, getStepDescriptions } from '@/lib/i18n';
@@ -1147,7 +1147,7 @@ export default function GenerationPreviewPage() {
     <IslandTask
       id="mymaic-generation"
       icon={GraduationCap}
-      accent={islandAccent.lagoon}
+      accent={islandLightAccent.green}
       title={islandCopy.generationTitle}
       pill={`${Math.round(overallProgress)}%`}
       detail={statusMessage}
@@ -1162,7 +1162,7 @@ export default function GenerationPreviewPage() {
     <IslandTask
       id="mymaic-video"
       icon={Clapperboard}
-      accent={islandAccent.purple}
+      accent={islandLightAccent.purple}
       title={islandCopy.videoTitle}
       pill={`${Math.round(videoTask?.progress ?? 0)}%`}
       detail={videoTask?.stageMessage || statusMessage}

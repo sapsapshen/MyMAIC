@@ -4,7 +4,9 @@ import type { ReactNode } from 'react';
 
 import { useIslandReducedMotion } from '@/lib/island';
 import { IslandStyle } from '@/lib/island/content/island-style';
-import { islandInk, islandSize } from '@/lib/island/content/theme';
+import { islandSize } from '@/lib/island/content/theme';
+
+import { islandLightInk } from './island-palette';
 
 const css = `
 .icn-mc-ring-fill { transition: stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -36,7 +38,7 @@ interface IslandRingProps {
  * ends. With no measurable progress it holds a quarter arc and turns; reduced motion keeps the arc
  * still, since a spinner that cannot spin still reads as "in progress" beside a live status line.
  */
-export function IslandRing({ value, color, track = islandInk.track, size = islandSize.compactGlyph, thickness = 2.5, children }: IslandRingProps) {
+export function IslandRing({ value, color, track = islandLightInk.track, size = islandSize.compactGlyph, thickness = 2.5, children }: IslandRingProps) {
   const reduced = useIslandReducedMotion();
   const indeterminate = value === null || !Number.isFinite(value);
   const clamped = indeterminate ? 0 : Math.min(1, Math.max(0, value ?? 0));
