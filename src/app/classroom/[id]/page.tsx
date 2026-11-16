@@ -14,6 +14,7 @@ import {
   loadGeneratedClassroomVideos,
   loadGenerationSession,
   loadRecentClassrooms,
+  saveClassroomPptPreview,
   saveGeneratedClassroomVideo,
 } from '@/lib/storage';
 import { useClassroomStore } from '@/lib/store/classroom';
@@ -103,14 +104,21 @@ export default function ClassroomPage() {
 
       const sessionForVoice = loadGenerationSession();
       const persistedPptPreview = loadClassroomPptPreview(params.id);
+      // Order: this browser's own run, then the copy stored with the classroom, then the local
+      // per-classroom cache. The server copy is what makes a classroom playable on another
+      // device; a resolved preview is written back so later opens skip the fallback chain.
+      const resolvePptPreview = (fromPayload?: GenerationSession['pptPreview']) => {
+        const fromSession = sessionForVoice?.classroomId === params.id ? sessionForVoice.pptPreview ?? null : null;
+        const resolved = fromSession ?? fromPayload ?? persistedPptPreview ?? null;
+        if (resolved) saveClassroomPptPreview(params.id, resolved);
+        return resolved;
+      };
 
       if (currentClassroom?.id === params.id) {
         if (sessionForVoice?.classroomId === params.id) {
           setVoiceEnabled(sessionForVoice.draft.includeVoice);
-          setPptPreview(sessionForVoice.pptPreview ?? persistedPptPreview);
-        } else {
-          setPptPreview(persistedPptPreview);
         }
+        setPptPreview(resolvePptPreview(currentClassroom.pptPreview ?? null));
         syncInitialScene(currentClassroom);
         setClassroom(currentClassroom);
         setLoading(false);
@@ -121,10 +129,8 @@ export default function ClassroomPage() {
       if (local) {
         if (sessionForVoice?.classroomId === params.id) {
           setVoiceEnabled(sessionForVoice.draft.includeVoice);
-          setPptPreview(sessionForVoice.pptPreview ?? persistedPptPreview);
-        } else {
-          setPptPreview(persistedPptPreview);
         }
+        setPptPreview(resolvePptPreview());
         useClassroomStore.getState().setClassroom(local);
         setClassroom(local);
         syncInitialScene(local);
@@ -141,10 +147,8 @@ export default function ClassroomPage() {
         const payload = (await response.json()) as { classroom: ClassroomPayload };
         if (sessionForVoice?.classroomId === params.id) {
           setVoiceEnabled(sessionForVoice.draft.includeVoice);
-          setPptPreview(sessionForVoice.pptPreview ?? persistedPptPreview);
-        } else {
-          setPptPreview(persistedPptPreview);
         }
+        setPptPreview(resolvePptPreview(payload.classroom.pptPreview ?? null));
         useClassroomStore.getState().setClassroom(payload.classroom);
         setClassroom(payload.classroom);
         syncInitialScene(payload.classroom);
@@ -154,7 +158,7 @@ export default function ClassroomPage() {
         const recovered = recent.find((item) => item.id === params.id);
         if (session?.classroomId === params.id) {
           setVoiceEnabled(session.draft.includeVoice);
-          setPptPreview(session.pptPreview ?? persistedPptPreview);
+          setPptPreview(resolvePptPreview(session.pptPreview ?? null));
           const sessionClassroom: ClassroomPayload = {
             id: params.id,
             title: session.classroomTitle,

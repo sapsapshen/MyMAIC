@@ -353,6 +353,11 @@ export interface ClassroomPayload {
   maxDiscussionRounds?: number;
   interaction?: ClassroomInteractionSession;
   generatedVideo?: GeneratedClassroomVideo;
+  /**
+   * The deck this classroom was built from. Stored with the classroom so the stage and playback
+   * still have slides on another device or after the browser's local cache is gone.
+   */
+  pptPreview?: PptPreviewSnapshot | null;
   generation?: {
     engine: 'llm' | 'deck' | 'deterministic';
     warnings: string[];

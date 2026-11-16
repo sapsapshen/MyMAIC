@@ -578,6 +578,7 @@ export function ClassroomShell({
           slideNarration: '讲解旁白',
           slideBulletFallback: '本页暂无要点',
           slidePreviewUnavailable: '当前课堂没有可展示的 PPTX 预览，请先完成 PPTX 生成或上传。',
+          slidePreviewDerived: '据课堂场景生成',
           pptPreviewZoomTitle: 'PPTX 预览放大查看',
           openPptPreviewCue: '打开 PPTX 预览',
           openPptPreviewHint: '点击查看课件',
@@ -764,6 +765,7 @@ export function ClassroomShell({
             slideNarration: 'Narracion',
             slideBulletFallback: 'No hay puntos clave para esta diapositiva',
             slidePreviewUnavailable: 'No hay vista previa renderizable de PPTX para esta clase todavia. Genera o sube un PPTX primero.',
+            slidePreviewDerived: 'Generada desde las escenas',
             pptPreviewZoomTitle: 'Vista previa PPTX ampliada',
             openPptPreviewCue: 'Abrir vista previa PPTX',
             openPptPreviewHint: 'Pulsa para abrir diapositivas',
@@ -949,6 +951,7 @@ export function ClassroomShell({
           slideNarration: 'Narration',
           slideBulletFallback: 'No key bullets for this slide',
           slidePreviewUnavailable: 'No renderable PPTX preview is available for this classroom yet. Generate or upload a PPTX first.',
+          slidePreviewDerived: 'Built from scenes',
           pptPreviewZoomTitle: 'Zoomed PPTX preview',
           openPptPreviewCue: 'Open PPTX preview',
           openPptPreviewHint: 'Tap to open slides',
@@ -1172,8 +1175,23 @@ export function ClassroomShell({
     });
   }, [assistantAgent, currentScene?.beats, currentScene?.id, studentAgent, teacherAgent, ui.aiAssistant, ui.aiTeacher, ui.assistantAction, ui.curiousStudent, ui.studentAction, ui.teacherAction]);
   const activePlaybackAction = currentSceneActions[activeActionIndex] || currentSceneActions[0] || null;
+  // A classroom without an attached deck (generated on another device, local cache cleared, or a
+  // run that never produced a PPTX) would leave the stage empty and playback silent. The scenes
+  // already carry a title and beats per scene, so derive one slide per scene and let playback show
+  // the lesson instead of an unavailable-preview notice.
+  const derivedPptPreview = useMemo(() => {
+    if (pptPreview || scenes.length === 0) return null;
+    const slides = scenes.map((scene, index) => ({
+      title: scene.title?.trim() || (language === 'zh-CN' ? `场景 ${index + 1}` : language === 'es-ES' ? `Escena ${index + 1}` : `Scene ${index + 1}`),
+      bullets: ((scene.beats?.length ? scene.beats : [scene.summary]) ?? []).filter(Boolean).slice(0, 6),
+      narration: '',
+    }));
+    return { title, language, slides };
+  }, [pptPreview, scenes, title, language]);
+
   const displayPptPreview = useMemo(() => {
-    if (!pptPreview || language === 'zh-CN') return pptPreview;
+    if (!pptPreview) return derivedPptPreview;
+    if (language === 'zh-CN') return pptPreview;
 
     return {
       ...pptPreview,
@@ -1185,8 +1203,9 @@ export function ClassroomShell({
         narration: sanitizeForUiLanguage(slide.narration, '', language),
       })),
     };
-  }, [language, pptPreview]);
+  }, [derivedPptPreview, language, pptPreview]);
   const pptSlides = displayPptPreview?.slides || [];
+  const pptPreviewDerived = !pptPreview && pptSlides.length > 0;
   const activePptSlideIndex = pptSlides.length > 0
     ? Math.min(activeSceneIndex, pptSlides.length - 1)
     : -1;
@@ -2509,6 +2528,7 @@ export function ClassroomShell({
         currentSceneActionsLength={currentSceneActions.length}
         playbackStatusText={playbackStatusText}
         activePptSlide={activePptSlide}
+        pptPreviewDerived={pptPreviewDerived}
         lightboxPptSlide={lightboxPptSlide}
         lessonVisualFrames={lessonVisualFrames}
         isPptPreviewLightboxOpen={isPptPreviewLightboxOpen}

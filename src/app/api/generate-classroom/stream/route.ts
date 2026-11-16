@@ -82,7 +82,13 @@ export async function POST(request: NextRequest) {
           onStep: emitStep,
         });
 
-        await saveServerClassroom(result.classroom, session.uid);
+        // The deck rides along in the classroom record: browsers keep their own copy, but a
+        // classroom opened elsewhere would otherwise have no slides to play.
+        const classroomWithPreview = {
+          ...result.classroom,
+          pptPreview: payload.pptPreview ?? null,
+        };
+        await saveServerClassroom(classroomWithPreview, session.uid);
 
         // A classroom scene sequence is a teaching order, so the learner path can
         // be derived inline. A bootstrap failure must not fail generation.
@@ -99,7 +105,7 @@ export async function POST(request: NextRequest) {
           encoder.encode(
             sse({
               type: 'done',
-              classroom: result.classroom,
+              classroom: classroomWithPreview,
             }),
           ),
         );

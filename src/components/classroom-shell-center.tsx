@@ -42,6 +42,8 @@ interface ClassroomShellCenterProps {
   currentSceneActionsLength: number;
   playbackStatusText: string;
   activePptSlide: PptSlide | null;
+  /** True when the stage is showing scene-derived slides because no PPTX deck is attached. */
+  pptPreviewDerived: boolean;
   lightboxPptSlide: PptSlide | null;
   lessonVisualFrames: LessonVisualFrame[];
   isPptPreviewLightboxOpen: boolean;
@@ -90,6 +92,7 @@ export function ClassroomShellCenter({
   currentSceneActionsLength,
   playbackStatusText,
   activePptSlide,
+  pptPreviewDerived,
   lightboxPptSlide,
   lessonVisualFrames,
   isPptPreviewLightboxOpen,
@@ -242,7 +245,10 @@ export function ClassroomShellCenter({
       ) : null}
       <div className="cr-canvas__stage">
           <div className="cr-canvas__slide-head">
-            <span className="cr-eyebrow">{ui.slidePreview}</span>
+            <span className="cr-eyebrow">
+              {ui.slidePreview}
+              {pptPreviewDerived ? ` · ${ui.slidePreviewDerived}` : ''}
+            </span>
             <div className="cr-playback-status">
               <span className={isScenePlaying ? 'cr-playback-dot cr-playback-dot--playing' : 'cr-playback-dot'} />
               <span>{playbackStatusText}</span>
