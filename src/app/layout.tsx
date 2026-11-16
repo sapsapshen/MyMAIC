@@ -45,6 +45,7 @@ import '@/styles/design-system/theme-charter-navy.css';
 import '@/styles/design-system/chrome.css';
 import { ConditionalChrome } from '@/components/conditional-chrome';
 import { GuideFocusManager } from '@/components/guide-focus-manager';
+import { IslandHost } from '@/components/island/island-host';
 import { StudyCompanionDock } from '@/components/companion/study-companion-dock';
 import { ThemeProvider } from '@/components/theme-provider';
 import { ScrollManager } from '@/components/scroll-manager';
@@ -114,24 +115,30 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           }}
         />
         <ThemeProvider>
-          <ScrollManager />
-          <Suspense fallback={null}>
-            <GuideFocusManager />
-          </Suspense>
-          <a className="skip-link" href="#main-content">
-            跳到主要内容
-          </a>
-          <ConditionalChrome />
-          <GsapAutoReveal />
-          <div id="main-content" tabIndex={-1}>
-            {children}
-          </div>
           {/*
-            Study-Mate 学习伴侣 Agent 的呈现层：常驻所有页面右下角。
-            刻意放在 ConditionalChrome 之外 —— 后者在 /、/practice、/dashboard
-            会返回 null（这些路由自渲染 chrome），而伴侣角色必须全站可见。
+            灵动岛（islandcn）宿主：全站唯一的任务活动栈。它渲染在 ThemeProvider 内、
+            各路由之外，页面只镜像自己已有的状态，不接管任何轮询或跳转逻辑。
           */}
-          <StudyCompanionDock />
+          <IslandHost>
+            <ScrollManager />
+            <Suspense fallback={null}>
+              <GuideFocusManager />
+            </Suspense>
+            <a className="skip-link" href="#main-content">
+              跳到主要内容
+            </a>
+            <ConditionalChrome />
+            <GsapAutoReveal />
+            <div id="main-content" tabIndex={-1}>
+              {children}
+            </div>
+            {/*
+              Study-Mate 学习伴侣 Agent 的呈现层：常驻所有页面右下角。
+              刻意放在 ConditionalChrome 之外 —— 后者在 /、/practice、/dashboard
+              会返回 null（这些路由自渲染 chrome），而伴侣角色必须全站可见。
+            */}
+            <StudyCompanionDock />
+          </IslandHost>
         </ThemeProvider>
       </body>
     </html>

@@ -81,6 +81,14 @@
     --z-drawer: 70;
     --z-modal: 90;
     --z-toast: 110;
+    /*
+      The live-activity island sits above the site chrome and below everything the user opens:
+      the numbers above describe intent, but the shipped stylesheets paint .plat-chrome at 400,
+      nav dropdowns and panels at 500, drawers at 700 and modals at 999+, so the island needs a
+      value that clears the bar without covering a menu. Unverified against this scale, a new
+      overlay lands under the nav.
+    */
+    --z-island: 450;
 
     /* ---- Layout ---- */
     --maxw: 1200px;

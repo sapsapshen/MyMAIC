@@ -3,6 +3,10 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
+import { Presentation } from 'lucide-react';
+import { IslandTask } from '@/components/island/island-task';
+import { getIslandCopy } from '@/components/island/island-copy';
+import { islandAccent } from '@/lib/island/content/theme';
 import { hasPaidTeacherAccess, type AuthSessionView } from '@/lib/account';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { SubscribeFooter } from '@/components/subscribe-footer';
@@ -664,6 +668,11 @@ function PptxPreviewContent() {
   const selectedSlide = previewDocument?.slides?.[selectedSlideIndex] || null;
   const pptProgressValue = task?.progress ?? Math.min(100, Math.round(((phaseIndex + 1) / text.processSteps.length) * 100));
 
+  // 灵动岛镜像：课件任务的状态与进度直接读自轮询已有的 task，不额外发起任何请求。
+  const islandCopy = getIslandCopy(language);
+  const pptTaskStatus = task?.status;
+  const pptIsRunning = pptTaskStatus === 'queued' || pptTaskStatus === 'running';
+
   if (!isReady) {
     return (
       <>
@@ -697,6 +706,20 @@ function PptxPreviewContent() {
 
   return (
     <>
+    <IslandTask
+      id="mymaic-ppt"
+      icon={Presentation}
+      accent={islandAccent.orange}
+      title={islandCopy.pptTitle}
+      pill={`${Math.round(pptProgressValue)}%`}
+      detail={stageMessage}
+      settledDetail={session.classroomTitle}
+      value={pptProgressValue / 100}
+      active={pptIsRunning}
+      outcome={pptTaskStatus === 'failed' || error ? 'error' : 'ok'}
+      doneLabel={islandCopy.pptDone}
+      errorLabel={islandCopy.pptFailed}
+    />
     <main className="preview-page pptx-preview-page pptx-preview-page--minimal">
 
       <section className="pptx-preview-card pptx-preview-card--minimal transition-page-frame">

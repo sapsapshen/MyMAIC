@@ -10,6 +10,8 @@ import { SUPPORT_EMAIL } from '@/lib/site';
 import type { AuthSessionView, BillingPlanSummary, PaymentOrderSummary } from '@/lib/account';
 import { getPricingContent, type PaymentMethodId, type PricingPlanId } from './pricing-content';
 import { SubscribeFooter } from '@/components/subscribe-footer';
+import { IslandPayment } from '@/components/island/island-payment';
+import { getIslandCopy } from '@/components/island/island-copy';
 import styles from './pricing.module.css';
 
 const PLAN_ICONS = {
@@ -546,6 +548,13 @@ function PricingPageContent() {
 
   return (
     <>
+    <IslandPayment
+      orderId={qrCheckout?.orderId || null}
+      orders={session?.recentOrders ?? []}
+      amountLabel={selectedPlanSummary ? `${selectedPlanSummary.currency} ${(selectedPlanSummary.amountMinor / 100).toFixed(0)}` : activePlan.price}
+      providerLabel={activeMethod.label}
+      copy={getIslandCopy(language)}
+    />
     <main className={`pricing-page ${shellClassName}`}>
       <section className="ss-hero">
         <div className="ss-container">

@@ -3,7 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
+import { Clapperboard, GraduationCap } from 'lucide-react';
 import { GenerationAgentReveal } from '@/components/generation-agent-reveal';
+import { IslandTask } from '@/components/island/island-task';
+import { getIslandCopy } from '@/components/island/island-copy';
+import { islandAccent } from '@/lib/island/content/theme';
 
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { getMessages, getStepTitles, getStepDescriptions } from '@/lib/i18n';
@@ -1123,6 +1127,12 @@ export default function GenerationPreviewPage() {
         ? 'gen-video-console__status--running'
         : 'gen-video-console__status--queued';
 
+  const islandCopy = getIslandCopy(language);
+  // 灵动岛镜像：只读 session/error/overallProgress/videoTask 这些页面已有的状态，不改变任何轮询与跳转。
+  const generationIsRunning = Boolean(session?.pptDeck?.outputUrl) && !error;
+  const videoTaskStatus = videoTask?.status;
+  const videoIsRunning = videoTaskStatus === 'queued' || videoTaskStatus === 'running';
+
   if (!isReady) {
     return (
       <>
@@ -1134,6 +1144,36 @@ export default function GenerationPreviewPage() {
 
   return (
     <>
+    <IslandTask
+      id="mymaic-generation"
+      icon={GraduationCap}
+      accent={islandAccent.lagoon}
+      title={islandCopy.generationTitle}
+      pill={`${Math.round(overallProgress)}%`}
+      detail={statusMessage}
+      settledDetail={session?.classroomTitle}
+      value={overallProgress / 100}
+      active={generationIsRunning}
+      outcome={error ? 'error' : 'ok'}
+      priority={2}
+      doneLabel={text.classroomReady}
+      errorLabel={islandCopy.generationFailed}
+    />
+    <IslandTask
+      id="mymaic-video"
+      icon={Clapperboard}
+      accent={islandAccent.purple}
+      title={islandCopy.videoTitle}
+      pill={`${Math.round(videoTask?.progress ?? 0)}%`}
+      detail={videoTask?.stageMessage || statusMessage}
+      settledDetail={session?.classroomTitle}
+      value={(videoTask?.progress ?? 0) / 100}
+      active={videoIsRunning}
+      outcome={videoTaskStatus === 'failed' ? 'error' : 'ok'}
+      priority={1}
+      doneLabel={islandCopy.videoDone}
+      errorLabel={islandCopy.videoFailed}
+    />
     <main className="preview-page preview-page--pro preview-page--no-scroll">
 
       <div className="transition-page-frame">

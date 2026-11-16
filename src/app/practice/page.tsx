@@ -4,7 +4,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
+import { FileUp } from 'lucide-react';
 import { PlatformNav } from '@/components/platform-nav';
+import { IslandTask } from '@/components/island/island-task';
+import { getIslandCopy } from '@/components/island/island-copy';
+import { islandAccent } from '@/lib/island/content/theme';
 import { SubscribeFooter } from '@/components/subscribe-footer';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { getMessages } from '@/lib/i18n';
@@ -318,6 +322,9 @@ export default function PracticePage() {
   };
 
   const attachedSourceName = draft.uploadedPpt?.sourceName || draft.pdfName;
+  // 灵动岛镜像：上传中/上传结果只读现有 draft 与 isUploadingPpt，不参与上传流程。
+  const islandCopy = getIslandCopy(uiLanguage);
+  const uploadedSourceSignal = draft.pdfUploadId ?? draft.uploadedPpt?.sourceDeckId ?? '';
   const visibleAgentProfiles = AGENT_PROFILE_LIBRARY.filter((agent) => (
     ['agent-teacher', 'agent-assistant', 'agent-curious-student', 'agent-note-taker', 'agent-debater'].includes(agent.id)
   ));
@@ -409,6 +416,21 @@ export default function PracticePage() {
 
   return (
     <>
+    <IslandTask
+      id="mymaic-upload"
+      icon={FileUp}
+      accent={islandAccent.sky}
+      title={islandCopy.uploadTitle}
+      pill={islandCopy.uploadPill}
+      detail={islandCopy.uploadDetail}
+      settledDetail={attachedSourceName}
+      value={null}
+      active={isUploadingPpt}
+      outcome={uploadedSourceSignal ? 'ok' : 'error'}
+      successSignal={uploadedSourceSignal}
+      doneLabel={islandCopy.uploadDone}
+      errorLabel={islandCopy.uploadFailed}
+    />
     <PlatformNav locale={uiLanguage} onLanguageChange={setLanguage} />
     <main className="app-shell app-shell--home app-shell--practice ss-page" style={{ marginTop: '0' }}>
       <style>{`

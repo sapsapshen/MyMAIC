@@ -14,6 +14,10 @@ const config = [
     '.tmp/**',
     'tmp/**',
     'src/components/hyperframes/**',
+    // islandcn is vendored upstream source refreshed from its registry; see
+    // src/lib/island/VENDORED.md. Linting it here only produces findings we
+    // cannot carry across a refresh.
+    'src/lib/island/**',
   ]),
   ...nextVitals,
   ...nextTypescript,

@@ -1,0 +1,168 @@
+'use client';
+
+import { Check, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+
+import { IslandProgress, useIslandActions } from '@/lib/island';
+import { ExpandedBottom } from '@/lib/island/content/island-layout';
+import { CompactText, ExpandedValue, NumberText, TitleStack } from '@/lib/island/content/island-text';
+import { islandAccent, islandInk } from '@/lib/island/content/theme';
+import { useActivity } from '@/lib/island/content/use-activity';
+
+import { IslandGlyph, IslandTile, type IslandIconComponent } from './island-icon';
+import { IslandRing } from './island-ring';
+
+export interface IslandTaskProps {
+  /** Stable activity id; one running pill per id. */
+  id: string;
+  icon: IslandIconComponent;
+  /** Accent while the work runs. Failures always redraw in red. */
+  accent?: string;
+  /** Expanded headline: the kind of work, already localized. */
+  title: string;
+  /** Pill text beside the ring: a percentage, or a verb of three or four characters. */
+  pill: string;
+  /** Status line under the headline — pass the page's own live message. */
+  detail: string;
+  /** 0 to 1, or `null` for work with no measurable progress. */
+  value?: number | null;
+  /** Whether the underlying work is running now. Mirrored page state; nothing here drives it. */
+  active: boolean;
+  /** How the run ended, once `active` goes false. */
+  outcome: 'ok' | 'error';
+  /**
+   * Optional proof of success: a value that changes only when the work lands (a fresh upload id, a
+   * task id). When it is set, the run settles as done only if the value differs from the one held
+   * when the run started, so a failed retry cannot report the previous run's result.
+   */
+  successSignal?: string;
+  doneLabel: string;
+  errorLabel: string;
+  /** Replaces `detail` once the run settles, e.g. where the output landed. */
+  settledDetail?: string;
+  /** Higher priority takes the primary pill when two runs share the island. Defaults to 0. */
+  priority?: number;
+}
+
+type Phase = 'running' | 'done' | 'failed' | 'idle';
+
+/**
+ * How long a finished task stays on the island before it dismisses itself. Long enough to read the
+ * outcome and start something else; short enough that a settled pill never outlives the news.
+ */
+const SETTLE_MS = 6000;
+
+const clamp01 = (value: number) => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
+
+/**
+ * Puts one of MyMAIC's background tasks on the island for as long as the page that runs it is open.
+ *
+ * It mirrors page state and never owns it: `active` is whatever the page already tracks (a polling
+ * flag, a task status, an upload boolean), and the activity follows that. When `active` drops the
+ * pill alerts with the outcome and lingers for `SETTLE_MS`, so the result is still readable after
+ * the fetch resolves; navigating away ends it immediately, which is the trade-off of a mirror.
+ */
+export function IslandTask(props: IslandTaskProps) {
+  const [phase, setPhase] = useState<Phase>(props.active ? 'running' : 'idle');
+  // Guards the settle transition: a page that mounts with nothing running must not show a result.
+  const hasRunRef = useRef(props.active);
+  hasRunRef.current = hasRunRef.current || props.active;
+  const propsRef = useRef(props);
+  propsRef.current = props;
+  const startSignalRef = useRef<string | undefined>(props.successSignal);
+
+  useEffect(() => {
+    if (props.active) {
+      startSignalRef.current = propsRef.current.successSignal;
+      setPhase('running');
+      return;
+    }
+    if (!hasRunRef.current) return;
+    const current = propsRef.current;
+    const settled = current.successSignal === undefined
+      ? current.outcome !== 'error'
+      : current.successSignal !== startSignalRef.current;
+    setPhase(settled ? 'done' : 'failed');
+  }, [props.active]);
+
+  useEffect(() => {
+    if (phase !== 'done' && phase !== 'failed') return;
+    const timer = window.setTimeout(() => {
+      hasRunRef.current = false;
+      setPhase('idle');
+    }, SETTLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
+
+  if (phase === 'idle') return null;
+
+  return <TaskActivity phase={phase} {...props} />;
+}
+
+function TaskActivity({ phase, ...props }: IslandTaskProps & { phase: Exclude<Phase, 'idle'> }) {
+  const island = useIslandActions();
+  const settled = phase !== 'running';
+  const accent = phase === 'failed' ? islandAccent.red : (props.accent ?? islandAccent.blue);
+  const badge = phase === 'done' ? props.doneLabel : phase === 'failed' ? props.errorLabel : props.pill;
+  const detail = settled ? (props.settledDetail ?? props.detail) : props.detail;
+  const percent = props.value === null || props.value === undefined ? null : Math.round(clamp01(props.value) * 100);
+
+  useActivity(
+    () => ({
+      id: props.id,
+      label: `${props.title} · ${badge}`,
+      priority: props.priority ?? 0,
+      alert: settled,
+      // A tap expands. On iOS a tap on a Live Activity opens its app; here the island is the app's
+      // own surface, and the engine reserves taps for `onPress` while a long-press expands. Without
+      // this a mouse click would swell the pill and do nothing, which reads as broken.
+      onPress: () => island.expand(props.id),
+      compact: {
+        leading: (
+          <IslandRing value={settled ? 1 : (props.value ?? null)} color={accent}>
+            {phase === 'done' ? (
+              <IslandGlyph icon={Check} color={accent} size={12} strokeWidth={2.6} />
+            ) : phase === 'failed' ? (
+              <IslandGlyph icon={X} color={accent} size={12} strokeWidth={2.6} />
+            ) : (
+              <IslandGlyph icon={props.icon} color={accent} size={11} />
+            )}
+          </IslandRing>
+        ),
+        // A settled run carries its result in the ring's check, and a running one shows a bare
+        // number: in a two-activity split the detached capsule is a fixed 62.18 pt that clips past
+        // two glyphs, so "42%" would read "4…". The expanded view keeps the unit and the wording.
+        trailing: settled ? undefined : percent === null ? (
+          <CompactText>{props.pill}</CompactText>
+        ) : (
+          <CompactText>
+            <NumberText value={percent} motion="steady" />
+          </CompactText>
+        ),
+      },
+      minimal: <IslandRing value={settled ? 1 : (props.value ?? null)} color={accent} />,
+      expanded: {
+        leading: <IslandTile icon={props.icon} accent={accent} />,
+        center: <TitleStack title={props.title} subtitle={detail} />,
+        trailing: percent === null ? undefined : (
+          <ExpandedValue unit="%">
+            <NumberText value={percent} motion="steady" />
+          </ExpandedValue>
+        ),
+        bottom: (
+          <ExpandedBottom reach="inset">
+            <IslandProgress
+              value={phase === 'done' ? 1 : (props.value ?? 0)}
+              color={accent}
+              track={islandInk.track}
+              height={6}
+            />
+          </ExpandedBottom>
+        ),
+      },
+    }),
+    [phase, props.id, props.icon, props.title, props.pill, badge, detail, percent, props.value, props.priority],
+  );
+
+  return null;
+}
