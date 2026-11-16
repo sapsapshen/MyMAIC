@@ -110,6 +110,21 @@ function getTrustedAppOrigin(request: NextRequest) {
   return null;
 }
 
+/**
+ * Where the server calls itself. `APP_URL` is the public origin (after the nginx move that is
+ * `http://120.53.222.178`, served on :80), which a browser reaches but the box may not: the app
+ * binds 127.0.0.1 only, so fetching the public origin from inside either hits a closed port
+ * (ECONNREFUSED) or depends on hairpin NAT. `MYMAIC_INTERNAL_ORIGIN` pins those self-calls to the
+ * listener the process actually owns.
+ */
+function getInternalAppOrigin(request: NextRequest) {
+  const internalOrigin = process.env.MYMAIC_INTERNAL_ORIGIN?.trim();
+  if (internalOrigin) {
+    return internalOrigin.replace(/\/$/, '');
+  }
+  return getTrustedAppOrigin(request);
+}
+
 function shouldMatchPath(pathname: string, paths: string[]): boolean {
   return paths.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`)
@@ -117,18 +132,25 @@ function shouldMatchPath(pathname: string, paths: string[]): boolean {
 }
 
 async function validateSession(request: NextRequest): Promise<SessionClaims | null> {
-  const trustedOrigin = getTrustedAppOrigin(request);
+  const trustedOrigin = getInternalAppOrigin(request);
   const sessionCookie = request.cookies.get('mymaic_session')?.value;
   if (!trustedOrigin || !sessionCookie) {
     return null;
   }
 
-  const response = await fetch(`${trustedOrigin}/api/auth/validate`, {
-    headers: {
-      cookie: `mymaic_session=${sessionCookie}`,
-    },
-    cache: 'no-store',
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${trustedOrigin}/api/auth/validate`, {
+      headers: {
+        cookie: `mymaic_session=${sessionCookie}`,
+      },
+      cache: 'no-store',
+    });
+  } catch {
+    // A failed self-call means "cannot confirm the session", not an application error: without
+    // this, one refused connection turns every gated page into a 500 instead of a sign-in redirect.
+    return null;
+  }
 
   if (!response.ok) {
     return null;
