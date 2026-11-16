@@ -358,6 +358,11 @@ export interface ClassroomPayload {
    * still have slides on another device or after the browser's local cache is gone.
    */
   pptPreview?: PptPreviewSnapshot | null;
+  /**
+   * The render task this classroom's video comes from. Kept even before the render finishes so any
+   * device can poll it and write the result back, instead of only the tab that submitted it.
+   */
+  videoTaskId?: string;
   generation?: {
     engine: 'llm' | 'deck' | 'deterministic';
     warnings: string[];

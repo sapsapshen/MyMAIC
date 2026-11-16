@@ -642,6 +642,7 @@ export default function GenerationPreviewPage() {
             classroomId: session.classroomId,
             classroomTitle: session.classroomTitle,
             pptPreview: session.pptPreview ?? null,
+            videoGenerationTaskId: submittedVideoTask?.id,
             parsedPdf,
             sources: research?.sources ?? [],
           }),

@@ -83,12 +83,22 @@ export const generateClassroomStreamBodySchema = z.object({
   classroomId: z.string().min(1),
   classroomTitle: z.string().min(1),
   pptPreview: pptPreviewSchema.nullable().optional(),
+  videoGenerationTaskId: z.string().trim().min(1).max(200).optional(),
   parsedPdf: z.object({
     documentName: z.string(),
     summary: z.string(),
     warnings: z.array(z.string()),
   }).nullable().optional(),
   sources: z.array(researchSourceSchema).optional(),
+}).passthrough();
+
+export const classroomVideoPatchSchema = z.object({
+  generatedVideo: z.object({
+    outputUrl: z.string().trim().min(1).max(2000),
+    taskId: z.string().trim().max(200).optional(),
+    mode: z.string().trim().max(60).optional(),
+    renderEngine: z.string().trim().max(60).optional(),
+  }),
 }).passthrough();
 
 export const registerBodySchema = z.object({

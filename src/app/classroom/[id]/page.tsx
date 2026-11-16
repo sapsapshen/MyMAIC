@@ -258,27 +258,69 @@ export default function ClassroomPage() {
     setGeneratedVideoUrl(null);
     setVideoStatusText(null);
 
-    const cached = loadGeneratedClassroomVideos()[params.id];
-    if (cached?.outputUrl) {
-      setGeneratedVideoUrl(cached.outputUrl);
-      setVideoStatusText(text.videoReady);
-    }
-
+    // The classroom record is the cross-device source of truth; the local cache and the live task
+    // poll only fill the gap for classrooms generated before the video was persisted.
     const session = loadGenerationSession();
-    if (session?.classroomId !== params.id || !session.videoGenerationTaskId) {
-      return;
-    }
-
+    const sessionMatches = session?.classroomId === params.id;
     let stopped = false;
     let attempts = 0;
     const maxAttempts = 40;
+    let pollTaskId: string | undefined;
+
+    const adoptVideo = (url: string, meta?: { mode?: VideoGenerationTask['mode']; renderEngine?: VideoGenerationTask['renderEngine']; taskId?: string } | null) => {
+      setGeneratedVideoUrl(url);
+      setVideoStatusText(text.videoReady);
+      saveGeneratedClassroomVideo({
+        classroomId: params.id,
+        classroomTitle: classroom?.title ?? (sessionMatches ? session?.classroomTitle : undefined) ?? params.id,
+        outputUrl: url,
+        mode: meta?.mode,
+        renderEngine: meta?.renderEngine,
+        taskId: meta?.taskId,
+        updatedAt: Date.now(),
+      });
+    };
+
+    const resolveVideoSource = async () => {
+      const cached = loadGeneratedClassroomVideos()[params.id];
+      const persisted = classroom?.id === params.id ? classroom.generatedVideo ?? null : null;
+      const knownUrl = persisted?.outputUrl ?? cached?.outputUrl ?? null;
+      if (knownUrl) {
+        adoptVideo(knownUrl, persisted);
+        return;
+      }
+
+      // A local snapshot may predate the video being written to the record, so ask the record
+      // before concluding there is nothing to play.
+      const response = await fetch(`/api/classroom/${params.id}`, { cache: 'no-store' }).catch(() => null);
+      if (stopped) return;
+      if (response?.ok) {
+        const json = (await response.json().catch(() => null)) as { classroom?: ClassroomPayload } | null;
+        const record = json?.classroom;
+        if (record?.generatedVideo?.outputUrl) {
+          adoptVideo(record.generatedVideo.outputUrl, record.generatedVideo);
+          return;
+        }
+        if (record?.videoTaskId) pollTaskId = record.videoTaskId;
+      }
+
+      if (!pollTaskId) {
+        pollTaskId = sessionMatches && session?.videoGenerationTaskId
+          ? session.videoGenerationTaskId
+          : classroom?.id === params.id
+            ? classroom.videoTaskId
+            : undefined;
+      }
+      if (pollTaskId) void poll();
+    };
 
     const poll = async () => {
       if (stopped || generatedVideoUrl) return;
       attempts += 1;
 
       try {
-        const response = await fetch(`/api/video-generation/task/${session.videoGenerationTaskId}`);
+        if (!pollTaskId) return;
+        const response = await fetch(`/api/video-generation/task/${pollTaskId}`);
         if (!response.ok) {
           if (attempts >= maxAttempts) {
             setVideoStatusText(text.videoPollingFailed);
@@ -296,14 +338,28 @@ export default function ClassroomPage() {
           setGeneratedVideoUrl(task.outputUrl);
           setVideoStatusText(text.videoReady);
           saveGeneratedClassroomVideo({
-            classroomId: session.classroomId,
-            classroomTitle: session.classroomTitle,
+            classroomId: params.id,
+            classroomTitle: sessionMatches ? session.classroomTitle : classroom?.title ?? params.id,
             outputUrl: task.outputUrl,
             mode: task.mode,
             renderEngine: task.renderEngine,
             taskId: task.id,
             updatedAt: Date.now(),
           });
+          // Persist it with the classroom so the next device (or a cleared cache) still has a
+          // playable video instead of a dimmed control.
+          void fetch(`/api/classroom/${params.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              generatedVideo: {
+                outputUrl: task.outputUrl,
+                taskId: task.id,
+                mode: task.mode,
+                renderEngine: task.renderEngine,
+              },
+            }),
+          }).catch(() => undefined);
           return;
         }
 
@@ -326,12 +382,12 @@ export default function ClassroomPage() {
       }
     };
 
-    void poll();
+    void resolveVideoSource();
 
     return () => {
       stopped = true;
     };
-  }, [generatedVideoUrl, params.id, text.videoFailed, text.videoGenerating, text.videoPollingFailed, text.videoReady]);
+  }, [classroom, generatedVideoUrl, params.id, text.videoFailed, text.videoGenerating, text.videoPollingFailed, text.videoReady]);
 
   if (!isReady) {
     return (

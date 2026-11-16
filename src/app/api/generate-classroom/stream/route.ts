@@ -8,6 +8,7 @@ import {
 } from '@/lib/server/api-route-schemas';
 import { getRequestSession } from '@/modules/identity';
 import { saveServerClassroom } from '@/lib/server/classroom-repo';
+import { getVideoGenerationTask } from '@/lib/server/video-task-status';
 import { bootstrapSubjectFromClassroom } from '@/lib/server/learning-paths-repo';
 import { hasPaidTeacherAccess } from '@/lib/account';
 import { generateClassroom } from '@/modules/generation';
@@ -82,11 +83,28 @@ export async function POST(request: NextRequest) {
           onStep: emitStep,
         });
 
-        // The deck rides along in the classroom record: browsers keep their own copy, but a
-        // classroom opened elsewhere would otherwise have no slides to play.
+        // The deck and the finished video ride along in the classroom record: browsers keep their
+        // own copies, but a classroom opened elsewhere would otherwise have no slides and no
+        // playable video.
+        const videoTask = payload.videoGenerationTaskId
+          ? await getVideoGenerationTask(payload.videoGenerationTaskId).catch(() => null)
+          : null;
+        const generatedVideo = videoTask?.status === 'completed' && videoTask.outputUrl
+          ? {
+              classroomId: payload.classroomId,
+              classroomTitle: result.classroom.title,
+              outputUrl: videoTask.outputUrl,
+              mode: videoTask.mode,
+              renderEngine: videoTask.renderEngine,
+              taskId: videoTask.id,
+              updatedAt: Date.now(),
+            }
+          : null;
         const classroomWithPreview = {
           ...result.classroom,
           pptPreview: payload.pptPreview ?? null,
+          ...(payload.videoGenerationTaskId ? { videoTaskId: payload.videoGenerationTaskId } : {}),
+          ...(generatedVideo ? { generatedVideo } : {}),
         };
         await saveServerClassroom(classroomWithPreview, session.uid);
 
