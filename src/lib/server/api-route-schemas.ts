@@ -100,7 +100,10 @@ export const registerBodySchema = z.object({
 
 export const loginBodySchema = z.object({
   email: z.string().email(),
-  password: z.string().min(8).max(128),
+  // No minimum length here on purpose: 8 characters is a registration policy, and applying it to
+  // sign-in rejects accounts whose password predates the rule before the hash is ever compared.
+  // The ceiling still bounds the scrypt input.
+  password: z.string().min(1).max(128),
 }).passthrough();
 
 export const checkoutBodySchema = z.object({

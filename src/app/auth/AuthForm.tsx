@@ -15,6 +15,7 @@ const AUTH_LABELS = {
     subtitle: '使用统一账号继续管理课堂、订阅与生成资产。',
     email: '邮箱地址',
     password: '密码（至少 8 位）',
+    passwordSignIn: '密码',
     displayName: '显示名称（可选）',
     signInButton: '继续',
     signUpButton: '创建账号',
@@ -41,6 +42,7 @@ const AUTH_LABELS = {
     subtitle: 'Use one account to manage classrooms, subscriptions, and generated assets.',
     email: 'Email address',
     password: 'Password (8+ characters)',
+    passwordSignIn: 'Password',
     displayName: 'Display name (optional)',
     signInButton: 'Continue',
     signUpButton: 'Create account',
@@ -67,6 +69,7 @@ const AUTH_LABELS = {
     subtitle: 'Usa una sola cuenta para gestionar aulas, suscripciones y activos generados.',
     email: 'Correo electronico',
     password: 'Contrasena (8+ caracteres)',
+    passwordSignIn: 'Contrasena',
     displayName: 'Nombre visible (opcional)',
     signInButton: 'Continuar',
     signUpButton: 'Crear cuenta',
@@ -112,7 +115,13 @@ export function AuthForm() {
   }, []);
 
   const labels = AUTH_LABELS[language] ?? AUTH_LABELS['en-US'];
-  const canSubmit = useMemo(() => email.trim().length > 0 && password.trim().length >= 8, [email, password]);
+  // The 8-character floor is a registration policy, not a login rule: enforcing it when signing in
+  // locks out accounts whose password predates it (they never get as far as the hash comparison).
+  const minPasswordLength = mode === 'signup' ? 8 : 1;
+  const canSubmit = useMemo(
+    () => email.trim().length > 0 && password.trim().length >= minPasswordLength,
+    [email, password, minPasswordLength],
+  );
   const destinationLabel = useMemo(() => {
     if (redirectTarget.startsWith('/pricing')) return labels.destinationPricing;
     if (redirectTarget.startsWith('/settings')) return labels.destinationSettings;
@@ -250,7 +259,7 @@ export function AuthForm() {
             <input
               type="password"
               className={`auth-form__input${errorMessage ? ' auth-form__input--has-error' : ''}`}
-              placeholder={labels.password}
+              placeholder={mode === 'signup' ? labels.password : labels.passwordSignIn}
               aria-label={labels.password}
               aria-invalid={Boolean(errorMessage)}
               aria-describedby={errorMessage ? 'auth-form-error' : undefined}
