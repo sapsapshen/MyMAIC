@@ -109,6 +109,22 @@ function IslandStage({ children }: { children: ReactNode }) {
 
   useIslandDrag(positionRef, setPosition);
 
+  // Collapse on a click anywhere outside the island. The engine already collapses on an outside
+  // pointerdown, but that runs before the browser has decided the gesture was a click (a drag or a
+  // cancelled press also starts with one). Listening for `click` as well makes "tap outside to
+  // close" hold on pointer and touch alike; collapsing twice is a no-op.
+  const presentation = island.presentation;
+  useEffect(() => {
+    if (presentation !== 'expanded') return;
+    const onDocumentClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest('[data-islandcn]')) return;
+      island.collapse();
+    };
+    document.addEventListener('click', onDocumentClick, true);
+    return () => document.removeEventListener('click', onDocumentClick, true);
+  }, [island, presentation]);
+
   return (
     <>
       {visible && position ? (

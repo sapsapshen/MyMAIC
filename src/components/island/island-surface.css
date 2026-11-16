@@ -1,16 +1,22 @@
 /*
- * Transparent island surface.
+ * Translucent island surface.
  *
  * islandcn paints its pill, bridge, bubble and sensor cutout with `fill="#000"` presentation
- * attributes. A CSS `fill` outranks a presentation attribute, so this removes the black without
- * touching the vendored engine: the SVG silhouette still drives layout, the content clip and the
- * press hit-areas, it just no longer paints a background.
+ * attributes. A CSS `fill` outranks a presentation attribute, so these rules repaint the shape
+ * without touching the vendored engine: the SVG silhouette still drives layout, the content clip
+ * and the press hit-areas.
+ *
+ * "淡背景色的透明" rather than either extreme: an opaque pill would sit on the light page as a
+ * solid slab, and a fully transparent one leaves dark text floating with nothing behind it. 80%
+ * white reads as frosted glass on the light page, still lets a dark hero band show through when
+ * the island is dragged over it, and keeps the ink at ~14:1 contrast.
  *
  * Scoped to the shape SVGs (direct children of the stage div) on purpose — a broader
- * `[data-islandcn] svg path` would also reach lucide icons inside the content layer.
+ * `[data-islandcn] svg path` would also reach lucide icons inside the content layer. The sensor
+ * cutout is covered by the same rule so the pill reads as one uniform surface.
  */
 [data-islandcn] > div > svg path {
-  fill: transparent;
+  fill: rgba(255, 255, 255, 0.8);
 }
 
 /*
@@ -22,11 +28,9 @@
 }
 
 /*
- * With no background, legibility has to come from the glyphs themselves. A single light
- * drop-shadow puts a halo behind text and rings so dark ink stays readable even when the island
- * is dragged over a dark hero band or an image. One shadow, not two: this filter repaints with
- * every island frame.
+ * Elevation for the glass: one soft shadow, not two — this filter repaints with every island
+ * frame. It lifts the pill off the page without darkening the fill.
  */
 .mymaic-island-stage {
-  filter: drop-shadow(0 0 6px rgba(248, 250, 252, 0.9));
+  filter: drop-shadow(0 8px 22px rgba(15, 23, 42, 0.18));
 }
