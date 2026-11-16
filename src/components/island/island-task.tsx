@@ -40,6 +40,11 @@ export interface IslandTaskProps {
   errorLabel: string;
   /** Replaces `detail` once the run settles, e.g. where the output landed. */
   settledDetail?: string;
+  /**
+   * The page's own error text. Shown while a failed run is unresolved, so the pill reports the
+   * actual problem rather than a generic "failed".
+   */
+  errorDetail?: string;
   /** Higher priority takes the primary pill when two runs share the island. Defaults to 0. */
   priority?: number;
 }
@@ -86,13 +91,26 @@ export function IslandTask(props: IslandTaskProps) {
   }, [props.active]);
 
   useEffect(() => {
-    if (phase !== 'done' && phase !== 'failed') return;
+    if (phase !== 'done') return;
     const timer = window.setTimeout(() => {
       hasRunRef.current = false;
       setPhase('idle');
     }, SETTLE_MS);
     return () => window.clearTimeout(timer);
   }, [phase]);
+
+  // A failure stays on the island. It is the page's problem, not a notification: the page is still
+  // showing the error, and a pill that vanished after six seconds would leave no trace of it. It
+  // leaves when the page clears the error without starting a new run, or when the page unmounts.
+  useEffect(() => {
+    if (phase !== 'failed') return;
+    if (props.outcome === 'error') return;
+    // A retry flips both flags in one commit; the restart effect above has already claimed the
+    // phase, and ending here would cancel it.
+    if (props.active) return;
+    hasRunRef.current = false;
+    setPhase('idle');
+  }, [phase, props.outcome, props.active]);
 
   if (phase === 'idle') return null;
 
@@ -104,7 +122,9 @@ function TaskActivity({ phase, ...props }: IslandTaskProps & { phase: Exclude<Ph
   const settled = phase !== 'running';
   const accent = phase === 'failed' ? islandLightAccent.red : (props.accent ?? islandLightAccent.blue);
   const badge = phase === 'done' ? props.doneLabel : phase === 'failed' ? props.errorLabel : props.pill;
-  const detail = settled ? (props.settledDetail ?? props.detail) : props.detail;
+  const detail = phase === 'failed'
+    ? (props.errorDetail ?? props.detail)
+    : settled ? (props.settledDetail ?? props.detail) : props.detail;
   const percent = props.value === null || props.value === undefined ? null : Math.round(clamp01(props.value) * 100);
 
   useActivity(

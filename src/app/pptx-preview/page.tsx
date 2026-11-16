@@ -714,6 +714,7 @@ function PptxPreviewContent() {
       pill={`${Math.round(pptProgressValue)}%`}
       detail={stageMessage}
       settledDetail={session.classroomTitle}
+      errorDetail={error ?? task?.error}
       value={pptProgressValue / 100}
       active={pptIsRunning}
       outcome={pptTaskStatus === 'failed' || error ? 'error' : 'ok'}

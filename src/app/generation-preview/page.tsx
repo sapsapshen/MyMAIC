@@ -1152,6 +1152,7 @@ export default function GenerationPreviewPage() {
       pill={`${Math.round(overallProgress)}%`}
       detail={statusMessage}
       settledDetail={session?.classroomTitle}
+      errorDetail={error ?? undefined}
       value={overallProgress / 100}
       active={generationIsRunning}
       outcome={error ? 'error' : 'ok'}
@@ -1167,6 +1168,7 @@ export default function GenerationPreviewPage() {
       pill={`${Math.round(videoTask?.progress ?? 0)}%`}
       detail={videoTask?.stageMessage || statusMessage}
       settledDetail={session?.classroomTitle}
+      errorDetail={videoTask?.error}
       value={(videoTask?.progress ?? 0) / 100}
       active={videoIsRunning}
       outcome={videoTaskStatus === 'failed' ? 'error' : 'ok'}
