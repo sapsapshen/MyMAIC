@@ -366,7 +366,9 @@ body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__footer {
   -webkit-backdrop-filter: blur(16px) saturate(180%);
   color: #2d2418;
   cursor: pointer;
-  opacity: 0;
+  /* Visible at rest: hover-reveal alone hides them on touch screens and for anyone who does not
+     think to sweep the stage. */
+  opacity: 0.55;
   transition: opacity 0.25s ease, transform 0.25s ease, background 0.2s ease;
   z-index: 10;
   box-shadow: 0 2px 12px rgba(139, 120, 90, 0.10);
@@ -375,7 +377,8 @@ body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__footer {
 .cr-slide-nav--prev { left: 14px; }
 .cr-slide-nav--next { right: 14px; }
 
-.cr-canvas__stage:hover .cr-slide-nav {
+.cr-canvas__stage:hover .cr-slide-nav,
+.cr-canvas__stage:focus-within .cr-slide-nav {
   opacity: 1;
 }
 
@@ -416,6 +419,33 @@ body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__footer {
 .cr-slide-play:hover {
   background: rgba(255, 255, 255, 0.78);
   transform: scale(1.08);
+}
+
+/* The classroom has no rendered video yet: the control stays in place, dimmed, and explains
+   itself when pressed. */
+.cr-slide-play--no-video {
+  opacity: 0.5;
+  color: #8a7f6d;
+}
+
+.cr-slide-play--no-video:hover {
+  opacity: 0.8;
+}
+
+.cr-slide-hint {
+  position: absolute;
+  right: 24px;
+  bottom: 118px;
+  max-width: 260px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(20, 40, 60, 0.92);
+  color: #f8fafc;
+  font-size: 12px;
+  line-height: 1.5;
+  z-index: 12;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
 }
 
 .teacher-avatar-overlay {
