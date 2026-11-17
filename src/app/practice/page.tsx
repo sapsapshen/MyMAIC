@@ -13,6 +13,7 @@ import { SubscribeFooter } from '@/components/subscribe-footer';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { getMessages } from '@/lib/i18n';
 import { AGENT_PROFILE_LIBRARY, DEFAULT_SELECTED_AGENT_IDS } from '@/lib/agent-profiles';
+import { OPEN_COURSE_PRESETS } from '@/lib/courses/practice-presets';
 import { deriveClassroomTitle } from '@/lib/ppt-preview';
 import {
   loadProviderSettings,
@@ -61,13 +62,17 @@ type LocaleCode = CourseDraft['language'];
 
 interface RequirementPreset {
   id: string;
+  /** Dropdown grouping. Curated presets omit it and fall back to 'curated'. */
+  group?: 'curated' | 'open-course';
+  /** Short menu label. Falls back to the full requirement when absent. */
+  label?: Record<LocaleCode, string>;
   requirement: Record<LocaleCode, string>;
   classroomPrompt: Record<LocaleCode, string>;
   videoPrompt: Record<LocaleCode, string>;
   defaults: Pick<CourseDraft, 'webSearch' | 'includeVoice' | 'includeVideoSearch' | 'includeVideoGeneration'>;
 }
 
-const requirementPresets: RequirementPreset[] = [
+const curatedPresets: RequirementPreset[] = [
   {
     id: 'transformer-attention-basics',
     requirement: {
@@ -184,6 +189,13 @@ const requirementPresets: RequirementPreset[] = [
   },
 ];
 
+/**
+ * Curated presets plus one entry per verified open course. The course entries
+ * come from `@/lib/courses/practice-presets`, so the dropdown and the
+ * `/api/courses/open-source` catalogue can never drift apart.
+ */
+const requirementPresets: RequirementPreset[] = [...curatedPresets, ...OPEN_COURSE_PRESETS];
+
 const agentLocaleZh: Record<string, { name: string; persona: string }> = {
   'agent-teacher': { name: 'AI 教师', persona: '主讲并控节奏。' },
   'agent-assistant': { name: 'AI 助教', persona: '补例子并查理解。' },
@@ -282,7 +294,14 @@ export default function PracticePage() {
   const hasRequirementContent = draft.requirement.trim().length > 0;
   const text = getMessages(draft.language, 'practice');
 
-  const localizedPresets = requirementPresets.map((preset) => ({ id: preset.id, label: preset.requirement[draft.language] }));
+  const localizedPresets = requirementPresets.map((preset) => ({
+    id: preset.id,
+    group: preset.group ?? 'curated',
+    // Course presets carry a short name; curated ones show the requirement itself.
+    label: preset.label?.[draft.language] ?? preset.requirement[draft.language],
+  }));
+  const curatedPresetOptions = localizedPresets.filter((preset) => preset.group === 'curated');
+  const openCoursePresetOptions = localizedPresets.filter((preset) => preset.group === 'open-course');
   const selectedPresetByRequirement = requirementPresets.find((preset) => preset.requirement[draft.language] === draft.requirement);
   const selectedPresetId = draft.promptHints?.presetId || selectedPresetByRequirement?.id || '';
   const selectedAgentIds = draft.agentConfig?.selectedIds || DEFAULT_SELECTED_AGENT_IDS;
@@ -526,7 +545,12 @@ export default function PracticePage() {
               <p className="panel-section__label">{text.courseRequirement}</p>
               <select className="preset-select" value={selectedPresetId} onChange={(event) => applyPreset(event.target.value)}>
                 <option value="">{text.selectPreset}</option>
-                {localizedPresets.map((preset) => (<option key={preset.id} value={preset.id}>{preset.label}</option>))}
+                <optgroup label={text.presetGroupCurated}>
+                  {curatedPresetOptions.map((preset) => (<option key={preset.id} value={preset.id}>{preset.label}</option>))}
+                </optgroup>
+                <optgroup label={text.presetGroupOpenCourse}>
+                  {openCoursePresetOptions.map((preset) => (<option key={preset.id} value={preset.id}>{preset.label}</option>))}
+                </optgroup>
               </select>
               <textarea id="requirement-composer-input" data-guide-focus="requirement-composer-target" ref={requirementTextareaRef} className="composer-textarea" rows={3} value={draft.requirement} aria-label={text.requirementAriaLabel} onChange={(event) => setDraft((current) => ({ ...current, requirement: event.target.value, promptHints: undefined }))} placeholder={text.placeholder} />
               <div className={`composer-reveal-stack${hasRequirementContent ? '' : ' composer-reveal-stack--muted'}`}>
