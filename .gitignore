@@ -51,3 +51,10 @@ video/
 
 # blurt (screen+voice recordings)
 .blurt/
+
+# runtime JSON state (authoritative copy lives in .runtime/data)
+data/
+# agent scratch attachments
+.reasonix/
+.runtime/
+.deploy-backups/

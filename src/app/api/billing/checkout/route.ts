@@ -34,6 +34,7 @@ export async function POST(request: NextRequest) {
       userId: claims.uid,
       audience: parsed.data.audience,
       provider: parsed.data.provider,
+      packId: parsed.data.packId,
     });
     const refreshedClaims = await refreshSession(claims.sid, claims.uid);
     const response = NextResponse.json(

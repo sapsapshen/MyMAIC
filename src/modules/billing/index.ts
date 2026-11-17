@@ -1,4 +1,16 @@
 export {
+  consumeCredit,
+  getCreditBalance,
+  getCreditPackById,
+  grantCreditsForOrder,
+  listCreditGrants,
+  listCreditPacks,
+  refundCredit,
+  type CreditGrantSummary,
+  type CreditKind,
+  type CreditPackSummary,
+} from './credits.ts';
+export {
   activateSubscriptionForOrder,
   createCheckoutIntent,
   ensureOrderPaid,

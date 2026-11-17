@@ -1,8 +1,9 @@
 import { promises as fs } from 'node:fs';
+import { dataPath } from '@/lib/server/runtime-paths';
 import path from 'node:path';
 import type { ClassroomChatMessage } from '@/lib/types';
 
-const SESSION_DIR = path.join(process.cwd(), 'data', 'sessions');
+const SESSION_DIR = dataPath('sessions');
 
 function getSessionFilePath(classroomId: string): string {
   return path.join(SESSION_DIR, `${Buffer.from(classroomId, 'utf8').toString('base64url')}.json`);

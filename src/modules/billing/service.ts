@@ -1,5 +1,6 @@
 import { createSign, randomUUID } from 'node:crypto';
 import { firstRow, query, withTransaction } from '@/modules/kernel';
+import { getCreditPackById, grantCreditsForOrder } from './credits.ts';
 import type {
   BillingPlanSummary,
   CheckoutIntentResult,
@@ -573,12 +574,36 @@ export async function ensureOrderPaid(orderId: string, userId: string) {
 
 export async function createCheckoutIntent(args: {
   userId: string;
-  audience: WorkspaceAudience;
+  audience?: WorkspaceAudience;
   provider: PaymentProviderId;
+  packId?: string;
 }): Promise<CheckoutIntentResult> {
-  const plan = await getPlanByAudience(args.audience);
-  if (!plan) {
-    throw new Error(`No active plan configured for audience ${args.audience}`);
+  // 两条商品线：订阅（audience）或预付额度包（packId）。
+  // 额度包被包装成 plan 形状复用同一套支付通道，避免给三个 provider 各写一份。
+  const pack = args.packId ? await getCreditPackById(args.packId) : null;
+  if (args.packId && !pack) {
+    throw new Error(`Unknown credit pack ${args.packId}`);
+  }
+
+  let plan: BillingPlanSummary;
+  if (pack) {
+    plan = {
+      id: pack.id,
+      code: pack.code,
+      audience: 'teacher',
+      intervalUnit: 'month',
+      currency: pack.currency,
+      amountMinor: pack.amountMinor,
+      name: pack.name,
+      description: pack.description,
+      active: true,
+    };
+  } else {
+    const resolved = args.audience ? await getPlanByAudience(args.audience) : null;
+    if (!resolved) {
+      throw new Error(`No active plan configured for audience ${args.audience ?? 'unknown'}`);
+    }
+    plan = resolved;
   }
 
   const orderId = `ord_${randomUUID()}`;
@@ -602,14 +627,16 @@ export async function createCheckoutIntent(args: {
   await query(
     `
       INSERT INTO payment_orders(
-        id, user_id, plan_id, provider, status, amount_minor, currency, checkout_url, external_order_id, provider_reference, metadata
+        id, user_id, plan_id, pack_id, credit_units, provider, status, amount_minor, currency, checkout_url, external_order_id, provider_reference, metadata
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13::jsonb)
     `,
     [
       orderId,
       args.userId,
-      plan.id,
+      pack ? null : plan.id,
+      pack ? pack.id : null,
+      pack ? pack.credits : null,
       args.provider,
       providerResult.status,
       plan.amountMinor,
@@ -617,12 +644,21 @@ export async function createCheckoutIntent(args: {
       providerResult.checkoutUrl,
       providerResult.externalOrderId,
       providerResult.providerReference,
-      JSON.stringify({ audience: args.audience, managed: providerResult.autoActivate, displayMode: providerResult.displayMode }),
+      JSON.stringify({
+        audience: args.audience ?? null,
+        packId: pack ? pack.id : null,
+        managed: providerResult.autoActivate,
+        displayMode: providerResult.displayMode,
+      }),
     ],
   );
 
   if (providerResult.autoActivate) {
-    await activateSubscriptionForOrder(args.userId, orderId, plan.id, args.provider);
+    if (pack) {
+      await grantCreditsForOrder({ userId: args.userId, orderId, packId: pack.id, provider: args.provider });
+    } else {
+      await activateSubscriptionForOrder(args.userId, orderId, plan.id, args.provider);
+    }
   }
 
   return {

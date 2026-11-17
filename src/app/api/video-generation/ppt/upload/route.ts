@@ -2,8 +2,14 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { NextRequest } from 'next/server';
 import { createRequestId, jsonError, jsonSuccess } from '@/lib/server/api-utils';
+import { getRequestSession } from '@/modules/identity';
 
-const VIDEO_PPT_DIR = path.join(process.cwd(), '.tmp', 'video-generation', 'ppt');
+// The standalone server chdirs into .next/standalone, so process.cwd() points into the
+// build output and a rebuild would wipe uploads. MYMAIC_VIDEO_TMP_DIR is the configured
+// runtime location: /data/mymaic/.runtime/video-generation.
+const VIDEO_GENERATION_DIR = process.env.MYMAIC_VIDEO_TMP_DIR?.trim()
+  || path.join(process.cwd(), '.tmp', 'video-generation');
+const VIDEO_PPT_DIR = path.join(VIDEO_GENERATION_DIR, 'ppt');
 const MAX_UPLOAD_BYTES = 30 * 1024 * 1024;
 
 function sanitizeFileSegment(value: string) {
@@ -35,6 +41,13 @@ export async function POST(request: NextRequest) {
   const requestId = createRequestId();
   const startMs = Date.now();
   const logContext = { request, routeKey: 'video-generation-ppt-upload', startMs } as const;
+
+  // Auth required: this endpoint writes a file to disk before any validation, so an
+  // anonymous caller must be rejected before the body is read.
+  const session = await getRequestSession(request);
+  if (!session) {
+    return jsonError(requestId, 'Authentication required', 401, 'AUTH_REQUIRED', undefined, logContext);
+  }
 
   const formData = await request.formData();
   const maybeFile = formData.get('file');

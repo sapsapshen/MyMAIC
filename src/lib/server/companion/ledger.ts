@@ -15,11 +15,12 @@
  */
 
 import { createHash, randomUUID } from 'node:crypto';
+import { dataPath } from '@/lib/server/runtime-paths';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import type { CompanionEvent, CompanionEventSource } from '@/lib/companion/types';
 
-const ROOT_DIR = path.join(process.cwd(), 'data', 'companion');
+const ROOT_DIR = dataPath('companion');
 const LEDGER_DIR = path.join(ROOT_DIR, 'ledger');
 const CHAIN_DIR = path.join(ROOT_DIR, 'chain');
 

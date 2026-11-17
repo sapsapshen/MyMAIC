@@ -1,7 +1,8 @@
 import { promises as fs } from 'node:fs';
+import { dataPath } from '@/lib/server/runtime-paths';
 import path from 'node:path';
 
-const AGENT_MEMORY_DIR = path.join(process.cwd(), 'data', 'agent-memories');
+const AGENT_MEMORY_DIR = dataPath('agent-memories');
 
 function getStorageKey(learnerId: string, agentId: string): string {
   return Buffer.from(`${learnerId}:${agentId}`, 'utf8').toString('base64url');

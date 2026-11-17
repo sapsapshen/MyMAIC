@@ -1,8 +1,9 @@
 import { promises as fs } from 'node:fs';
+import { dataPath } from '@/lib/server/runtime-paths';
 import path from 'node:path';
 import type { ClassroomInteractionSession, GeneratedScene, LearnerProfile } from '@/lib/types';
 
-const PROFILE_DIR = path.join(process.cwd(), 'data', 'profiles');
+const PROFILE_DIR = dataPath('profiles');
 
 function getProfileFilePath(learnerId: string): string {
   return path.join(PROFILE_DIR, `${Buffer.from(learnerId, 'utf8').toString('base64url')}.json`);

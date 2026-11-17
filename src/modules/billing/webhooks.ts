@@ -1,3 +1,4 @@
+import { grantCreditsForOrder } from './credits.ts';
 import { createDecipheriv, createVerify, randomUUID } from 'node:crypto';
 import type { PaymentProviderId } from '@/lib/account';
 import { query } from '@/modules/kernel';
@@ -22,7 +23,12 @@ export interface PaymentOrderRecord {
   status: 'pending' | 'paid' | 'failed' | 'canceled';
   amountMinor: number;
   currency: string;
-  planId: string;
+  /** 订阅订单的 plan；额度包订单为 null。 */
+  planId: string | null;
+  /** 额度包订单的包 id；订阅订单不填。 */
+  packId?: string | null;
+  /** 该订单发放的额度数量；订阅订单不填。 */
+  creditUnits?: number | null;
 }
 
 export interface PaymentWebhookRepository {
@@ -92,10 +98,12 @@ export const databaseWebhookRepository: PaymentWebhookRepository = {
       status: PaymentOrderRecord['status'];
       amount_minor: number;
       currency: string;
-      plan_id: string;
+      plan_id: string | null;
+      pack_id: string | null;
+      credit_units: number | null;
     }>(
       `
-        SELECT id, user_id, provider, status, amount_minor, currency, plan_id
+        SELECT id, user_id, provider, status, amount_minor, currency, plan_id, pack_id, credit_units
         FROM payment_orders
         WHERE provider = $1
           AND (id = $2 OR external_order_id = $2 OR provider_reference = $2)
@@ -115,10 +123,29 @@ export const databaseWebhookRepository: PaymentWebhookRepository = {
       amountMinor: row.amount_minor,
       currency: row.currency,
       planId: row.plan_id,
+      packId: row.pack_id,
+      creditUnits: row.credit_units,
     };
   },
 
   async activateOrder(order, notification) {
+    // 额度包订单：发券，不建订阅。订阅订单：建订阅，权益由订阅实时派生。
+    if (order.packId) {
+      return grantCreditsForOrder({
+        userId: order.userId,
+        orderId: order.id,
+        packId: order.packId,
+        provider: notification.provider,
+      });
+    }
+
+    if (!order.planId) {
+      throw new PaymentValidationError(
+        `Order ${order.id} has neither a plan nor a credit pack.`,
+        'PAYMENT_ORDER_HAS_NO_PRODUCT',
+      );
+    }
+
     return activateSubscriptionForOrder(order.userId, order.id, order.planId, notification.provider);
   },
 };

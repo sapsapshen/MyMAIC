@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createRequestId, jsonError, parseJsonBody } from '@/lib/server/api-utils';
+import { checkRateLimit, createRequestId, getClientIp, jsonError, parseJsonBody } from '@/lib/server/api-utils';
 import { loginBodySchema, mapZodIssues, type LoginBody } from '@/lib/server/api-route-schemas';
 import { buildAuthSessionView } from '@/modules/identity';
 import { verifyPassword } from '@/modules/identity';
@@ -21,6 +21,21 @@ export async function POST(request: NextRequest) {
       { issues: mapZodIssues(parsed.error.issues) },
       logContext,
     );
+  }
+
+  // Shadow first: RATE_LIMIT_MODE=shadow logs would_block and never returns 429.
+  const ip = getClientIp(request);
+  const rate = checkRateLimit({
+    key: 'auth-login',
+    identifier: ip + '|' + parsed.data.email.trim().toLowerCase(),
+    limit: 10,
+    windowMs: 60_000,
+    shadow: process.env.RATE_LIMIT_MODE === 'shadow',
+  });
+  if (!rate.allowed) {
+    return jsonError(requestId, 'Too many login attempts', 429, 'RATE_LIMIT_EXCEEDED', {
+      retryAfterSec: rate.retryAfterSec,
+    }, logContext);
   }
 
   const user = await findUserByEmail(parsed.data.email);

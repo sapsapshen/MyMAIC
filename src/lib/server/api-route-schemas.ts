@@ -116,10 +116,22 @@ export const loginBodySchema = z.object({
   password: z.string().min(1).max(128),
 }).passthrough();
 
-export const checkoutBodySchema = z.object({
-  audience: audienceSchema,
-  provider: paymentProviderSchema,
-}).passthrough();
+export const checkoutBodySchema = z
+  .object({
+    audience: audienceSchema.optional(),
+    provider: paymentProviderSchema,
+    /** 买额度包时必填；与 audience 二选一。 */
+    packId: z.string().trim().min(1).max(64).optional(),
+  })
+  .passthrough()
+  .refine((value) => Boolean(value.audience || value.packId), {
+    message: 'Either audience or packId is required.',
+    path: ['audience'],
+  })
+  .refine((value) => !(value.audience && value.packId), {
+    message: 'Provide either audience or packId, not both.',
+    path: ['packId'],
+  });
 
 const assessmentKindSchema = z.enum(['in_class_process', 'draft_chain', 'oral_probe']);
 const assessmentAiPolicySchema = z.enum(['forbidden', 'disclose', 'allowed_cite']);

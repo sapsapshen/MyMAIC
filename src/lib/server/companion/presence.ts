@@ -11,12 +11,13 @@
  */
 
 import { promises as fs } from 'node:fs';
+import { dataPath } from '@/lib/server/runtime-paths';
 import path from 'node:path';
 import { appendEvent } from './ledger.ts';
 import { publish } from '@/modules/companion';
 import type { UiLanguage } from '@/lib/i18n';
 
-const PRESENCE_FILE = path.join(process.cwd(), 'data', 'companion', 'presence.json');
+const PRESENCE_FILE = dataPath('companion', 'presence.json');
 const DWELL_EVENT_INTERVAL_MS = 60_000;
 /** 重新进入时，与上次活跃间隔超过该阈值即视为"回归"。 */
 export const RETURNING_GAP_MS = 30 * 60_000;

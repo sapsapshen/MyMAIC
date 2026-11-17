@@ -19,6 +19,7 @@
  */
 
 import { promises as fs } from 'node:fs';
+import { dataPath } from '@/lib/server/runtime-paths';
 import path from 'node:path';
 import { appendEvent, SYSTEM_LEARNER, tailLedger } from './ledger.ts';
 import { checkEvolution } from './evolution-watch.ts';
@@ -32,7 +33,7 @@ import {
   releaseHeartbeatStart,
 } from './start-gate.ts';
 
-const STATE_FILE = path.join(process.cwd(), 'data', 'companion', 'heartbeat.json');
+const STATE_FILE = dataPath('companion', 'heartbeat.json');
 
 const DEFAULT_TICK_MS = Number(process.env.COMPANION_TICK_MS ?? 30_000);
 

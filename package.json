@@ -21,7 +21,8 @@
     "companion:verify-log": "node scripts/companion-verify-log.mjs",
     "playwright:install": "node scripts/mentor-playwright.cjs install",
     "test:mentor": "node scripts/mentor-playwright.cjs test",
-    "test:mentor:headed": "node scripts/mentor-playwright.cjs test --headed"
+    "test:mentor:headed": "node scripts/mentor-playwright.cjs test --headed",
+    "postbuild": "rm -rf .next/standalone/.next/static && cp -r .next/static .next/standalone/.next/static && (test -d public && rm -rf .next/standalone/public && cp -r public .next/standalone/public || true) && node -e \"const fs=require('fs');const d='.next/standalone/.next/static/chunks';if(!fs.existsSync(d)||fs.readdirSync(d).length===0){console.error('[postbuild] standalone static 未同步，构建产物不完整');process.exit(1)}console.log('[postbuild] standalone static synced:',fs.readdirSync(d).length,'chunks')\""
   },
   "dependencies": {
     "@alicloud/pop-core": "^1.8.0",

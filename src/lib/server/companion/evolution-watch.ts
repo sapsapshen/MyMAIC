@@ -18,6 +18,7 @@
  */
 
 import { createHash } from 'node:crypto';
+import { dataPath } from '@/lib/server/runtime-paths';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { appendEvent, SYSTEM_LEARNER } from './ledger.ts';
@@ -26,7 +27,7 @@ import { publish } from '@/modules/companion';
 export const COMPANION_AGENT_ID = 'study-companion';
 
 const EVOLVE_ROOT = path.join(process.cwd(), 'evolve');
-const STATE_DIR = path.join(process.cwd(), 'data', 'companion', 'evolution');
+const STATE_DIR = dataPath('companion', 'evolution');
 
 interface WatchState {
   /** 当前 agent_state 合并 hash */

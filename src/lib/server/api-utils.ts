@@ -142,6 +142,8 @@ export function checkRateLimit(options: {
   identifier: string;
   limit: number;
   windowMs: number;
+  /** shadow: log the would-be block and keep serving, so a new limit can be sized safely. */
+  shadow?: boolean;
 }) {
   const now = Date.now();
   cleanupRateLimitStore(now);
@@ -167,6 +169,22 @@ export function checkRateLimit(options: {
 
   if (existing.count >= config.limit) {
     const retryAfterSec = Math.max(1, Math.ceil((config.windowMs - (now - existing.windowStartMs)) / 1000));
+    if (options.shadow) {
+      // RATE_LIMIT_MODE=shadow: count the block, log it, serve anyway.
+      console.warn('[api][rate-limit][shadow] would_block ' + JSON.stringify({
+        key: options.key,
+        identifier: options.identifier,
+        count: existing.count,
+        limit: config.limit,
+        windowMs: config.windowMs,
+        retryAfterSec,
+      }));
+      return {
+        allowed: true,
+        remaining: 0,
+        retryAfterSec,
+      };
+    }
     return {
       allowed: false,
       remaining: 0,

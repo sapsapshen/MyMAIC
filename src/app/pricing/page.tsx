@@ -169,6 +169,17 @@ function renderMethodIcon(methodId: PaymentMethodId, monochrome: boolean) {
   return <svg viewBox="0 0 24 24" fill={fill} width={24} height={24}><path d="M16.076,13.732c0.862-1.494,1.55-3.196,2.003-5.045h-4.731V6.988h5.795V6.04h-5.795V3.207h-2.365 c-0.415,0-0.415,0.408-0.415,0.408V6.04H4.707v0.948h5.861v1.699H5.729v0.948h9.386c-0.343,1.18-0.805,2.288-1.352,3.294 c-3.045-1.002-6.295-1.814-8.337-1.314c-1.305,0.321-2.146,0.893-2.641,1.493c-2.267,2.751-0.641,6.929,4.147,6.929 c2.831,0,5.559-1.574,7.673-4.168C17.758,17.381,24,19.976,24,19.976v0.157c0,2.117-1.719,3.833-3.843,3.833H3.845 C1.72,23.966,0,22.249,0,20.132V3.868C0,1.75,1.72,0.034,3.845,0.034h16.312C22.281,0.034,24,1.75,24,3.868v12.409 c0,0-0.784-0.062-4.24-1.216C18.8,14.74,17.511,14.25,16.076,13.732z M5.834,13.034c-0.6,0.059-1.725,0.324-2.341,0.866 c-1.845,1.604-0.741,4.537,2.993,4.537c2.17,0,4.339-1.384,6.042-3.599C10.104,13.659,8.052,12.816,5.834,13.034z"/></svg>;
 }
 
+type LessonPackSummary = {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  currency: string;
+  amountMinor: number;
+  credits: number;
+  validDays: number;
+};
+
 function PricingPageContent() {
   const { isReady, language } = useUiPreferences();
   const themeId = useThemeStore((state) => state.themeId);
@@ -194,6 +205,25 @@ function PricingPageContent() {
   const [invoiceOrderId, setInvoiceOrderId] = useState('');
   const [invoiceState, setInvoiceState] = useState<'idle' | 'submitting' | 'success' | 'failed'>('idle');
   const [invoiceMessage, setInvoiceMessage] = useState('');
+  const [lessonPacks, setLessonPacks] = useState<LessonPackSummary[]>([]);
+  const [packLoadingId, setPackLoadingId] = useState('');
+
+  // 额度包商品走公开接口：未登录也要能看见「单节课多少钱」，
+  // 否则用户连要不要注册都判断不了。
+  useEffect(() => {
+    let active = true;
+    fetch('/api/billing/packs', { cache: 'no-store' })
+      .then((response) => response.json())
+      .then((payload: { packs?: LessonPackSummary[] } | null) => {
+        if (active && Array.isArray(payload?.packs)) {
+          setLessonPacks(payload.packs);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const content = getPricingContent(language);
   const ui = UI_CHROME[language] ?? UI_CHROME['en-US'];
@@ -491,6 +521,80 @@ function PricingPageContent() {
       setCheckoutMessage(language === 'zh-CN' ? '创建支付时发生错误，请稍后再试。' : language === 'es-ES' ? 'Ocurrio un error al crear el pago. Intentalo de nuevo.' : 'An error occurred while creating checkout. Please try again.');
     } finally {
       setCheckoutLoading(false);
+    }
+  }
+
+  async function handlePackCheckout(packId: string) {
+    if (!session?.authenticated) {
+      router.push(`/auth?redirect=${encodeURIComponent('/pricing')}`);
+      return;
+    }
+
+    setPackLoadingId(packId);
+    setCheckoutMessage('');
+    setQrCheckout(null);
+    setQrImageUrl('');
+
+    try {
+      const response = await fetch('/api/billing/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ packId, provider: selectedMethod }),
+      });
+      const payload = await response.json().catch(() => null) as {
+        error?: string;
+        checkout?: {
+          orderId?: string;
+          checkoutUrl: string | null;
+          displayMode?: 'redirect' | 'qr';
+          qrContent?: string | null;
+          message?: string;
+          providerReference?: string | null;
+        };
+        session?: AuthSessionView;
+      } | null;
+
+      if (!response.ok) {
+        setCheckoutMessage(payload?.error || 'Checkout failed.');
+        return;
+      }
+
+      if (payload?.session) {
+        setSession(payload.session);
+      }
+
+      if (payload?.checkout?.displayMode === 'qr' && payload.checkout.qrContent) {
+        setQrCheckout({
+          orderId: payload.checkout.orderId || '',
+          provider: selectedMethod,
+          qrContent: payload.checkout.qrContent,
+          providerReference: payload.checkout.providerReference,
+          message: payload.checkout.message || ui.qrHint,
+        });
+        setCheckoutMessage(payload.checkout.message || ui.qrHint);
+        document.getElementById('lesson-packs')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      if (payload?.checkout?.checkoutUrl) {
+        window.location.href = payload.checkout.checkoutUrl;
+        return;
+      }
+
+      setCheckoutMessage(
+        payload?.checkout?.message
+        || (language === 'zh-CN' ? '支付已处理。' : language === 'es-ES' ? 'El pago fue procesado.' : 'Checkout completed.'),
+      );
+    } catch {
+      setCheckoutMessage(
+        language === 'zh-CN'
+          ? '创建支付时发生错误，请稍后再试。'
+          : language === 'es-ES'
+            ? 'Ocurrio un error al crear el pago. Intentalo de nuevo.'
+            : 'An error occurred while creating checkout. Please try again.',
+      );
+    } finally {
+      setPackLoadingId('');
     }
   }
 
@@ -944,6 +1048,81 @@ function PricingPageContent() {
           </aside>
         </div>
       </section>
+
+      {lessonPacks.length > 0 ? (
+        <section className="ss-hero" id="lesson-packs" aria-labelledby="lesson-packs-title">
+          <div className="ss-container" style={{ width: 'auto', maxWidth: 'none', boxSizing: 'border-box' }}>
+            <span className="ss-kicker">Lesson packs</span>
+            <h2 className="ss-title" id="lesson-packs-title">
+              {language === 'zh-CN'
+                ? '不用先订阅：单节课直接买'
+                : language === 'es-ES'
+                  ? 'Sin suscripcion: compra por clase'
+                  : 'No subscription needed: buy by the lesson'}
+            </h2>
+            <p className="ss-lead">
+              {language === 'zh-CN'
+                ? '一次生成一节完整课堂（含讲义与练习单），用多少买多少，不压月度承诺。'
+                : language === 'es-ES'
+                  ? 'Genera una clase completa cuando la necesites. Pagas solo por lo que usas.'
+                  : 'Generate one complete classroom when you need it. Pay only for what you use.'}
+            </p>
+            <div
+              style={{
+                display: 'grid',
+                gap: 16,
+                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                marginTop: 24,
+              }}
+            >
+              {lessonPacks.map((pack) => (
+                <article
+                  key={pack.id}
+                  style={{
+                    border: '1px solid rgba(255,255,255,0.16)',
+                    borderRadius: 18,
+                    padding: 20,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 10,
+                  }}
+                >
+                  <h3 style={{ margin: 0, fontSize: 18 }}>{pack.name}</h3>
+                  <p style={{ margin: 0, fontSize: 30, fontWeight: 700, lineHeight: 1.1 }}>
+                    {`¥${(pack.amountMinor / 100).toFixed(2)}`}
+                  </p>
+                  <p style={{ margin: 0, opacity: 0.72, fontSize: 13 }}>
+                    {pack.credits}
+                    {language === 'zh-CN' ? ' 节课' : language === 'es-ES' ? ' clases' : ' lessons'}
+                    {` · ${pack.validDays}`}
+                    {language === 'zh-CN' ? ' 天有效' : language === 'es-ES' ? ' dias' : ' days'}
+                  </p>
+                  <p style={{ margin: 0, opacity: 0.86, fontSize: 13 }}>{pack.description}</p>
+                  <button
+                    type="button"
+                    className={styles.checkoutButton}
+                    style={{ marginTop: 'auto' }}
+                    onClick={() => void handlePackCheckout(pack.id)}
+                    disabled={packLoadingId === pack.id}
+                  >
+                    <span>
+                      {packLoadingId === pack.id
+                        ? (language === 'zh-CN' ? '正在创建支付…' : 'Creating checkout…')
+                        : (language === 'zh-CN' ? '购买' : 'Buy')}
+                    </span>
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </button>
+                </article>
+              ))}
+            </div>
+            {checkoutMessage ? (
+              <p className="ss-lead" role="status" style={{ marginTop: 16 }}>
+                {checkoutMessage}
+              </p>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
 
     </main>
     <SubscribeFooter locale={language} />

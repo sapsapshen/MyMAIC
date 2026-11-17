@@ -24,6 +24,8 @@ import {
   listCapabilities,
 } from '@/lib/server/tutor';
 import { z } from 'zod';
+import { getRequestSession } from '@/modules/identity';
+import { getCreditBalance } from '@/modules/billing';
 
 /* ============================================================
    GET — list sessions or load a specific session
@@ -265,6 +267,38 @@ export async function POST(request: NextRequest) {
   const startMs = Date.now();
   const requestId = createRequestId();
   const logContext = { request, routeKey: 'tutor', startMs } as const;
+
+  // 这条路由的每个 action 都会调 LLM。匿名可调等于把模型密钥挂在门口：
+  // 先要登录态，再谈限流（限流拦得住频率，拦不住成本）。
+  const claims = await getRequestSession(request);
+  if (!claims) {
+    return jsonError(
+      requestId,
+      'Please sign in before using the tutor.',
+      401,
+      'AUTH_NOT_AUTHENTICATED',
+      undefined,
+      logContext,
+    );
+  }
+
+  // 登录不等于有权益。注册接口 201 直接下发 cookie，没有邮箱验证、没有限流，
+  // 所以「有账号」的成本就是一次 POST。这里必须要求订阅或额度，
+  // 否则匿名白嫖只是换成了「自己填个邮箱就能白嫖」。
+  if (claims.entitlements.length === 0) {
+    const creditBalance = await getCreditBalance(claims.uid);
+    if (creditBalance <= 0) {
+      return jsonError(
+        requestId,
+        'A subscription or a lesson credit is required to use the tutor.',
+        402,
+        'SUBSCRIPTION_OR_CREDIT_REQUIRED',
+        { packsUrl: '/api/billing/packs' },
+        logContext,
+      );
+    }
+  }
+
   const ip = getClientIp(request);
   const rate = checkRateLimit({ key: 'tutor', identifier: ip, limit: 30, windowMs: 60_000 });
   if (!rate.allowed) {

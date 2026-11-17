@@ -7,10 +7,11 @@
  */
 
 import { promises as fs } from 'node:fs';
+import { dataPath } from '@/lib/server/runtime-paths';
 import path from 'node:path';
 import { chunkText, extractKeywords } from './chunker';
 
-const KNOWLEDGE_BASE_DIR = path.join(process.cwd(), 'data', 'knowledge_bases');
+const KNOWLEDGE_BASE_DIR = dataPath('knowledge_bases');
 
 function toStorageSegment(id: string): string {
   if (!id) {

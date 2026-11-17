@@ -11,6 +11,7 @@ import { saveServerClassroom } from '@/lib/server/classroom-repo';
 import { getVideoGenerationTask } from '@/lib/server/video-task-status';
 import { bootstrapSubjectFromClassroom } from '@/lib/server/learning-paths-repo';
 import { hasPaidTeacherAccess } from '@/lib/account';
+import { consumeCredit, getCreditBalance, refundCredit } from '@/modules/billing';
 import { generateClassroom } from '@/modules/generation';
 import type {
   GenerationDoneEvent,
@@ -35,8 +36,24 @@ export async function POST(request: NextRequest) {
   const requestId = createRequestId();
   const logContext = { request, routeKey: 'generate-classroom-stream', startMs } as const;
   const session = await getRequestSession(request);
-  if (!session || !hasPaidTeacherAccess(session)) {
-    return jsonError(requestId, 'Teacher subscription required to generate classrooms.', 403, 'AUTH_TEACHER_REQUIRED', undefined, logContext);
+  if (!session) {
+    return jsonError(requestId, 'Please sign in before generating classrooms.', 401, 'AUTH_NOT_AUTHENTICATED', undefined, logContext);
+  }
+
+  // 两条付费路径：教师订阅（不限次）或预付额度（按次扣）。
+  // 额度余额不进 session 令牌 —— 令牌 30 天有效，余额要实时准确，所以每次查库。
+  const hasSubscription = hasPaidTeacherAccess(session);
+  const creditBalance = hasSubscription ? 0 : await getCreditBalance(session.uid);
+  const paidWithCredit = !hasSubscription && creditBalance > 0;
+  if (!hasSubscription && !paidWithCredit) {
+    return jsonError(
+      requestId,
+      'Teacher subscription or a lesson credit is required to generate classrooms.',
+      402,
+      'SUBSCRIPTION_OR_CREDIT_REQUIRED',
+      { packsUrl: '/api/billing/packs' },
+      logContext,
+    );
   }
   const ip = getClientIp(request);
   const rate = checkRateLimit({ key: 'generate-classroom-stream', identifier: ip, limit: 30, windowMs: 60_000 });
@@ -60,8 +77,33 @@ export async function POST(request: NextRequest) {
   }
   const payload = parsedBody.data;
 
+  // 先把步骤算完再预占：buildGenerationStepsForStream 若在此处抛错，
+  // 那时还没有扣额度，不会出现「预占成功、对象没建起来、额度被吞」。
   const encoder = new TextEncoder();
   const steps = buildGenerationStepsForStream(payload.draft);
+
+  // 预占额度：余额检查与扣减之间原本隔着几十秒生成窗口，N 个并发请求会同时
+  // 看到 balance=1、全都生成成功、只有一个扣款成功 —— 1 份额度换 N 节课。
+  // 预占把这个窗口关掉；落库成功才算交付，失败则回补。
+  let reservedGrantId: string | null = null;
+  if (!hasSubscription) {
+    reservedGrantId = await consumeCredit({
+      userId: session.uid,
+      reason: 'classroom-generation',
+      reference: payload.classroomId,
+    });
+    if (!reservedGrantId) {
+      return jsonError(
+        requestId,
+        'No lesson credit left. Purchase a lesson pack to continue.',
+        402,
+        'CREDIT_EXHAUSTED',
+        { packsUrl: '/api/billing/packs' },
+        logContext,
+      );
+    }
+  }
+  let classroomSaved = false;
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -107,6 +149,8 @@ export async function POST(request: NextRequest) {
           ...(generatedVideo ? { generatedVideo } : {}),
         };
         await saveServerClassroom(classroomWithPreview, session.uid);
+        // 额度已在生成前预占，落库成功即视为交付，不再扣减。
+        classroomSaved = true;
 
         // A classroom scene sequence is a teaching order, so the learner path can
         // be derived inline. A bootstrap failure must not fail generation.
@@ -128,6 +172,15 @@ export async function POST(request: NextRequest) {
           ),
         );
       } catch (error) {
+        // 没落库就把预占的额度退回去：失败不收费。
+        if (reservedGrantId && !classroomSaved) {
+          await refundCredit(reservedGrantId, payload.classroomId).catch((refundError: unknown) => {
+            console.error('[generate-classroom] credit refund failed', {
+              reservedGrantId,
+              message: refundError instanceof Error ? refundError.message : String(refundError),
+            });
+          });
+        }
         controller.enqueue(
           encoder.encode(
             sse({

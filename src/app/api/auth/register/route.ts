@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createRequestId, jsonError, parseJsonBody } from '@/lib/server/api-utils';
+import { checkRateLimit, createRequestId, getClientIp, jsonError, parseJsonBody } from '@/lib/server/api-utils';
 import { mapZodIssues, registerBodySchema, type RegisterBody } from '@/lib/server/api-route-schemas';
 import { buildAuthSessionView } from '@/modules/identity';
 import { hashPassword } from '@/modules/identity';
@@ -21,6 +21,20 @@ export async function POST(request: NextRequest) {
       { issues: mapZodIssues(parsed.error.issues) },
       logContext,
     );
+  }
+
+  // Shadow first: sizes the limit without ever enforcing it.
+  const rate = checkRateLimit({
+    key: 'auth-register',
+    identifier: getClientIp(request),
+    limit: 5,
+    windowMs: 600_000,
+    shadow: process.env.RATE_LIMIT_MODE === 'shadow',
+  });
+  if (!rate.allowed) {
+    return jsonError(requestId, 'Too many registration attempts', 429, 'RATE_LIMIT_EXCEEDED', {
+      retryAfterSec: rate.retryAfterSec,
+    }, logContext);
   }
 
   try {

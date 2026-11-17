@@ -6,6 +6,7 @@
  */
 
 import { promises as fs } from 'node:fs';
+import { dataPath } from '@/lib/server/runtime-paths';
 import path from 'node:path';
 import { callDeepSeekChat } from '@/modules/kernel';
 import { loadEvolvedGuidance } from '@/lib/server/self-evolving/agent-state';
@@ -30,7 +31,7 @@ import { buildLearnerContext, type LearnerContext } from '@/lib/learning-path/pr
 import type { LearningSubject, Misconception } from '@/lib/learning-path/schema';
 import type { UiLanguage } from '@/lib/i18n';
 
-const TUTOR_DIR = path.join(process.cwd(), 'data', 'tutor-sessions');
+const TUTOR_DIR = dataPath('tutor-sessions');
 
 function toStorageSegment(id: string): string {
   return Buffer.from(id, 'utf8').toString('base64url');

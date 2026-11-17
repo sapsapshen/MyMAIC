@@ -1,0 +1,78 @@
+# MyMAIC 运行期检查清单
+
+> 每天开工第一件事跑完这三条，结果贴到当日工作记录里。任一条不符合即视为事故，先止损再改代码。
+> **日期一律用 UTC**（`date -u +%F`）：账本按 UTC 日期切文件，用本地 +08 日期会在每天 00:00–08:00 指向一个空窗口。
+
+## 0. 日常校验命令（参数化，不要写死日期）
+
+```bash
+cd /data/mymaic/.runtime
+node ../scripts/companion-verify-log.mjs --since "$(date -u +%F)"
+```
+
+- **清单随窗口走**：`--since <UTC 日期>` 会自动加载 `data/companion/known-breaks-<UTC 日期>.json`。
+  - 当天没有清单 = 当天没有任何声明豁免，走严格校验，**不因为“没有清单”判失败**。
+  - 回看历史窗口时自动加载该窗口自己的清单。**要回看 2026-11-17，就显式带那天的清单**：
+    ```bash
+    node ../scripts/companion-verify-log.mjs --since 2026-11-17 \
+         --known-breaks data/companion/known-breaks-2026-11-17.json
+    ```
+- **窗口内 0 条事件 = 不算通过**（非 0 退出）。确实要跑空日（例如提前预检明天）时显式加 `--allow-empty`。
+- ⚠️ **`08:00–08:10 +08` 跑日常检查可能命中空窗口，`exit=1` 属预期**：UTC 日刚切换，当天账本还只有个位数事件，极端情况下就是 0 条。**这不是账本坏了**，等几分钟再跑即可（或加 `--allow-empty` 并人工确认）。没写明预期的红色警报，第二天就会被当成真相。
+- 判据：`exit=0`；加载清单时 `unobserved=0`；不加载清单时 `broken links: 0`
+- 清单是**窗口绑定**的：拿 11-17 的清单去跑 11-18 的窗口，6 条全部 `skipped` 并 `exit=1` —— 这是正确行为（观察不到的声明条目不许通过），不是账本坏了。
+- 想直接看历史原始断点，跑**不带 `--since` 的全量模式**：应显示 `*` 3 条断链 + `usr_0707` 1 条 + 两个跨日 seq 缺口，`exit=1`，属预期。
+
+## 0b. 每周一固定回看 2026-11-17（不能“哪天想回看再说”）
+
+```bash
+cd /data/mymaic/.runtime
+node ../scripts/companion-verify-log.mjs --since 2026-11-17 \
+     --known-breaks data/companion/known-breaks-2026-11-17.json
+```
+
+- 判据：`declared=6 matched=6 unobserved=0 skipped-learner-not-checked=0`、`exit=0`
+- 为什么固定：`--since` 一旦滚过 11-17，日常检查就再也不会看这一天；不排进节奏等于永久失察。
+
+## 1. companion 账本镜像不再报 duplicate key
+
+```bash
+grep -c 'ledger db mirror failed' /home/shenmian/.pm2/logs/mymaic-error.log
+```
+
+- 2026-11-17 收工基线：**2114**
+- 判据：**仍为 2114**（不增长）。增长 = 又有事件在错误 seq 上撞 `(learner_id, seq)` 唯一约束。
+
+## 2. 账本校验：已知断点全部命中，无未观测条目
+
+见第 0 节。判据：加载当日清单时 `unobserved=0`、每个 learner `broken links: 0`、`exit=0`。
+
+## 3. 账本末条 seq 与库 `max(seq)` 一致
+
+```bash
+tail -1 /data/mymaic/.runtime/data/companion/ledger/Kg/$(date -u +%F).jsonl
+dsn=$(grep -m1 '^DATABASE_URL=' /data/mymaic/.env.production | cut -d= -f2-)
+psql "$dsn" -Atc "select max(seq) from companion_events where learner_id='*'"
+```
+
+- 判据：两个数字相等（差值 ≤ 若干秒内的正常追赶；持续不一致 = 镜像又写不进去）
+
+## 4. 数据目录不在构建产物里
+
+```bash
+find /data/mymaic/.next/standalone -type d -name data -not -path '*/node_modules/*'
+cd /data/mymaic && grep -rn "process.cwd(), 'data'" --include=*.ts src/
+```
+
+- 判据：第一条**无输出**；第二条只允许命中 `src/lib/server/runtime-paths.ts` 里的回退默认值
+- build 一律走 `bash deploy-build.sh`（build 前快照 `.next/standalone/data`，build 后搬回）
+
+## 5. build 之后
+
+```bash
+cd /data/mymaic/.runtime && node ../scripts/companion-verify-log.mjs --since "$(date -u +%F)"
+grep -c 'ledger db mirror failed' /home/shenmian/.pm2/logs/mymaic-error.log
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8881/
+```
+
+- 判据：校验 `exit=0`；报错计数不增长；`health=200`
