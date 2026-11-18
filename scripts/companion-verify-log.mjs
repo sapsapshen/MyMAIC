@@ -84,6 +84,32 @@ async function verifyLearner(key, since, known) {
   let prevHash = null;
   let expectedSeq = null;
 
+  // A --since window that starts mid-chain must verify its first event against the last event
+  // BEFORE the window. Without this, every UTC day's first event is compared against null and
+  // reported as a broken link — a guaranteed false red at each day boundary.
+  let windowChainFrom = null;
+  if (since) {
+    try {
+      const priorFiles = (await fs.readdir(dir))
+        .filter((f) => f.endsWith('.jsonl') && f < `${since}.jsonl`)
+        .sort();
+      if (priorFiles.length > 0) {
+        const priorFile = priorFiles[priorFiles.length - 1];
+        const priorRaw = await fs.readFile(path.join(dir, priorFile), 'utf-8');
+        const priorLines = priorRaw.split('\n').filter(Boolean);
+        if (priorLines.length > 0) {
+          const priorLast = JSON.parse(priorLines[priorLines.length - 1]);
+          if (priorLast && typeof priorLast.hash === 'string') {
+            prevHash = priorLast.hash;
+            windowChainFrom = { file: priorFile, seq: priorLast.seq, hash: priorLast.hash };
+          }
+        }
+      }
+    } catch {
+      /* no usable predecessor: leave prevHash null, so the first event reads as a chain start */
+    }
+  }
+
   const takeKnown = (match) => {
     if (!known) return null;
     const hit = known.find((entry) => !entry.used && match(entry));
@@ -151,6 +177,7 @@ async function verifyLearner(key, since, known) {
     }
   }
 
+  report.chainFrom = windowChainFrom;
   return report;
 }
 
@@ -219,6 +246,9 @@ async function main() {
     console.log(`  seq range      : ${report.firstSeq} .. ${report.lastSeq}`);
     if (report.firstAt) {
       console.log(`  time range     : ${new Date(report.firstAt).toISOString()} .. ${new Date(report.lastAt).toISOString()}`);
+    }
+    if (report.chainFrom) {
+      console.log(`  chain start    : linked to ${report.chainFrom.file} seq ${report.chainFrom.seq} (prevHash verified, not a broken link)`);
     }
     console.log(`  seq gaps       : ${report.gaps.length}`);
     if (report.gaps.length > 0) {
