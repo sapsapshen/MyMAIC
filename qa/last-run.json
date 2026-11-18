@@ -1,0 +1,161 @@
+{
+  "at": "2026-11-18T01:20:36.798Z",
+  "sils": "http://120.53.222.178:8899",
+  "mymaic": "http://120.53.222.178",
+  "quick": true,
+  "events": true,
+  "results": [
+    {
+      "id": "SV-01",
+      "desc": "全站 ?v= 版本号与文件 sha256[:12] 一致",
+      "verdict": "PASS",
+      "expected": "stale 0",
+      "actual": "refs=116 stale=0 ",
+      "note": ""
+    },
+    {
+      "id": "SV-02",
+      "desc": "index.html 目录按钮 aria-controls 唯一",
+      "verdict": "PASS",
+      "expected": "1",
+      "actual": "1",
+      "note": ""
+    },
+    {
+      "id": "MA-01",
+      "desc": "health 200",
+      "verdict": "PASS",
+      "expected": "200",
+      "actual": "200",
+      "note": ""
+    },
+    {
+      "id": "MA-02",
+      "desc": "ppt/upload 匿名 octet-stream 401+JSON",
+      "verdict": "PASS",
+      "expected": "401 + AUTH_REQUIRED",
+      "actual": "401 {\"requestId\":\"req_ad1b5e8a-29c0-46bd-b372-8dbfaf39ece4\",\"error\":\"Authentication required\",\"code\":\"AUTH_REQUIRED\"}",
+      "note": ""
+    },
+    {
+      "id": "MA-03",
+      "desc": "ppt/upload 匿名 multipart 401+JSON",
+      "verdict": "PASS",
+      "expected": "401 + AUTH_REQUIRED",
+      "actual": "401 {\"requestId\":\"req_34f295aa-ce8e-4410-90cb-9ece3c602bdd\",\"error\":\"Authentication required\",\"code\":\"AUTH_REQUIRED\"}",
+      "note": ""
+    },
+    {
+      "id": "MA-04",
+      "desc": "alipay 回调 500 text/plain failure",
+      "verdict": "PASS",
+      "expected": "500 text/plain failure",
+      "actual": "500 text/plain; charset=utf-8 failure",
+      "note": ""
+    },
+    {
+      "id": "MA-05",
+      "desc": "wechat 回调 500 {\"code\":\"FAIL\"}",
+      "verdict": "PASS",
+      "expected": "500 + 原文",
+      "actual": "500 {\"code\":\"FAIL\",\"message\":\"WeChat Pay is not configured\"}",
+      "note": ""
+    },
+    {
+      "id": "MA-06",
+      "desc": "paypal 回调 401 {\"ok\":false}",
+      "verdict": "PASS",
+      "expected": "401 + 原文",
+      "actual": "401 {\"ok\":false,\"error\":\"Invalid webhook signature\"}",
+      "note": ""
+    },
+    {
+      "id": "MA-07",
+      "desc": "限流 shadow：15 次错登全 401、0 个 429",
+      "verdict": "PASS",
+      "expected": "15×401 / 0×429",
+      "actual": "401=15 429=0 codes=401,401,401,401,401,401,401,401,401,401,401,401,401,401,401",
+      "note": ""
+    },
+    {
+      "id": "MA-08",
+      "desc": "/api/dashboard 未登录 401 AUTH_REQUIRED",
+      "verdict": "PASS",
+      "expected": "401 + AUTH_REQUIRED",
+      "actual": "401 {\"error\":\"Authentication required\",\"code\":\"AUTH_REQUIRED\"}",
+      "note": ""
+    },
+    {
+      "id": "EV-01",
+      "desc": "/api/events 端点已部署（POST 不返回 404/405/501）",
+      "verdict": "FAIL",
+      "expected": "非 404/405/501",
+      "actual": "404 <!DOCTYPE html><html lang=\"zh-CN\" data-theme=\"campus-light\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"",
+      "note": "端点未部署：埋点契约已钉在这，但还没实现"
+    },
+    {
+      "id": "EV-02",
+      "desc": "匿名 login 事件可上报（2xx）",
+      "verdict": "SKIP",
+      "expected": "—",
+      "actual": "端点未部署",
+      "note": "无法判定：404 会被误当 4xx，故不记 PASS"
+    },
+    {
+      "id": "EV-03",
+      "desc": "同一 anon_id 重复上报不报错（2xx，非 5xx）",
+      "verdict": "SKIP",
+      "expected": "—",
+      "actual": "端点未部署",
+      "note": "无法判定：404 会被误当 4xx，故不记 PASS"
+    },
+    {
+      "id": "EV-04",
+      "desc": "客户端直达 purchase 必须 4xx（purchase 只由支付回调在服务端发）",
+      "verdict": "SKIP",
+      "expected": "—",
+      "actual": "端点未部署",
+      "note": "无法判定：404 会被误当 4xx，故不记 PASS"
+    },
+    {
+      "id": "EV-05",
+      "desc": "未在白名单的事件名必须 4xx",
+      "verdict": "SKIP",
+      "expected": "—",
+      "actual": "端点未部署",
+      "note": "无法判定：404 会被误当 4xx，故不记 PASS"
+    },
+    {
+      "id": "EV-06",
+      "desc": "既无 user_id 也无 anon_id 的事件必须 4xx",
+      "verdict": "SKIP",
+      "expected": "—",
+      "actual": "端点未部署",
+      "note": "无法判定：404 会被误当 4xx，故不记 PASS"
+    },
+    {
+      "id": "EV-07",
+      "desc": "匿名 GET /api/events 不得 200（事件不可公开读取）",
+      "verdict": "SKIP",
+      "expected": "—",
+      "actual": "端点未部署",
+      "note": "无法判定：404 会被误当 4xx，故不记 PASS"
+    },
+    {
+      "id": "EV-08",
+      "desc": "超大 body（>64KB）被拒（4xx/413）",
+      "verdict": "SKIP",
+      "expected": "—",
+      "actual": "端点未部署",
+      "note": "无法判定：404 会被误当 4xx，故不记 PASS"
+    },
+    {
+      "id": "EV-09",
+      "desc": "非 JSON Content-Type 被拒或按 JSON 解析（不得 5xx）",
+      "verdict": "SKIP",
+      "expected": "—",
+      "actual": "端点未部署",
+      "note": "无法判定：404 会被误当 4xx，故不记 PASS"
+    }
+  ]
+}

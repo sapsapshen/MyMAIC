@@ -1,0 +1,117 @@
+{
+  "base": {
+    "at": "2026-11-17T10:46:44.137Z",
+    "repo": "sapsapshen/ms-cookbook-3langs",
+    "defaultBranch": "main",
+    "branches": [
+      {
+        "name": "cursor/modernize-sils-f290",
+        "sha": "661bdf7c52efacc90ea521d54b02957c3bf2656d"
+      },
+      {
+        "name": "main",
+        "sha": "210d218424ca43f0e297aebdcd2df966904f9f6a"
+      },
+      {
+        "name": "sils-3langs-changes",
+        "sha": "210d218424ca43f0e297aebdcd2df966904f9f6a"
+      }
+    ],
+    "mainSha": "210d218424ca43f0e297aebdcd2df966904f9f6a",
+    "files": 958,
+    "treeTruncated": false
+  },
+  "now": {
+    "at": "2026-11-17T11:14:37.594Z",
+    "repo": "sapsapshen/ms-cookbook-3langs",
+    "defaultBranch": "main",
+    "branches": [
+      {
+        "name": "main",
+        "sha": "210d218424ca43f0e297aebdcd2df966904f9f6a"
+      }
+    ],
+    "mainSha": "210d218424ca43f0e297aebdcd2df966904f9f6a",
+    "files": 958,
+    "treeTruncated": false
+  },
+  "ancestors": [
+    {
+      "name": "cursor/modernize-sils-f290",
+      "sha": "661bdf7c52efacc90ea521d54b02957c3bf2656d",
+      "status": "diverged",
+      "ahead": 33,
+      "behind": 3
+    },
+    {
+      "name": "sils-3langs-changes",
+      "sha": "210d218424ca43f0e297aebdcd2df966904f9f6a",
+      "status": "identical",
+      "ahead": 0,
+      "behind": 0
+    }
+  ],
+  "treeCompare": [
+    {
+      "branch": "cursor/modernize-sils-f290",
+      "sha": "661bdf7c52efacc90ea521d54b02957c3bf2656d",
+      "branchFiles": 914,
+      "mainFiles": 958,
+      "onlyInBranchCount": 0,
+      "onlyInBranch": [],
+      "differingCount": 162,
+      "differingSample": [
+        ".gitattributes",
+        ".github/workflows/deploy-modelscope.yml",
+        ".gitignore",
+        "Dockerfile",
+        "README.md",
+        "README.zh-CN.md",
+        "app.py",
+        "assets/analytics.html",
+        "assets/content-i18n/en.js",
+        "assets/content-i18n/es.js"
+      ]
+    },
+    {
+      "branch": "sils-3langs-changes",
+      "sha": "210d218424ca43f0e297aebdcd2df966904f9f6a",
+      "branchFiles": 958,
+      "mainFiles": 958,
+      "onlyInBranchCount": 0,
+      "onlyInBranch": [],
+      "differingCount": 0,
+      "differingSample": []
+    }
+  ],
+  "results": [
+    {
+      "id": "BR-01",
+      "desc": "只剩 main（main）",
+      "ok": true,
+      "expected": "[\"main\"]",
+      "actual": "[\"main\"]"
+    },
+    {
+      "id": "BR-02",
+      "desc": "每个原分支的 SHA 都是 main 的祖先",
+      "ok": false,
+      "expected": "status=behind|identical 全部",
+      "actual": "[\"cursor/modernize-sils-f290:diverged\",\"sils-3langs-changes:identical\"]"
+    },
+    {
+      "id": "BR-03",
+      "desc": "main 文件数不减少（合并只能加不能丢）",
+      "ok": true,
+      "expected": ">= 958",
+      "actual": "958 (delta +0)"
+    },
+    {
+      "id": "BR-04",
+      "desc": "原分支树里的文件在 main 中都存在（内容不丢）",
+      "ok": true,
+      "expected": "onlyInBranch=0",
+      "actual": "[\"cursor/modernize-sils-f290: only=0 diff=162 files=914\",\"sils-3langs-changes: only=0 diff=0 files=958\"]"
+    }
+  ]
+}

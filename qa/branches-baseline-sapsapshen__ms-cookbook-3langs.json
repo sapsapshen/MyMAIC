@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-17T10:46:44.137Z",
+  "repo": "sapsapshen/ms-cookbook-3langs",
+  "defaultBranch": "main",
+  "branches": [
+    {
+      "name": "cursor/modernize-sils-f290",
+      "sha": "661bdf7c52efacc90ea521d54b02957c3bf2656d"
+    },
+    {
+      "name": "main",
+      "sha": "210d218424ca43f0e297aebdcd2df966904f9f6a"
+    },
+    {
+      "name": "sils-3langs-changes",
+      "sha": "210d218424ca43f0e297aebdcd2df966904f9f6a"
+    }
+  ],
+  "mainSha": "210d218424ca43f0e297aebdcd2df966904f9f6a",
+  "files": 958,
+  "treeTruncated": false
+}
