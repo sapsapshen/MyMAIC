@@ -2,6 +2,9 @@
   "name": "mymaic",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev": "next dev --webpack -p 8881",
     "db:bootstrap-local": "powershell -ExecutionPolicy Bypass -File scripts/db-bootstrap-local.ps1",
