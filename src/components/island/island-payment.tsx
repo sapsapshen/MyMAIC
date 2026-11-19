@@ -10,6 +10,7 @@ import { Caption, CompactText, ExpandedSubtitle, ExpandedTitle, ExpandedValue, N
 import { useActivity } from '@/lib/island/content/use-activity';
 
 import { formatClock, formatShortClock, type IslandCopy } from './island-copy';
+import { clearIslandHoverSummary, setIslandHoverSummary } from './island-hover';
 import { IslandGlyph, IslandTile } from './island-icon';
 import { islandLightAccent, islandLightInk } from './island-palette';
 import { IslandRing } from './island-ring';
@@ -148,6 +149,19 @@ function PaymentActivity({
     }),
     [phase, waiting, accent, badge, clock, copy, amountLabel, providerLabel],
   );
+
+  // The hover card: the same headline the expanded view draws, plus what the page is waiting for.
+  const hint = waiting ? copy.paymentHint : phase === 'paid' ? copy.paymentPaidHint : null;
+  useEffect(() => {
+    setIslandHoverSummary({
+      id: 'mymaic-payment',
+      title: waiting ? copy.paymentTitle : badge,
+      detail: hint ? `${providerLabel} · ${amountLabel} — ${hint}` : `${providerLabel} · ${amountLabel}`,
+      badge,
+      color: accent,
+    });
+    return () => clearIslandHoverSummary('mymaic-payment');
+  }, [waiting, badge, hint, accent, providerLabel, amountLabel, copy.paymentTitle]);
 
   return null;
 }

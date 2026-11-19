@@ -9,6 +9,7 @@ import { CompactText, ExpandedSubtitle, ExpandedTitle, ExpandedValue, NumberText
 import { useActivity } from '@/lib/island/content/use-activity';
 
 import { IslandGlyph, IslandTile, type IslandIconComponent } from './island-icon';
+import { clearIslandHoverSummary, setIslandHoverSummary } from './island-hover';
 import { islandLightAccent, islandLightInk } from './island-palette';
 import { IslandRing } from './island-ring';
 
@@ -190,6 +191,13 @@ function TaskActivity({ phase, ...props }: IslandTaskProps & { phase: Exclude<Ph
     }),
     [phase, props.id, props.icon, props.title, props.pill, badge, detail, percent, props.value, props.priority],
   );
+
+  // The hover card reads this instead of the pill's nodes: `detail` is the page's own live status
+  // line and `badge` the state the ring shows, both already localized.
+  useEffect(() => {
+    setIslandHoverSummary({ id: props.id, title: props.title, detail, badge, color: accent });
+    return () => clearIslandHoverSummary(props.id);
+  }, [props.id, props.title, detail, badge, accent]);
 
   return null;
 }

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { Island, IslandProvider, useIsland } from '@/lib/island';
 
+import { IslandHintLayer } from './island-hint';
 import './island-surface.css';
 
 const REGION_LABEL = {
@@ -143,6 +144,11 @@ function IslandStage({ children }: { children: ReactNode }) {
           <Island placement="container" keyline="off" label={REGION_LABEL[language]} />
         </div>
       ) : null}
+      <IslandHintLayer
+        label={REGION_LABEL[language]}
+        expanded={presentation === 'expanded'}
+        order={island.activities.map((activity) => activity.id)}
+      />
       {children}
     </>
   );

@@ -34,3 +34,86 @@
 .mymaic-island-stage {
   filter: drop-shadow(0 8px 22px rgba(15, 23, 42, 0.18));
 }
+
+/*
+ * The hover card beside the island.
+ *
+ * Same frosted surface as the pill (80% white) so the two read as one object, one step denser so
+ * the card's own text keeps its contrast over a dark hero band. Fixed to the viewport because it
+ * follows the pointer; `pointer-events: none` keeps it from competing with the pill's press and
+ * from flickering as the pointer crosses it.
+ */
+.mymaic-island-hint {
+  position: fixed;
+  z-index: calc(var(--z-island) + 1);
+  pointer-events: none;
+  display: grid;
+  gap: 8px;
+  max-width: 300px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18), 0 1px 2px rgba(15, 23, 42, 0.12);
+  backdrop-filter: blur(10px);
+  animation: mymaic-island-hint-in 120ms var(--ease-out, ease-out) both;
+}
+
+@keyframes mymaic-island-hint-in {
+  from { opacity: 0; transform: translateY(-2px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mymaic-island-hint { animation: none; }
+}
+
+.mymaic-island-hint__label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mymaic-island-hint__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+
+.mymaic-island-hint__dot {
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 50%;
+}
+
+.mymaic-island-hint__text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.mymaic-island-hint__title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.mymaic-island-hint__badge {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mymaic-island-hint__detail {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
