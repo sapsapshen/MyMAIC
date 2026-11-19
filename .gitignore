@@ -58,3 +58,6 @@ data/
 .reasonix/
 .runtime/
 .deploy-backups/
+
+# runtime deploy log (lives on the server only)
+deploy.log
