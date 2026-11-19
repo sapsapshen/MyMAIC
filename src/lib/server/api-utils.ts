@@ -27,6 +27,10 @@ globalThis.__mymaicRateLimitStore = rateLimitStore;
 let lastRateLimitCleanupMs = 0;
 
 function isLocalRuntime() {
+  // 生产环境一律不放大限流阈值。PM2+nginx 自托管时 DATABASE_URL 也常指向 127.0.0.1，
+  // 光看 DATABASE_URL 会把生产额度悄悄放大 5 倍（K-01）。
+  if (process.env.NODE_ENV === 'production') return false;
+
   const databaseUrl = process.env.DATABASE_URL?.trim().toLowerCase() ?? '';
   return !process.env.VERCEL && (databaseUrl.includes('127.0.0.1') || databaseUrl.includes('localhost') || databaseUrl.includes('/mymaic'));
 }
