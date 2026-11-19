@@ -1,1 +1,4 @@
 src/components/MOSS-TTS-Nano/models/MOSS-TTS-Nano-100M-ONNX/*.data filter=lfs diff=lfs merge=lfs -text
+
+# shell scripts must stay LF; git archives feed them straight to bash on the server
+*.sh text eol=lf
