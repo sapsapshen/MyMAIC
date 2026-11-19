@@ -3,6 +3,7 @@ import { createDecipheriv, createVerify, randomUUID } from 'node:crypto';
 import type { PaymentProviderId } from '@/lib/account';
 import { query } from '@/modules/kernel';
 import { activateSubscriptionForOrder } from './service.ts';
+import { recordPurchaseEvent } from '@/modules/analytics';
 
 export interface PaymentNotification {
   provider: PaymentProviderId;
@@ -37,6 +38,11 @@ export interface PaymentWebhookRepository {
   deleteEventRecord(notification: PaymentNotification): Promise<void>;
   findOrder(provider: PaymentProviderId, reference: string): Promise<PaymentOrderRecord | null>;
   activateOrder(order: PaymentOrderRecord, notification: PaymentNotification): Promise<boolean>;
+  /**
+   * 支付成功后的 purchase 埋点。只有真正激活了订单才调用；
+   * 实现必须自己吞掉异常——埋点失败不能让支付回调失败。
+   */
+  recordPurchase?(order: PaymentOrderRecord, notification: PaymentNotification): Promise<void>;
 }
 
 export type PaymentProcessStatus = 'activated' | 'already-paid' | 'duplicate' | 'ignored';
@@ -128,6 +134,17 @@ export const databaseWebhookRepository: PaymentWebhookRepository = {
     };
   },
 
+  async recordPurchase(order, notification) {
+    await recordPurchaseEvent({
+      userId: order.userId,
+      orderId: order.id,
+      amountMinor: order.amountMinor,
+      currency: order.currency,
+      provider: notification.provider,
+      transactionId: notification.transactionId ?? null,
+    });
+  },
+
   async activateOrder(order, notification) {
     // 额度包订单：发券，不建订阅。订阅订单：建订阅，权益由订阅实时派生。
     if (order.packId) {
@@ -203,6 +220,17 @@ export async function processPaymentNotification(
     }
 
     const activated = await repository.activateOrder(order, notification);
+    if (activated) {
+      try {
+        await repository.recordPurchase?.(order, notification);
+      } catch (error) {
+        // 钱已经到账、权益已经发放：埋点失败只记日志，回调仍然算成功。
+        console.error('[billing][purchase-event] failed', {
+          orderId: order.id,
+          message: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
     await repository.markEventProcessed(notification);
     return activated ? 'activated' : 'already-paid';
   } catch (error) {
