@@ -93,3 +93,21 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8881/
 ```
 
 - 判据：校验 `exit=0`；报错计数不增长；`health=200`
+
+## 6. Edge TTS 运行时（PPT 视频旁白）
+
+```bash
+/home/shenmian/.local/bin/edge-tts --version
+/home/shenmian/.local/bin/edge-tts --voice zh-CN-XiaoxiaoNeural \
+  --text "运行时检查" --write-media /tmp/mymaic-tts-check.mp3
+ls -l /tmp/mymaic-tts-check.mp3
+```
+
+- 判据：版本 **≥ 7.3.0**，且 mp3 非 0 字节。
+- 2026-11-19 事故：Microsoft 轮换 `Sec-MS-GEC` 令牌后，旧版 `edge-tts`（≤7.2.8）每次合成都在 WSS 握手处返回
+  `403 Invalid response status`，PPT 视频流水线在“合成页面旁白”第一步就整体失败。
+  修复：`python3 -m pip install --user -U "edge-tts>=7.3.1"`（实际使用 venv：
+  `/data/miniconda3/envs/podcast_py310/bin/python3.10 -m pip install --user -U edge-tts`）。
+- 现在 `src/lib/server/edge-tts.ts` 会探测 `edge-tts --version`，并在 403 时把“版本过旧 + 升级命令”写进错误信息，
+  不再只留一段 Python traceback；同时 403 不触发网络错误重试。
+

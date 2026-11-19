@@ -1,7 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
 import { makeSystemTmpDir } from './ensure-tmpdir';
 
 export interface EdgeTTSRuntimeOptions {
@@ -23,12 +22,20 @@ interface EdgeTTSConfig {
 
 const DEFAULT_EDGE_TTS_TIMEOUT_MS = 60_000;
 
+/**
+ * edge-tts < 7.3.0 computes the old Sec-MS-GEC token. Microsoft rotated the
+ * token in 2026-11, so older builds complete the WSS handshake with a 403.
+ */
+const MIN_EDGE_TTS_VERSION = '7.3.0';
+
 const CAPABILITY_CACHE_TTL_MS = 5 * 60_000;
 
 interface EdgeTTSCapabilities {
   enabled: boolean;
   commandExists: boolean;
   edgeTtsCommand: string;
+  version: string | null;
+  versionSupported: boolean;
   voiceZh: string;
   voiceEn: string;
   voiceEs: string;
@@ -56,6 +63,32 @@ function isCommandExecutable(command: string) {
   });
   const error = probe.error as NodeJS.ErrnoException | undefined;
   return error?.code !== 'ENOENT';
+}
+
+function parseEdgeTtsVersion(output: string): string | null {
+  const match = String(output || '').match(/(\d+)\.(\d+)\.(\d+)/);
+  return match ? `${match[1]}.${match[2]}.${match[3]}` : null;
+}
+
+function isVersionAtLeast(version: string | null, minimum: string) {
+  if (!version) return false;
+  const current = version.split('.').map(Number);
+  const target = minimum.split('.').map(Number);
+  for (let index = 0; index < target.length; index += 1) {
+    const delta = (current[index] ?? 0) - target[index];
+    if (delta !== 0) return delta > 0;
+  }
+  return true;
+}
+
+function probeEdgeTtsVersion(command: string): string | null {
+  const probe = spawnSync(command, ['--version'], {
+    encoding: 'utf8',
+    env: process.env,
+    timeout: 5000,
+  });
+  const output = `${probe.stdout || ''}\n${probe.stderr || ''}`;
+  return parseEdgeTtsVersion(output);
 }
 
 export function resolveEdgeTTSConfig(options?: EdgeTTSRuntimeOptions): EdgeTTSConfig {
@@ -91,11 +124,14 @@ export function getEdgeTTSRuntimeCapabilities(options?: EdgeTTSRuntimeOptions): 
   }
 
   const commandExists = isCommandExecutable(config.edgeTtsCommand);
+  const version = commandExists ? probeEdgeTtsVersion(config.edgeTtsCommand) : null;
 
   const result = {
     enabled: commandExists,
     commandExists,
     edgeTtsCommand: config.edgeTtsCommand,
+    version,
+    versionSupported: isVersionAtLeast(version, MIN_EDGE_TTS_VERSION),
     voiceZh: config.voiceZh,
     voiceEn: config.voiceEn,
     voiceEs: config.voiceEs,
@@ -143,7 +179,29 @@ const NETWORK_ERROR_PATTERNS = [
 function isTransientNetworkError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
   const lower = message.toLowerCase();
+  // A 403 from Microsoft means the Sec-MS-GEC token was rejected; retrying the
+  // same outdated client only burns the timeout budget.
+  if (lower.includes('403') || lower.includes('wsserverhandshakeerror')) return false;
   return NETWORK_ERROR_PATTERNS.some((pattern) => lower.includes(pattern.toLowerCase()));
+}
+
+function describeEdgeTtsFailure(stderr: string, runtime: EdgeTTSCapabilities, code: number | null) {
+  const rejected = /403|WSServerHandshakeError/i.test(stderr);
+  if (!rejected) {
+    return `Edge TTS exited with code ${code}. ${stderr.trim()}`;
+  }
+  const installed = runtime.version ?? 'unknown';
+  if (runtime.versionSupported) {
+    return (
+      `Edge TTS exited with code ${code}. Microsoft rejected the WebSocket handshake with 403 while ` +
+      `edge-tts ${installed} is current: the server IP is likely blocked, or Microsoft rotated the token again. ${stderr.trim()}`
+    );
+  }
+  return (
+    `Edge TTS exited with code ${code}. Microsoft rejected the WebSocket handshake with 403: ` +
+    `installed edge-tts ${installed} is older than the required ${MIN_EDGE_TTS_VERSION}. Upgrade with: ` +
+    `python3 -m pip install -U "edge-tts>=7.3.1". ${stderr.trim()}`
+  );
 }
 
 function delay(ms: number): Promise<void> {
@@ -230,7 +288,7 @@ export async function synthesizeEdgeSpeechToFile(params: {
             resolve();
             return;
           }
-          reject(new Error(`Edge TTS exited with code ${code}. ${stderr.trim()}`));
+          reject(new Error(describeEdgeTtsFailure(stderr, runtime, code)));
         });
       });
 
