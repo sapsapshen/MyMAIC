@@ -233,8 +233,8 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
   const navItems = [
     { href: '/', label: copy.home, icon: <GraduationCap size={17} />, active: pathname === '/' },
     { href: '/practice', label: copy.practice, icon: <BookOpen size={17} />, active: pathname.startsWith('/practice') },
-    { href: '/explore', label: copy.explore, icon: <Compass size={17} />, active: pathname.startsWith('/explore') },
     { href: '/mentor', label: copy.myLearning, icon: <Grid3X3 size={17} />, active: pathname.startsWith('/mentor') || pathname.startsWith('/dashboard') },
+    { href: '/explore', label: copy.explore, icon: <Compass size={17} />, active: pathname.startsWith('/explore') },
     { href: '/pricing', label: copy.pricing, icon: <CreditCard size={17} />, active: pathname.startsWith('/pricing') },
   ];
 
