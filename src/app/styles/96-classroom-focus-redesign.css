@@ -479,8 +479,12 @@ body.mymaic-redesign-body .classroom-page--runtime .teacher-avatar-overlay svg e
     height: 97px;
   }
 
+  /* Scale the portrait to the slot instead of letting the 112px artwork
+     overflow the 84px mobile slot (it used to spill over the play button). */
   .teacher-avatar-overlay--slide > * {
-    transform: scale(0.75);
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 15px !important;
   }
 
   .cr-slide-play {

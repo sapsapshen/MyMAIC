@@ -1,127 +1,130 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { clampOpenness } from '@/lib/lip-sync';
+import { createMouthDriver, type MouthContextLike, type MouthDriver } from '@/lib/lip-sync';
 
-/**
- * A restrained fallback mouth cadence for sources that do not expose PCM data.
- * It closes immediately when narration stops.
- */
-export function useSpeakingMouthOpenness(isSpeaking: boolean, speechBoundary = 0) {
-  const [mouthOpenness, setMouthOpenness] = useState(0);
-  const boundaryRef = useRef({ token: speechBoundary, at: 0 });
+export interface MouthOpennessState {
+  /** Smoothed mouth openness in [0, 1] read from the live TTS audio. */
+  mouthOpenness: number;
+  /** True only while the mouth is actually driven by analysed audio. */
+  audioDriven: boolean;
+}
 
-  useEffect(() => {
-    if (boundaryRef.current.token !== speechBoundary) {
-      boundaryRef.current = { token: speechBoundary, at: performance.now() };
-    }
-  }, [speechBoundary]);
+function createBrowserAudioContext(): MouthContextLike | null {
+  if (typeof window === 'undefined') return null;
+  const Constructor = window.AudioContext
+    ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Constructor) return null;
+  try {
+    return new Constructor() as unknown as MouthContextLike;
+  } catch {
+    return null;
+  }
+}
 
-  useEffect(() => {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!isSpeaking || reduceMotion) {
-      setMouthOpenness(0);
-      return;
-    }
+let sharedDriver: MouthDriver | null = null;
+let sharedDriverUsers = 0;
 
-    const startedAt = performance.now();
-    let frameId = 0;
-    let previousUpdate = 0;
-    let current = 0;
+function acquireDriver(): MouthDriver {
+  sharedDriverUsers += 1;
+  if (!sharedDriver) {
+    sharedDriver = createMouthDriver({ createContext: createBrowserAudioContext });
+  }
+  return sharedDriver;
+}
 
-    const tick = (now: number) => {
-      const elapsed = (now - startedAt) / 1000;
-      if (now - previousUpdate >= 1000 / 30) {
-        const syllable = 0.48
-          + Math.sin(elapsed * 14.2) * 0.25
-          + Math.sin(elapsed * 25.7 + 0.8) * 0.17;
-        const briefClosure = Math.sin(elapsed * 4.1 + 0.35) < -0.83 ? 0.16 : 1;
-        // A short playback-progress pulse keeps the portrait coupled to the
-        // current utterance while this cadence remains the fallback.
-        const boundaryElapsed = boundaryRef.current.at > 0
-          ? now - boundaryRef.current.at
-          : Number.POSITIVE_INFINITY;
-        const boundaryPulse = boundaryElapsed < 180
-          ? (1 - boundaryElapsed / 180) * 0.3
-          : 0;
-        const target = clampOpenness(syllable * briefClosure + boundaryPulse);
-        current += (target - current) * 0.48;
-        setMouthOpenness(current);
-        previousUpdate = now;
-      }
-      frameId = window.requestAnimationFrame(tick);
-    };
+function releaseDriver() {
+  sharedDriverUsers = Math.max(0, sharedDriverUsers - 1);
+  if (sharedDriverUsers === 0 && sharedDriver) {
+    sharedDriver.dispose();
+    sharedDriver = null;
+  }
+}
 
-    frameId = window.requestAnimationFrame(tick);
-    return () => {
-      window.cancelAnimationFrame(frameId);
-      setMouthOpenness(0);
-    };
-  }, [isSpeaking]);
-
-  return mouthOpenness;
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return false;
+  }
 }
 
 /**
- * Uses the PCM energy from the Edge-generated HTMLAudioElement when available.
- * This gives the classroom avatar a real audio-driven mouth, while callers can
- * retain the cadence fallback for non-audio sources.
+ * Drives the classroom mouth from the PCM energy of the active TTS element.
+ *
+ * - The AudioContext is created and resumed on demand; the click that starts
+ *   playback is the user gesture that unlocks it, so the first utterance is
+ *   never silent-but-open ("audio with a frozen mouth").
+ * - Only elements the analyser can really bind are reported as audio driven;
+ *   when WebAudio is unavailable the mouth stays at rest instead of faking a
+ *   cadence.
+ * - The graph is torn down when playback stops or the avatar unmounts, so no
+ *   AudioContext, RAF loop or media node survives the utterance.
  */
-export function useAudioMouthOpenness(audioElement: HTMLAudioElement | null, isSpeaking: boolean) {
-  const [mouthOpenness, setMouthOpenness] = useState(0);
+export function useAudioMouthOpenness(
+  audioElement: HTMLAudioElement | null,
+  isSpeaking: boolean,
+): MouthOpennessState {
+  const [state, setState] = useState<MouthOpennessState>({ mouthOpenness: 0, audioDriven: false });
+  const driverRef = useRef<MouthDriver | null>(null);
 
   useEffect(() => {
-    if (!audioElement || !isSpeaking || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setMouthOpenness(0);
-      return;
+    if (typeof window === 'undefined') return undefined;
+
+    if (prefersReducedMotion()) {
+      setState({ mouthOpenness: 0, audioDriven: false });
+      return undefined;
     }
 
-    const AudioContextConstructor = window.AudioContext
-      ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioContextConstructor) return;
+    if (!audioElement || !isSpeaking) {
+      driverRef.current?.stop();
+      driverRef.current = null;
+      setState({ mouthOpenness: 0, audioDriven: false });
+      return undefined;
+    }
 
-    const context = new AudioContextConstructor();
-    const analyser = context.createAnalyser();
-    analyser.fftSize = 512;
-    analyser.smoothingTimeConstant = 0.68;
-    const samples = new Uint8Array(analyser.fftSize);
-    let source: MediaElementAudioSourceNode;
+    const driver = acquireDriver();
+    driverRef.current = driver;
+    let cancelled = false;
     let frameId = 0;
-    let previous = 0;
-
-    try {
-      source = context.createMediaElementSource(audioElement);
-      source.connect(analyser);
-      analyser.connect(context.destination);
-      void context.resume().catch(() => undefined);
-    } catch {
-      void context.close().catch(() => undefined);
-      return;
-    }
 
     const tick = () => {
-      analyser.getByteTimeDomainData(samples);
-      let squareSum = 0;
-      for (const sample of samples) {
-        const normalized = (sample - 128) / 128;
-        squareSum += normalized * normalized;
-      }
-      const rms = Math.sqrt(squareSum / samples.length);
-      const target = clampOpenness((rms - 0.012) * 13.5);
-      previous += (target - previous) * 0.42;
-      setMouthOpenness(previous);
+      if (cancelled) return;
+      const level = driver.sample();
+      setState((previous) => (
+        previous.audioDriven && previous.mouthOpenness === level
+          ? previous
+          : { mouthOpenness: level, audioDriven: true }
+      ));
       frameId = window.requestAnimationFrame(tick);
     };
 
-    frameId = window.requestAnimationFrame(tick);
+    void (async () => {
+      const ready = await driver.prepare();
+      if (cancelled) return;
+      if (!ready) {
+        // AudioContext could not run (blocked or unsupported): keep the mouth
+        // at rest, the utterance itself still plays through the media element.
+        driver.stop();
+        setState({ mouthOpenness: 0, audioDriven: false });
+        return;
+      }
+      const attached = driver.attach(audioElement);
+      if (cancelled) return;
+      setState({ mouthOpenness: 0, audioDriven: attached });
+      if (attached) frameId = window.requestAnimationFrame(tick);
+    })();
+
     return () => {
-      window.cancelAnimationFrame(frameId);
-      source.disconnect();
-      analyser.disconnect();
-      void context.close().catch(() => undefined);
-      setMouthOpenness(0);
+      cancelled = true;
+      if (frameId) window.cancelAnimationFrame(frameId);
+      driver.stop();
+      driverRef.current = null;
+      releaseDriver();
+      setState({ mouthOpenness: 0, audioDriven: false });
     };
   }, [audioElement, isSpeaking]);
 
-  return mouthOpenness;
+  return state;
 }
