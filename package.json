@@ -2,6 +2,9 @@
   "name": "mymaic",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.6"
+  },
   "scripts": {
     "dev": "next dev --webpack -p 8881",
     "db:bootstrap-local": "powershell -ExecutionPolicy Bypass -File scripts/db-bootstrap-local.ps1",
@@ -13,7 +16,7 @@
     "start": "next start -p 8881",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:unit": "node --import ./scripts/test-alias-register.mjs --test \"src/lib/**/*.test.ts\" \"src/app/**/*.test.ts\" \"src/modules/**/*.test.ts\"",
+    "test:unit": "node --experimental-strip-types --import ./scripts/test-alias-register.mjs --test \"src/lib/**/*.test.ts\" \"src/app/**/*.test.ts\" \"src/modules/**/*.test.ts\"",
     "test:integration": "node --import ./scripts/test-alias-register.mjs --test \"tests/integration/**/*.test.ts\"",
     "test:perf": "node --import ./scripts/test-alias-register.mjs --test \"tests/perf/**/*.test.ts\"",
     "evolve:evaluate": "node evolve/scripts/evaluate.mjs",
