@@ -1,4 +1,4 @@
-/* Classroom runtime — slide-first layout, neutral surfaces, no page scroll */
+/* Classroom runtime — slide-first layout, neutral surfaces, page can scroll */
 
 /* ═══ 1. BACKGROUND: kill ALL pale-blue sources ═══ */
 
@@ -21,14 +21,14 @@ body.mymaic-redesign-body:has(.classroom-page--runtime) .plat-progress {
   display: none !important;
 }
 
-/* The classroom page: explicit neutral, kill floating-card chrome from 90-redesign-global */
+/* The classroom page: explicit neutral, kill floating-card chrome from 90-redesign-global.
+   Use min-height (not a pinned height + hidden overflow): the shell still fills one
+   viewport, but the document stays scrollable so the subscribe footer is reachable. */
 body.mymaic-redesign-body .classroom-page--runtime {
   --classroom-chrome-offset: calc(var(--plat-nav-height, 72px) + 80px);
   display: grid !important;
   grid-template-rows: auto minmax(0, 1fr) !important;
-  min-height: 0 !important;
-  height: calc(100dvh - var(--classroom-chrome-offset)) !important;
-  max-height: calc(100dvh - var(--classroom-chrome-offset)) !important;
+  min-height: calc(100dvh - var(--classroom-chrome-offset)) !important;
   padding: 0 !important;
   margin: 0 !important;
   width: 100vw !important;
@@ -38,7 +38,14 @@ body.mymaic-redesign-body .classroom-page--runtime {
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  overflow: hidden !important;
+}
+
+/* Return vertical scrolling to the viewport while the classroom page is active.
+   00-foundation.css pins html/body to height:100% and gives body overflow-y:auto,
+   which turns body into a scroll container the wheel never targets. */
+body.mymaic-classroom-active {
+  height: auto;
+  min-height: 100%;
 }
 
 /* Kill any remaining pale-blue on shell and panels */
