@@ -42,10 +42,15 @@ body.mymaic-redesign-body .classroom-page--runtime {
 
 /* Return vertical scrolling to the viewport while the classroom page is active.
    00-foundation.css pins html/body to height:100% and gives body overflow-y:auto,
-   which turns body into a scroll container the wheel never targets. */
+   which turns body into a scroll container the wheel never targets. Keeping
+   overflow-y:auto on body also breaks the sticky .plat-chrome nav (it sticks to
+   body, which never scrolls, so the nav scrolls away); x:clip/y:visible keeps the
+   scroll on the viewport and the nav pinned, without introducing horizontal overflow. */
 body.mymaic-classroom-active {
   height: auto;
   min-height: 100%;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 /* Kill any remaining pale-blue on shell and panels */
