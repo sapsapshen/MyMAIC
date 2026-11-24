@@ -16,9 +16,6 @@ interface QuizGenerationBody {
   language: 'zh-CN' | 'en-US' | 'es-ES';
   questionCount?: number;
   questionTypes?: QuizQuestionType[];
-  // P1-4：不再接受客户端自报的 learnerId（越权读画像）。画像来源只认服务端会话
-  // session.uid；字段仅为兼容旧请求体保留，服务端不读它。
-  learnerId?: string;
 }
 
 function buildQuizSystemPrompt(lang: string, questionCount: number, questionTypes: QuizQuestionType[]): string {
@@ -68,7 +65,7 @@ export async function POST(request: NextRequest) {
   const body = await parseJsonBody<QuizGenerationBody>(request);
 
   // P1-4：画像只认服务端会话。无会话时保持匿名可用，但不读任何人的画像。
-  const session = await getRequestSession(request);
+  const session = await getRequestSession(request).catch(() => null);
   const profileLearnerId = session?.uid ?? null;
 
   if (!body?.topic || typeof body.topic !== 'string' || body.topic.trim().length === 0) {

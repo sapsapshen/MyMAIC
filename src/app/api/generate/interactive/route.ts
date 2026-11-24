@@ -16,8 +16,6 @@ interface GenerateInteractiveBody {
   title: string;
   language: 'zh-CN' | 'en-US' | 'es-ES';
   sceneId?: string;
-  // P1-4：不再接受客户端自报的 learnerId。画像来源只认 session.uid；字段仅为兼容保留。
-  learnerId?: string;
 }
 
 function sanitizeHtml(raw: string): string {
@@ -52,7 +50,7 @@ export async function POST(request: NextRequest) {
   const body = await parseJsonBody<GenerateInteractiveBody>(request);
 
   // P1-4：画像只认服务端会话。无会话时保持匿名可用，但不读任何人的画像。
-  const session = await getRequestSession(request);
+  const session = await getRequestSession(request).catch(() => null);
   const profileLearnerId = session?.uid ?? null;
 
   if (!body?.topic || typeof body.topic !== 'string' || !body.topic.trim()) {
