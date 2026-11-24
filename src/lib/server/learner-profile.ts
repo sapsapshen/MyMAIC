@@ -271,6 +271,34 @@ export async function invalidateLearnerProfile(
   await (deps.store ?? DEFAULT_STORE).markStale(learnerId);
 }
 
+/**
+ * Invalidate, but never let a *failing* invalidation break the caller's write flow.
+ *
+ * The write has already succeeded at this point; what a failed invalidation costs is
+ * cache freshness (up to one TTL of stale profile), not data. So it must not throw.
+ * It must not be silent either: swallowing the error without a trace means production
+ * shows "practice saved but the next suggestion never changed" with nothing in the log
+ * to explain it. The warn below is the only evidence an operator gets, so keep it.
+ */
+export async function invalidateLearnerProfileSafely(
+  learnerId: string,
+  deps: { store?: LearnerProfileStore } = {},
+): Promise<void> {
+  try {
+    await invalidateLearnerProfile(learnerId, deps);
+  } catch (err) {
+    warnInvalidateFailure(err);
+  }
+}
+
+/** The single place the invalidation failure becomes visible. Exported so it can be tested. */
+export function warnInvalidateFailure(err: unknown): void {
+  console.warn(
+    '[learner-profile] invalidate failed',
+    err instanceof Error ? err.message : err,
+  );
+}
+
 // ============================================================
 // Injection helper (the single door all generation points use)
 // ============================================================
