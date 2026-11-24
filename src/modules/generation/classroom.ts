@@ -250,7 +250,8 @@ export async function generateClassroom(
       );
 
       const rawPlan = await llm.json<unknown>([
-        { role: 'system', content: systemParts.join('\n') },
+        // 空行分隔：画像块以 `## ` 标题开头，紧贴上一段会被读成同一段。
+        { role: 'system', content: systemParts.join('\n\n') },
         { role: 'user', content: buildPrompt(input, sources) },
       ], { temperature: 0.4, maxTokens: 2400, timeoutMs: 90_000 });
 

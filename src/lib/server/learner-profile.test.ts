@@ -367,6 +367,13 @@ test('A5：画像有内容时 block 追加在末尾（system prompt 之后）', 
  * 收件箱标识；deriveLearningState(learnerId, ...)（state.ts）持有真实 learnerId，
  * planNudge 就在同一作用域被调用，完全能按用户分发。state.ts 已把 learnerId 传入。
  */
+/**
+ * ⚠ 下面四条 A4 是**结构检查**（源文件里有没有调用/导入/接线），
+ * 不作为 A4 通过的依据：它们数得清「改了 11 个文件」，但把
+ * `const systemPrompt = oldPrompt;`（丢掉 withLearnerProfile 的返回值）这种
+ * 变异放过去。A4 的运行时证据在 `learner-profile.runtime.test.ts`
+ * （13 条逐点断言 + 变异反向验证）。
+ */
 const GENERATION_POINTS: ReadonlyArray<readonly [rel: string, callSites: number]> = [
   ['src/modules/assessment/generate.ts', 1],
   ['src/modules/generation/classroom.ts', 1],

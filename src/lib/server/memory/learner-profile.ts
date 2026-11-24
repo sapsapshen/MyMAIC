@@ -13,6 +13,11 @@ async function ensureDir() {
   await fs.mkdir(PROFILE_DIR, { recursive: true });
 }
 
+/**
+ * 注意：这是「学习者自己填写的轻量记忆记录」（文件级，name/goal/偏好），
+ * 不是 AI 生成点用的画像。由行为聚合出的画像在 `@/lib/server/learner-profile`
+ * （`getUnifiedLearnerProfile` / `withLearnerProfile`），需要画像时 import 那个。
+ */
 export async function getLearnerProfile(learnerId: string): Promise<LearnerProfile | null> {
   try {
     const filePath = getProfileFilePath(learnerId);
