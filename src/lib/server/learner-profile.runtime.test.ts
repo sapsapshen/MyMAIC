@@ -75,6 +75,12 @@ const otherPrefsRow: Record<string, unknown> = {
 
 type FakeQueryResult = { rows: Record<string, unknown>[]; rowCount: number };
 
+/**
+ * 会话读取故障开关：置 true 时 `user_sessions` 查询抛错。用来验证三个 route 的
+ * catch 分支——会话读不出来按匿名处理（仍 200、不注入画像），但必须 warn 留痕。
+ */
+let sessionReadShouldFail = false;
+
 function fakeQuery(text: string, params: unknown[] = []): FakeQueryResult {
   const sql = String(text).replace(/\s+/g, ' ').toLowerCase();
   const rows: Record<string, unknown>[] = [];
@@ -83,6 +89,7 @@ function fakeQuery(text: string, params: unknown[] = []): FakeQueryResult {
     if (params[0] === RICH) rows.push(prefsRow);
     else if (params[0] === OTHER) rows.push(otherPrefsRow);
   } else if (sql.includes('from user_sessions')) {
+    if (sessionReadShouldFail) throw new Error('session store unavailable');
     // 任意 (sid, uid) 组合都算「会话存在」——鉴权逻辑不是本文件的被测对象，
     // 这里只需要 getRequestSession 能返回一个带 uid 的 claims。
     if (typeof params[0] === 'string' && typeof params[1] === 'string') rows.push({ id: params[0] });
@@ -443,6 +450,97 @@ test('P1-4 回归：interactive 未登录 + body 冒充他人 learnerId → 不�
     const systems = (captured[0].body.messages ?? []).filter((message) => message.role === 'system');
     assert.equal(headingCount(systems[0].content), 0, 'interactive: 未登录时 body.learnerId 必须被忽略');
   });
+});
+
+// ============================================================
+// 会话读取失败：三个 route 都必须「按匿名处理 + warn 留痕」
+// （改造前这三个接口不碰数据库；现在 getRequestSession 会查库，DB 抖动不能让
+//  原本可用的匿名生成接口变成 500，但也不能静默——P1-2 的反模式。）
+// ============================================================
+
+const SESSION_WARN_TAG = '[learner-profile] session read failed';
+
+test('会话读取失败：quiz 按匿名生成（200 + 无画像块），且 warn 恰好一次', async (t) => {
+  const { POST } = await import('@/app/api/generate/quiz/route');
+  const cookie = await sessionCookieHeader();
+  const warn = t.mock.method(console, 'warn', () => {});
+  sessionReadShouldFail = true;
+
+  try {
+    await withRuntime(async (captured) => {
+      const response = await POST(postJson('http://localhost/api/generate/quiz', {
+        topic: '递归', language: 'zh-CN', questionCount: 2,
+      }, cookie));
+
+      assert.equal(response.status, 200, 'quiz: 会话读不出来时仍应 200（不能 500）');
+      const systems = (captured[0].body.messages ?? []).filter((message) => message.role === 'system');
+      assert.equal(headingCount(systems[0].content), 0, 'quiz: 会话读不出来时不应注入任何画像');
+
+      const sessionWarns = warn.mock.calls.filter(
+        (call) => (call.arguments as unknown[])[0] === SESSION_WARN_TAG,
+      );
+      assert.equal(sessionWarns.length, 1, `quiz: 会话读取失败应 warn 恰好 1 次，实际 ${sessionWarns.length}`);
+      assert.equal(
+        (sessionWarns[0].arguments as unknown[])[1],
+        'session store unavailable',
+        'quiz: warn 里要能看出失败原因',
+      );
+    });
+  } finally {
+    sessionReadShouldFail = false;
+  }
+});
+
+test('会话读取失败：pbl 按匿名生成（200 + 无画像块），且 warn 恰好一次', async (t) => {
+  const { POST } = await import('@/app/api/generate/pbl/route');
+  const cookie = await sessionCookieHeader();
+  const warn = t.mock.method(console, 'warn', () => {});
+  sessionReadShouldFail = true;
+
+  try {
+    await withRuntime(async (captured) => {
+      const response = await POST(postJson('http://localhost/api/generate/pbl', {
+        theme: '算法项目', topic: '递归', language: 'zh-CN',
+      }, cookie));
+
+      assert.equal(response.status, 200, 'pbl: 会话读不出来时仍应 200（不能 500）');
+      const systems = (captured[0].body.messages ?? []).filter((message) => message.role === 'system');
+      assert.equal(headingCount(systems[0].content), 0, 'pbl: 会话读不出来时不应注入任何画像');
+
+      const sessionWarns = warn.mock.calls.filter(
+        (call) => (call.arguments as unknown[])[0] === SESSION_WARN_TAG,
+      );
+      assert.equal(sessionWarns.length, 1, `pbl: 会话读取失败应 warn 恰好 1 次，实际 ${sessionWarns.length}`);
+    });
+  } finally {
+    sessionReadShouldFail = false;
+  }
+});
+
+test('会话读取失败：interactive 按匿名生成（200 + 无画像块），且 warn 恰好一次', async (t) => {
+  const { POST } = await import('@/app/api/generate/interactive/route');
+  const cookie = await sessionCookieHeader();
+  const warn = t.mock.method(console, 'warn', () => {});
+  sessionReadShouldFail = true;
+
+  try {
+    await withRuntime(async (captured) => {
+      const response = await POST(postJson('http://localhost/api/generate/interactive', {
+        topic: '递归', title: '递归互动', language: 'zh-CN',
+      }, cookie));
+
+      assert.equal(response.status, 200, 'interactive: 会话读不出来时仍应 200（不能 500）');
+      const systems = (captured[0].body.messages ?? []).filter((message) => message.role === 'system');
+      assert.equal(headingCount(systems[0].content), 0, 'interactive: 会话读不出来时不应注入任何画像');
+
+      const sessionWarns = warn.mock.calls.filter(
+        (call) => (call.arguments as unknown[])[0] === SESSION_WARN_TAG,
+      );
+      assert.equal(sessionWarns.length, 1, `interactive: 会话读取失败应 warn 恰好 1 次，实际 ${sessionWarns.length}`);
+    });
+  } finally {
+    sessionReadShouldFail = false;
+  }
 });
 
 // ============================================================

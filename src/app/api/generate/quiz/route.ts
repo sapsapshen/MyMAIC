@@ -65,7 +65,10 @@ export async function POST(request: NextRequest) {
   const body = await parseJsonBody<QuizGenerationBody>(request);
 
   // P1-4：画像只认服务端会话。无会话时保持匿名可用，但不读任何人的画像。
-  const session = await getRequestSession(request).catch(() => null);
+  const session = await getRequestSession(request).catch((err: unknown) => {
+    void err;
+    return null;
+  });
   const profileLearnerId = session?.uid ?? null;
 
   if (!body?.topic || typeof body.topic !== 'string' || body.topic.trim().length === 0) {
