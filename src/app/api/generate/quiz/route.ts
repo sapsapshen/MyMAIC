@@ -66,7 +66,8 @@ export async function POST(request: NextRequest) {
 
   // P1-4：画像只认服务端会话。无会话时保持匿名可用，但不读任何人的画像。
   const session = await getRequestSession(request).catch((err: unknown) => {
-    void err;
+    // 会话读取失败（DB 抖动等）按匿名处理，不让生成接口整体 500；但必须留痕。
+    console.warn('[learner-profile] session read failed', err instanceof Error ? err.message : err);
     return null;
   });
   const profileLearnerId = session?.uid ?? null;
