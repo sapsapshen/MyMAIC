@@ -548,6 +548,12 @@ test('A4-runtime 9-10/13 runDeepResearch：拆子题与综合两处 system 都�
     const synthesizerIndex = systems.findIndex((text) => text.includes('research synthesizer'));
     assert.notEqual(plannerIndex, -1, 'deep-research: 没有捕获到拆子题请求');
     assert.notEqual(synthesizerIndex, -1, 'deep-research: 没有捕获到综合请求');
+    // 顺序也要对：拆子题在前、综合在后。只断言「都找得到」时，若某天两段 system
+    // 文案调换，两条都还能找到，但流水线其实是反的。
+    assert.ok(
+      synthesizerIndex > plannerIndex,
+      `deep-research: 综合请求应排在拆子题之后，实际 planner=${plannerIndex} synthesizer=${synthesizerIndex}`,
+    );
 
     // 综合阶段的 user 消息里必须带着检索到的片段：证明 findings 非空、
     // 走的是真综合，不是 groundedSubtopics.length === 0 的早退分支。
