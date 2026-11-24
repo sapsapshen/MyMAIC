@@ -29,6 +29,8 @@ import type { CurriculumNode } from '@/lib/learning-path/schema';
 const HEADING = '## What is already established with this learner';
 const RICH = 'a4-runtime-rich';
 const EMPTY = 'a4-runtime-empty';
+/** 第二个有画像的 learner：用来证明「拼进 prompt 的是登录者，不是 body 里那个 id」。 */
+const OTHER = 'a4-runtime-other';
 const SESSION_ID = 'sess_a4_runtime';
 const USER_ID = RICH;
 
@@ -60,6 +62,17 @@ const userRow: Record<string, unknown> = {
   entitlements: [],
 };
 
+/** 另一个 learner 的画像：内容与 RICH 明显不同，才能断言「注入的是谁的」。 */
+const otherPrefsRow: Record<string, unknown> = {
+  ...prefsRow,
+  learner_id: OTHER,
+  identity_summary: '在职转行学员，零编程基础，晚上学两小时',
+  existing_skills: ['Excel'],
+  teaching_style: '先讲结论再补背景',
+  common_sticking_points: ['找不到报错原因'],
+  cross_subject_observations: null,
+};
+
 type FakeQueryResult = { rows: Record<string, unknown>[]; rowCount: number };
 
 function fakeQuery(text: string, params: unknown[] = []): FakeQueryResult {
@@ -68,6 +81,7 @@ function fakeQuery(text: string, params: unknown[] = []): FakeQueryResult {
 
   if (sql.includes('from learner_teaching_prefs')) {
     if (params[0] === RICH) rows.push(prefsRow);
+    else if (params[0] === OTHER) rows.push(otherPrefsRow);
   } else if (sql.includes('from user_sessions')) {
     // 任意 (sid, uid) 组合都算「会话存在」——鉴权逻辑不是本文件的被测对象，
     // 这里只需要 getRequestSession 能返回一个带 uid 的 claims。
@@ -473,6 +487,34 @@ test('A4-runtime 7/13 POST /api/agents/reply（普通对话 → chat 调用点�
   });
 });
 
+test('A4-runtime 7/13 反向：agents/reply 以 session.uid 为准，body.learnerId 顶不掉它', async () => {
+  const { POST } = await import('@/app/api/agents/reply/route');
+  // 登录者是 RICH；body 里塞另一个 learner 的 id。
+  const cookie = await sessionCookieHeader(RICH);
+
+  await withRuntime(async (captured) => {
+    const response = await POST(postJson('http://localhost/api/agents/reply', {
+      message: '我没听懂递归', agents: replyAgents, supportMode: true, language: 'zh-CN',
+      learnerId: OTHER,
+    }, cookie));
+    assert.equal(response.status, 200, 'agents/reply(uid 优先): 期望 200');
+
+    const system = (captured[0].body.messages ?? [])
+      .filter((message) => message.role === 'system')
+      .map((message) => message.content)
+      .join('\n');
+    // 把 `session.uid || body.learnerId` 改成 `body.learnerId || session.uid` 时，这两条会红。
+    assert.ok(
+      system.includes('大三计算机学生'),
+      'agents/reply: 注入的应是登录者（RICH）的画像',
+    );
+    assert.ok(
+      !system.includes('在职转行学员'),
+      'agents/reply: body.learnerId 不能顶掉 session.uid',
+    );
+  });
+});
+
 // ============================================================
 // 8/13 lib/server/companion/nudge.ts
 // ============================================================
@@ -548,6 +590,13 @@ test('A4-runtime 9-10/13 runDeepResearch：拆子题与综合两处 system 都�
     const synthesizerIndex = systems.findIndex((text) => text.includes('research synthesizer'));
     assert.notEqual(plannerIndex, -1, 'deep-research: 没有捕获到拆子题请求');
     assert.notEqual(synthesizerIndex, -1, 'deep-research: 没有捕获到综合请求');
+
+    // 顺序也要锁：综合必须发生在拆子题之后。只断言「不等于 -1」时，
+    // 两个索引若被调换（或综合抢先）仍然全绿。
+    assert.ok(
+      synthesizerIndex > plannerIndex,
+      `deep-research: 综合请求应在拆子题之后，实际 planner=${plannerIndex} synthesizer=${synthesizerIndex}`,
+    );
     // 顺序也要对：拆子题在前、综合在后。只断言「都找得到」时，若某天两段 system
     // 文案调换，两条都还能找到，但流水线其实是反的。
     assert.ok(
