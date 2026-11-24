@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { withLearnerProfile } from '@/lib/server/learner-profile';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, jsonSuccess, parseJsonBody } from '@/lib/server/api-utils';
 import { callDeepSeekJson } from '@/modules/kernel';
+import { getRequestSession } from '@/modules/identity';
 import type { QuizQuestion, QuizQuestionType } from '@/lib/types';
 
 const QUIZ_LANG_MAP: Record<string, string> = {
@@ -15,7 +16,8 @@ interface QuizGenerationBody {
   language: 'zh-CN' | 'en-US' | 'es-ES';
   questionCount?: number;
   questionTypes?: QuizQuestionType[];
-  /** 可选：带上学习者 ID 时，题目会按这个人的已知水平与误区来出。 */
+  // P1-4：不再接受客户端自报的 learnerId（越权读画像）。画像来源只认服务端会话
+  // session.uid；字段仅为兼容旧请求体保留，服务端不读它。
   learnerId?: string;
 }
 
@@ -65,6 +67,10 @@ export async function POST(request: NextRequest) {
 
   const body = await parseJsonBody<QuizGenerationBody>(request);
 
+  // P1-4：画像只认服务端会话。无会话时保持匿名可用，但不读任何人的画像。
+  const session = await getRequestSession(request);
+  const profileLearnerId = session?.uid ?? null;
+
   if (!body?.topic || typeof body.topic !== 'string' || body.topic.trim().length === 0) {
     return jsonError(requestId, 'Missing or empty topic', 400, 'MISSING_TOPIC', undefined, logContext);
   }
@@ -80,7 +86,7 @@ export async function POST(request: NextRequest) {
   const systemPrompt = (
     await withLearnerProfile(
       [buildQuizSystemPrompt(language, questionCount, questionTypes)],
-      body.learnerId,
+      profileLearnerId,
       { language },
     )
   ).join('\n\n');

@@ -69,9 +69,11 @@ function fakeQuery(text: string, params: unknown[] = []): FakeQueryResult {
   if (sql.includes('from learner_teaching_prefs')) {
     if (params[0] === RICH) rows.push(prefsRow);
   } else if (sql.includes('from user_sessions')) {
-    if (params[0] === SESSION_ID && params[1] === USER_ID) rows.push({ id: SESSION_ID });
+    // 任意 (sid, uid) 组合都算「会话存在」——鉴权逻辑不是本文件的被测对象，
+    // 这里只需要 getRequestSession 能返回一个带 uid 的 claims。
+    if (typeof params[0] === 'string' && typeof params[1] === 'string') rows.push({ id: params[0] });
   } else if (sql.includes('from app_users u')) {
-    if (params[0] === USER_ID) rows.push(userRow);
+    if (typeof params[0] === 'string') rows.push({ ...userRow, id: params[0], email: `${params[0]}@example.test` });
   }
   // misconceptions / learning_subjects / curriculum_* / learner_profile_snapshots 一律空：
   // prefs 一段就足以让 `buildLearnerContext` 产出非空 block 和标题字面量。
@@ -259,6 +261,25 @@ function postJson(url: string, body: unknown, headers: Record<string, string> = 
   });
 }
 
+/**
+ * 签一个真的会话 cookie。P1-4 之后画像只认 `session.uid`，所以凡是「要断言注入」
+ * 的 route 都必须先真登录；`user_sessions` / `app_users` 两行由上面的 pg 桩作答。
+ */
+async function sessionCookieHeader(uid: string = USER_ID): Promise<Record<string, string>> {
+  const { serializeSessionClaims } = await import('@/modules/identity/session');
+  const cookie = await serializeSessionClaims({
+    sid: `${SESSION_ID}_${uid}`,
+    uid,
+    email: 'a4-runtime@example.test',
+    displayName: 'A4 学习者',
+    language: 'zh-CN',
+    roles: ['learner'],
+    entitlements: [],
+    exp: Date.now() + 3_600_000,
+  } as never);
+  return { cookie: `mymaic_session=${cookie}` };
+}
+
 // ============================================================
 // 1/13 assessment/generate.ts — deps.llm 注入
 // ============================================================
@@ -309,17 +330,32 @@ test('A4-runtime 2/13 classroom.generateClassroom：system 含画像块（块前
 
 // ============================================================
 // 3/13 app/api/generate/quiz/route.ts
+// P1-4 之后画像只认 session.uid：注入断言必须真登录，越权断言必须带伪造 learnerId。
 // ============================================================
 
-test('A4-runtime 3/13 POST /api/generate/quiz：system 含画像块', async () => {
+test('A4-runtime 3/13 POST /api/generate/quiz（登录态）：system 含画像块', async () => {
+  const { POST } = await import('@/app/api/generate/quiz/route');
+  const cookie = await sessionCookieHeader();
+
+  await withRuntime(async (captured) => {
+    const response = await POST(postJson('http://localhost/api/generate/quiz', {
+      topic: '递归', language: 'zh-CN', questionCount: 2,
+    }, cookie));
+    assert.equal(response.status, 200, 'quiz: 期望 200');
+    assertProfileInCaptured(captured, 'POST /api/generate/quiz');
+  });
+});
+
+test('P1-4 回归：quiz 未登录 + body 冒充他人 learnerId → 不注入画像，且仍返回 200', async () => {
   const { POST } = await import('@/app/api/generate/quiz/route');
 
   await withRuntime(async (captured) => {
     const response = await POST(postJson('http://localhost/api/generate/quiz', {
       topic: '递归', language: 'zh-CN', questionCount: 2, learnerId: RICH,
     }));
-    assert.equal(response.status, 200, 'quiz: 期望 200');
-    assertProfileInCaptured(captured, 'POST /api/generate/quiz');
+    assert.equal(response.status, 200, 'quiz: 越权修复不应把匿名请求变成 401');
+    const systems = (captured[0].body.messages ?? []).filter((message) => message.role === 'system');
+    assert.equal(headingCount(systems[0].content), 0, 'quiz: 未登录时 body.learnerId 必须被忽略');
   });
 });
 
@@ -327,15 +363,29 @@ test('A4-runtime 3/13 POST /api/generate/quiz：system 含画像块', async () =
 // 4/13 app/api/generate/pbl/route.ts
 // ============================================================
 
-test('A4-runtime 4/13 POST /api/generate/pbl：system 含画像块', async () => {
+test('A4-runtime 4/13 POST /api/generate/pbl（登录态）：system 含画像块', async () => {
+  const { POST } = await import('@/app/api/generate/pbl/route');
+  const cookie = await sessionCookieHeader();
+
+  await withRuntime(async (captured) => {
+    const response = await POST(postJson('http://localhost/api/generate/pbl', {
+      theme: '算法项目', topic: '递归', language: 'zh-CN',
+    }, cookie));
+    assert.equal(response.status, 200, 'pbl: 期望 200');
+    assertProfileInCaptured(captured, 'POST /api/generate/pbl');
+  });
+});
+
+test('P1-4 回归：pbl 未登录 + body 冒充他人 learnerId → 不注入画像，且仍返回 200', async () => {
   const { POST } = await import('@/app/api/generate/pbl/route');
 
   await withRuntime(async (captured) => {
     const response = await POST(postJson('http://localhost/api/generate/pbl', {
       theme: '算法项目', topic: '递归', language: 'zh-CN', learnerId: RICH,
     }));
-    assert.equal(response.status, 200, 'pbl: 期望 200');
-    assertProfileInCaptured(captured, 'POST /api/generate/pbl');
+    assert.equal(response.status, 200, 'pbl: 越权修复不应把匿名请求变成 401');
+    const systems = (captured[0].body.messages ?? []).filter((message) => message.role === 'system');
+    assert.equal(headingCount(systems[0].content), 0, 'pbl: 未登录时 body.learnerId 必须被忽略');
   });
 });
 
@@ -343,15 +393,29 @@ test('A4-runtime 4/13 POST /api/generate/pbl：system 含画像块', async () =>
 // 5/13 app/api/generate/interactive/route.ts
 // ============================================================
 
-test('A4-runtime 5/13 POST /api/generate/interactive：system 含画像块', async () => {
+test('A4-runtime 5/13 POST /api/generate/interactive（登录态）：system 含画像块', async () => {
+  const { POST } = await import('@/app/api/generate/interactive/route');
+  const cookie = await sessionCookieHeader();
+
+  await withRuntime(async (captured) => {
+    const response = await POST(postJson('http://localhost/api/generate/interactive', {
+      topic: '递归', title: '递归互动', language: 'zh-CN',
+    }, cookie));
+    assert.equal(response.status, 200, 'interactive: 期望 200');
+    assertProfileInCaptured(captured, 'POST /api/generate/interactive');
+  });
+});
+
+test('P1-4 回归：interactive 未登录 + body 冒充他人 learnerId → 不注入画像，且仍返回 200', async () => {
   const { POST } = await import('@/app/api/generate/interactive/route');
 
   await withRuntime(async (captured) => {
     const response = await POST(postJson('http://localhost/api/generate/interactive', {
       topic: '递归', title: '递归互动', language: 'zh-CN', learnerId: RICH,
     }));
-    assert.equal(response.status, 200, 'interactive: 期望 200');
-    assertProfileInCaptured(captured, 'POST /api/generate/interactive');
+    assert.equal(response.status, 200, 'interactive: 越权修复不应把匿名请求变成 401');
+    const systems = (captured[0].body.messages ?? []).filter((message) => message.role === 'system');
+    assert.equal(headingCount(systems[0].content), 0, 'interactive: 未登录时 body.learnerId 必须被忽略');
   });
 });
 
@@ -362,21 +426,7 @@ test('A4-runtime 5/13 POST /api/generate/interactive：system 含画像块', asy
 // ============================================================
 
 async function replyRequest(body: Record<string, unknown>): Promise<NextRequest> {
-  const { serializeSessionClaims } = await import('@/modules/identity/session');
-  const cookie = await serializeSessionClaims({
-    sid: SESSION_ID,
-    uid: USER_ID,
-    email: 'a4-runtime@example.test',
-    displayName: 'A4 学习者',
-    language: 'zh-CN',
-    roles: ['learner'],
-    entitlements: [],
-    exp: Date.now() + 3_600_000,
-  } as never);
-
-  return postJson('http://localhost/api/agents/reply', body, {
-    cookie: `mymaic_session=${cookie}`,
-  });
+  return postJson('http://localhost/api/agents/reply', body, await sessionCookieHeader());
 }
 
 const replyAgents = [{
@@ -443,16 +493,35 @@ test('A4-runtime 8/13 companion.planNudge：system 含画像块（改写分支�
 
 // ============================================================
 // 9–10/13 tutor/deep-research-capability.ts — 内部两处（拆子题 / 综合）
+//
+// 陷阱（质检点出的）：`synthesizeReport` 在 `groundedSubtopics.length === 0` 时
+// **提前 return，LLM 根本没被调用**（:250 那个分支）。此时「system 里没有画像」
+// 是因为没请求，不是因为注入正确——所以这条断言必须自己建立前提：
+//   a) tool-registry 是「import 即注册」，不显式 import 工具，web-search 查不到
+//      → findings 空 → 走早退。实测最小进程里 fetch 只被调 1 次；
+//      import '@/lib/server/tools/index' 之后才变成 2 次。所以这里显式 import，
+//      不依赖别的测试先跑过留下的副作用。
+//   b) 断死 fetched === 2（不是 >= 2），并断言综合请求的 user 消息里含我们桩出来的
+//      检索片段——两条一起说明「综合阶段真的跑了且用的是非空 findings」。
 // ============================================================
 
+const DDG_SNIPPET = '递归必须有基线条件';
+
 test('A4-runtime 9-10/13 runDeepResearch：拆子题与综合两处 system 都含画像块', async () => {
+  // 显式注册工具（web-search 必须在场，否则 findings 为空 → 综合早退）
+  await import('@/lib/server/tools/index');
   const { runDeepResearch } = await import('@/lib/server/tutor/deep-research-capability');
 
   await withRuntime(async (captured) => {
     const report = await runDeepResearch({ topic: '递归', depth: 'overview', learnerId: RICH, language: 'zh-CN' });
     assert.ok(report.summary.length > 0, 'deep-research: 应产出 summary');
 
-    assert.ok(captured.length >= 2, `deep-research: 期望至少 2 个 LLM 请求，实际 ${captured.length}`);
+    assert.equal(
+      captured.length,
+      2,
+      `deep-research: 拆子题 + 综合应恰好 2 个 LLM 请求，实际 ${captured.length}（1 个说明综合走了早退）`,
+    );
+
     const systems = captured.map((request) => (request.body.messages ?? [])
       .filter((message) => message.role === 'system')
       .map((message) => message.content)
@@ -463,8 +532,41 @@ test('A4-runtime 9-10/13 runDeepResearch：拆子题与综合两处 system 都�
     assert.notEqual(plannerIndex, -1, 'deep-research: 没有捕获到拆子题请求');
     assert.notEqual(synthesizerIndex, -1, 'deep-research: 没有捕获到综合请求');
 
+    // 综合阶段的 user 消息里必须带着检索到的片段：证明 findings 非空、
+    // 走的是真综合，不是 groundedSubtopics.length === 0 的早退分支。
+    const synthesisUser = (captured[synthesizerIndex].body.messages ?? [])
+      .filter((message) => message.role === 'user')
+      .map((message) => message.content)
+      .join('\n');
+    assert.ok(
+      synthesisUser.includes(DDG_SNIPPET),
+      'deep-research: 综合请求里没有检索片段，说明没走到真综合阶段',
+    );
+
     assertProfileInCaptured(captured, 'deep-research(拆子题)', plannerIndex);
     assertProfileInCaptured(captured, 'deep-research(综合)', synthesizerIndex);
+  });
+});
+
+test('A4-runtime 9-10/13 反向：不带 learnerId 时综合阶段照跑，但两处 system 都没有画像块', async () => {
+  await import('@/lib/server/tools/index');
+  const { runDeepResearch } = await import('@/lib/server/tutor/deep-research-capability');
+
+  await withRuntime(async (captured) => {
+    await runDeepResearch({ topic: '递归', depth: 'overview', language: 'zh-CN' });
+
+    assert.equal(captured.length, 2, 'deep-research(匿名): 综合阶段应照跑（2 个请求）');
+    for (const [index, request] of captured.entries()) {
+      const system = (request.body.messages ?? [])
+        .filter((message) => message.role === 'system')
+        .map((message) => message.content)
+        .join('\n');
+      assert.equal(
+        headingCount(system),
+        0,
+        `deep-research(匿名) 第 ${index + 1} 个请求：没有 learnerId 时不应出现画像块`,
+      );
+    }
   });
 });
 
@@ -552,13 +654,15 @@ test('A4-runtime 13/13 startDiagnosis：system 含画像块', async () => {
 // 对照：空画像 learner 走同一个接口时不注入（证明上面的断言不是「永远绿」）
 // ============================================================
 
-test('A4-runtime 对照：空画像 learner 请求 /api/generate/quiz 时 system 里没有画像块', async () => {
+test('A4-runtime 对照：登录的空画像 learner 请求 /api/generate/quiz 时 system 里没有画像块', async () => {
   const { POST } = await import('@/app/api/generate/quiz/route');
+  // 真登录，但该 learner 在库里没有画像数据 → 块为空、标题不出现（A5 的「不注空壳」）。
+  const cookie = await sessionCookieHeader(EMPTY);
 
   await withRuntime(async (captured) => {
     const response = await POST(postJson('http://localhost/api/generate/quiz', {
-      topic: '递归', language: 'zh-CN', questionCount: 2, learnerId: EMPTY,
-    }));
+      topic: '递归', language: 'zh-CN', questionCount: 2,
+    }, cookie));
     assert.equal(response.status, 200, 'quiz(空画像): 期望 200');
 
     const systems = (captured[0].body.messages ?? []).filter((message) => message.role === 'system');

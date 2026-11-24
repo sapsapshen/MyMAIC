@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { withLearnerProfile } from '@/lib/server/learner-profile';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, jsonSuccess, parseJsonBody } from '@/lib/server/api-utils';
 import { callDeepSeekJson } from '@/modules/kernel';
+import { getRequestSession } from '@/modules/identity';
 import type { InteractiveScene, InteractiveWidget } from '@/lib/types';
 
 const LANG_LABELS: Record<string, string> = {
@@ -15,7 +16,7 @@ interface GenerateInteractiveBody {
   title: string;
   language: 'zh-CN' | 'en-US' | 'es-ES';
   sceneId?: string;
-  /** 可选：带上学习者 ID 时，互动内容会照顾这个人的水平与常见误区。 */
+  // P1-4：不再接受客户端自报的 learnerId。画像来源只认 session.uid；字段仅为兼容保留。
   learnerId?: string;
 }
 
@@ -50,6 +51,10 @@ export async function POST(request: NextRequest) {
 
   const body = await parseJsonBody<GenerateInteractiveBody>(request);
 
+  // P1-4：画像只认服务端会话。无会话时保持匿名可用，但不读任何人的画像。
+  const session = await getRequestSession(request);
+  const profileLearnerId = session?.uid ?? null;
+
   if (!body?.topic || typeof body.topic !== 'string' || !body.topic.trim()) {
     return jsonError(requestId, 'Missing topic', 400, 'MISSING_TOPIC', undefined, logContext);
   }
@@ -79,8 +84,8 @@ Return ONLY valid JSON (no markdown, no explanation) with this shape:
 Allowed widget kinds: drag-drop, fill-blank, code-block, sequence-builder, slider, toggle.
 htmlContent must be standalone — embed all CSS in <style> and all JS in <script>.
 Use ${langLabel} for all UI text.`],
-      body.learnerId,
-      { language: body.language },
+      profileLearnerId,
+      { language },
     )
   ).join('\n\n');
 
