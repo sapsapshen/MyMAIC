@@ -26,6 +26,7 @@ import {
   type PracticeVerdict,
 } from '@/lib/learning-path/schema';
 import type { UiLanguage } from '@/lib/i18n';
+import { withLearnerProfile } from '@/lib/server/learner-profile';
 
 export interface MisconceptionExtractionRequest {
   learnerId: string;
@@ -92,7 +93,16 @@ export async function extractMisconceptions(
   try {
     const response = await callDeepSeekJson<unknown>(
       [
-        { role: 'system', content: buildSystemPrompt(request.uiLanguage) },
+        {
+          role: 'system',
+          content: (
+            await withLearnerProfile(
+              [buildSystemPrompt(request.uiLanguage)],
+              request.learnerId,
+              { language: request.uiLanguage },
+            )
+          ).join('\n\n'),
+        },
         {
           role: 'user',
           content: [

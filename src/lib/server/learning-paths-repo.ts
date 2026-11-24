@@ -729,6 +729,12 @@ export async function recordAttempt(input: {
       ],
     );
   });
+
+  // 学习行为改变了画像的 graph 源：让画像缓存失效（内存 + DB 快照）。
+  // 用动态 import 避免与 learner-profile.ts 的静态循环依赖；失效失败不影响写入主流程。
+  await import('./learner-profile')
+    .then((m) => m.invalidateLearnerProfile(attempt.learnerId))
+    .catch(() => undefined);
 }
 
 export async function listAttempts(
@@ -921,6 +927,11 @@ export async function recordMisconceptions(
     const row = firstRow(result);
     if (row) saved.push(rowToMisconception(row));
   }
+
+  // 误区账本改变画像的 ledger 源：失效缓存。失败不影响主流程。
+  await import('./learner-profile')
+    .then((m) => m.invalidateLearnerProfile(learnerId))
+    .catch(() => undefined);
 
   return saved;
 }

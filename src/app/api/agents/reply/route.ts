@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { withLearnerProfile } from '@/lib/server/learner-profile';
 import { callDeepSeekChat, callDeepSeekJson } from '@/modules/kernel';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, jsonSuccess, parseJsonBody } from '@/lib/server/api-utils';
 import { getRequestSession } from '@/modules/identity';
@@ -6,6 +7,10 @@ import type { GeneratedAgent } from '@/lib/types';
 
 interface AgentReplyRequest {
   message: string;
+  /** 可选；仅用于画像 block 的「课程位置」段选语言，不影响回复语言（回复跟随 message）。 */
+  language?: string;
+  /** 可选；有会话时以服务端会话 uid 为准，忽略客户端自报值。 */
+  learnerId?: string;
   sceneTitle?: string;
   classroomTitle?: string;
   supportMode?: boolean;
@@ -64,6 +69,7 @@ async function generateAgentReply(
   body: AgentReplyRequest,
   historyText: string,
   learnerStateText: string,
+  profileLearnerId: string | null,
 ): Promise<{ reply: AgentReply; latencyMs: number; ok: boolean; inputTokens: number; outputTokens: number }> {
   const startedAt = Date.now();
   const promptTokens = estimateTokensFromText([
@@ -87,16 +93,22 @@ async function generateAgentReply(
       }>([
         {
           role: 'system',
-          content: [
-            `You are classroom role agent: ${agent.name} (${agent.role}).`,
-            `Persona: ${agent.persona}`,
-            'Return strict JSON with keys: reply, supportCard.',
+          content: (
+            await withLearnerProfile(
+              [
+                `You are classroom role agent: ${agent.name} (${agent.role}).`,
+                `Persona: ${agent.persona}`,
+                'Return strict JSON with keys: reply, supportCard.',
             'reply must be calm, concrete, low-pressure, under 80 words, and one step at a time.',
             'supportCard.now explains the teacher message in one short sentence.',
             'supportCard.next gives exactly one next action for the learner.',
             'supportCard.sayBack gives a short phrase the learner can reuse.',
-            'supportCard.caregiverNote gives one concise observation for an adult supporter.',
-          ].join('\n'),
+                'supportCard.caregiverNote gives one concise observation for an adult supporter.',
+              ],
+              profileLearnerId,
+              { language: body.language },
+            )
+          ).join('\n'),
         },
         {
           role: 'user',
@@ -136,16 +148,22 @@ async function generateAgentReply(
     const content = await callDeepSeekChat([
       {
         role: 'system',
-        content: [
-          `You are classroom role agent: ${agent.name} (${agent.role}).`,
-          `Persona: ${agent.persona}`,
+        content: (
+          await withLearnerProfile(
+            [
+              `You are classroom role agent: ${agent.name} (${agent.role}).`,
+              `Persona: ${agent.persona}`,
           body.supportMode
             ? 'Return a calm, concrete, low-pressure reply under 80 words. Use short sentences, one step at a time, and acknowledge the learner state without sounding clinical.'
             : 'Return a concise reply under 120 words and stay in role.',
-          body.supportMode && agent.role === 'teacher'
-            ? 'As the teacher, avoid abstract language, avoid multiple questions in one turn, and offer a single next action.'
-            : 'Stay in role and respond naturally.',
-        ].join('\n'),
+              body.supportMode && agent.role === 'teacher'
+                ? 'As the teacher, avoid abstract language, avoid multiple questions in one turn, and offer a single next action.'
+                : 'Stay in role and respond naturally.',
+            ],
+            profileLearnerId,
+            { language: body.language },
+          )
+        ).join('\n'),
       },
       {
         role: 'user',
@@ -231,10 +249,12 @@ export async function POST(request: NextRequest) {
     .map((line) => `${line.speaker} (${line.role}): ${line.text}`)
     .join('\n');
   const learnerStateText = (body.learnerState || []).filter(Boolean).join(', ');
+  // 有会话时以服务端 uid 为准：客户端自报 learnerId 只在匿名场景下使用。
+  const profileLearnerId = session.uid || body.learnerId || null;
 
   // Execute all agent LLM calls in parallel for ~3x latency reduction
   const results = await Promise.allSettled(
-    agents.map((agent) => generateAgentReply(agent, body, historyText, learnerStateText)),
+    agents.map((agent) => generateAgentReply(agent, body, historyText, learnerStateText, profileLearnerId)),
   );
 
   const replies: AgentReply[] = [];

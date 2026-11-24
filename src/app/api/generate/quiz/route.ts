@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { withLearnerProfile } from '@/lib/server/learner-profile';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, jsonSuccess, parseJsonBody } from '@/lib/server/api-utils';
 import { callDeepSeekJson } from '@/modules/kernel';
 import type { QuizQuestion, QuizQuestionType } from '@/lib/types';
@@ -14,6 +15,8 @@ interface QuizGenerationBody {
   language: 'zh-CN' | 'en-US' | 'es-ES';
   questionCount?: number;
   questionTypes?: QuizQuestionType[];
+  /** 可选：带上学习者 ID 时，题目会按这个人的已知水平与误区来出。 */
+  learnerId?: string;
 }
 
 function buildQuizSystemPrompt(lang: string, questionCount: number, questionTypes: QuizQuestionType[]): string {
@@ -74,7 +77,13 @@ export async function POST(request: NextRequest) {
     ) ?? ['single-choice']
   );
 
-  const systemPrompt = buildQuizSystemPrompt(language, questionCount, questionTypes);
+  const systemPrompt = (
+    await withLearnerProfile(
+      [buildQuizSystemPrompt(language, questionCount, questionTypes)],
+      body.learnerId,
+      { language },
+    )
+  ).join('\n\n');
 
   try {
     const response = await callDeepSeekJson<{ questions: QuizQuestion[] }>([

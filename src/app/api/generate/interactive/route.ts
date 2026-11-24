@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { withLearnerProfile } from '@/lib/server/learner-profile';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, jsonSuccess, parseJsonBody } from '@/lib/server/api-utils';
 import { callDeepSeekJson } from '@/modules/kernel';
 import type { InteractiveScene, InteractiveWidget } from '@/lib/types';
@@ -14,6 +15,8 @@ interface GenerateInteractiveBody {
   title: string;
   language: 'zh-CN' | 'en-US' | 'es-ES';
   sceneId?: string;
+  /** 可选：带上学习者 ID 时，互动内容会照顾这个人的水平与常见误区。 */
+  learnerId?: string;
 }
 
 function sanitizeHtml(raw: string): string {
@@ -60,6 +63,27 @@ export async function POST(request: NextRequest) {
   const langLabel = LANG_LABELS[language];
   const sceneId = body.sceneId ?? `interactive_${Date.now().toString(36)}`;
 
+  const interactiveSystemPrompt = (
+    await withLearnerProfile(
+      [`You are an expert educational interactive content designer.
+Generate an interactive HTML learning experience for the topic provided.
+Return ONLY valid JSON (no markdown, no explanation) with this shape:
+{
+  "title": string,
+  "description": string,
+  "htmlContent": string (self-contained HTML/CSS/JS, max 8000 chars, no external scripts or iframes),
+  "narration": string (optional, teacher narration script),
+  "widgets": [{ "id": string, "kind": string, "label": string, "initialState": string, "validation": string }]
+}
+
+Allowed widget kinds: drag-drop, fill-blank, code-block, sequence-builder, slider, toggle.
+htmlContent must be standalone — embed all CSS in <style> and all JS in <script>.
+Use ${langLabel} for all UI text.`],
+      body.learnerId,
+      { language: body.language },
+    )
+  ).join('\n\n');
+
   try {
     const response = await callDeepSeekJson<{
       title: string;
@@ -76,20 +100,7 @@ export async function POST(request: NextRequest) {
     }>([
       {
         role: 'system',
-        content: `You are an expert educational interactive content designer.
-Generate an interactive HTML learning experience for the topic provided.
-Return ONLY valid JSON (no markdown, no explanation) with this shape:
-{
-  "title": string,
-  "description": string,
-  "htmlContent": string (self-contained HTML/CSS/JS, max 8000 chars, no external scripts or iframes),
-  "narration": string (optional, teacher narration script),
-  "widgets": [{ "id": string, "kind": string, "label": string, "initialState": string, "validation": string }]
-}
-
-Allowed widget kinds: drag-drop, fill-blank, code-block, sequence-builder, slider, toggle.
-htmlContent must be standalone — embed all CSS in <style> and all JS in <script>.
-Use ${langLabel} for all UI text.`,
+        content: interactiveSystemPrompt,
       },
       {
         role: 'user',

@@ -7,6 +7,7 @@
 import { callDeepSeekJson } from '@/modules/kernel';
 import { getOrCreateLearnerProfile } from '@/lib/server/memory';
 import type { QuizQuestion, QuizQuestionType } from '@/lib/types';
+import { withLearnerProfile } from '@/lib/server/learner-profile';
 
 export interface ReviewQuiz {
   quizId: string;
@@ -32,7 +33,13 @@ export async function generateReviewQuiz(
   }
 
   const count = Math.min(options.questionCount ?? 5, 10);
-  const questions = await generateQuestionsForConcept(concept, count, profile.preferredStyle, options.includeExplanations);
+  const questions = await generateQuestionsForConcept(
+    concept,
+    count,
+    profile.preferredStyle,
+    options.includeExplanations,
+    learnerId,
+  );
 
   return {
     quizId: `review-${learnerId}-${Date.now()}`,
@@ -47,7 +54,9 @@ async function generateQuestionsForConcept(
   concept: string,
   count: number,
   style: 'step-by-step' | 'overview-first' | 'analogy-driven' | 'practice-heavy',
-  includeExplanations?: boolean,
+  includeExplanations: boolean | undefined,
+  /** 画像来自它；复习题要贴着这个 learner 已暴露的误区，而不是通用题库。 */
+  learnerId: string,
 ): Promise<QuizQuestion[]> {
   const styleHints: Record<typeof style, string> = {
     'step-by-step': 'Each question should build on the previous. Provide scaffolding.',
@@ -70,8 +79,15 @@ async function generateQuestionsForConcept(
       [
         {
           role: 'system',
-          content:
-            'You generate review quiz questions for spaced repetition. Return strict JSON with key "questions". Mix single-choice and short-answer questions.',
+          content: (
+            await withLearnerProfile(
+              [
+                'You generate review quiz questions for spaced repetition. Return strict JSON with key "questions". Mix single-choice and short-answer questions.',
+              ],
+              learnerId,
+              {},
+            )
+          ).join('\n\n'),
         },
         {
           role: 'user',

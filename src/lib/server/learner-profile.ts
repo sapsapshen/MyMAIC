@@ -1,0 +1,305 @@
+/**
+ * Learner profile service — one aggregate, two cache layers.
+ *
+ * Background: `buildLearnerContext()` (lib/learning-path/prompt.ts) already knows
+ * how to turn prefs + misconception ledger + curriculum position into a prompt
+ * block, but production only called it from the tutor bot. Every other AI surface
+ * re-asked the learner things the platform already knew, or generated generic
+ * content for everyone.
+ *
+ * This module is the missing middle: it aggregates the three sources once, caches
+ * the aggregate (memory + DB snapshot), and hands every generation point the same
+ * `withLearnerProfile()` helper.
+ *
+ * Design (fixed by the task):
+ *   memory Map (TTL, `LEARNER_PROFILE_TTL_MS`, default 60s)
+ *     → DB snapshot `learner_profile_snapshots` (fresh within TTL, not invalidated)
+ *       → live aggregation (backfills both layers)
+ *   Invalidation on learning-behaviour writes: drop memory entry + mark snapshot stale.
+ *
+ * Note: `learner_profile_snapshots` is deliberately NOT `companion_state_snapshots`
+ * (that table exists but is unused, and its semantics are different).
+ *
+ * Existing `@/lib/server/memory` `getOrCreateLearnerProfile()` is a different,
+ * lightweight memory record (name/goal/preferences typed in by the learner). Do
+ * not merge the two: this one is derived from behaviour, that one is provided by
+ * the learner and is the input to `learner_teaching_prefs`.
+ */
+
+import { isDatabaseConfigured, query } from '@/modules/kernel';
+import { buildLearnerContext, type LearnerContext } from '@/lib/learning-path/prompt';
+import type {
+  CurriculumGraph,
+  LearnerTeachingPrefs,
+  Misconception,
+} from '@/lib/learning-path/schema';
+import type { UiLanguage } from '@/lib/i18n/index';
+import {
+  getCurriculumGraph,
+  getTeachingPrefs,
+  listMisconceptions,
+  listSubjects,
+} from './learning-paths-repo';
+
+export const LEARNER_PROFILE_DEFAULT_TTL_MS = 60_000;
+export const LEARNER_PROFILE_SNAPSHOT_VERSION = 1;
+
+/** Effective TTL: env override wins, invalid values fall back to the default. */
+export function getLearnerProfileTtlMs(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = Number(env.LEARNER_PROFILE_TTL_MS);
+  return Number.isFinite(raw) && raw > 0 ? raw : LEARNER_PROFILE_DEFAULT_TTL_MS;
+}
+
+/** The stored part of a profile: everything needed to rebuild the prompt block. */
+export interface LearnerProfileSources {
+  prefs: LearnerTeachingPrefs | null;
+  misconceptions: Misconception[];
+  graph: CurriculumGraph | null;
+}
+
+export interface UnifiedLearnerProfile extends LearnerProfileSources {
+  learnerId: string;
+  /** Prompt block + which sources contributed. Empty block when nothing is known. */
+  context: LearnerContext;
+  /** Epoch ms of the aggregation that produced this payload. */
+  computedAt: number;
+  /** Where this particular response came from — useful in logs and tests. */
+  origin: 'memory' | 'snapshot' | 'live';
+}
+
+export interface LearnerProfileLoaders {
+  loadPrefs(learnerId: string): Promise<LearnerTeachingPrefs>;
+  loadMisconceptions(learnerId: string): Promise<Misconception[]>;
+  loadGraph(learnerId: string): Promise<CurriculumGraph | null>;
+}
+
+export interface LearnerProfileStore {
+  read(learnerId: string): Promise<{ sources: LearnerProfileSources; computedAt: number } | null>;
+  write(learnerId: string, sources: LearnerProfileSources, computedAt: number): Promise<void>;
+  markStale(learnerId: string): Promise<void>;
+}
+
+export interface LearnerProfileDeps {
+  loaders: LearnerProfileLoaders;
+  store: LearnerProfileStore;
+  now(): number;
+  ttlMs: number;
+  language: UiLanguage;
+}
+
+export interface GetLearnerProfileOptions {
+  /** UI 语言；不接受任意字符串是为了不让调用方各自猜默认值（非三语一律按 zh-CN）。 */
+  language?: string;
+  now?: number;
+  ttlMs?: number;
+  /** Test seam: replace any/all collaborators. Production never passes this. */
+  deps?: Partial<LearnerProfileDeps>;
+}
+
+/** 画像 block 里的「课程位置」段是分语言的；不在三语之内时按中文，与模板兜底一致。 */
+function normalizeLanguage(language: string | undefined): UiLanguage {
+  return language === 'en-US' || language === 'es-ES' ? language : 'zh-CN';
+}
+
+// ============================================================
+// Default collaborators
+// ============================================================
+
+const DEFAULT_LOADERS: LearnerProfileLoaders = {
+  loadPrefs: (learnerId) => getTeachingPrefs(learnerId),
+  loadMisconceptions: (learnerId) => listMisconceptions(learnerId, { limit: 20 }),
+  /**
+   * Curriculum position needs a subject. The graph is per subject by design, so
+   * take the learner's most recently touched subject (listSubjects is ordered by
+   * updated_at desc) — that is what a tutor would consider "current".
+   */
+  async loadGraph(learnerId) {
+    if (!isDatabaseConfigured()) return null;
+    const subjects = await listSubjects(learnerId);
+    const subject = subjects[0];
+    if (!subject) return null;
+    return getCurriculumGraph(subject.id, learnerId);
+  },
+};
+
+const DEFAULT_STORE: LearnerProfileStore = {
+  async read(learnerId) {
+    if (!isDatabaseConfigured()) return null;
+    const result = await query<{ payload: LearnerProfileSources; computed_at: Date | string }>(
+      `SELECT payload, computed_at
+         FROM learner_profile_snapshots
+        WHERE learner_id = $1
+          AND invalidated_at IS NULL
+        LIMIT 1`,
+      [learnerId],
+    );
+    const row = result.rows[0];
+    if (!row) return null;
+    const computedAt =
+      row.computed_at instanceof Date ? row.computed_at.getTime() : Date.parse(String(row.computed_at));
+    return Number.isFinite(computedAt) ? { sources: row.payload, computedAt } : null;
+  },
+
+  async write(learnerId, sources, computedAt) {
+    if (!isDatabaseConfigured()) return;
+    await query(
+      `INSERT INTO learner_profile_snapshots
+         (learner_id, payload, computed_at, version, invalidated_at)
+       VALUES ($1, $2::jsonb, to_timestamp($3 / 1000.0), $4, NULL)
+       ON CONFLICT (learner_id) DO UPDATE
+         SET payload = EXCLUDED.payload,
+             computed_at = EXCLUDED.computed_at,
+             version = EXCLUDED.version,
+             invalidated_at = NULL`,
+      [learnerId, JSON.stringify(sources), computedAt, LEARNER_PROFILE_SNAPSHOT_VERSION],
+    );
+  },
+
+  async markStale(learnerId) {
+    if (!isDatabaseConfigured()) return;
+    await query(
+      `UPDATE learner_profile_snapshots
+          SET invalidated_at = NOW()
+        WHERE learner_id = $1
+          AND invalidated_at IS NULL`,
+      [learnerId],
+    );
+  },
+};
+
+// ============================================================
+// Memory layer
+// ============================================================
+
+interface MemoryEntry {
+  sources: LearnerProfileSources;
+  computedAt: number;
+}
+
+const memoryCache = new Map<string, MemoryEntry>();
+
+/** Test-only: drop the in-process layer. */
+export function resetLearnerProfileMemoryCache(): void {
+  memoryCache.clear();
+}
+
+function memoryKey(learnerId: string): string {
+  return learnerId;
+}
+
+// ============================================================
+// Read path
+// ============================================================
+
+function buildProfile(
+  learnerId: string,
+  sources: LearnerProfileSources,
+  computedAt: number,
+  origin: UnifiedLearnerProfile['origin'],
+  language: UiLanguage,
+): UnifiedLearnerProfile {
+  return {
+    learnerId,
+    ...sources,
+    context: buildLearnerContext({
+      prefs: sources.prefs,
+      misconceptions: sources.misconceptions,
+      graph: sources.graph,
+      language,
+    }),
+    computedAt,
+    origin,
+  };
+}
+
+async function aggregate(learnerId: string, loaders: LearnerProfileLoaders): Promise<LearnerProfileSources> {
+  // Reads never throw: a degraded database must not take down a generation call.
+  // `getTeachingPrefs` / `listMisconceptions` already degrade to empty values;
+  // the graph loader is wrapped because it touches two repo calls.
+  const [prefs, misconceptions, graph] = await Promise.all([
+    loaders.loadPrefs(learnerId).catch(() => null),
+    loaders.loadMisconceptions(learnerId).catch(() => [] as Misconception[]),
+    loaders.loadGraph(learnerId).catch(() => null),
+  ]);
+  return { prefs, misconceptions, graph };
+}
+
+export async function getUnifiedLearnerProfile(
+  learnerId: string,
+  options: GetLearnerProfileOptions = {},
+): Promise<UnifiedLearnerProfile> {
+  const language: UiLanguage = normalizeLanguage(options.language);
+  const now = options.now ?? Date.now();
+  const deps = options.deps ?? {};
+  const loaders = deps.loaders ?? DEFAULT_LOADERS;
+  const store = deps.store ?? DEFAULT_STORE;
+  const ttlMs = options.ttlMs ?? deps.ttlMs ?? getLearnerProfileTtlMs();
+
+  // 1) memory
+  const hit = memoryCache.get(memoryKey(learnerId));
+  if (hit && now - hit.computedAt < ttlMs) {
+    return buildProfile(learnerId, hit.sources, hit.computedAt, 'memory', language);
+  }
+
+  // 2) DB snapshot
+  const snapshot = await store.read(learnerId);
+  if (snapshot && now - snapshot.computedAt < ttlMs) {
+    memoryCache.set(memoryKey(learnerId), snapshot);
+    return buildProfile(learnerId, snapshot.sources, snapshot.computedAt, 'snapshot', language);
+  }
+
+  // 3) live aggregation, backfilling both layers
+  const sources = await aggregate(learnerId, loaders);
+  const entry: MemoryEntry = { sources, computedAt: now };
+  memoryCache.set(memoryKey(learnerId), entry);
+  await store.write(learnerId, sources, now);
+  return buildProfile(learnerId, sources, now, 'live', language);
+}
+
+/**
+ * Drop the cached aggregate for one learner.
+ *
+ * Call this from every write that changes what a generation point would see:
+ * practice attempts, misconception upserts/resolutions, node progress, prefs.
+ * Both layers are invalidated; the next read re-aggregates.
+ */
+export async function invalidateLearnerProfile(
+  learnerId: string,
+  deps: { store?: LearnerProfileStore } = {},
+): Promise<void> {
+  memoryCache.delete(memoryKey(learnerId));
+  await (deps.store ?? DEFAULT_STORE).markStale(learnerId);
+}
+
+// ============================================================
+// Injection helper (the single door all generation points use)
+// ============================================================
+
+/**
+ * Append the learner block to a prompt's parts array.
+ *
+ * No learner id, no profile, or an empty block all return the parts unchanged —
+ * `injectLearnerContext`'s existing "nothing known → empty string" contract
+ * (A5) is preserved, so a cold learner never gets an empty shell section.
+ */
+export async function withLearnerProfile(
+  parts: readonly string[],
+  learnerId: string | null | undefined,
+  options: GetLearnerProfileOptions = {},
+): Promise<string[]> {
+  const base = parts.filter(Boolean);
+  if (!learnerId) return base;
+  const profile = await getUnifiedLearnerProfile(learnerId, options).catch(() => null);
+  if (!profile?.context.block) return base;
+  return [...base, profile.context.block];
+}
+
+/** Block-only convenience, for callers that assemble messages themselves. */
+export async function getLearnerProfileBlock(
+  learnerId: string | null | undefined,
+  options: GetLearnerProfileOptions = {},
+): Promise<string> {
+  if (!learnerId) return '';
+  const profile = await getUnifiedLearnerProfile(learnerId, options).catch(() => null);
+  return profile?.context.block ?? '';
+}

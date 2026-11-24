@@ -15,6 +15,7 @@
 
 import { createHash } from 'node:crypto';
 import { appendEvent, SYSTEM_LEARNER } from './ledger.ts';
+import { withLearnerProfile } from '@/lib/server/learner-profile';
 import { publish } from '@/modules/companion';
 import { loadEvolvedGuidance } from '@/lib/server/self-evolving/agent-state';
 import { callDeepSeekChat } from '@/modules/kernel';
@@ -80,6 +81,8 @@ export interface NudgeInput {
   currentNodeTitle: string | null;
   weakestNodeTitle: string | null;
   dueReview: CompanionDueReview[];
+  /** 学习者 ID：带上时提醒语会照顾这个人的已知水平与卡点。 */
+  learnerId?: string;
 }
 
 interface Template {
@@ -184,11 +187,17 @@ async function rewriteWithModel(input: NudgeInput, template: Template, guidance:
       [
         {
           role: 'system',
-          content: [
-            'You are MyMAIC always-on study companion. Rewrite the draft nudge.',
-            guidance ? `Evolved behaviour guidance:\n${guidance}` : '',
-            'Keep it to one short sentence in the learner language. Do not add new facts.',
-          ]
+          content: (
+            await withLearnerProfile(
+              [
+                'You are MyMAIC always-on study companion. Rewrite the draft nudge.',
+                guidance ? `Evolved behaviour guidance:\n${guidance}` : '',
+                'Keep it to one short sentence in the learner language. Do not add new facts.',
+              ],
+              input.learnerId,
+              { language: input.language },
+            )
+          )
             .filter(Boolean)
             .join('\n\n'),
         },

@@ -1,4 +1,5 @@
 import { deepSeekLlmClient, isLlmConfigured, type LlmClient } from '@/modules/kernel';
+import { withLearnerProfile } from '@/lib/server/learner-profile';
 import {
   assessmentDraftSchema,
   normalizeAssessmentItems,
@@ -18,6 +19,11 @@ export interface AssessmentGenerationInput {
   aiPolicy?: AssessmentAiPolicy;
   /** 呈现语言；不在三语之内时回落中文模板，因此这里接受任意字符串。 */
   language?: string;
+  /**
+   * 学习者 ID。带上时会注入该 learner 的画像（prefs / 误区账本 / 课程位置），
+   * 让测评题目贴着这个人的实际情况出，而不是通用模板。
+   */
+  learnerId?: string;
 }
 
 export interface AssessmentGenerationResult {
@@ -206,14 +212,18 @@ export async function generateAssessmentPlan(
 
   if (isLlmConfigured(env)) {
     try {
+      const systemParts = await withLearnerProfile(
+        [
+          'You design AI-resistant classroom assessments: timed in-class reasoning, '
+          + 'draft chains that log prompts and revisions, and oral defences. '
+          + 'Never invent citations. Return strict JSON only.',
+        ],
+        input.learnerId,
+        { language: input.language },
+      );
+
       const raw = await llm.json<unknown>([
-        {
-          role: 'system',
-          content:
-            'You design AI-resistant classroom assessments: timed in-class reasoning, '
-            + 'draft chains that log prompts and revisions, and oral defences. '
-            + 'Never invent citations. Return strict JSON only.',
-        },
+        { role: 'system', content: systemParts.join('\n') },
         { role: 'user', content: buildPrompt(input, itemCount, perItem) },
       ], { temperature: 0.5, maxTokens: 1600, timeoutMs: 90_000 });
 

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { withLearnerProfile } from '@/lib/server/learner-profile';
 import { createEmptyClassroomInteractionSession } from '@/lib/classroom-trace';
 import {
   buildAgentsFromDraft,
@@ -44,6 +45,8 @@ export interface ClassroomGenerationInput {
   sources?: ResearchSource[];
   parsedPdf?: PdfAnalysisResult | null;
   pptPreview?: PptPreviewSnapshot | null;
+  /** 学习者 ID：带上时课堂设计会照顾这个人的已知水平与误区。 */
+  learnerId?: string;
 }
 
 export interface ClassroomGenerationResult {
@@ -236,14 +239,18 @@ export async function generateClassroom(
 
   if (isLlmConfigured(env)) {
     try {
+      const systemParts = await withLearnerProfile(
+        [
+          'You are an expert instructional designer building AI-native classrooms. '
+          + 'Ground every scene in the supplied sources when they are relevant. '
+          + 'Never invent citations or URLs. Return strict JSON only.',
+        ],
+        input.learnerId,
+        { language: input.draft.language },
+      );
+
       const rawPlan = await llm.json<unknown>([
-        {
-          role: 'system',
-          content:
-            'You are an expert instructional designer building AI-native classrooms. '
-            + 'Ground every scene in the supplied sources when they are relevant. '
-            + 'Never invent citations or URLs. Return strict JSON only.',
-        },
+        { role: 'system', content: systemParts.join('\n') },
         { role: 'user', content: buildPrompt(input, sources) },
       ], { temperature: 0.4, maxTokens: 2400, timeoutMs: 90_000 });
 

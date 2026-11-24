@@ -7,12 +7,15 @@
 
 import { executeToolsBatch } from '@/lib/server/tool-registry';
 import { callDeepSeekJson } from '@/modules/kernel';
+import { withLearnerProfile } from '@/lib/server/learner-profile';
 
 export interface DeepResearchRequest {
   topic: string;
   depth: 'overview' | 'detailed' | 'comprehensive';
   knowledgeBaseId?: string;
   language?: 'zh-CN' | 'en-US' | 'es-ES';
+  /** 学习者 ID：由调用方传入；带上时两个 LLM 阶段（拆子题、综合）都注入该 learner 的画像。 */
+  learnerId?: string;
 }
 
 export interface ResearchSubtopic {
@@ -76,7 +79,13 @@ function getResearchLocaleText(language: string) {
 /**
  * 1. Decompose topic into sub-topics using LLM.
  */
-async function decomposeTopic(topic: string, depth: string, language: string): Promise<Array<{ title: string; query: string }>> {
+async function decomposeTopic(
+  topic: string,
+  depth: string,
+  language: string,
+  /** 画像来自它；拆子题要避开这个 learner 已经掌握的，优先补他的弱项。 */
+  learnerId?: string,
+): Promise<Array<{ title: string; query: string }>> {
   const depthHint =
     depth === 'comprehensive'
       ? 'Generate 5-6 specific subtopics covering technical, historical, and applied dimensions.'
@@ -85,11 +94,21 @@ async function decomposeTopic(topic: string, depth: string, language: string): P
         : 'Generate 2-3 broad subtopics for a high-level overview.';
 
   try {
+    const systemContent = (
+      await withLearnerProfile(
+        [
+          `You are a research planner. Break a topic into subtopics for parallel investigation. Return strict JSON with key "subtopics". ${depthHint}`,
+        ],
+        learnerId,
+        { language },
+      )
+    ).join('\n\n');
+
     const response = await callDeepSeekJson<SubtopicType>(
       [
         {
           role: 'system',
-          content: `You are a research planner. Break a topic into subtopics for parallel investigation. Return strict JSON with key "subtopics". ${depthHint}`,
+          content: systemContent,
         },
         {
           role: 'user',
@@ -212,6 +231,8 @@ async function synthesizeReport(
   topic: string,
   subtopics: ResearchSubtopic[],
   language: string,
+  /** 画像来自它；综合阶段决定"对这个 learner 哪些结论值得说"。 */
+  learnerId?: string,
 ): Promise<DeepResearchReport> {
   const localeText = getResearchLocaleText(language);
   const groundedSubtopics = subtopics.filter((st) => st.findings.length > 0);
@@ -247,6 +268,16 @@ async function synthesizeReport(
   };
 
   try {
+    const synthesisSystem = (
+      await withLearnerProfile(
+        [
+          'You are a research synthesizer. Use only the supplied grounded findings. Do not infer unsupported details. Return strict JSON with keys: summary, keyTakeaways (string[]), suggestedScenes (array of {title, summary}).',
+        ],
+        learnerId,
+        { language },
+      )
+    ).join('\n\n');
+
     synthesis = await callDeepSeekJson<{
       summary: string;
       keyTakeaways: string[];
@@ -255,8 +286,7 @@ async function synthesizeReport(
       [
         {
           role: 'system',
-          content:
-            'You are a research synthesizer. Use only the supplied grounded findings. Do not infer unsupported details. Return strict JSON with keys: summary, keyTakeaways (string[]), suggestedScenes (array of {title, summary}).',
+          content: synthesisSystem,
         },
         {
           role: 'user',
@@ -291,9 +321,9 @@ async function synthesizeReport(
  */
 export async function runDeepResearch(request: DeepResearchRequest): Promise<DeepResearchReport> {
   const language = request.language || 'zh-CN';
-  const subtopics = await decomposeTopic(request.topic, request.depth, language);
+  const subtopics = await decomposeTopic(request.topic, request.depth, language, request.learnerId);
   const enriched = await retrieveSubtopics(subtopics, request.knowledgeBaseId, language);
-  return synthesizeReport(request.topic, enriched, language);
+  return synthesizeReport(request.topic, enriched, language, request.learnerId);
 }
 
 /**

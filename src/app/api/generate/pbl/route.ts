@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { withLearnerProfile } from '@/lib/server/learner-profile';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, jsonSuccess, parseJsonBody } from '@/lib/server/api-utils';
 import { callDeepSeekJson } from '@/modules/kernel';
 import type { PBLSession, PBLRole, PBLMilestone } from '@/lib/types';
@@ -21,6 +22,8 @@ interface GeneratePBLBody {
   classroomId?: string;
   roleCount?: number;
   milestoneCount?: number;
+  /** 可选：带上学习者 ID 时，角色与里程碑会贴着这个人的实际情况设计。 */
+  learnerId?: string;
 }
 
 export async function POST(request: NextRequest) {
@@ -57,6 +60,22 @@ export async function POST(request: NextRequest) {
   const roleCount = Math.min(Math.max(Number(body.roleCount) || 4, 2), 8);
   const milestoneCount = Math.min(Math.max(Number(body.milestoneCount) || 3, 1), 8);
 
+  const pblSystemPrompt = (
+    await withLearnerProfile(
+      [`You are a PBL (Project-Based Learning) session designer AI.
+Generate a complete PBL session with roles and milestones.
+Return ONLY valid JSON (no markdown, no explanation) with this shape:
+{
+  "title": string,
+  "roles": [{ "id": string, "name": string, "persona": string, "responsibilities": string[] }],
+  "milestones": [{ "index": number, "title": string, "description": string, "deliverableHint": string }]
+}
+Use ${langLabel} for all text.`],
+      body.learnerId,
+      { language: body.language },
+    )
+  ).join('\n\n');
+
   try {
     const response = await callDeepSeekJson<{
       title: string;
@@ -75,15 +94,7 @@ export async function POST(request: NextRequest) {
     }>([
       {
         role: 'system',
-        content: `You are a PBL (Project-Based Learning) session designer AI.
-Generate a complete PBL session with roles and milestones.
-Return ONLY valid JSON (no markdown, no explanation) with this shape:
-{
-  "title": string,
-  "roles": [{ "id": string, "name": string, "persona": string, "responsibilities": string[] }],
-  "milestones": [{ "index": number, "title": string, "description": string, "deliverableHint": string }]
-}
-Use ${langLabel} for all text.`,
+        content: pblSystemPrompt,
       },
       {
         role: 'user',

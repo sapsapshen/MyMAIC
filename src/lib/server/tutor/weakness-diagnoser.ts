@@ -6,6 +6,7 @@
 
 import { callDeepSeekJson } from '@/modules/kernel';
 import { getOrCreateLearnerProfile } from '@/lib/server/memory';
+import { withLearnerProfile } from '@/lib/server/learner-profile';
 
 export interface DiagnosticQuestion {
   id: string;
@@ -36,7 +37,7 @@ export async function startDiagnosis(
     return null;
   }
 
-  const questions = await generateDiagnosticQuestions(targetConcept, profile.preferredStyle);
+  const questions = await generateDiagnosticQuestions(targetConcept, profile.preferredStyle, learnerId);
 
   return {
     learnerId,
@@ -50,6 +51,8 @@ export async function startDiagnosis(
 async function generateDiagnosticQuestions(
   concept: string,
   style: 'step-by-step' | 'overview-first' | 'analogy-driven' | 'practice-heavy',
+  /** 画像来自它；诊断题要贴着这个 learner 的已知误区出，而不是通用三连问。 */
+  learnerId: string,
 ): Promise<DiagnosticQuestion[]> {
   const styleHints: Record<typeof style, string> = {
     'step-by-step': 'Build questions from simple to complex, one step at a time.',
@@ -71,8 +74,15 @@ async function generateDiagnosticQuestions(
       [
         {
           role: 'system',
-          content:
-            'You generate diagnostic questions to pinpoint learner misunderstandings. Return strict JSON with key "questions" containing 3 items.',
+          content: (
+            await withLearnerProfile(
+              [
+                'You generate diagnostic questions to pinpoint learner misunderstandings. Return strict JSON with key "questions" containing 3 items.',
+              ],
+              learnerId,
+              {},
+            )
+          ).join('\n\n'),
         },
         {
           role: 'user',
