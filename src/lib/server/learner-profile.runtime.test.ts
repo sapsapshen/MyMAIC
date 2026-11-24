@@ -162,9 +162,15 @@ function replyContentFor(body: CapturedRequest['body']): string {
   });
 }
 
-function installFetchStub(): { captured: CapturedRequest[]; restore: () => void } {
+/** 检索桩的两种形态：有结果（真跑综合）/ 零结果（应早退、只调 1 次 LLM）。 */
+type SearchMode = 'grounded' | 'empty';
+
+const DDG_EMPTY_HTML = `<!doctype html><html><body><p>No results.</p></body></html>`;
+
+function installFetchStub(options: { search?: SearchMode } = {}): { captured: CapturedRequest[]; restore: () => void } {
   const realFetch = globalThis.fetch;
   const captured: CapturedRequest[] = [];
+  const searchMode: SearchMode = options.search ?? 'grounded';
 
   globalThis.fetch = (async (input: unknown, init?: { body?: unknown }) => {
     const url = typeof input === 'string'
@@ -172,7 +178,10 @@ function installFetchStub(): { captured: CapturedRequest[]; restore: () => void 
       : String((input as { url?: string })?.url ?? input);
 
     if (url.includes('duckduckgo')) {
-      return new Response(DDG_HTML, { status: 200, headers: { 'content-type': 'text/html' } });
+      return new Response(searchMode === 'grounded' ? DDG_HTML : DDG_EMPTY_HTML, {
+        status: 200,
+        headers: { 'content-type': 'text/html' },
+      });
     }
 
     const body = typeof init?.body === 'string'
@@ -190,8 +199,11 @@ function installFetchStub(): { captured: CapturedRequest[]; restore: () => void 
 }
 
 /** 每个生成点跑一次：重置内存缓存 → 装 fetch 桩 → 执行 → 拆桩。 */
-async function withRuntime(run: (captured: CapturedRequest[]) => Promise<void>): Promise<void> {
-  const stub = installFetchStub();
+async function withRuntime(
+  run: (captured: CapturedRequest[]) => Promise<void>,
+  options: { search?: SearchMode } = {},
+): Promise<void> {
+  const stub = installFetchStub(options);
   resetLearnerProfileMemoryCache();
   try {
     await run(stub.captured);
@@ -514,12 +526,17 @@ test('A4-runtime 9-10/13 runDeepResearch：拆子题与综合两处 system 都�
 
   await withRuntime(async (captured) => {
     const report = await runDeepResearch({ topic: '递归', depth: 'overview', learnerId: RICH, language: 'zh-CN' });
-    assert.ok(report.summary.length > 0, 'deep-research: 应产出 summary');
-
+    // ⚠ `summary` 在早退分支也有值（`localeText.insufficientSummary` 本身非空），
+    // 拿它断言等于空转；`keyTakeaways` 只有真综合分支才非空，才承重。
     assert.equal(
       captured.length,
       2,
       `deep-research: 拆子题 + 综合应恰好 2 个 LLM 请求，实际 ${captured.length}（1 个说明综合走了早退）`,
+    );
+
+    assert.ok(
+      report.keyTakeaways.length > 0,
+      `deep-research: 真综合分支应产出 keyTakeaways，实际 ${report.keyTakeaways.length}`,
     );
 
     const systems = captured.map((request) => (request.body.messages ?? [])
@@ -546,6 +563,29 @@ test('A4-runtime 9-10/13 runDeepResearch：拆子题与综合两处 system 都�
     assertProfileInCaptured(captured, 'deep-research(拆子题)', plannerIndex);
     assertProfileInCaptured(captured, 'deep-research(综合)', synthesizerIndex);
   });
+});
+
+test('A4-runtime 9-10/13 零结果：检索为空 → 综合早退，只发 1 个 LLM 请求且 keyTakeaways 为空', async () => {
+  await import('@/lib/server/tools/index');
+  const { runDeepResearch } = await import('@/lib/server/tutor/deep-research-capability');
+
+  await withRuntime(async (captured) => {
+    const report = await runDeepResearch({ topic: '递归', depth: 'overview', learnerId: RICH, language: 'zh-CN' });
+
+    // 「什么时候不该调 LLM」也锁住：没有 grounded findings 就不该有综合请求。
+    assert.equal(
+      captured.length,
+      1,
+      `deep-research(零结果): 无检索结果时应只发拆子题这 1 个请求，实际 ${captured.length}`,
+    );
+    assert.equal(
+      report.keyTakeaways.length,
+      0,
+      `deep-research(零结果): 早退分支不该产出 keyTakeaways，实际 ${report.keyTakeaways.length}`,
+    );
+    // 早退也不影响已发生的注入：那唯一一次拆子题请求仍带画像块。
+    assertProfileInCaptured(captured, 'deep-research(零结果·拆子题)', 0);
+  }, { search: 'empty' });
 });
 
 test('A4-runtime 9-10/13 反向：不带 learnerId 时综合阶段照跑，但两处 system 都没有画像块', async () => {
