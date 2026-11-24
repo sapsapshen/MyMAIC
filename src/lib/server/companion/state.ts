@@ -185,6 +185,8 @@ export async function deriveLearningState(
       currentNodeTitle: localizedNodeTitle,
       weakestNodeTitle: localizedWeakestNodeTitle,
       dueReview: localizedDueReview,
+      // 提醒语要贴着这个 learner 的画像；deriveLearningState 作用域内持有真实 learnerId。
+      learnerId,
     },
     guidance,
   );
