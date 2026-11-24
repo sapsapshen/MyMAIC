@@ -49,6 +49,7 @@ import {
   EvidenceCheckError,
 } from '@/lib/server/tutor/evidence-check-capability';
 import { extractMisconceptions } from '@/lib/server/tutor/misconception-ledger-capability';
+import { invalidateLearnerProfileSafely } from '@/lib/server/learner-profile';
 import {
   getCurriculumGraph,
   getHighestTierPassed,
@@ -314,6 +315,11 @@ export async function gradePractice(
 
   const saved = await recordMisconceptions(input.learnerId, input.subjectId, extraction.entries);
 
+  // 练习与误区都已写入 → 画像失效，避免生成点继续用旧画像。
+  // 走 Safely：写入已经成功，失效失败只损失一个 TTL 的新鲜度，不能反过来让调用方失败；
+  // 但也绝不静默——告警在封装里（P1-2：四处入口共用同一个安全封装）。
+  await invalidateLearnerProfileSafely(input.learnerId);
+
   return {
     verdict,
     masteryDelta,
@@ -443,6 +449,10 @@ export async function submitEvidence(
     input.subjectId,
     result.misconceptions.map((m) => ({ ...m, nodeId: input.nodeId })),
   );
+
+  // 练习结果与误区都落库了 → 画像已过时，丢掉缓存，下一个生成点重新聚合。
+  // 同样走 Safely：不静默、也不让失效失败连累这次提交（P1-2 四处入口统一）。
+  await invalidateLearnerProfileSafely(input.learnerId);
 
   return {
     verdict: result.verdict,

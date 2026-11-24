@@ -88,16 +88,43 @@ test('P1-2：失效成功时 warn 为 0 次（不要为了留痕而制造噪音�
   assert.equal(warn.mock.callCount(), 0);
 });
 
-test('P1-2：两处写入点不再静默吞错 —— 无 `.catch(() => undefined)`，都走安全失效', () => {
-  const repo = path.join(path.resolve(process.cwd()), 'src/lib/server/learning-paths-repo.ts');
-  const source = fs.readFileSync(repo, 'utf8');
+test('P1-2：四处写入入口统一走安全失效（repo 2 + service 2），无裸调、无静默吞错', () => {
+  const root = path.resolve(process.cwd());
 
-  const silent = source.match(/\.catch\(\(\)\s*=>\s*undefined\)/g) ?? [];
-  assert.deepEqual(silent, [], '写入点仍有静默吞错');
+  const repo = fs.readFileSync(path.join(root, 'src/lib/server/learning-paths-repo.ts'), 'utf8');
+  assert.deepEqual(repo.match(/\.catch\(\(\)\s*=>\s*undefined\)/g) ?? [], [], 'repo 写入点仍有静默吞错');
+  assert.equal(
+    (repo.match(/invalidateLearnerProfileSafely\(/g) ?? []).length,
+    2,
+    'repo 两处写入点都应走安全失效',
+  );
+  assert.equal(
+    (repo.match(/\[learner-profile\] invalidate failed/g) ?? []).length,
+    2,
+    'repo 两处写入点的 import 失败分支也应留痕',
+  );
 
-  const safeCalls = source.match(/invalidateLearnerProfileSafely\(/g) ?? [];
-  assert.equal(safeCalls.length, 2, `两处写入点都应走安全失效，实际 ${safeCalls.length}`);
-
-  const tags = source.match(/\[learner-profile\] invalidate failed/g) ?? [];
-  assert.equal(tags.length, 2, `两处写入点的 import 失败分支也应留痕，实际 ${tags.length}`);
+  // service 的两处（gradePractice / submitEvidence）原本是裸调 + `.catch(() => undefined)`，
+  // 属于 P1-2 漏改：失效失败照样静默。这里把四个入口钉在同一口径上。
+  const service = fs.readFileSync(path.join(root, 'src/lib/server/learning-path-service.ts'), 'utf8');
+  assert.deepEqual(
+    service.match(/\.catch\(\(\)\s*=>\s*undefined\)/g) ?? [],
+    [],
+    'service 写入点仍有静默吞错',
+  );
+  assert.equal(
+    (service.match(/invalidateLearnerProfileSafely\(/g) ?? []).length,
+    2,
+    'service 两处（gradePractice / submitEvidence）都应走安全失效',
+  );
+  assert.equal(
+    (service.match(/[^e]invalidateLearnerProfile\(/g) ?? []).length,
+    0,
+    'service 不应再直接调用裸 invalidateLearnerProfile',
+  );
+  assert.match(
+    service,
+    /import \{ invalidateLearnerProfileSafely \} from '@\/lib\/server\/learner-profile'/,
+    'service 应导入安全封装而不是裸函数',
+  );
 });
