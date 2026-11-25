@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs';
 import { dataPath } from '@/lib/server/runtime-paths';
 import { isStandaloneLearnerId } from '@/lib/server/learner-profile';
+import { readStandaloneMemory, writeStandaloneMemory } from './standalone-memory-cache';
 import path from 'node:path';
 import type { ClassroomInteractionSession, GeneratedScene, LearnerProfile } from '@/lib/types';
 
@@ -20,6 +21,11 @@ async function ensureDir() {
  * （`getUnifiedLearnerProfile` / `withLearnerProfile`），需要画像时 import 那个。
  */
 export async function getLearnerProfile(learnerId: string): Promise<LearnerProfile | null> {
+  // K-18：`standalone-*` 不落盘，记忆放在有界进程内 Map（同一会话内多轮仍需连续）。
+  // key 用内存里的明文 id，不做 base64——base64 只是文件名的编码，Map 不是文件系统。
+  if (isStandaloneLearnerId(learnerId)) {
+    return readStandaloneMemory<LearnerProfile>(learnerId);
+  }
   try {
     const filePath = getProfileFilePath(learnerId);
     const raw = await fs.readFile(filePath, 'utf-8');
@@ -30,9 +36,12 @@ export async function getLearnerProfile(learnerId: string): Promise<LearnerProfi
 }
 
 export async function saveLearnerProfile(profile: LearnerProfile): Promise<void> {
-  // K-18：`standalone-*` 是前端每次建会话现造的临时 id，库里/盘上都没有它的画像；
-  // 落盘只会每次留一个空壳文件、永不回收。读侧不挡（读不到 → null → 调用方拿默认对象）。
-  if (isStandaloneLearnerId(profile.id)) return;
+  // K-18：`standalone-*` 是前端每次建会话现造的临时 id，盘上不留文件；同一会话内
+  // 多轮的画像连续性交给进程内 Map（否则「挡掉写盘」会顺带把会话内记忆也赔进去）。
+  if (isStandaloneLearnerId(profile.id)) {
+    writeStandaloneMemory(profile.id, profile);
+    return;
+  }
   await ensureDir();
   const filePath = getProfileFilePath(profile.id);
   await fs.writeFile(filePath, JSON.stringify(profile, null, 2), 'utf-8');
