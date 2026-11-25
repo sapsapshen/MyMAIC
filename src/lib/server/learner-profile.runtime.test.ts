@@ -1370,3 +1370,93 @@ test('K-18b 2/2 standalone-* 沿更新路径也不落盘（updateLearnerProfile 
   );
 });
 
+// ============================================================
+// K-18c 探针：按「A(standalone) / B(普通 id)」两组分层判据验一遍，
+// 并把「匿名 tutor 会话必须仍能落盘、但文件名必须是 sessionId」也锁进断言。
+//
+// 这一条防的是**过度收紧**：如果在 getSessionPath 那层加守卫，匿名 tutor 就废了。
+// 判据要求单独验文件名（base64url 解码后），不是数目录总数——文件名的编码是
+// base64url，`find -name 'standalone-*'` 之类永远 0 命中，会得出错误结论。
+// ============================================================
+
+test('K-18c 探针：A 三项为 0 / B 两项为 1（前置自证），且 tutor-sessions 文件名是 sessionId 而非 learner id', async () => {
+  const { getOrCreateLearnerProfile } = await import('./memory/learner-profile.ts');
+  const { getOrCreateAgentMemory } = await import('./memory/agent-memory.ts');
+  const { createTutorSession } = await import('./tutor/tutor-bot.ts');
+  const { dataPath } = await import('./runtime-paths.ts');
+
+  const A = 'standalone-qa-probe-abc';
+  const B = `qa-probe-normal-${process.pid}-${Date.now()}`;
+  const profilesDir = dataPath('profiles');
+  const memoriesDir = dataPath('agent-memories');
+  const tutorDir = dataPath('tutor-sessions');
+
+  const decodeName = (name: string) =>
+    Buffer.from(name.replace(/\.json$/, ''), 'base64url').toString('utf8');
+  const added = (before: string[], after: string[]) => after.filter((name) => !before.includes(name));
+  const snapshotInserts = () =>
+    fakeQueryLog.filter((entry) => entry.sql.includes('insert into learner_profile_snapshots')).length;
+
+  resetLearnerProfileMemoryCache();
+  try {
+    // ---------------- A：standalone 临时 id ----------------
+    resetFakeQueryLog();
+    const aBeforeP = listDirSafe(profilesDir);
+    const aBeforeM = listDirSafe(memoriesDir);
+
+    await withLearnerProfile(['probe'], A);
+    await getOrCreateLearnerProfile(A);
+    await getOrCreateAgentMemory(A, 'tutor-bot');
+
+    assert.equal(snapshotInserts(), 0, 'A：learner_profile_snapshots 必须是 0 行');
+    assert.deepEqual(
+      added(aBeforeP, listDirSafe(profilesDir)).filter((name) => decodeName(name).includes('standalone-')),
+      [],
+      'A：profiles/ 下解码后含 standalone- 的新增必须是 0',
+    );
+    assert.deepEqual(
+      added(aBeforeM, listDirSafe(memoriesDir)).filter((name) => decodeName(name).includes('standalone-')),
+      [],
+      'A：agent-memories/ 下解码后含 standalone- 的新增必须是 0',
+    );
+
+    // ---------------- B：普通 id（前置自证：守卫没把功能挡了） ----------------
+    resetFakeQueryLog();
+    const bBeforeP = listDirSafe(profilesDir);
+
+    await withLearnerProfile(['probe'], B);
+    await getOrCreateLearnerProfile(B);
+
+    assert.equal(snapshotInserts(), 1, 'B（前置自证）：普通 id 必须真的写 1 行快照');
+    const bAdded = added(bBeforeP, listDirSafe(profilesDir));
+    assert.equal(bAdded.length, 1, 'B（前置自证）：普通 id 必须真的新增 1 个 profiles 文件');
+    assert.equal(decodeName(bAdded[0]), B, 'B：新增文件名解码后应等于普通 id 本身');
+
+    // ---------------- tutor-sessions：允许落盘，但文件名必须是 sessionId ----------------
+    const sBefore = listDirSafe(tutorDir);
+    const session = await createTutorSession(A, { uiLanguage: 'zh-CN' });
+    const sAdded = added(sBefore, listDirSafe(tutorDir));
+
+    assert.equal(sAdded.length, 1, '匿名会话必须仍能落盘（在这一层加守卫会让匿名 tutor 报废）');
+    assert.equal(decodeName(sAdded[0]), session.sessionId, 'tutor-sessions 文件名解码后必须是 sessionId');
+    assert.equal(decodeName(sAdded[0]).includes('standalone-'), false, '文件名不得含 learner id');
+    // 内容里 learnerId 仍是 standalone——这是「会话容器允许、画像/记忆不允许」的边界，写明不藏。
+    const stored = JSON.parse(readFileSync(`${tutorDir}/${sAdded[0]}`, 'utf8')) as { learnerId: string };
+    assert.equal(stored.learnerId, A, '会话内容里的 learnerId 保持原样（会话是匿名学习者自己的）');
+
+    // 清理本用例产物（临时数据目录内）
+    for (const [dir, name] of [
+      [profilesDir, bAdded[0]],
+      [tutorDir, sAdded[0]],
+    ] as const) {
+      try {
+        unlinkSync(`${dir}/${name}`);
+      } catch {
+        // 已不存在
+      }
+    }
+  } finally {
+    resetLearnerProfileMemoryCache();
+  }
+});
+
