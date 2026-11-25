@@ -22,7 +22,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { NextRequest } from 'next/server';
 import {
@@ -1206,24 +1206,73 @@ test('K-18 2/3 standalone-* 不污染 learner_profile_snapshots（最坏后果�
   );
 });
 
-test('K-18 3/3 STANDALONE_LEARNER_PREFIX 三处字面量一致', () => {
+test('K-18 3/3 standalone 前缀：全仓字面量与常量声明一致，且没有未登记的使用点', () => {
   const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-  const files = [
-    'src/lib/server/learner-profile.ts',
+  const PREFIX = 'standalone-';
+
+  // 允许出现该前缀的源文件（测试文件除外）。新增一处必须在这里登记：
+  // 漏登记的后果正是「有人改前缀那天，某处的判定静默失效，而用例全绿」。
+  //
+  // 为什么不做「统一 import 一处」：`TutorPageClient.tsx` 在本单执行时带着别人的
+  // 未提交改动，改它必然夹带；等那一批落地后再统一是更好的第二刀（已报）。
+  // 在此之前，让断言覆盖全部字面量出现点 + 新点绊线，比 4 份复刻常量可靠。
+  const KNOWN = [
+    'src/app/api/tutor/route.ts',         // 常量声明 + 校验豁免
+    'src/app/tutor/TutorPageClient.tsx',  // 常量声明 + 生成临时 id
+    'src/app/tutor/TutorSessionView.tsx', // 展示判定（裸字面量，没有引用常量）
+    'src/lib/server/learner-profile.ts',  // 常量声明 + 画像入口短路
+  ];
+  const DECL_FILES = [
     'src/app/api/tutor/route.ts',
     'src/app/tutor/TutorPageClient.tsx',
+    'src/lib/server/learner-profile.ts',
   ];
-  const found = files.map((relative) => {
-    const source = readFileSync(`${ROOT}${relative}`, 'utf8');
-    const matches = [...source.matchAll(/STANDALONE_LEARNER_PREFIX\s*=\s*'([^']*)'/g)].map((m) => m[1]);
-    assert.equal(matches.length, 1, `${relative} 应恰好有一处 STANDALONE_LEARNER_PREFIX 字面量声明，实际 ${matches.length}`);
-    return { file: relative, value: matches[0] };
-  });
-  const distinct = [...new Set(found.map((entry) => entry.value))];
+
+  // 值必须逐字等于 'standalone-'：任何一处改成别的前缀，它就从命中表里消失，
+  // 下面的集合断言会用「少了一处」报出来——这正是「改一处不改另一处」的可执行形式。
+  const literalIn = (text: string): boolean => new RegExp(`(['"])${PREFIX}\\1`).test(text);
+  const declIn = (text: string): boolean => new RegExp(`STANDALONE_LEARNER_PREFIX\\s*=\\s*(['"])${PREFIX}\\1`).test(text);
+
+  const walk = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      if (entry.name === 'node_modules' || entry.name.startsWith('.')) return [];
+      const full = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) return walk(full);
+      if (!/\.(ts|tsx|js|mjs|cjs)$/.test(entry.name)) return [];
+      return /\.test\./.test(entry.name) ? [] : [full];
+    });
+
+  const literalFiles: string[] = [];
+  const declFiles: string[] = [];
+  const nonJudging: string[] = [];
+
+  for (const absolute of walk(`${ROOT}src`)) {
+    const relative = absolute.slice(ROOT.length).replace(/\\/g, '/');
+    const source = readFileSync(absolute, 'utf8');
+    let hit = false;
+    source.split('\n').forEach((line, index) => {
+      if (!literalIn(line)) return;
+      hit = true;
+      // 每一处都必须是在判断（startsWith）或在声明常量；别的用法说明前缀语义被
+      // 另作他用（拼接、写库、URL 参数），需要人看一眼，不能靠集合断言默默通过。
+      if (!line.includes('.startsWith(') && !declIn(line)) {
+        nonJudging.push(`${relative}:${index + 1}: ${line.trim()}`);
+      }
+    });
+    if (hit) literalFiles.push(relative);
+    if (declIn(source)) declFiles.push(relative);
+  }
+
   assert.deepEqual(
-    distinct,
-    ['standalone-'],
-    `三处前缀必须完全相同（改一处不改另一处，豁免与短路就会各说各话）：${JSON.stringify(found)}`,
+    declFiles.sort(),
+    DECL_FILES.sort(),
+    `常量声明点必须恰好这三个（多一处是复刻，少一处说明该处改用了别的前缀）：${JSON.stringify(declFiles)}`,
   );
+  assert.deepEqual(
+    literalFiles.sort(),
+    [...KNOWN].sort(),
+    `前缀出现点与登记表不一致——新增/消失的那一处会在这两个数组的差集里：实际 ${JSON.stringify(literalFiles)}，登记 ${JSON.stringify(KNOWN)}`,
+  );
+  assert.deepEqual(nonJudging, [], '每一处前缀字面量都必须用于 startsWith 判断或常量声明');
 });
 
