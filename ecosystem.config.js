@@ -19,6 +19,9 @@ module.exports = {
         REMOTION_CHROME_PATH: '/data/mymaic/node_modules/.remotion/chrome-headless-shell/linux64/chrome-headless-shell-linux64/chrome-headless-shell',
         PUPPETEER_SKIP_DOWNLOAD: 'true',
         REMOTION_CONCURRENCY: '2',
+        // 运行期数据目录：显式指到 .runtime/data，别让 pm2 悄悄退回 cwd/data。
+        // 与 data/ 退出 git 索引配套（K：仓库不再携带 data/，缺目录时 store 会自行 mkdir）。
+        MYMAIC_DATA_DIR: '/data/mymaic/.runtime/data',
       },
       // cwd 必须保持 /data/mymaic：应用用 process.cwd() 解析 data/ 与 .tmp/ 上传目录，
       // 指到 standalone 目录会让 JSON 存储静默分裂成 .next/standalone/data/。
