@@ -341,6 +341,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // 校验已通过：requestedLearnerId 要么等于 claims.uid，要么是 standalone-* 临时 id。
+    // 下游一律用这个值——否则 standalone 用户会被强制写成 uid，与上面的豁免前后不一致
+    // （豁免允许它存在，下游却不认它，等于豁免形同虚设）。
+    const effectiveLearnerId = requestedLearnerId ?? claims.uid;
+
     // 登录不等于有权益（原逻辑，位置后移：见上方 K-14 顺序说明）。
     if (claims.entitlements.length === 0) {
       const creditBalance = await getCreditBalance(claims.uid);
@@ -358,7 +363,7 @@ export async function POST(request: NextRequest) {
 
     switch (data.action) {
       case 'create-session': {
-        const session = await createTutorSession(data.learnerId, {
+        const session = await createTutorSession(effectiveLearnerId, {
           linkedClassroomId: data.linkedClassroomId,
           knowledgeBaseId: data.knowledgeBaseId,
           uiLanguage: data.uiLanguage,
@@ -379,9 +384,10 @@ export async function POST(request: NextRequest) {
       }
 
       case 'generate-quiz': {
-        const quiz = await generateReviewQuiz(data.learnerId, {
+        const quiz = await generateReviewQuiz(effectiveLearnerId, {
           concept: data.concept,
           questionCount: data.questionCount,
+          language: claims.language,
         });
         if (!quiz) {
           return jsonError(requestId, 'No weak concepts found to generate quiz', 400, 'TUTOR_NO_WEAK_CONCEPTS', undefined, logContext);
@@ -390,7 +396,7 @@ export async function POST(request: NextRequest) {
       }
 
       case 'start-diagnosis': {
-        const diagnosis = await startDiagnosis(data.learnerId, data.concept);
+        const diagnosis = await startDiagnosis(effectiveLearnerId, data.concept, claims.language);
         if (!diagnosis) {
           return jsonError(requestId, 'No weak concepts found to diagnose', 400, 'TUTOR_NO_WEAK_CONCEPTS', undefined, logContext);
         }
@@ -449,7 +455,7 @@ export async function POST(request: NextRequest) {
             return jsonError(requestId, 'Session not found', 404, 'TUTOR_SESSION_NOT_FOUND', undefined, logContext);
           }
 
-          if (tutorSession.learnerId !== data.learnerId) {
+          if (tutorSession.learnerId !== effectiveLearnerId) {
             return jsonError(requestId, 'Learner does not match session', 400, 'TUTOR_LEARNER_SESSION_MISMATCH', undefined, logContext);
           }
 
@@ -462,7 +468,7 @@ export async function POST(request: NextRequest) {
         }
 
         const insights = await generateLearningInsights({
-          learnerId: data.learnerId,
+          learnerId: effectiveLearnerId,
           uiLanguage: data.uiLanguage,
           classroomContext: data.classroomContext,
           diagnosisSummary: data.diagnosisSummary,
