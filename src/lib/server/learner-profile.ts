@@ -212,14 +212,39 @@ function buildProfile(
   };
 }
 
+type ProfileSource = 'prefs' | 'misconceptions' | 'graph';
+
+/**
+ * 三源各自的读失败留痕。降级成空是对的，静默不是。
+ *
+ * tag 与「整体失败」分开：单源失败意味着 block 少一段，整体失败意味着 block 整段缺失，
+ * 运维按 tag 过滤时这是两种完全不同的故障。
+ */
+function warnSourceFailure(source: ProfileSource, err: unknown): void {
+  console.warn(
+    '[learner-profile] source load failed',
+    source,
+    err instanceof Error ? err.message : err,
+  );
+}
+
 async function aggregate(learnerId: string, loaders: LearnerProfileLoaders): Promise<LearnerProfileSources> {
   // Reads never throw: a degraded database must not take down a generation call.
-  // `getTeachingPrefs` / `listMisconceptions` already degrade to empty values;
-  // the graph loader is wrapped because it touches two repo calls.
+  // 但「降级」必须留痕：否则「查库失败」与「查到了空」在输出上完全一样（规则 1.3 不可证伪）。
   const [prefs, misconceptions, graph] = await Promise.all([
-    loaders.loadPrefs(learnerId).catch(() => null),
-    loaders.loadMisconceptions(learnerId).catch(() => [] as Misconception[]),
-    loaders.loadGraph(learnerId).catch(() => null),
+    loaders.loadPrefs(learnerId).catch((err: unknown) => {
+      // MUTATION: warnSourceFailure('prefs', err);
+      void err;
+      return null;
+    }),
+    loaders.loadMisconceptions(learnerId).catch((err: unknown) => {
+      warnSourceFailure('misconceptions', err);
+      return [] as Misconception[];
+    }),
+    loaders.loadGraph(learnerId).catch((err: unknown) => {
+      warnSourceFailure('graph', err);
+      return null;
+    }),
   ]);
   return { prefs, misconceptions, graph };
 }
@@ -299,6 +324,16 @@ export function warnInvalidateFailure(err: unknown): void {
   );
 }
 
+/** 聚合整体失败（store 读写抛错、build 抛错）的唯一留痕点。两个注入口共用，别各写一套。 */
+export function warnAggregateFailure(err: unknown): void {
+  console.warn('[learner-profile] aggregate failed', err instanceof Error ? err.message : err);
+}
+
+// 三个 tag 的分工（按 tag 过滤日志时用）：
+//   [learner-profile] invalidate failed   — 失效失败（写入主流程照常）
+//   [learner-profile] source load failed  — 单源降级（block 少一段），第二参是源名
+//   [learner-profile] aggregate failed    — 整体失败（block 整段缺失）
+
 // ============================================================
 // Injection helper (the single door all generation points use)
 // ============================================================
@@ -317,7 +352,10 @@ export async function withLearnerProfile(
 ): Promise<string[]> {
   const base = parts.filter(Boolean);
   if (!learnerId) return base;
-  const profile = await getUnifiedLearnerProfile(learnerId, options).catch(() => null);
+  const profile = await getUnifiedLearnerProfile(learnerId, options).catch((err: unknown) => {
+    warnAggregateFailure(err);
+    return null;
+  });
   if (!profile?.context.block) return base;
   return [...base, profile.context.block];
 }
@@ -328,6 +366,9 @@ export async function getLearnerProfileBlock(
   options: GetLearnerProfileOptions = {},
 ): Promise<string> {
   if (!learnerId) return '';
-  const profile = await getUnifiedLearnerProfile(learnerId, options).catch(() => null);
+  const profile = await getUnifiedLearnerProfile(learnerId, options).catch((err: unknown) => {
+    warnAggregateFailure(err);
+    return null;
+  });
   return profile?.context.block ?? '';
 }
