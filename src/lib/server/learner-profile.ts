@@ -233,8 +233,7 @@ async function aggregate(learnerId: string, loaders: LearnerProfileLoaders): Pro
   // 但「降级」必须留痕：否则「查库失败」与「查到了空」在输出上完全一样（规则 1.3 不可证伪）。
   const [prefs, misconceptions, graph] = await Promise.all([
     loaders.loadPrefs(learnerId).catch((err: unknown) => {
-      // MUTATION: warnSourceFailure('prefs', err);
-      void err;
+      warnSourceFailure('prefs', err);
       return null;
     }),
     loaders.loadMisconceptions(learnerId).catch((err: unknown) => {
