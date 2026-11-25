@@ -311,6 +311,7 @@ export async function ensureSubject(input: {
   );
 
   const row = firstRow(result);
+  if (row) await invalidateAfterWrite(input.learnerId);
   return row ? rowToSubject(row) : null;
 }
 
@@ -333,6 +334,7 @@ export async function updateSubjectStatus(
     [subjectId, learnerId, status],
   );
   const row = firstRow(result);
+  if (row) await invalidateAfterWrite(learnerId);
   return row ? rowToSubject(row) : null;
 }
 
@@ -470,6 +472,8 @@ export async function saveCurriculum(
       );
     }
   });
+
+  await invalidateAfterWrite(learnerId);
 }
 
 /**
@@ -662,6 +666,7 @@ export async function upsertNodeProgress(progress: NodeProgress): Promise<NodePr
   );
 
   const row = firstRow(result);
+  await invalidateAfterWrite(progress.learnerId);
   return row ? rowToProgress(row) : progress;
 }
 
@@ -733,12 +738,7 @@ export async function recordAttempt(input: {
   // 学习行为改变了画像的 graph 源：让画像缓存失效（内存 + DB 快照）。
   // 用动态 import 避免与 learner-profile.ts 的静态循环依赖；失效失败不影响写入主流程，
   // 但必须留痕（P1-2：静默吞错会让「练习存了、建议没变」在线上无从查起）。
-  await import('./learner-profile')
-    .then((m) => m.invalidateLearnerProfileSafely(attempt.learnerId))
-    .catch((err: unknown) => {
-      // 只有 import 本身失败才会走到这里（安全失效函数不抛）。同样留痕。
-      console.warn('[learner-profile] invalidate failed', err instanceof Error ? err.message : err);
-    });
+  await invalidateAfterWrite(attempt.learnerId);
 }
 
 export async function listAttempts(
@@ -933,11 +933,7 @@ export async function recordMisconceptions(
   }
 
   // 误区账本改变画像的 ledger 源：失效缓存。失败不影响主流程，但要留痕（P1-2）。
-  await import('./learner-profile')
-    .then((m) => m.invalidateLearnerProfileSafely(learnerId))
-    .catch((err: unknown) => {
-      console.warn('[learner-profile] invalidate failed', err instanceof Error ? err.message : err);
-    });
+  await invalidateAfterWrite(learnerId);
 
   return saved;
 }
@@ -959,6 +955,7 @@ export async function resolveMisconception(
     [id, learnerId, resolved],
   );
   const row = firstRow(result);
+  if (row) await invalidateAfterWrite(learnerId);
   return row ? rowToMisconception(row) : null;
 }
 
@@ -1021,6 +1018,7 @@ export async function saveTeachingPrefs(prefs: LearnerTeachingPrefs): Promise<Le
   );
 
   const row = firstRow(result);
+  await invalidateAfterWrite(prefs.learnerId);
   return row ? rowToPrefs(row) : prefs;
 }
 
@@ -1124,4 +1122,22 @@ export async function getPracticeStreak(learnerId: string): Promise<number> {
 
 function toDayKey(date: Date): string {
   return date.toISOString().slice(0, 10);
+}
+
+// ============================================================
+// Profile invalidation after writes (K-12)
+// ============================================================
+
+/**
+ * 写行为改变了画像来源之后失效缓存。
+ *
+ * 动态 import 避免与 learner-profile.ts 的静态循环依赖；失效失败不影响写入主流程，
+ * 但必须留痕（P1-2 / K-12：静默吞错会让「存了但建议没变」在线上无从查起）。
+ */
+async function invalidateAfterWrite(learnerId: string): Promise<void> {
+  await import('./learner-profile')
+    .then((m) => m.invalidateLearnerProfileSafely(learnerId))
+    .catch((err: unknown) => {
+      console.warn('[learner-profile] invalidate failed', err instanceof Error ? err.message : err);
+    });
 }
