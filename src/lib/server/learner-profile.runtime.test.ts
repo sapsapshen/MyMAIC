@@ -23,7 +23,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { NextRequest } from 'next/server';
-import { resetLearnerProfileMemoryCache } from './learner-profile.ts';
+import { resetLearnerProfileMemoryCache, withLearnerProfile } from './learner-profile.ts';
 import type { CurriculumNode } from '@/lib/learning-path/schema';
 
 const HEADING = '## What is already established with this learner';
@@ -59,7 +59,10 @@ const userRow: Record<string, unknown> = {
   display_name: 'A4 学习者',
   preferred_language: 'zh-CN',
   roles: ['learner'],
-  entitlements: [],
+  // 带一条权益：/api/tutor 在 entitlements 为空时会先查额度并可能 402，
+  // 那是计费逻辑不是本文件被测对象，给它一条权益让请求直达生成路径。
+  // 注意 normalizeEntitlements 只认 'teacher' | 'student'，写别的会被过滤成空。
+  entitlements: ['teacher'],
 };
 
 /** 另一个 learner 的画像：内容与 RICH 明显不同，才能断言「注入的是谁的」。 */
@@ -76,17 +79,59 @@ const otherPrefsRow: Record<string, unknown> = {
 type FakeQueryResult = { rows: Record<string, unknown>[]; rowCount: number };
 
 /**
+ * RICH 的 prefs 可写副本：`saveTeachingPrefs` 的 `INSERT ... RETURNING *` 会落到这里。
+ * K-12 的运行时用例要证明「写入后画像是新的」，前提是这次写入真的改了库里的行——
+ * 否则第 3 步的绿可能只是「新值压根没落库」。
+ */
+let currentPrefsRow: Record<string, unknown> = { ...prefsRow };
+
+function resetCurrentPrefsRow(): void {
+  currentPrefsRow = { ...prefsRow };
+}
+
+/**
  * 会话读取故障开关：置 true 时 `user_sessions` 查询抛错。用来验证三个 route 的
  * catch 分支——会话读不出来按匿名处理（仍 200、不注入画像），但必须 warn 留痕。
  */
 let sessionReadShouldFail = false;
 
+/** 单源故障开关：置 true 时 prefs 查询抛错（② 用）。 */
+let prefsReadShouldFail = false;
+
+/**
+ * 查询日志：用来让「空画像对照」自证它真的查过 prefs（0 行），而不是走了缓存。
+ * 没有这条日志，「0 行」与「计数器坏了」不可区分。
+ */
+const fakeQueryLog: Array<{ sql: string; rows: number; params: unknown[] }> = [];
+
+function resetFakeQueryLog(): void {
+  fakeQueryLog.length = 0;
+}
+
 function fakeQuery(text: string, params: unknown[] = []): FakeQueryResult {
   const sql = String(text).replace(/\s+/g, ' ').toLowerCase();
   const rows: Record<string, unknown>[] = [];
 
-  if (sql.includes('from learner_teaching_prefs')) {
-    if (params[0] === RICH) rows.push(prefsRow);
+  if (sql.includes('insert into learner_teaching_prefs')) {
+    if (prefsReadShouldFail) throw new Error('prefs store unavailable');
+    currentPrefsRow = {
+      learner_id: params[0],
+      identity_summary: params[1],
+      existing_skills: params[2],
+      domain_levels: params[3],
+      teaching_style: params[4],
+      effective_methods: params[5],
+      ineffective_methods: params[6],
+      example_preference: params[7],
+      available_hours_per_week: params[8],
+      pace: params[9],
+      common_sticking_points: params[10],
+      cross_subject_observations: params[11],
+    };
+    rows.push(currentPrefsRow);
+  } else if (sql.includes('from learner_teaching_prefs')) {
+    if (prefsReadShouldFail) throw new Error('prefs store unavailable');
+    if (params[0] === RICH) rows.push(currentPrefsRow);
     else if (params[0] === OTHER) rows.push(otherPrefsRow);
   } else if (sql.includes('from user_sessions')) {
     if (sessionReadShouldFail) throw new Error('session store unavailable');
@@ -95,10 +140,50 @@ function fakeQuery(text: string, params: unknown[] = []): FakeQueryResult {
     if (typeof params[0] === 'string' && typeof params[1] === 'string') rows.push({ id: params[0] });
   } else if (sql.includes('from app_users u')) {
     if (typeof params[0] === 'string') rows.push({ ...userRow, id: params[0], email: `${params[0]}@example.test` });
+  } else if (sql.includes('from learning_subjects')) {
+    // ③ 的观测前提：让 loadGraph 取到「当前学科」，画像块才有 position 段，
+    // language 才有可观测差异（没有 position 段时 language 没有任何输出）。
+    // 只给 RICH：EMPTY 必须仍然是「什么都不知道」的空画像。
+    // 两种查询都要答：listSubjects 按 learner_id 查（params[0]=learnerId），
+    // getSubject 按 (id, learner_id) 查（params[0]=subjectId）——少答第二种，
+    // loadGraph 会在 getSubject 处拿到 null，position 段就永远不存在。
+    if (params[0] === RICH || (params[0] === 'subj_probe' && params[1] === RICH)) {
+      rows.push({
+        id: 'subj_probe', learner_id: RICH, slug: 'recursion', name: '递归与基线条件', goal: '',
+        status: 'in_progress', source: 'manual', source_classroom_id: null, degraded: false,
+        created_at: '2026-11-01T00:00:00Z', updated_at: '2026-11-01T00:00:00Z',
+      });
+    }
+  } else if (sql.includes('from curriculum_nodes')) {
+    rows.push({
+      id: 'node_probe', subject_id: 'subj_probe', ordinal: 0, node_key: 'base-case', title: '基线条件',
+      kind: 'concept', objective: '能写出基线条件', problem: '', concepts: [], practice: '',
+      pitfalls: [], real_world: '', resources: [], scene_id: null,
+    });
+  } else if (sql.includes('from node_progress')) {
+    if (params[1] === RICH) {
+      rows.push({
+        id: 'prog_probe', learner_id: params[1], subject_id: 'subj_probe', node_id: 'node_probe',
+        status: 'project_verified', mastery: 0.9, notes: '', last_practiced_at: '2026-11-20T00:00:00Z',
+      });
+    }
+  } else if (sql.includes('from practice_attempts')) {
+    // project_verified 不是只由 progress 决定：`deriveNodeStatus` 还要求
+    // hasVerifiedEvidence（有 evidence_verified 的通过记录）。少了这一行，
+    // 节点状态会退化，position 段里就没有 verified 这一行，language 也就没有观测点。
+    if (params[1] === RICH) {
+      rows.push({ node_id: 'node_probe', tier: 'L3', verdict: 'pass', evidence_verified: true });
+    }
+  } else if (sql.includes('from practice_attempts') && sql.includes('evidence_verified')) {
+    // 只有 L3/L4 + 证据核验过才会被判定 project_verified，进而出现
+    // 「已通过项目验证 / Verified by project」这个分语言 label —— ③ 的观测点。
+    if (params[1] === RICH) {
+      rows.push({ node_id: 'node_probe', tier: 'L4', verdict: 'pass', evidence_verified: true });
+    }
   }
-  // misconceptions / learning_subjects / curriculum_* / learner_profile_snapshots 一律空：
-  // prefs 一段就足以让 `buildLearnerContext` 产出非空 block 和标题字面量。
+  // misconceptions / curriculum_edges / attempts / learner_profile_snapshots 一律空。
 
+  fakeQueryLog.push({ sql, rows: rows.length, params });
   return { rows, rowCount: rows.length };
 }
 
@@ -369,6 +454,7 @@ test('A4-runtime 2/13 classroom.generateClassroom：system 含画像块（块前
 test('A4-runtime 3/13 POST /api/generate/quiz（登录态）：system 含画像块', async () => {
   const { POST } = await import('@/app/api/generate/quiz/route');
   const cookie = await sessionCookieHeader();
+  resetFakeQueryLog();
 
   await withRuntime(async (captured) => {
     const response = await POST(postJson('http://localhost/api/generate/quiz', {
@@ -376,6 +462,12 @@ test('A4-runtime 3/13 POST /api/generate/quiz（登录态）：system 含画像�
     }, cookie));
     assert.equal(response.status, 200, 'quiz: 期望 200');
     assertProfileInCaptured(captured, 'POST /api/generate/quiz');
+
+    // ② 的正向对照：RICH 这次必须真查出 1 行。没有这条，EMPTY 那条的「0 行」
+    // 可能只是计数器/桩坏了（规则 1.1 的同款陷阱）。
+    const prefQueries = fakeQueryLog.filter((q) => q.sql.includes('from learner_teaching_prefs'));
+    assert.equal(prefQueries.length, 1, `前置：RICH 应恰好查 1 次 prefs，实际 ${prefQueries.length}`);
+    assert.equal(prefQueries[0].rows, 1, '正向对照：RICH 那次应查出 1 行');
   });
 });
 
@@ -461,12 +553,25 @@ test('P1-4 回归：interactive 未登录 + body 冒充他人 learnerId → 不�
 const SESSION_WARN_TAG = '[learner-profile] session read failed';
 
 test('会话读取失败：quiz 按匿名生成（200 + 无画像块），且 warn 恰好一次', async (t) => {
+  // 前置 1：console.warn 没被别的用例 mock 掉（被 mock 过时计数不是本用例的）
+  assert.equal(
+    (console.warn as unknown as { mock?: unknown }).mock,
+    undefined,
+    '前置：console.warn 已被上游用例 mock，计数不可信',
+  );
   const { POST } = await import('@/app/api/generate/quiz/route');
   const cookie = await sessionCookieHeader();
   const warn = t.mock.method(console, 'warn', () => {});
   sessionReadShouldFail = true;
 
   try {
+    // 前置 2：开关真的会让 user_sessions 查询抛错。不证这一条，
+    // 后面 warn 为 0 时你分不清是「留痕坏了」还是「开关没打开」。
+    assert.throws(
+      () => fakeQuery('select * from user_sessions where id = $1 and user_id = $2', ['sid_probe', 'uid_probe']),
+      /session store unavailable/,
+      '前置：sessionReadShouldFail 没有生效',
+    );
     await withRuntime(async (captured) => {
       const response = await POST(postJson('http://localhost/api/generate/quiz', {
         topic: '递归', language: 'zh-CN', questionCount: 2,
@@ -488,16 +593,27 @@ test('会话读取失败：quiz 按匿名生成（200 + 无画像块），且 wa
     });
   } finally {
     sessionReadShouldFail = false;
+    resetLearnerProfileMemoryCache();
   }
 });
 
 test('会话读取失败：pbl 按匿名生成（200 + 无画像块），且 warn 恰好一次', async (t) => {
+  assert.equal(
+    (console.warn as unknown as { mock?: unknown }).mock,
+    undefined,
+    '前置：console.warn 已被上游用例 mock，计数不可信',
+  );
   const { POST } = await import('@/app/api/generate/pbl/route');
   const cookie = await sessionCookieHeader();
   const warn = t.mock.method(console, 'warn', () => {});
   sessionReadShouldFail = true;
 
   try {
+    assert.throws(
+      () => fakeQuery('select * from user_sessions where id = $1 and user_id = $2', ['sid_probe', 'uid_probe']),
+      /session store unavailable/,
+      '前置：sessionReadShouldFail 没有生效',
+    );
     await withRuntime(async (captured) => {
       const response = await POST(postJson('http://localhost/api/generate/pbl', {
         theme: '算法项目', topic: '递归', language: 'zh-CN',
@@ -514,16 +630,27 @@ test('会话读取失败：pbl 按匿名生成（200 + 无画像块），且 war
     });
   } finally {
     sessionReadShouldFail = false;
+    resetLearnerProfileMemoryCache();
   }
 });
 
 test('会话读取失败：interactive 按匿名生成（200 + 无画像块），且 warn 恰好一次', async (t) => {
+  assert.equal(
+    (console.warn as unknown as { mock?: unknown }).mock,
+    undefined,
+    '前置：console.warn 已被上游用例 mock，计数不可信',
+  );
   const { POST } = await import('@/app/api/generate/interactive/route');
   const cookie = await sessionCookieHeader();
   const warn = t.mock.method(console, 'warn', () => {});
   sessionReadShouldFail = true;
 
   try {
+    assert.throws(
+      () => fakeQuery('select * from user_sessions where id = $1 and user_id = $2', ['sid_probe', 'uid_probe']),
+      /session store unavailable/,
+      '前置：sessionReadShouldFail 没有生效',
+    );
     await withRuntime(async (captured) => {
       const response = await POST(postJson('http://localhost/api/generate/interactive', {
         topic: '递归', title: '递归互动', language: 'zh-CN',
@@ -540,6 +667,55 @@ test('会话读取失败：interactive 按匿名生成（200 + 无画像块）�
     });
   } finally {
     sessionReadShouldFail = false;
+    resetLearnerProfileMemoryCache();
+  }
+});
+
+// ============================================================
+// ② 聚合单源失败：降级成空是对的，静默不是
+// ============================================================
+
+test('② 聚合单源失败：prefs 读不出来 → 仍 200、无画像块、warn 留痕', async (t) => {
+  assert.equal(
+    (console.warn as unknown as { mock?: unknown }).mock,
+    undefined,
+    '前置：console.warn 已被上游用例 mock，计数不可信',
+  );
+  const { POST } = await import('@/app/api/generate/quiz/route');
+  const cookie = await sessionCookieHeader(RICH);
+  const warn = t.mock.method(console, 'warn', () => {});
+  prefsReadShouldFail = true;
+
+  try {
+    // 规则 1.1：先证明桩真的生效，否则后面「warn 0 次」分不清是留痕坏了还是开关没开。
+    assert.throws(
+      () => fakeQuery('select * from learner_teaching_prefs where learner_id = $1 limit 1', [RICH]),
+      /prefs store unavailable/,
+      '前置：prefsReadShouldFail 没有生效',
+    );
+
+    await withRuntime(async (captured) => {
+      const response = await POST(postJson('http://localhost/api/generate/quiz', {
+        topic: '递归', language: 'zh-CN', questionCount: 2,
+      }, cookie));
+
+      assert.equal(response.status, 200, 'prefs 读失败不应 500');
+      const systems = (captured[0].body.messages ?? []).filter((message) => message.role === 'system');
+      assert.equal(systems.length, 1);
+      // prefs 段读失败 → 那一段缺失；position 段仍在（桩给 RICH 喂了课程行），
+      // 所以这里断言「prefs 内容不在」，而不是「整块为空」。
+      assert.ok(!systems[0].content.includes('大三计算机学生'), 'prefs 读失败时不应出现 prefs 段内容');
+
+      const sourceWarns = warn.mock.calls.filter(
+        (call) => (call.arguments as unknown[])[0] === '[learner-profile] source load failed',
+      );
+      assert.equal(sourceWarns.length, 1, `应恰好 1 次源失败留痕，实际 ${sourceWarns.length}`);
+      assert.equal((sourceWarns[0].arguments as unknown[])[1], 'prefs', '留痕里要能看出是哪个源');
+      assert.equal((sourceWarns[0].arguments as unknown[])[2], 'prefs store unavailable', '留痕里要能看出原因');
+    });
+  } finally {
+    prefsReadShouldFail = false;
+    resetLearnerProfileMemoryCache();
   }
 });
 
@@ -845,6 +1021,7 @@ test('A4-runtime 对照：登录的空画像 learner 请求 /api/generate/quiz �
   const { POST } = await import('@/app/api/generate/quiz/route');
   // 真登录，但该 learner 在库里没有画像数据 → 块为空、标题不出现（A5 的「不注空壳」）。
   const cookie = await sessionCookieHeader(EMPTY);
+  resetFakeQueryLog();
 
   await withRuntime(async (captured) => {
     const response = await POST(postJson('http://localhost/api/generate/quiz', {
@@ -855,5 +1032,104 @@ test('A4-runtime 对照：登录的空画像 learner 请求 /api/generate/quiz �
     const systems = (captured[0].body.messages ?? []).filter((message) => message.role === 'system');
     assert.equal(systems.length, 1);
     assert.equal(headingCount(systems[0].content), 0, '空画像 learner 不应出现画像块标题');
+
+    // ② 的负向对照自证：EMPTY 必须真的查过一次 prefs 且查出 0 行。
+    // 0 次说明走的是缓存（不是「聚合为空」），那样的绿是假的。
+    const prefQueries = fakeQueryLog.filter((q) => q.sql.includes('from learner_teaching_prefs'));
+    assert.equal(prefQueries.length, 1, '前置：空画像对照必须真的查过一次 prefs');
+    assert.equal(prefQueries[0].rows, 0, '前置：EMPTY 那次 prefs 查询应返回 0 行');
   });
 });
+
+// ============================================================
+// K-12：写入后排到缓存必须真的失效（结构断言只能证明「调用了」）
+// ============================================================
+
+test('K-12-runtime：saveTeachingPrefs 之后同一 learner 的画像块换成新身份（缓存真的失效）', async () => {
+  const { withLearnerProfile: injectProfile } = await import('./learner-profile.ts');
+  const { saveTeachingPrefs, getTeachingPrefs } = await import('./learning-paths-repo.ts');
+
+  resetLearnerProfileMemoryCache();
+  resetCurrentPrefsRow();
+  try {
+    // 前置自证：预热块里必须真的有旧身份（否则第 3 步的绿是「预热没生效」）
+    const before = (await injectProfile(['probe'], RICH)).join('\n');
+    assert.ok(before.includes('大三计算机学生'), '前置：预热块里应有旧身份');
+    assert.ok(!before.includes('PREF_IDENTITY_NEW'), '前置：预热块里不应已有新身份');
+
+    const prefs = await getTeachingPrefs(RICH);
+    await saveTeachingPrefs({ ...prefs, identitySummary: 'PREF_IDENTITY_NEW' });
+
+    // 桩自证：写入确实落到了桩里（否则下面读到新身份是真库的功劳，不是失效的功劳）
+    assert.equal(currentPrefsRow.identity_summary, 'PREF_IDENTITY_NEW', '前置：桩里的 prefs 行应已更新');
+
+    const after = (await injectProfile(['probe'], RICH)).join('\n');
+    assert.ok(after.includes('PREF_IDENTITY_NEW'), '写入后画像块应换成新身份（K-12 失效）');
+    assert.ok(!after.includes('大三计算机学生'), '写入后不应再出现旧身份');
+  } finally {
+    resetCurrentPrefsRow();
+    resetLearnerProfileMemoryCache();
+  }
+});
+
+// ============================================================
+// ③ language：先证 position 段存在，再断言两种语言不同
+// ============================================================
+
+test('③ language 进了画像块：zh-CN 与 en-US 的 position 段不同', async () => {
+  resetLearnerProfileMemoryCache();
+  const zh = (await withLearnerProfile(['probe'], RICH, { language: 'zh-CN' })).join('\n');
+  // 顺序不能反：先自证 position 段真的在（有观测点），再断言差异。
+  assert.ok(zh.includes('递归与基线条件'), '前置：zh-CN 块应含学科名（position 段真的存在）');
+  assert.ok(zh.includes('已通过项目验证'), '前置：zh-CN 块应含 project_verified 的中文 label');
+
+  resetLearnerProfileMemoryCache();
+  const en = (await withLearnerProfile(['probe'], RICH, { language: 'en-US' })).join('\n');
+  assert.ok(en.includes('Verified by project'), '前置：en-US 块应含英文 label');
+
+  assert.notEqual(zh, en, 'language 不同时画像块必须不同（第三参传 {} 会完全相同）');
+});
+
+test('③ generateReviewQuiz / startDiagnosis 把 language 传进画像块（en-US 不出现中文 label）', async () => {
+  const { generateReviewQuiz } = await import('@/lib/server/tutor/review-quiz-generator');
+  const { startDiagnosis } = await import('@/lib/server/tutor/weakness-diagnoser');
+
+  resetLearnerProfileMemoryCache();
+  await withRuntime(async (captured) => {
+    await generateReviewQuiz(RICH, { concept: '递归', questionCount: 2, language: 'en-US' });
+    const system = (captured[0].body.messages ?? [])
+      .filter((message) => message.role === 'system')
+      .map((message) => message.content)
+      .join('\n');
+    // 自证「有观测点」用语言无关的东西（节点标题），再用语言相关的 label 断言传递是否生效。
+    assert.ok(system.includes('基线条件'), '前置：review-quiz 的 system 里应有 position 段（节点标题）');
+    assert.ok(system.includes('Verified by project'), 'generateReviewQuiz：en-US 时应有英文 label');
+    assert.ok(!system.includes('已通过项目验证'), 'generateReviewQuiz：en-US 时不应出现中文 label');
+  });
+
+  resetLearnerProfileMemoryCache();
+  await withRuntime(async (captured) => {
+    await startDiagnosis(RICH, '递归', 'en-US');
+    const system = (captured[0].body.messages ?? [])
+      .filter((message) => message.role === 'system')
+      .map((message) => message.content)
+      .join('\n');
+    assert.ok(system.includes('Verified by project'), '前置：startDiagnosis 的 system 里应有 position 段');
+    assert.ok(!system.includes('已通过项目验证'), 'startDiagnosis：en-US 时不应出现中文 label');
+  });
+});
+
+// ============================================================
+// K-13：/api/tutor 一律按会话身份取画像，body 自报 learnerId 顶不掉
+// ============================================================
+// K-13：/api/tutor 的跨 learner 校验（403）由专属文件覆盖：
+//   src/lib/server/tutor-route-k13.runtime.test.ts
+// 这里不再重复——同一语义两处断言会让「改了哪边」分不清，也容易一处过一处漏。
+// （本文件原先那条「body 自报他人 learnerId 仍 200」的旧断言已随 K-13 修复作废。）
+// ============================================================
+
+// ============================================================
+// K-12 运行时判据（①）：写偏好之后，同一 learner 的画像块必须换成新身份。
+// 结构断言只能证明「调了 invalidateAfterWrite」，这条才证明「失效真的落到缓存上」。
+// ============================================================
+
