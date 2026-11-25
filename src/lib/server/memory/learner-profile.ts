@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs';
 import { dataPath } from '@/lib/server/runtime-paths';
+import { isStandaloneLearnerId } from '@/lib/server/learner-profile';
 import path from 'node:path';
 import type { ClassroomInteractionSession, GeneratedScene, LearnerProfile } from '@/lib/types';
 
@@ -29,6 +30,9 @@ export async function getLearnerProfile(learnerId: string): Promise<LearnerProfi
 }
 
 export async function saveLearnerProfile(profile: LearnerProfile): Promise<void> {
+  // K-18：`standalone-*` 是前端每次建会话现造的临时 id，库里/盘上都没有它的画像；
+  // 落盘只会每次留一个空壳文件、永不回收。读侧不挡（读不到 → null → 调用方拿默认对象）。
+  if (isStandaloneLearnerId(profile.id)) return;
   await ensureDir();
   const filePath = getProfileFilePath(profile.id);
   await fs.writeFile(filePath, JSON.stringify(profile, null, 2), 'utf-8');

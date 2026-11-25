@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs';
 import { dataPath } from '@/lib/server/runtime-paths';
+import { isStandaloneLearnerId } from '@/lib/server/learner-profile';
 import path from 'node:path';
 
 const AGENT_MEMORY_DIR = dataPath('agent-memories');
@@ -39,6 +40,9 @@ export async function getAgentMemory(learnerId: string, agentId: string): Promis
 }
 
 export async function saveAgentMemory(memory: AgentMemory): Promise<void> {
+  // K-18：`standalone-*` 是一次性临时 id，不落盘（同 saveLearnerProfile 的理由）。
+  // 注意本文件的文件名编码是 base64url(`${learnerId}:${agentId}`)，判断只看 learnerId。
+  if (isStandaloneLearnerId(memory.learnerId)) return;
   await ensureDir();
   await fs.writeFile(
     getFilePath(memory.learnerId, memory.agentId),
