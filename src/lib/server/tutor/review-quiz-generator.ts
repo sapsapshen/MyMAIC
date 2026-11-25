@@ -23,6 +23,8 @@ export async function generateReviewQuiz(
     concept?: string;
     questionCount?: number;
     includeExplanations?: boolean;
+    /** 画像块的语言。由调用方从会话里取（/api/tutor → claims.language）。 */
+    language?: string;
   } = {},
 ): Promise<ReviewQuiz | null> {
   const profile = await getOrCreateLearnerProfile(learnerId);
@@ -39,6 +41,7 @@ export async function generateReviewQuiz(
     profile.preferredStyle,
     options.includeExplanations,
     learnerId,
+    options.language,
   );
 
   return {
@@ -57,6 +60,8 @@ async function generateQuestionsForConcept(
   includeExplanations: boolean | undefined,
   /** 画像来自它；复习题要贴着这个 learner 已暴露的误区，而不是通用题库。 */
   learnerId: string,
+  /** 画像块语言。由调用方从会话取（/api/tutor → claims.language）；缺省走 withLearnerProfile 默认。 */
+  language?: string,
 ): Promise<QuizQuestion[]> {
   const styleHints: Record<typeof style, string> = {
     'step-by-step': 'Each question should build on the previous. Provide scaffolding.',
@@ -85,7 +90,7 @@ async function generateQuestionsForConcept(
                 'You generate review quiz questions for spaced repetition. Return strict JSON with key "questions". Mix single-choice and short-answer questions.',
               ],
               learnerId,
-              {},
+              { ...(language ? { language: language as never } : {}) },
             )
           ).join('\n\n'),
         },

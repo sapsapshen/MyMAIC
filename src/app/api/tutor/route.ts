@@ -27,6 +27,14 @@ import { z } from 'zod';
 import { getRequestSession } from '@/modules/identity';
 import { getCreditBalance } from '@/modules/billing';
 
+/**
+ * 前端为「未绑定形态」生成的一次性学习者标识前缀（`standalone-<ts>-<rand>`）。
+ * 与 `src/app/tutor/TutorPageClient.tsx` 的同名常量必须一致——改一处就要改两处。
+ * K-14 用它区分「匿名临时 id」与「别人的真实 learnerId」：前者库里没有画像材料，
+ * 放行；后者会读到他人画像，必须 403。
+ */
+const STANDALONE_LEARNER_PREFIX = 'standalone-';
+
 /* ============================================================
    GET — list sessions or load a specific session
    ============================================================ */
@@ -285,19 +293,10 @@ export async function POST(request: NextRequest) {
   // 登录不等于有权益。注册接口 201 直接下发 cookie，没有邮箱验证、没有限流，
   // 所以「有账号」的成本就是一次 POST。这里必须要求订阅或额度，
   // 否则匿名白嫖只是换成了「自己填个邮箱就能白嫖」。
-  if (claims.entitlements.length === 0) {
-    const creditBalance = await getCreditBalance(claims.uid);
-    if (creditBalance <= 0) {
-      return jsonError(
-        requestId,
-        'A subscription or a lesson credit is required to use the tutor.',
-        402,
-        'SUBSCRIPTION_OR_CREDIT_REQUIRED',
-        { packsUrl: '/api/billing/packs' },
-        logContext,
-      );
-    }
-  }
+  //
+  // K-14 顺序说明：这一步**必须晚于** learnerId 归属校验（下面 `TUTOR_LEARNER_MISMATCH`），
+  // 否则越权请求会先撞 402「额度不足」，把「你在读别人画像」掩盖成「你没充值」，
+  // 既误导客户端也让审计看不到越权尝试。
 
   const ip = getClientIp(request);
   const rate = checkRateLimit({ key: 'tutor', identifier: ip, limit: 30, windowMs: 60_000 });
@@ -317,6 +316,45 @@ export async function POST(request: NextRequest) {
 
   try {
     const data = parsed.data;
+
+    // K-14（P1，数据泄露）：tutor 的 learnerId 语义是「学习者标识」，合法来源只有两种——
+    //   ① 本人会话 uid：登录用户读自己的画像；
+    //   ② `standalone-*` 匿名临时 id：前端为未绑定形态生成的，库里没有画像材料。
+    // 其余一律拒绝。改造前这里的 learnerId 直通下游 createTutorSession / generateReviewQuiz /
+    // startDiagnosis，而那两个能力层会用它调 withLearnerProfile 注入画像——结果是登录用户 A
+    // 用自己的额度（getCreditBalance(claims.uid)）却读到 B 的画像。
+    // 不静默改写成 claims.uid：那会让客户端以为在操作别人的空间，掩盖越权尝试。
+    // 只有带 learnerId 的 action 才校验（send-message 等分支没有这个字段）。
+    const requestedLearnerId = (data as { learnerId?: string }).learnerId;
+    if (
+      requestedLearnerId
+      && requestedLearnerId !== claims.uid
+      && !requestedLearnerId.startsWith(STANDALONE_LEARNER_PREFIX)
+    ) {
+      return jsonError(
+        requestId,
+        'learnerId does not belong to the current session',
+        403,
+        'TUTOR_LEARNER_MISMATCH',
+        undefined,
+        logContext,
+      );
+    }
+
+    // 登录不等于有权益（原逻辑，位置后移：见上方 K-14 顺序说明）。
+    if (claims.entitlements.length === 0) {
+      const creditBalance = await getCreditBalance(claims.uid);
+      if (creditBalance <= 0) {
+        return jsonError(
+          requestId,
+          'A subscription or a lesson credit is required to use the tutor.',
+          402,
+          'SUBSCRIPTION_OR_CREDIT_REQUIRED',
+          { packsUrl: '/api/billing/packs' },
+          logContext,
+        );
+      }
+    }
 
     switch (data.action) {
       case 'create-session': {

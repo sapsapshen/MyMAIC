@@ -29,6 +29,8 @@ export interface DiagnosisSession {
 export async function startDiagnosis(
   learnerId: string,
   concept?: string,
+  /** 画像块语言。由调用方从会话取（/api/tutor → claims.language）；缺省走 withLearnerProfile 默认。 */
+  language?: string,
 ): Promise<DiagnosisSession | null> {
   const profile = await getOrCreateLearnerProfile(learnerId);
   const targetConcept = concept || profile.weakConcepts[0];
@@ -37,7 +39,12 @@ export async function startDiagnosis(
     return null;
   }
 
-  const questions = await generateDiagnosticQuestions(targetConcept, profile.preferredStyle, learnerId);
+  const questions = await generateDiagnosticQuestions(
+    targetConcept,
+    profile.preferredStyle,
+    learnerId,
+    language,
+  );
 
   return {
     learnerId,
@@ -53,6 +60,8 @@ async function generateDiagnosticQuestions(
   style: 'step-by-step' | 'overview-first' | 'analogy-driven' | 'practice-heavy',
   /** 画像来自它；诊断题要贴着这个 learner 的已知误区出，而不是通用三连问。 */
   learnerId: string,
+  /** 画像块语言（同 startDiagnosis）。 */
+  language?: string,
 ): Promise<DiagnosticQuestion[]> {
   const styleHints: Record<typeof style, string> = {
     'step-by-step': 'Build questions from simple to complex, one step at a time.',
@@ -80,7 +89,7 @@ async function generateDiagnosticQuestions(
                 'You generate diagnostic questions to pinpoint learner misunderstandings. Return strict JSON with key "questions" containing 3 items.',
               ],
               learnerId,
-              {},
+              { ...(language ? { language: language as never } : {}) },
             )
           ).join('\n\n'),
         },
