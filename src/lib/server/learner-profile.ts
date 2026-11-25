@@ -44,6 +44,23 @@ import {
 export const LEARNER_PROFILE_DEFAULT_TTL_MS = 60_000;
 export const LEARNER_PROFILE_SNAPSHOT_VERSION = 1;
 
+/**
+ * 未绑定形态下前端生成的一次性学习者标识前缀（`standalone-<ts>-<rand>`）。
+ *
+ * 这个 id 由客户端自己随机造出来，库里没有它的画像材料；拿它去读画像只会得到一次
+ * 空聚合，然后被写进 `learner_profile_snapshots`（该表 learner_id 无外键），
+ * 等于用匿名 id 污染快照表。所以画像入口一律短路成 null。
+ *
+ * 必须与 `src/app/api/tutor/route.ts`、`src/app/tutor/TutorPageClient.tsx` 的
+ * 同名常量一致。注释守不住这件事——K-18 的一致性用例直接读三个文件比对字面量。
+ */
+const STANDALONE_LEARNER_PREFIX = 'standalone-';
+
+/** `standalone-*` 不是画像持有者：它没有也永远不会有画像材料。 */
+function isStandaloneLearnerId(learnerId: string | null | undefined): boolean {
+  return Boolean(learnerId && learnerId.startsWith(STANDALONE_LEARNER_PREFIX));
+}
+
 /** Effective TTL: env override wins, invalid values fall back to the default. */
 export function getLearnerProfileTtlMs(env: NodeJS.ProcessEnv = process.env): number {
   const raw = Number(env.LEARNER_PROFILE_TTL_MS);
@@ -350,8 +367,11 @@ export async function withLearnerProfile(
   options: GetLearnerProfileOptions = {},
 ): Promise<string[]> {
   const base = parts.filter(Boolean);
-  if (!learnerId) return base;
-  const profile = await getUnifiedLearnerProfile(learnerId, options).catch((err: unknown) => {
+  // K-18：`standalone-*` 一律按「没有 learnerId」处理，走下面既有的早退分支。
+  // 短路在这里而不是在各调用点，13 个注入点自动受益，也不用改签名。
+  const profileLearnerId = isStandaloneLearnerId(learnerId) ? null : learnerId;
+  if (!profileLearnerId) return base;
+  const profile = await getUnifiedLearnerProfile(profileLearnerId, options).catch((err: unknown) => {
     warnAggregateFailure(err);
     return null;
   });
@@ -364,8 +384,10 @@ export async function getLearnerProfileBlock(
   learnerId: string | null | undefined,
   options: GetLearnerProfileOptions = {},
 ): Promise<string> {
-  if (!learnerId) return '';
-  const profile = await getUnifiedLearnerProfile(learnerId, options).catch((err: unknown) => {
+  // 同一个门，同一口径：`standalone-*` 不读也不写画像（K-18）。
+  const profileLearnerId = isStandaloneLearnerId(learnerId) ? null : learnerId;
+  if (!profileLearnerId) return '';
+  const profile = await getUnifiedLearnerProfile(profileLearnerId, options).catch((err: unknown) => {
     warnAggregateFailure(err);
     return null;
   });

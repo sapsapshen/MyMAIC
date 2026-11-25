@@ -22,8 +22,14 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { NextRequest } from 'next/server';
-import { resetLearnerProfileMemoryCache, withLearnerProfile } from './learner-profile.ts';
+import {
+  getLearnerProfileBlock,
+  resetLearnerProfileMemoryCache,
+  withLearnerProfile,
+} from './learner-profile.ts';
 import type { CurriculumNode } from '@/lib/learning-path/schema';
 
 const HEADING = '## What is already established with this learner';
@@ -1132,4 +1138,92 @@ test('③ generateReviewQuiz / startDiagnosis 把 language 传进画像块（en-
 // K-12 运行时判据（①）：写偏好之后，同一 learner 的画像块必须换成新身份。
 // 结构断言只能证明「调了 invalidateAfterWrite」，这条才证明「失效真的落到缓存上」。
 // ============================================================
+
+// ============================================================
+// K-18：`standalone-*` 不进画像
+//
+// `standalone-*` 是前端为「未绑定形态」自造的临时 id（`standalone-<ts>-<rand>`），
+// 客户端能随便编一个传进来。`learner_profile_snapshots.learner_id` 没有外键，
+// 所以它不只是「读不到东西」——它会用一次空聚合把匿名 id 写进快照表。
+//
+// 三条断言的分工：
+//   1 正向 + 桩自证——短路后管线一次都不碰，且先证明「观察器没坏」；
+//   2 快照污染——最坏后果点名断言（去掉短路时，报错会直接指向 snapshots）；
+//   3 三处常量一致——注释守不住「两处前缀必须相同」，读文件比对才守得住。
+// ============================================================
+
+const K18_STANDALONE = 'standalone-1730000000000-k18abc';
+
+test('K-18 1/3 standalone-* 不进画像：返回 parts 原样，且画像管线一次都没被调用', async () => {
+  resetLearnerProfileMemoryCache();
+  resetFakeQueryLog();
+
+  // 前置自证（规则 1.1）：同一条代码路径传真 learnerId 时必须真的注入并真的查库。
+  // 没有这条，下面那个「0 次查询」也可能是「观察器坏了 / 缓存抢先命中」，
+  // 那种绿是空气。
+  const control = await withLearnerProfile(['control'], RICH);
+  assert.equal(headingCount(control.join('\n')), 1, '前置：真 learnerId 应注入画像块');
+  assert.ok(fakeQueryLog.length > 0, `前置：真 learnerId 应产生查询，实际 ${fakeQueryLog.length} 次`);
+
+  resetFakeQueryLog();
+  const parts = ['Role.', '', 'Task.'];
+  const out = await withLearnerProfile(parts, K18_STANDALONE);
+  assert.deepEqual(out, ['Role.', 'Task.'], 'standalone-* 应原样返回（只滤空串），不得追加画像块');
+
+  // `getUnifiedLearnerProfile` 的第一个动作就是 store.read → 必查库。
+  // 所以「查询 0 次」是「该函数调用 0 次」的可观测形式：有调用就一定有查询。
+  assert.equal(
+    fakeQueryLog.length,
+    0,
+    `standalone-* 不得触碰画像存储，实际 ${fakeQueryLog.length} 次：${JSON.stringify(fakeQueryLog)}`,
+  );
+
+  // 同一道门的另一个出口（block-only）同样不读不写。
+  const block = await getLearnerProfileBlock(K18_STANDALONE);
+  assert.equal(block, '', 'standalone-* 的画像块必须是空串');
+  assert.equal(
+    fakeQueryLog.length,
+    0,
+    `getLearnerProfileBlock 也不得触碰画像存储，实际 ${fakeQueryLog.length} 次：${JSON.stringify(fakeQueryLog)}`,
+  );
+});
+
+test('K-18 2/3 standalone-* 不污染 learner_profile_snapshots（最坏后果点名断言）', async () => {
+  resetLearnerProfileMemoryCache();
+  resetFakeQueryLog();
+
+  await withLearnerProfile(['probe'], K18_STANDALONE);
+
+  const touches = fakeQueryLog.filter(
+    (entry) =>
+      entry.sql.includes('learner_profile_snapshots')
+      || entry.params.some((param) => param === K18_STANDALONE),
+  );
+  assert.deepEqual(
+    touches,
+    [],
+    `standalone-* 不得进入 learner_profile_snapshots（去掉短路后这里会出现 INSERT 与快照行）：${JSON.stringify(touches)}`,
+  );
+});
+
+test('K-18 3/3 STANDALONE_LEARNER_PREFIX 三处字面量一致', () => {
+  const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+  const files = [
+    'src/lib/server/learner-profile.ts',
+    'src/app/api/tutor/route.ts',
+    'src/app/tutor/TutorPageClient.tsx',
+  ];
+  const found = files.map((relative) => {
+    const source = readFileSync(`${ROOT}${relative}`, 'utf8');
+    const matches = [...source.matchAll(/STANDALONE_LEARNER_PREFIX\s*=\s*'([^']*)'/g)].map((m) => m[1]);
+    assert.equal(matches.length, 1, `${relative} 应恰好有一处 STANDALONE_LEARNER_PREFIX 字面量声明，实际 ${matches.length}`);
+    return { file: relative, value: matches[0] };
+  });
+  const distinct = [...new Set(found.map((entry) => entry.value))];
+  assert.deepEqual(
+    distinct,
+    ['standalone-'],
+    `三处前缀必须完全相同（改一处不改另一处，豁免与短路就会各说各话）：${JSON.stringify(found)}`,
+  );
+});
 
