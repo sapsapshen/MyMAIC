@@ -22,7 +22,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, unlinkSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { NextRequest } from 'next/server';
 import {
@@ -1274,5 +1274,189 @@ test('K-18 3/3 standalone 前缀：全仓字面量与常量声明一致，且没
     `前缀出现点与登记表不一致——新增/消失的那一处会在这两个数组的差集里：实际 ${JSON.stringify(literalFiles)}，登记 ${JSON.stringify(KNOWN)}`,
   );
   assert.deepEqual(nonJudging, [], '每一处前缀字面量都必须用于 startsWith 判断或常量声明');
+});
+
+// ============================================================
+// K-18b：`standalone-*` 不落盘（文件系统那一层）
+//
+// K-18 只堵了 DB 聚合/快照（`getUnifiedLearnerProfile`）。生产上还找到两个实物文件：
+//   profiles/<base64url(learnerId)>.json
+//   agent-memories/<base64url(learnerId + ':' + agentId)>.json
+// 它们由 `/api/tutor` 的生成链（tutor-bot.ts:943/944）写出，与 DB 完全是两条路径。
+// 两处写入点各一道守卫，位置在「唯一写盘点」而不是 getOrCreate：`updateLearnerProfile`
+// 会先 getOrCreate 再 save，只挡入口的话写照样落盘。
+//
+// 判据两条都必须成立：① standalone 不新增文件 ② 同一个入口传真 id 必须真的落文件
+// （否则「没新增」也可能只是观察器/写路径坏了——规则 1.1）。
+// ============================================================
+
+const K18B_STANDALONE = 'standalone-k18b-1730000000000-abc123';
+
+function listDirSafe(dir: string): string[] {
+  try {
+    return readdirSync(dir).slice().sort();
+  } catch {
+    return [];
+  }
+}
+
+function b64url(text: string): string {
+  return Buffer.from(text, 'utf8').toString('base64url');
+}
+
+test('K-18b 1/2 standalone-* 不落盘：profiles/ 与 agent-memories/ 均无新增（真 id 对照自证写盘可达）', async () => {
+  const { getOrCreateLearnerProfile } = await import('./memory/learner-profile.ts');
+  const { getOrCreateAgentMemory } = await import('./memory/agent-memory.ts');
+  const { dataPath } = await import('./runtime-paths.ts');
+
+  const profilesDir = dataPath('profiles');
+  const memoriesDir = dataPath('agent-memories');
+  const controlId = `k18b-control-${process.pid}-${Date.now()}`;
+  const controlProfileFile = `${b64url(controlId)}.json`;
+  const controlMemoryFile = `${b64url(`${controlId}:tutor-bot`)}.json`;
+
+  try {
+    // ---- 前置自证：同一入口传真 id，必须真的写出两个文件 ----
+    await getOrCreateLearnerProfile(controlId);
+    await getOrCreateAgentMemory(controlId, 'tutor-bot');
+    const afterControlP = listDirSafe(profilesDir);
+    const afterControlM = listDirSafe(memoriesDir);
+    assert.ok(afterControlP.includes(controlProfileFile), `前置：真 id 应写出 profiles/${controlProfileFile}`);
+    assert.ok(afterControlM.includes(controlMemoryFile), `前置：真 id 应写出 agent-memories/${controlMemoryFile}`);
+
+    // ---- 被测：standalone id 走同样两个入口，一个文件都不许多 ----
+    const created = await getOrCreateLearnerProfile(K18B_STANDALONE);
+    assert.equal(created.id, K18B_STANDALONE, '读侧行为不变：仍返回可用的默认对象');
+    await getOrCreateAgentMemory(K18B_STANDALONE, 'tutor-bot');
+
+    assert.equal(
+      listDirSafe(profilesDir).includes(`${b64url(K18B_STANDALONE)}.json`),
+      false,
+      'standalone 不得在 profiles/ 产生文件',
+    );
+    assert.equal(
+      listDirSafe(memoriesDir).includes(`${b64url(`${K18B_STANDALONE}:tutor-bot`)}.json`),
+      false,
+      'standalone 不得在 agent-memories/ 产生文件',
+    );
+  } finally {
+    for (const [dir, name] of [[profilesDir, controlProfileFile], [memoriesDir, controlMemoryFile]] as const) {
+      try {
+        unlinkSync(`${dir}/${name}`);
+      } catch {
+        // 对照文件不存在也算清理完成
+      }
+    }
+  }
+});
+
+test('K-18b 2/2 standalone-* 沿更新路径也不落盘（updateLearnerProfile / addAgentObservation 都走同一写盘点）', async () => {
+  const { updateLearnerProfile } = await import('./memory/learner-profile.ts');
+  const { addAgentObservation } = await import('./memory/agent-memory.ts');
+  const { dataPath } = await import('./runtime-paths.ts');
+
+  await updateLearnerProfile(K18B_STANDALONE, { memorySummary: 'k18b 不该落盘' });
+  await addAgentObservation(K18B_STANDALONE, 'tutor-bot', { category: 'weakness', content: 'k18b 不该落盘' });
+
+  assert.equal(
+    listDirSafe(dataPath('profiles')).includes(`${b64url(K18B_STANDALONE)}.json`),
+    false,
+    'updateLearnerProfile 不得为 standalone 落盘',
+  );
+  assert.equal(
+    listDirSafe(dataPath('agent-memories')).includes(`${b64url(`${K18B_STANDALONE}:tutor-bot`)}.json`),
+    false,
+    'addAgentObservation 不得为 standalone 落盘',
+  );
+});
+
+// ============================================================
+// K-18c 探针：按「A(standalone) / B(普通 id)」两组分层判据验一遍，
+// 并把「匿名 tutor 会话必须仍能落盘、但文件名必须是 sessionId」也锁进断言。
+//
+// 这一条防的是**过度收紧**：如果在 getSessionPath 那层加守卫，匿名 tutor 就废了。
+// 判据要求单独验文件名（base64url 解码后），不是数目录总数——文件名的编码是
+// base64url，`find -name 'standalone-*'` 之类永远 0 命中，会得出错误结论。
+// ============================================================
+
+test('K-18c 探针：A 三项为 0 / B 两项为 1（前置自证），且 tutor-sessions 文件名是 sessionId 而非 learner id', async () => {
+  const { getOrCreateLearnerProfile } = await import('./memory/learner-profile.ts');
+  const { getOrCreateAgentMemory } = await import('./memory/agent-memory.ts');
+  const { createTutorSession } = await import('./tutor/tutor-bot.ts');
+  const { dataPath } = await import('./runtime-paths.ts');
+
+  const A = 'standalone-qa-probe-abc';
+  const B = `qa-probe-normal-${process.pid}-${Date.now()}`;
+  const profilesDir = dataPath('profiles');
+  const memoriesDir = dataPath('agent-memories');
+  const tutorDir = dataPath('tutor-sessions');
+
+  const decodeName = (name: string) =>
+    Buffer.from(name.replace(/\.json$/, ''), 'base64url').toString('utf8');
+  const added = (before: string[], after: string[]) => after.filter((name) => !before.includes(name));
+  const snapshotInserts = () =>
+    fakeQueryLog.filter((entry) => entry.sql.includes('insert into learner_profile_snapshots')).length;
+
+  resetLearnerProfileMemoryCache();
+  try {
+    // ---------------- A：standalone 临时 id ----------------
+    resetFakeQueryLog();
+    const aBeforeP = listDirSafe(profilesDir);
+    const aBeforeM = listDirSafe(memoriesDir);
+
+    await withLearnerProfile(['probe'], A);
+    await getOrCreateLearnerProfile(A);
+    await getOrCreateAgentMemory(A, 'tutor-bot');
+
+    assert.equal(snapshotInserts(), 0, 'A：learner_profile_snapshots 必须是 0 行');
+    assert.deepEqual(
+      added(aBeforeP, listDirSafe(profilesDir)).filter((name) => decodeName(name).includes('standalone-')),
+      [],
+      'A：profiles/ 下解码后含 standalone- 的新增必须是 0',
+    );
+    assert.deepEqual(
+      added(aBeforeM, listDirSafe(memoriesDir)).filter((name) => decodeName(name).includes('standalone-')),
+      [],
+      'A：agent-memories/ 下解码后含 standalone- 的新增必须是 0',
+    );
+
+    // ---------------- B：普通 id（前置自证：守卫没把功能挡了） ----------------
+    resetFakeQueryLog();
+    const bBeforeP = listDirSafe(profilesDir);
+
+    await withLearnerProfile(['probe'], B);
+    await getOrCreateLearnerProfile(B);
+
+    assert.equal(snapshotInserts(), 1, 'B（前置自证）：普通 id 必须真的写 1 行快照');
+    const bAdded = added(bBeforeP, listDirSafe(profilesDir));
+    assert.equal(bAdded.length, 1, 'B（前置自证）：普通 id 必须真的新增 1 个 profiles 文件');
+    assert.equal(decodeName(bAdded[0]), B, 'B：新增文件名解码后应等于普通 id 本身');
+
+    // ---------------- tutor-sessions：允许落盘，但文件名必须是 sessionId ----------------
+    const sBefore = listDirSafe(tutorDir);
+    const session = await createTutorSession(A, { uiLanguage: 'zh-CN' });
+    const sAdded = added(sBefore, listDirSafe(tutorDir));
+
+    assert.equal(sAdded.length, 1, '匿名会话必须仍能落盘（在这一层加守卫会让匿名 tutor 报废）');
+    assert.equal(decodeName(sAdded[0]), session.sessionId, 'tutor-sessions 文件名解码后必须是 sessionId');
+    assert.equal(decodeName(sAdded[0]).includes('standalone-'), false, '文件名不得含 learner id');
+    // 内容里 learnerId 仍是 standalone——这是「会话容器允许、画像/记忆不允许」的边界，写明不藏。
+    const stored = JSON.parse(readFileSync(`${tutorDir}/${sAdded[0]}`, 'utf8')) as { learnerId: string };
+    assert.equal(stored.learnerId, A, '会话内容里的 learnerId 保持原样（会话是匿名学习者自己的）');
+
+    // 清理本用例产物（临时数据目录内）
+    for (const [dir, name] of [
+      [profilesDir, bAdded[0]],
+      [tutorDir, sAdded[0]],
+    ] as const) {
+      try {
+        unlinkSync(`${dir}/${name}`);
+      } catch {
+        // 已不存在
+      }
+    }
+  } finally {
+    resetLearnerProfileMemoryCache();
+  }
 });
 

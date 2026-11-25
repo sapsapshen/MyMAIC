@@ -56,8 +56,14 @@ export const LEARNER_PROFILE_SNAPSHOT_VERSION = 1;
  */
 const STANDALONE_LEARNER_PREFIX = 'standalone-';
 
-/** `standalone-*` 不是画像持有者：它没有也永远不会有画像材料。 */
-function isStandaloneLearnerId(learnerId: string | null | undefined): boolean {
+/**
+ * `standalone-*` 不是画像持有者：它没有也永远不会有画像材料。
+ *
+ * 导出是给文件层的两个写盘点用的（`memory/learner-profile.ts` 的 `saveLearnerProfile`、
+ * `memory/agent-memory.ts` 的 `saveAgentMemory`）：一次性 id 不落盘，否则每次刷新
+ * 都留一份永不回收的垃圾文件。判定只此一处，别在别处再写一遍 startsWith。
+ */
+export function isStandaloneLearnerId(learnerId: string | null | undefined): boolean {
   return Boolean(learnerId && learnerId.startsWith(STANDALONE_LEARNER_PREFIX));
 }
 
