@@ -20,7 +20,7 @@ const llmPrompt = read('src/lib/server/ppt-llm-generator.ts');
 const taskStatus = read('src/lib/server/ppt-task-status.ts');
 
 test('generation calls the pptx skill theme writer and OOXML validator', () => {
-  assert.match(videoPpt, /createRequire\(import\.meta\.url\)/, 'CommonJS skill must be loaded via createRequire');
+  assert.match(videoPpt, /createRequire\('\/'\)/, 'CommonJS skill must be loaded via createRequire with a webpack-safe literal base');
   assert.match(videoPpt, /applyTheme\(deckPath, THEME\)/, 'applyTheme must run after writeFile');
   assert.match(videoPpt, /execFileSync\('python3', \[validator, deckPath\]/, 'validate.py must run on the generated deck');
   assert.match(videoPpt, /'scripts', 'office', 'validate\.py'/, 'validator path must point at the skill script');

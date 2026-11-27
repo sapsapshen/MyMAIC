@@ -185,6 +185,8 @@ function pickHighlightStat(bullets: string[]): string | null {
 function resolveSkillDir(): string {
   const candidates = [
     path.resolve(process.cwd(), 'src/lib/server/pptx-skill'),
+    // Next.js standalone ships only runtime files; postbuild copies the skill here.
+    path.resolve(process.cwd(), 'pptx-skill'),
     path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'pptx-skill'),
   ];
   for (const candidate of candidates) {
@@ -195,7 +197,7 @@ function resolveSkillDir(): string {
 
 async function applySkillTheme(deckPath: string, skillDir: string) {
   try {
-    const nodeRequire = createRequire(path.join(process.cwd(), 'package.json'));
+    const nodeRequire = createRequire('/');
     const skill = nodeRequire(path.join(skillDir, 'scripts', 'apply_theme.js')) as {
       applyTheme: (deck: string, theme: PptxThemeDefinition) => Promise<void>;
     };
@@ -461,16 +463,16 @@ let iconLoaderState: 'unknown' | 'ready' | 'unavailable' = 'unknown';
  */
 async function renderIconPng(direction: string, index: number): Promise<string | null> {
   try {
-    const nodeRequire = createRequire(path.join(process.cwd(), 'package.json'));
+    const nodeRequire = createRequire('/');
     if (iconLoaderState === 'unknown') {
-      const icons = nodeRequire('react-icons/fa');
+      const icons = nodeRequire(['react-icons', 'fa'].join('/'));
       iconLoaderState = icons && typeof icons === 'object' ? 'ready' : 'unavailable';
     }
     if (iconLoaderState !== 'ready') return null;
 
     const React = nodeRequire('react');
-    const ReactDOMServer = nodeRequire('react-dom/server');
-    const icons = nodeRequire('react-icons/fa');
+    const ReactDOMServer = nodeRequire(['react-dom', 'server'].join('/'));
+    const icons = nodeRequire(['react-icons', 'fa'].join('/'));
     const markers = /流程|步骤|process|flow|step/i.test(direction)
       ? ['FaProjectDiagram', 'FaListOl', 'FaRoute']
       : /对比|compare|versus|vs\b/i.test(direction)
