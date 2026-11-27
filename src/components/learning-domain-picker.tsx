@@ -63,6 +63,10 @@ export function LearningDomainPicker({
                       border: `1px ${active ? 'solid' : 'dashed'} ${active ? '#176b4d' : '#5f7a6e'}`,
                       background: active ? '#176b4d' : 'transparent',
                       color: active ? '#ffffff' : '#1f2d24',
+                      // A global [aria-pressed="true"] rule paints text with
+                      // -webkit-text-fill-color: var(--c-primary), which is the
+                      // same green as the active background. Override it here.
+                      WebkitTextFillColor: active ? '#ffffff' : '#1f2d24',
                       fontWeight: active ? 600 : 400,
                       opacity: disabled ? 0.6 : 1,
                     }}
