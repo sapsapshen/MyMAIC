@@ -1,4 +1,7 @@
-import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { existsSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { SlideLayoutHint } from '@/lib/types';
 
@@ -252,17 +255,30 @@ export function buildTeachingIllustrationSvg(input: TeachingIllustrationInput): 
 }
 
 /** sharp 不可用时返回 null；调用方必须降级为 pptxgenjs 形状。 */
+function resolveRasterScript(): string {
+  const candidates = [
+    path.resolve(process.cwd(), 'src/lib/server/pptx-skill/scripts/render_illustration.cjs'),
+    path.resolve(process.cwd(), 'pptx-skill/scripts/render_illustration.cjs'),
+  ];
+  return candidates.find((candidate) => existsSync(candidate)) ?? candidates[0];
+}
+
 export async function renderTeachingIllustration(input: TeachingIllustrationInput): Promise<string | null> {
+  const svgFile = path.join(tmpdir(), `mymaic-illustration-${randomUUID()}.svg`);
   try {
-    const nodeRequire = createRequire(path.join(process.cwd(), '__ppt_illustration__.cjs'));
-    const sharp = nodeRequire('sharp');
-    const svg = buildTeachingIllustrationSvg(input);
-    const png = await sharp(Buffer.from(svg), { density: 160 })
-      .resize(W, H, { fit: 'contain', background: PALETTE.white })
-      .png()
-      .toBuffer();
-    return `image/png;base64,${png.toString('base64')}`;
-  } catch {
+    writeFileSync(svgFile, buildTeachingIllustrationSvg(input), 'utf8');
+    // A separate process avoids webpack's createRequire() replacement in bundled server code.
+    const base64 = execFileSync('node', [resolveRasterScript(), svgFile, String(W), String(H)], {
+      encoding: 'utf8',
+      timeout: 30_000,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
+    if (!base64) return null;
+    return `image/png;base64,${base64}`;
+  } catch (error) {
+    console.warn('[ppt-illustration] failed:', error instanceof Error ? error.message : String(error));
     return null;
+  } finally {
+    try { rmSync(svgFile, { force: true }); } catch { /* temp file already gone */ }
   }
 }

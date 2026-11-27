@@ -92,7 +92,12 @@ test('normalizeSlide keeps layoutHint and highlightStat end to end', () => {
 test('teaching illustrations are rasterized and inserted into the visual box', () => {
   const illustration = read('src/lib/server/ppt-illustration.ts');
   assert.match(illustration, /export async function renderTeachingIllustration/);
-  assert.match(illustration, /nodeRequire\('sharp'\)/, 'must use the installed sharp, not an image API');
+  assert.match(illustration, /render_illustration\.cjs/, 'rasterisation must run in a standalone process, not bundled require');
+  assert.match(
+    read('src/lib/server/pptx-skill/scripts/render_illustration.cjs'),
+    /require\('sharp'\)/,
+    'must use the installed sharp, not an image API',
+  );
   assert.match(illustration, /image\/png;base64,/);
   assert.match(videoPpt, /renderTeachingIllustration\(\{/);
   assert.match(
