@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
+import { useRef, type PointerEvent, type RefObject } from 'react';
 import Image from 'next/image';
 import type { ChatLine, LessonVisualFrame, ScenePlaybackAction } from '@/components/classroom-shell-types';
 import type { GeneratedScene, PptPreviewSnapshot } from '@/lib/types';
@@ -126,16 +126,6 @@ export function ClassroomShellCenter({
   teacherSpeechBoundary = 0,
   teacherAudioElement = null,
 }: ClassroomShellCenterProps) {
-  // Playback controls stay on the stage even when the classroom has no rendered video yet; a
-  // button that vanishes with the data leaves the user with no way to learn why. Clicking it in
-  // that state explains the situation instead of doing nothing.
-  const [videoHintVisible, setVideoHintVisible] = useState(false);
-  useEffect(() => {
-    if (!videoHintVisible) return;
-    const timer = window.setTimeout(() => setVideoHintVisible(false), 4000);
-    return () => window.clearTimeout(timer);
-  }, [videoHintVisible]);
-
   const fingerprintCopy = language === 'zh-CN'
     ? {
         title: '来自 Explore 的认知画像',
@@ -316,24 +306,21 @@ export function ClassroomShellCenter({
               <ChevronRight size={22} />
             </button>
           ) : null}
-          {onPlayVideo ? (
+          {/* Only render the playback control when there is a real video. A dimmed button that
+              only explains itself when clicked reads as a broken player, not as an empty state. */}
+          {onPlayVideo && hasGeneratedVideo ? (
             <button
               type="button"
-              className={`cr-slide-play${hasGeneratedVideo ? '' : ' cr-slide-play--no-video'}`}
-              onClick={() => {
-                if (hasGeneratedVideo) onPlayVideo();
-                else setVideoHintVisible(true);
-              }}
-              aria-label={hasGeneratedVideo
-                ? (language === 'zh-CN' ? '从当前位置播放视频' : language === 'es-ES' ? 'Reproducir video desde aquí' : 'Play video from here')
-                : ui.generatedVideoPending}
-              title={hasGeneratedVideo ? undefined : ui.generatedVideoPending}
+              className="cr-slide-play"
+              onClick={onPlayVideo}
+              aria-label={language === 'zh-CN'
+                ? '从当前位置播放视频'
+                : language === 'es-ES'
+                  ? 'Reproducir video desde aquí'
+                  : 'Play video from here'}
             >
               <Play size={24} />
             </button>
-          ) : null}
-          {videoHintVisible ? (
-            <p className="cr-slide-hint" role="status">{ui.generatedVideoPending}</p>
           ) : null}
           {teacherName && teacherAccentColor ? (
             <TeacherAvatarSlideOverlay
