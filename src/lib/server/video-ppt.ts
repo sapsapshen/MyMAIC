@@ -8,7 +8,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import PptxGenJS from 'pptxgenjs';
 import { aiContentCoverLabel } from '@/lib/ai-content-label';
-import type { SlideVisual } from '@/lib/types';
+import { renderTeachingIllustration } from '@/lib/server/ppt-illustration';
+import type { SlideLayoutHint, SlideVisual } from '@/lib/types';
 
 export interface VideoPptSlide {
   kind?: 'cover' | 'chapter' | 'content' | 'recap';
@@ -17,6 +18,10 @@ export interface VideoPptSlide {
   bullets: string[];
   narration: string;
   visualDirection?: string;
+  /** LLM 提供的版式提示；决定内容页采用 cards/timeline/compare/chart-table 构图。 */
+  layoutHint?: SlideLayoutHint;
+  /** LLM 提供的大号强调数字；缺失时回退到 pickHighlightStat。 */
+  highlightStat?: string;
   visual?: SlideVisual;
 }
 
@@ -182,6 +187,19 @@ function pickHighlightStat(bullets: string[]): string | null {
     if (plain) return plain[1];
   }
   return null;
+}
+
+/** layoutHint 缺失时从 visual/direction 推断；图表与表格始终走 chart-table 构图。 */
+function resolveSlideLayoutHint(slide: VideoPptSlide): SlideLayoutHint {
+  if (slide.visual?.type === 'chart' || slide.visual?.type === 'table') return 'chart-table';
+  const hint = slide.layoutHint;
+  if (hint === 'cards' || hint === 'timeline' || hint === 'compare' || hint === 'chart-table') return hint;
+  const direction = (slide.visualDirection || '').toLowerCase();
+  if (slide.visual?.type === 'diagram' && slide.visual.variant === 'compare') return 'compare';
+  if (slide.visual?.type === 'diagram' && slide.visual.variant === 'process') return 'timeline';
+  if (/(timeline|流程|步骤|时间线|process|flow|step|阶段)/.test(direction)) return 'timeline';
+  if (/(compare|对比|比较|versus|vs\b)/.test(direction)) return 'compare';
+  return 'cards';
 }
 
 function resolveSkillDir(): string {
@@ -1030,6 +1048,41 @@ function alignVisualWithDirection(visual: SlideVisual | undefined, visualDirecti
   return visual;
 }
 
+/** SVG 教学插图进入视觉框；PNG base64 必须由 ppt-illustration.ts 生成，sharp 缺失时不调用。 */
+function renderIllustrationImage(
+  slide: PptxGenJS.Slide,
+  pptx: PptxGenJS,
+  box: { x: number; y: number; w: number; h: number },
+  illustrationPng: string,
+  index: number,
+) {
+  const C = pptx.SchemeColor;
+  slide.addShape(pptx.ShapeType.roundRect, {
+    x: box.x,
+    y: box.y,
+    w: box.w,
+    h: box.h,
+    fill: { color: C.background1 },
+    line: { color: C.background2 },
+    shadow: { type: 'outer', color: THEME.colors.dk2, blur: 6, offset: 2, angle: 45, opacity: 0.1 },
+    objectName: `illustration-panel-${index}`,
+  });
+  // SVG 画布为 1200x760：等比缩放并居中，避免被拉变形。
+  const aspect = 1200 / 760;
+  const maxW = box.w - 0.2;
+  const maxH = box.h - 0.2;
+  const imageW = Math.min(maxW, maxH * aspect);
+  const imageH = imageW / aspect;
+  slide.addImage({
+    data: illustrationPng,
+    x: box.x + (box.w - imageW) / 2,
+    y: box.y + (box.h - imageH) / 2,
+    w: imageW,
+    h: imageH,
+    objectName: `teaching-illustration-${index}`,
+  });
+}
+
 function renderSlideVisual(
   slide: PptxGenJS.Slide,
   pptx: PptxGenJS,
@@ -1037,31 +1090,242 @@ function renderSlideVisual(
   visualDirection: string,
   box: { x: number; y: number; w: number; h: number },
   iconPng?: string | null,
+  illustrationPng?: string | null,
+  index = 0,
 ) {
   const theme = resolveVisualTheme(visualDirection);
   const directionAlignedVisual = alignVisualWithDirection(visual, visualDirection);
+  const hasIllustration = Boolean(illustrationPng);
 
   if (!directionAlignedVisual || directionAlignedVisual.type === 'none') {
+    if (hasIllustration) {
+      renderIllustrationImage(slide, pptx, box, illustrationPng as string, index);
+      return;
+    }
     renderFallbackVisualComposition(slide, pptx, { ...box, direction: visualDirection, theme, iconPng });
     return;
   }
 
   if (directionAlignedVisual.type === 'chart') {
-    renderChartVisual(slide, pptx, directionAlignedVisual, box, theme, visualDirection);
+    const nativeBox = hasIllustration
+      ? { x: box.x, y: box.y, w: box.w * 0.62 - 0.08, h: box.h }
+      : box;
+    renderChartVisual(slide, pptx, directionAlignedVisual, nativeBox, theme, visualDirection);
+    if (hasIllustration) {
+      renderIllustrationImage(slide, pptx, {
+        x: nativeBox.x + nativeBox.w + 0.16,
+        y: box.y,
+        w: box.w - nativeBox.w - 0.16,
+        h: box.h,
+      }, illustrationPng as string, index);
+    }
     return;
   }
 
   if (directionAlignedVisual.type === 'table') {
-    renderTableVisual(slide, pptx, directionAlignedVisual, box, theme, visualDirection);
+    const nativeBox = hasIllustration
+      ? { x: box.x, y: box.y, w: box.w * 0.62 - 0.08, h: box.h }
+      : box;
+    renderTableVisual(slide, pptx, directionAlignedVisual, nativeBox, theme, visualDirection);
+    if (hasIllustration) {
+      renderIllustrationImage(slide, pptx, {
+        x: nativeBox.x + nativeBox.w + 0.16,
+        y: box.y,
+        w: box.w - nativeBox.w - 0.16,
+        h: box.h,
+      }, illustrationPng as string, index);
+    }
     return;
   }
 
   if (directionAlignedVisual.type === 'diagram') {
+    if (hasIllustration) {
+      renderIllustrationImage(slide, pptx, box, illustrationPng as string, index);
+      return;
+    }
     renderDiagramVisual(slide, pptx, directionAlignedVisual, box, theme, visualDirection, iconPng);
     return;
   }
 
   renderFallbackVisualComposition(slide, pptx, { ...box, direction: visualDirection, theme, iconPng });
+}
+
+type ContentBox = { x: number; y: number; w: number; h: number };
+
+/** 版式 1：要点变成两列图标卡片，替代「左侧纯文字」。 */
+function renderContentCards(
+  slide: PptxGenJS.Slide,
+  pptx: PptxGenJS,
+  bullets: string[],
+  box: ContentBox,
+  theme: VisualTheme,
+  index: number,
+) {
+  const C = pptx.SchemeColor;
+  const items = bullets.slice(0, 6);
+  const gap = 0.16;
+  const cardW = (box.w - gap) / 2;
+  const rows = Math.max(1, Math.ceil(items.length / 2));
+  const cardH = Math.min(1.05, (box.h - gap * (rows - 1)) / rows);
+
+  items.forEach((bullet, i) => {
+    const x = box.x + (i % 2) * (cardW + gap);
+    const y = box.y + Math.floor(i / 2) * (cardH + gap);
+    const accent = i % 2 === 0 ? theme.accent : theme.accentSecondary;
+    slide.addShape(pptx.ShapeType.roundRect, {
+      x, y, w: cardW, h: cardH,
+      fill: { color: i % 2 === 0 ? C.background1 : C.background2 },
+      line: { color: C.accent1 },
+      objectName: `content-card-${index}-${i}`,
+    });
+    slide.addShape(pptx.ShapeType.ellipse, {
+      x: x + 0.15, y: y + 0.16, w: 0.34, h: 0.34,
+      fill: { color: accent }, line: { color: accent },
+      objectName: `content-card-icon-${index}-${i}`,
+    });
+    slide.addText(String(i + 1), {
+      x: x + 0.15, y: y + 0.16, w: 0.34, h: 0.34,
+      fontFace: THEME.bodyFontFace, fontSize: 12, bold: true, color: C.background1,
+      align: 'center', valign: 'middle', margin: 0, isTextBox: true,
+      objectName: `content-card-number-${index}-${i}`,
+    });
+    slide.addText(sanitizePptText(bullet), {
+      x: x + 0.58, y: y + 0.1, w: cardW - 0.72, h: cardH - 0.18,
+      fontFace: THEME.bodyFontFace, fontSize: 13, color: C.text1,
+      valign: 'middle', margin: 0, isTextBox: true, breakLine: true,
+      objectName: `content-card-text-${index}-${i}`,
+    });
+  });
+}
+
+/** 版式 2：要点变成横向时间线/步骤节点。 */
+function renderContentTimeline(
+  slide: PptxGenJS.Slide,
+  pptx: PptxGenJS,
+  bullets: string[],
+  box: ContentBox,
+  theme: VisualTheme,
+  index: number,
+) {
+  const C = pptx.SchemeColor;
+  const items = bullets.slice(0, 5);
+  slide.addShape(pptx.ShapeType.rect, {
+    x: box.x, y: box.y + 0.4, w: box.w, h: 0.025,
+    fill: { color: C.background2 }, line: { color: C.background2 },
+    objectName: `timeline-rail-${index}`,
+  });
+
+  items.forEach((bullet, i) => {
+    const step = box.w / Math.max(items.length, 1);
+    const x = box.x + i * step + 0.1;
+    const w = step - 0.2;
+    const accent = i % 2 === 0 ? theme.accent : theme.accentSecondary;
+    slide.addShape(pptx.ShapeType.ellipse, {
+      x: x + w / 2 - 0.19, y: box.y + 0.22, w: 0.38, h: 0.38,
+      fill: { color: accent }, line: { color: accent },
+      objectName: `timeline-node-${index}-${i}`,
+    });
+    slide.addText(String(i + 1), {
+      x: x + w / 2 - 0.19, y: box.y + 0.22, w: 0.38, h: 0.38,
+      fontFace: THEME.bodyFontFace, fontSize: 12, bold: true, color: C.background1,
+      align: 'center', valign: 'middle', margin: 0, isTextBox: true,
+      objectName: `timeline-number-${index}-${i}`,
+    });
+    slide.addShape(pptx.ShapeType.roundRect, {
+      x, y: box.y + 0.78, w, h: box.h - 0.86,
+      fill: { color: i % 2 === 0 ? C.background1 : C.background2 },
+      line: { color: C.accent1 },
+      objectName: `timeline-card-${index}-${i}`,
+    });
+    slide.addText(sanitizePptText(bullet), {
+      x: x + 0.1, y: box.y + 0.9, w: w - 0.2, h: box.h - 1.06,
+      fontFace: THEME.bodyFontFace, fontSize: 12, color: C.text1,
+      valign: 'top', margin: 0, isTextBox: true,
+      objectName: `timeline-text-${index}-${i}`,
+    });
+  });
+}
+
+/** 版式 3：左右对比双栏，配中间 VS 徽章。 */
+function renderContentCompare(
+  slide: PptxGenJS.Slide,
+  pptx: PptxGenJS,
+  bullets: string[],
+  box: ContentBox,
+  theme: VisualTheme,
+  index: number,
+) {
+  const C = pptx.SchemeColor;
+  const middle = Math.ceil(bullets.length / 2);
+  const columns = [bullets.slice(0, middle), bullets.slice(middle)];
+  const gap = 0.2;
+  const colW = (box.w - gap) / 2;
+
+  columns.forEach((items, column) => {
+    const x = box.x + column * (colW + gap);
+    const accent = column === 0 ? theme.accent : theme.accentSecondary;
+    slide.addShape(pptx.ShapeType.roundRect, {
+      x, y: box.y, w: colW, h: box.h,
+      fill: { color: column === 0 ? C.background2 : C.background1 },
+      line: { color: accent },
+      objectName: `compare-panel-${index}-${column}`,
+    });
+    slide.addShape(pptx.ShapeType.ellipse, {
+      x: x + 0.18, y: box.y + 0.18, w: 0.4, h: 0.4,
+      fill: { color: accent }, line: { color: accent },
+      objectName: `compare-badge-${index}-${column}`,
+    });
+    slide.addText(column === 0 ? 'A' : 'B', {
+      x: x + 0.18, y: box.y + 0.18, w: 0.4, h: 0.4,
+      fontFace: THEME.bodyFontFace, fontSize: 13, bold: true, color: C.background1,
+      align: 'center', valign: 'middle', margin: 0, isTextBox: true,
+      objectName: `compare-badge-label-${index}-${column}`,
+    });
+    items.slice(0, 4).forEach((bullet, i) => {
+      const y = box.y + 0.76 + i * 0.92;
+      slide.addShape(pptx.ShapeType.ellipse, {
+        x: x + 0.22, y: y + 0.12, w: 0.14, h: 0.14,
+        fill: { color: accent }, line: { color: accent },
+        objectName: `compare-dot-${index}-${column}-${i}`,
+      });
+      slide.addText(sanitizePptText(bullet), {
+        x: x + 0.46, y, w: colW - 0.62, h: 0.8,
+        fontFace: THEME.bodyFontFace, fontSize: 13, color: C.text1,
+        valign: 'top', margin: 0, isTextBox: true,
+        objectName: `compare-text-${index}-${column}-${i}`,
+      });
+    });
+  });
+
+  slide.addShape(pptx.ShapeType.ellipse, {
+    x: box.x + box.w / 2 - 0.24, y: box.y + box.h / 2 - 0.24, w: 0.48, h: 0.48,
+    fill: { color: C.background1 }, line: { color: C.text2 },
+    objectName: `compare-vs-${index}`,
+  });
+  slide.addText('VS', {
+    x: box.x + box.w / 2 - 0.24, y: box.y + box.h / 2 - 0.24, w: 0.48, h: 0.48,
+    fontFace: THEME.bodyFontFace, fontSize: 12, bold: true, color: C.text2,
+    align: 'center', valign: 'middle', margin: 0, isTextBox: true,
+    objectName: `compare-vs-label-${index}`,
+  });
+}
+
+/** 版式 4：紧凑要点栏，为宽幅原生图表/表格让位。 */
+function renderContentCompactBullets(
+  slide: PptxGenJS.Slide,
+  pptx: PptxGenJS,
+  bullets: string[],
+  box: ContentBox,
+  index: number,
+) {
+  const C = pptx.SchemeColor;
+  slide.addText(bullets.map((bullet) => `- ${bullet}`).join('\n'), {
+    x: box.x, y: box.y, w: box.w, h: box.h,
+    fontFace: THEME.bodyFontFace, fontSize: 15, color: C.text1,
+    valign: 'top', align: 'left', breakLine: true, margin: 0,
+    lineSpacingMultiple: 1.3, isTextBox: true,
+    objectName: `slide-bullets-${index}`,
+  });
 }
 
 export async function generateVideoPptDeck(input: VideoPptDocument): Promise<GeneratedVideoPptDeck> {
@@ -1146,6 +1410,17 @@ export async function generateVideoPptDeck(input: VideoPptDocument): Promise<Gen
       continue;
     }
 
+    const layoutHint = resolveSlideLayoutHint(slideData);
+    const contentTheme = resolveVisualTheme(safeVisualDirection);
+    // 本地 SVG 教学插图：sharp 缺失时返回 null，渲染器降级为纯 pptxgenjs 形状。
+    const illustrationPng = await renderTeachingIllustration({
+      title: safeTitle,
+      bullets: safeBullets,
+      visualDirection: safeVisualDirection,
+      layoutHint,
+      language: input.language,
+    });
+
     const isChartMaster = masterName === 'chart';
     const isTableMaster = masterName === 'table';
     const titlePlaceholderName = isChartMaster ? 'chartSlideTitle' : isTableMaster ? 'tableSlideTitle' : 'slideTitle';
@@ -1169,46 +1444,50 @@ export async function generateVideoPptDeck(input: VideoPptDocument): Promise<Gen
       });
     }
 
-    const bulletText = safeBullets.length > 0
-      ? safeBullets.map((bullet) => `- ${bullet}`).join('\n')
-      : '(No bullet points)';
+    const contentBullets = safeBullets.length > 0 ? safeBullets : ['—'];
     const bulletsY = safeChapter ? 1.82 : 1.62;
-    slide.addText(bulletText, {
-      x: 0.9,
-      y: bulletsY,
-      w: isChartMaster || isTableMaster ? 6.7 : 7.5,
-      h: 4.35,
-      fontFace: THEME.bodyFontFace,
-      fontSize: 17,
-      color: C.text1,
-      valign: 'top',
-      align: 'left',
-      breakLine: true,
-      margin: 0,
-      lineSpacingMultiple: 1.25,
-      isTextBox: true,
-      objectName: `slide-bullets-${index}`,
-    });
+    const bulletsBox: ContentBox =
+      layoutHint === 'cards'
+        ? { x: 0.9, y: bulletsY, w: 7.15, h: 3.85 }
+        : layoutHint === 'timeline'
+          ? { x: 0.9, y: bulletsY, w: 11.5, h: 1.85 }
+          : layoutHint === 'compare'
+            ? { x: 0.9, y: bulletsY, w: 7.0, h: 3.85 }
+            : { x: 0.9, y: bulletsY, w: 3.3, h: 4.1 };
 
-    const highlightStat = pickHighlightStat(safeBullets);
+    // 四种内容页版式：卡片 / 时间线 / 对比双栏 / 图表表格宽栏。
+    if (layoutHint === 'cards') {
+      renderContentCards(slide, pptx, contentBullets, bulletsBox, contentTheme, index);
+    } else if (layoutHint === 'timeline') {
+      renderContentTimeline(slide, pptx, contentBullets, bulletsBox, contentTheme, index);
+    } else if (layoutHint === 'compare') {
+      renderContentCompare(slide, pptx, contentBullets, bulletsBox, contentTheme, index);
+    } else {
+      renderContentCompactBullets(slide, pptx, contentBullets, bulletsBox, index);
+    }
+
+    // LLM 提供的值优先；缺失时保留原有 pickHighlightStat 兜底。
+    const providedStat = sanitizePptText(slideData.highlightStat || '').slice(0, 24);
+    const highlightStat = providedStat || pickHighlightStat(contentBullets);
     if (highlightStat) {
+      const statBox = { x: 0.9, y: 5.62, w: 3.1, h: 0.72 };
       slide.addShape(pptx.ShapeType.roundRect, {
-        x: 0.9,
-        y: 5.65,
-        w: 2.6,
-        h: 0.62,
-        fill: { color: C.accent1 },
-        line: { color: C.accent1 },
+        x: statBox.x,
+        y: statBox.y,
+        w: statBox.w,
+        h: statBox.h,
+        fill: { color: contentTheme.accent },
+        line: { color: contentTheme.accent },
         shadow: { type: 'outer', color: THEME.colors.dk2, blur: 6, offset: 2, angle: 45, opacity: 0.12 },
         objectName: `highlight-stat-card-${index}`,
       });
       slide.addText(highlightStat, {
-        x: 1.0,
-        y: 5.7,
-        w: 2.4,
-        h: 0.52,
+        x: statBox.x + 0.1,
+        y: statBox.y + 0.04,
+        w: statBox.w - 0.2,
+        h: statBox.h - 0.08,
         fontFace: THEME.headFontFace,
-        fontSize: 24,
+        fontSize: 30,
         bold: true,
         color: C.background1,
         align: 'center',
@@ -1219,10 +1498,15 @@ export async function generateVideoPptDeck(input: VideoPptDocument): Promise<Gen
       });
     }
 
-    const visualBox = isChartMaster || isTableMaster
-      ? { x: 7.9, y: 1.7, w: 4.65, h: 4.35 }
-      : { x: 8.72, y: 1.72, w: 3.75, h: 3.85 };
-    renderSlideVisual(slide, pptx, slideData.visual, safeVisualDirection, visualBox, iconPng);
+    const visualBox: ContentBox =
+      layoutHint === 'chart-table'
+        ? { x: 4.5, y: 1.72, w: 7.9, h: 4.3 }
+        : layoutHint === 'timeline'
+          ? { x: 8.6, y: 3.65, w: 3.6, h: 2.3 }
+          : layoutHint === 'compare'
+            ? { x: 8.05, y: 1.72, w: 4.35, h: 2.75 }
+            : { x: 8.3, y: 1.9, w: 4.05, h: 2.56 };
+    renderSlideVisual(slide, pptx, slideData.visual, safeVisualDirection, visualBox, iconPng, illustrationPng, index);
 
     if (safeNarration) {
       if (isChartMaster) slide.addText(`Narration: ${safeNarration}`, { placeholder: 'chartNote' });
@@ -1230,9 +1514,9 @@ export async function generateVideoPptDeck(input: VideoPptDocument): Promise<Gen
       else {
         slide.addText(`Narration: ${safeNarration}`, {
           x: 0.9,
-          y: 6.25,
+          y: 6.42,
           w: 11.5,
-          h: 0.7,
+          h: 0.5,
           fontFace: THEME.bodyFontFace,
           fontSize: 11,
           color: C.text2,

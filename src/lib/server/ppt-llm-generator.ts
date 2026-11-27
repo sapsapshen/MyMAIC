@@ -1,5 +1,7 @@
 import { callDeepSeekJson } from '@/modules/kernel';
-import type { CourseDraft, SlideVisual } from '@/lib/types';
+import type { CourseDraft, SlideLayoutHint, SlideVisual } from '@/lib/types';
+
+/** SKILL.md（structured decks / Design Ideas / pptxgenjs gotchas）是生成规范的唯一来源。 */
 
 interface LlmSlideDraft {
   title: string;
@@ -7,6 +9,10 @@ interface LlmSlideDraft {
   keyPoints: string[];
   speakerNotes: string;
   visualDirection: string;
+  /** slide 级版式提示；渲染器据此切换四种内容页构图。 */
+  layoutHint?: SlideLayoutHint;
+  /** slide 级大号强调数字（含单位），由渲染器渲染为 stat callout。 */
+  highlightStat?: string;
   visual?: SlideVisual | null;
 }
 
@@ -36,6 +42,8 @@ export interface StructuredDeckSlide {
   bullets: string[];
   narration: string;
   visualDirection?: string;
+  layoutHint?: SlideLayoutHint;
+  highlightStat?: string;
   visual?: SlideVisual;
 }
 
@@ -245,6 +253,31 @@ function normalizeVisual(
   return buildFallbackVisual(keyPoints, language);
 }
 
+const VALID_LAYOUT_HINTS: SlideLayoutHint[] = ['cards', 'timeline', 'compare', 'chart-table'];
+
+/** LLM 可能把提示写在 slide 顶层或 visual 内，两处都读取后规范化为固定枚举。 */
+function normalizeLayoutHint(raw: unknown, visual: SlideVisual | null | undefined): SlideLayoutHint | undefined {
+  const value = String(raw || '').trim().toLowerCase();
+  if (VALID_LAYOUT_HINTS.includes(value as SlideLayoutHint)) return value as SlideLayoutHint;
+  if (/(timeline|时间线|流程|步骤|process|flow|step)/.test(value)) return 'timeline';
+  if (/(compare|对比|比较|versus|vs\b)/.test(value)) return 'compare';
+  if (/(chart|table|图表|表格|数据|统计)/.test(value)) return 'chart-table';
+  if (/(cards?|卡片|网格|grid)/.test(value)) return 'cards';
+
+  if (visual?.type === 'chart' || visual?.type === 'table') return 'chart-table';
+  if (visual?.type === 'diagram') {
+    if (visual.variant === 'process') return 'timeline';
+    if (visual.variant === 'compare') return 'compare';
+    return 'cards';
+  }
+  return undefined;
+}
+
+function normalizeHighlightStat(raw: unknown): string | undefined {
+  const text = String(raw || '').replace(/\s+/g, ' ').trim();
+  return text ? clipText(text, 40) : undefined;
+}
+
 function normalizeSlide(slide: LlmSlideDraft, language: 'zh-CN' | 'en-US' | 'es-ES'): LlmSlideDraft {
   const fallbackObjective = language === 'zh-CN'
     ? '理解本页关键概念'
@@ -257,6 +290,10 @@ function normalizeSlide(slide: LlmSlideDraft, language: 'zh-CN' | 'en-US' | 'es-
       ? 'Presenta esta diapositiva de forma breve, con un ritmo calmado.'
       : 'Present this slide briefly with a calm, steady pace.';
   const keyPoints = normalizeBulletList(Array.isArray(slide?.keyPoints) ? slide.keyPoints : [], fallbackObjective, 6);
+  const rawVisual = slide?.visual && typeof slide.visual === 'object'
+    ? slide.visual as Record<string, unknown>
+    : null;
+  const visual = normalizeVisual(slide?.visual, keyPoints, language);
   return {
     title: clipText(slide?.title || '', 80)
       || (language === 'zh-CN' ? '未命名页面' : language === 'es-ES' ? 'Diapositiva sin titulo' : 'Untitled Slide'),
@@ -264,7 +301,9 @@ function normalizeSlide(slide: LlmSlideDraft, language: 'zh-CN' | 'en-US' | 'es-
     keyPoints,
     speakerNotes: normalizeSpeakerNotes(slide?.speakerNotes || '', language) || fallbackNote,
     visualDirection: clipText(slide?.visualDirection || '', 120),
-    visual: normalizeVisual(slide?.visual, keyPoints, language),
+    layoutHint: normalizeLayoutHint(slide?.layoutHint ?? rawVisual?.layoutHint, visual),
+    highlightStat: normalizeHighlightStat(slide?.highlightStat ?? rawVisual?.highlightStat),
+    visual,
   };
 }
 
@@ -345,6 +384,8 @@ function ensureMinimumSlides(doc: StructuredDeckDocument, minSlides = 10): Struc
         ? `${source.narration} ${language === 'zh-CN' ? '本页用于深化理解。' : language === 'es-ES' ? 'Esta diapositiva profundiza la comprension.' : 'This slide deepens understanding.'}`
         : (language === 'zh-CN' ? '本页用于深化理解与迁移应用。' : language === 'es-ES' ? 'Esta diapositiva profundiza la comprension y la transferencia.' : 'This slide deepens understanding and transfer.'),
       visualDirection: source?.visualDirection,
+      layoutHint: source?.layoutHint,
+      highlightStat: source?.highlightStat,
       visual: source?.visual || buildFallbackVisual(bullets, language),
     });
   }
@@ -404,6 +445,8 @@ function buildStructuredDeckDocument(raw: LlmDeckDraft, language: 'zh-CN' | 'en-
         bullets: [slide.objective, ...slide.keyPoints].slice(0, 6),
         narration: slide.speakerNotes,
         visualDirection: mergeVisualDirection(raw.designTone, slide.visualDirection),
+        layoutHint: slide.layoutHint,
+        highlightStat: slide.highlightStat,
         visual: slide.visual || buildFallbackVisual(slide.keyPoints, language),
       });
     });
@@ -447,7 +490,6 @@ function buildVisualSchemaHint(language: 'zh-CN' | 'en-US' | 'es-ES') {
   "rows": [["a","b"]],                  // table: ≤5 行
   "variant": "process|compare|cards",   // diagram
   "items": [{"label":"步骤1","detail":"说明"}] // diagram: 3-5
-  // 可选版式提示：layoutHint: "chart|table|cards|timeline|compare", highlightStat: "需要大号强调的关键数字"
 }`;
   }
   if (language === 'es-ES') {
@@ -462,8 +504,7 @@ Cada diapositiva de contenido debe incluir visual (preferir chart/table/diagram)
   "headers": ["Col1","Col2"],
   "rows": [["a","b"]],
   "variant": "process|compare|cards",
-  "items": [{"label":"Paso","detail":"Detalle"}],
-  // opcional: layoutHint: "chart|table|cards|timeline|compare", highlightStat: "cifra clave a destacar"
+  "items": [{"label":"Paso","detail":"Detalle"}]
 }`;
   }
   return `
@@ -477,8 +518,7 @@ Every content slide MUST include a visual object (prefer chart/table/diagram; av
   "headers": ["Col1","Col2"],
   "rows": [["a","b"]],
   "variant": "process|compare|cards",
-  "items": [{"label":"Step","detail":"Detail"}],
-  // optional: layoutHint: "chart|table|cards|timeline|compare", highlightStat: "key figure to emphasize"
+  "items": [{"label":"Step","detail":"Detail"}]
 }`;
 }
 
@@ -489,30 +529,43 @@ function buildLlmPrompt(draft: CourseDraft, classroomTitle: string) {
   const system = isZh
     ? [
         '你是顶级教学设计师与演示文稿专家。',
+        '设计准则：统一主题色与 scheme colors、固定版式与占位符、章节分节，并用 Design Ideas 式的多样卡片布局。',
         '请生成结构化 JSON，用于专业级课程 PPTX。',
-        '必须章节化分组，至少 10 页，内容具体、可讲授。',
-        '每个内容页必须给出可渲染的 visual（图表、表格或图示图案），数据要贴合本页要点。',
-        '版式要生动：每页至少一种视觉元素（原生图表、图示、卡片或统计高亮），关键数字用大号强调，章节页与内容页交替，留白充足且元素对齐。',
-        'visualDirection 是仅供 PPT 渲染器使用的内部设计约束：它必须驱动 visual 的构图、类型与配色，绝不能作为幻灯片正文或旁白直接显示。',
+        '必须章节化分组，至少 10 页，内容具体、可讲授，版式随内容轮换而非千篇一律。',
+        '结构化 deck 规则：统一主题色 + scheme colors、固定版式与占位符、章节分节；一页只讲一个核心观点，按「主旨-预览-分章-结论」推进。',
+        '每个内容页必须给出可渲染的 visual（图表、表格或图示），数据要贴合本页要点；每页至少一种视觉元素（原生图表、图示、卡片或统计高亮），禁止纯文字页。',
+        '原生图表必须有标题和数据标签：数值与单位写在一起（如 35%），series≤3、categories≤6，便于渲染器设置 showTitle/showValue/dataLabelPosition 与主题色。',
+        '用卡片、图标圆点、大号统计数字（stat callout）组织信息；留白≥0.5 英寸、块间距 0.3-0.5 英寸并严格对齐，禁止所有页重复同一模板、禁止标题下划线与整页色条、禁止渐变。',
+        'pptxgenjs gotchas：不要在文本里写 markdown、井号色值或控制字符；标题末尾不加句号；字号正文不低于 14pt；这些约束由渲染器用 isTextBox/margin:0/charSpacing/原生图表/生成后 applyTheme+validate.py 落实，你只需输出干净、可直接渲染的数据。',
+        'visualDirection 是仅供 PPT 渲染器使用的内部设计约束：必须写清构图、配色与元素，并驱动 visual 与 SVG 教学插图的生成，绝不能作为幻灯片正文或旁白直接显示。',
         '严禁返回 markdown、解释文字，只返回 JSON。',
       ].join(' ')
     : isEs
       ? [
           'Eres un disenador instruccional y arquitecto de presentaciones de clase mundial.',
+          'Principios de diseno: paleta unica con scheme colors, disenos fijos, secciones y disenos de tarjetas variados.',,
           'Genera JSON estrictamente estructurado para un PPTX de aula profesional y rico en contenido.',
-          'Debe estar agrupado por capitulos con al menos 10 diapositivas y contenido concreto.',
-          'Cada diapositiva de contenido debe incluir visual renderizable (grafico, tabla o diagrama) alineado al contenido.',
-          'Diseno vivo: cada pagina debe tener al menos un elemento visual (grafico nativo, diagrama, tarjeta o cifra destacada), resaltar las cifras clave con tamano grande, alternar paginas de capitulo y contenido, y mantener espacios en blanco y alineacion.',
-          'visualDirection es una instruccion interna de renderizado: debe guiar la composicion, el tipo y la paleta del visual, y nunca aparecer como texto visible ni narracion.',
+          'Debe estar agrupado por capitulos con al menos 10 diapositivas y contenido concreto, alternando disenos segun el contenido.',,
+          'Deck estructurado: paleta de tema unica + scheme colors, disenos y marcadores fijos, secciones; una idea central por diapositiva, con flujo mensaje-preview-capitulos-conclusion.',
+          'Cada diapositiva de contenido debe incluir visual renderizable (grafico, tabla o diagrama); cada pagina necesita al menos un elemento visual (grafico nativo, diagrama, tarjeta o cifra destacada): prohibidas paginas solo de texto.',
+          'Los graficos nativos deben llevar titulo y etiquetas de datos: escribe numero y unidad juntos (p. ej. 35%), series<=3 y categorias<=6 para showTitle/showValue/dataLabelPosition con colores del tema.',
+          'Organiza con tarjetas, iconos en circulos y cifras grandes (stat callout); margen >=0.5 pulgadas, separacion 0.3-0.5 pulgadas y alineacion estricta; no repitas una sola plantilla, no subrayes titulos, no uses barras de color de borde ni degradados.',
+          'Detalles pptxgenjs: nada de markdown, colores con # ni caracteres de control en el texto; titulo sin punto final; cuerpo >=14pt; el renderizador aplica isTextBox/margin:0/charSpacing/graficos nativos/applyTheme+validate.py.',
+          'visualDirection es una instruccion interna de renderizado: define composicion, paleta y elementos, y debe guiar el visual y la ilustracion SVG; nunca aparece como texto visible ni narracion.',
           'Devuelve solo JSON, sin markdown ni explicaciones.',
         ].join(' ')
       : [
         'You are a world-class instructional designer and presentation architect.',
+        'Design principles: one theme palette with scheme colors, fixed layouts, sections, and varied Design Ideas style cards.',,
         'Generate strictly structured JSON for a professional, content-rich classroom PPTX.',
         'Must be chapter-grouped with at least 10 slides and concrete teachable content.',
-        'Every content slide must include a renderable visual (chart, table, or diagram) matching the slide content.',
-        'Keep the layout lively: at least one visual element per page (native chart, diagram, card, or stat highlight), emphasize key numbers in a large type size, alternate chapter and content pages, and preserve generous whitespace and alignment.',
-        'visualDirection is an internal renderer instruction: it must drive the visual composition, type, and palette, and must never appear as visible slide copy or narration.',
+        'Vary layouts by content instead of reusing one template.',
+        'Structured deck: one theme palette + scheme colors, fixed layouts/placeholders, sections, one core message per slide, pyramid flow (message, preview, sections, conclusion).',
+        'Every content slide must include a renderable visual (chart, table, or diagram) matching the slide content; every page needs at least one visual element (native chart, diagram, card, or stat highlight) - no text-only slides.',
+        'Native charts need a title and data labels: write number and unit together (e.g. 35%), keep categories <=6 and series <=3 so the renderer can set showTitle/showValue/dataLabelPosition with theme colors.',
+        'Use cards, icons in colored circles, and large stat callouts; keep >=0.5 inch margins, 0.3-0.5 inch gaps, and strict alignment; never repeat one template, underline titles, add edge color bars, or use gradients.',
+        'pptxgenjs gotchas: no markdown, hash-prefixed colors, or control characters in text; no period at the end of titles; body text >=14pt; the renderer handles isTextBox/margin:0/charSpacing/native charts/applyTheme+validate.py - you only return clean renderable data.',
+        'visualDirection is an internal renderer instruction: specify composition, palette, and elements, and drive both the visual and the SVG teaching illustration; never appear as visible slide copy or narration.',
         'Return JSON only, no markdown and no explanation.',
       ].join(' ');
 
@@ -539,6 +592,8 @@ function buildLlmPrompt(draft: CourseDraft, classroomTitle: string) {
           "keyPoints": ["要点1", "要点2", "要点3"],
           "speakerNotes": "旁白脚本，1-3句短句",
           "visualDirection": "画面设计建议",
+          "layoutHint": "cards|timeline|compare|chart-table",
+          "highlightStat": "本页最关键的数字+单位（无数字则给最短核心词）",
           "visual": { "type": "diagram", "variant": "process", "title": "流程", "items": [{"label":"步骤1","detail":"说明"}] }
         }
       ]
@@ -563,7 +618,10 @@ ${visualHint}
 7) speakerNotes 语气要平缓自然，适合稳定语速播报，不要使用夸张语气、口号式表达或连续排比；
 8) visualDirection 给出具体画面构图、配色与元素建议，并让 visual 实际落实这些建议；它是内部渲染指令，不得复制、改写或作为任何可见幻灯片文字与旁白；
 9) 每个 content slide 必须输出合法 visual：chart 类别≤6、series≤3；table 列≤4、行≤5；diagram items 3-5；当 visualDirection 指定流程、对比、多模态图标等元素时，优先选择对应的 diagram 变体并在 visual 中表达；尽量轮换 chart/table/diagram；
-10) 生动版式：每页至少一种视觉元素（原生图表/图示/卡片/统计高亮），关键数字放进要点开头以便大号强调，章节页与内容页交替出现，元素对齐、留白充足，禁止所有内容页使用同一模板。
+10) 生动版式：每页至少一种视觉元素（原生图表/图示/卡片/统计高亮），关键数字放进要点开头以便大号强调，章节页与内容页交替出现，元素对齐、留白充足，禁止所有内容页使用同一模板；
+11) 每个 content slide 必须在 slide 顶层输出 layoutHint，只允许 cards/timeline/compare/chart-table 四种之一，流程/步骤用 timeline、对比用 compare、图表或表格数据用 chart-table、概念要点用 cards，且整份 deck 至少轮换使用三种；
+12) 每个 content slide 必须在 slide 顶层输出 highlightStat（不超过 12 个汉字，数字与单位连写，如 35% 或 4步），渲染器会把它做成大号统计卡；无数字时给最短核心词；
+13) 原生图表带标题与数据标签、卡片+图标圆点+stat callout、留白与对齐；不要渐变、标题下划线、整页/边缘色条，不要在文本里写 markdown 或井号色值；标题末尾不加句号。
 `
     : isEs
       ? `
@@ -588,6 +646,8 @@ Devuelve JSON con esta estructura:
           "keyPoints": ["Punto 1", "Punto 2", "Punto 3"],
           "speakerNotes": "Guion de narracion, 1-3 frases breves",
           "visualDirection": "Guia concreta de composicion visual",
+          "layoutHint": "cards|timeline|compare|chart-table",
+          "highlightStat": "Cifra clave con unidad (o palabra central breve)",
           "visual": { "type": "table", "headers": ["A","B"], "rows": [["1","2"]] }
         }
       ]
@@ -612,7 +672,10 @@ Restricciones obligatorias:
 7) speakerNotes debe sonar sereno y natural, apto para una locucion de ritmo calmado, sin tono exagerado ni frases grandilocuentes;
 8) visualDirection debe incluir composicion, paleta y elementos concretos, y el visual debe materializarlos; es una instruccion interna, nunca texto visible ni narracion;
 9) cada diapositiva de contenido debe incluir visual valido (chart/table/diagram); si visualDirection pide flujo, comparacion o iconos multimodales, elige la variante de diagrama correspondiente y expresala en visual; rota tipos cuando sea posible;
-10) diseno vivo: al menos un elemento visual por pagina (grafico nativo, diagrama, tarjeta o cifra destacada), coloca las cifras clave al inicio de los puntos para resaltarlas con tamano grande, alterna paginas de capitulo y contenido, alinea los elementos y deja espacios en blanco.
+10) diseno vivo: al menos un elemento visual por pagina (grafico nativo, diagrama, tarjeta o cifra destacada), coloca las cifras clave al inicio de los puntos para resaltarlas con tamano grande, alterna paginas de capitulo y contenido, alinea los elementos y deja espacios en blanco;
+11) cada diapositiva de contenido debe incluir layoutHint en el nivel superior de la diapositiva: solo cards/timeline/compare/chart-table; flujo o pasos=timeline, comparacion=compare, grafico o tabla=chart-table, conceptos=cards; usa al menos tres valores distintos en el deck;
+12) cada diapositiva de contenido debe incluir highlightStat en el nivel superior (maximo 12 palabras, numero y unidad juntos, p. ej. 35% o 4 pasos); el renderizador lo muestra como cifra grande; sin numero, usa la palabra central mas breve;
+13) sigue SKILL.md: graficos nativos con titulo y etiquetas de datos, tarjetas + iconos en circulos + cifra destacada, margenes y alineacion; sin degradados, subrayados bajo titulos, barras de color laterales, markdown ni colores con # en el texto; titulo sin punto final.
 `
       : `
 Course title: ${classroomTitle}
@@ -636,6 +699,8 @@ Return JSON in this shape:
           "keyPoints": ["Point 1", "Point 2", "Point 3"],
           "speakerNotes": "Narration script, 1-3 short sentences",
           "visualDirection": "Specific visual composition guidance",
+          "layoutHint": "cards|timeline|compare|chart-table",
+          "highlightStat": "Key figure with unit (or a short core keyword)",
           "visual": { "type": "chart", "chartType": "bar", "categories": ["A","B"], "series": [{"name":"Score","values":[3,5]}] }
         }
       ]
@@ -660,7 +725,10 @@ Hard constraints:
 7) speakerNotes should sound calm and natural for a steady speaking pace, avoiding hype, slogans, and over-dense wording;
 8) visualDirection must specify concrete composition, palette, and visual elements, and the visual must materialize them; it is an internal renderer instruction, never visible slide text or narration;
 9) every content slide must include a valid visual (chart/table/diagram); when visualDirection calls for a process, comparison, or multimodal icons, select the corresponding diagram variant and express it in visual; rotate types when possible; chart categories ≤6 and series ≤3; table columns ≤4 and rows ≤5; diagram items 3-5;
-10) lively layout: at least one visual element per page (native chart, diagram, card, or stat highlight), put key numbers at the start of bullets so they can be emphasized in a large type size, alternate chapter and content pages, keep elements aligned with generous whitespace, and never reuse a single template for every content page.
+10) lively layout: at least one visual element per page (native chart, diagram, card, or stat highlight), put key numbers at the start of bullets so they can be emphasized in a large type size, alternate chapter and content pages, keep elements aligned with generous whitespace, and never reuse a single template for every content page;
+11) every content slide MUST put layoutHint at the slide top level: only cards/timeline/compare/chart-table; process/steps=timeline, comparison=compare, chart/table data=chart-table, concepts=cards; use at least three distinct values across the deck;
+12) every content slide MUST put highlightStat at the slide top level (max 12 words, number and unit together, e.g. 35% or 4 steps); the renderer turns it into a large stat callout; if there is no number, use the shortest core keyword;
+13) follow SKILL.md: native charts with title and data labels, cards + circled icons + stat callouts, whitespace and alignment; no gradients, title underlines, full-width/edge color bars, markdown, or hash-prefixed colors in text; no period at the end of titles.
 `;
 
   return {

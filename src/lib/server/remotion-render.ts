@@ -172,12 +172,25 @@ export async function renderRemotionComposition(
 
   // Register task-scoped audio asset names and copy them into the actual bundle output later.
   const audioFiles: Map<string, string> = new Map(); // original path -> filename
+  const imageFiles: Map<string, string> = new Map(); // original path -> filename
   for (const slide of inputProps.slides) {
     if (slide.audioSrc && fs.existsSync(slide.audioSrc)) {
       const audioFilename = `audio-${slide.index}.wav`;
       audioFiles.set(slide.audioSrc, audioFilename);
       // Update audioSrc to use the relative path for staticFile()
       slide.audioSrc = audioFilename;
+    }
+    // Slide page images live in the task temp dir; copy them into the bundle's
+    // public dir and rewrite to a staticFile()-compatible relative name.
+    // Inline data: URLs (text-slide fallback) need no copying.
+    if (
+      slide.snapshotImage
+      && !slide.snapshotImage.startsWith('data:')
+      && fs.existsSync(slide.snapshotImage)
+    ) {
+      const imageFilename = `snapshot-${slide.index}.png`;
+      imageFiles.set(slide.snapshotImage, imageFilename);
+      slide.snapshotImage = imageFilename;
     }
   }
 
@@ -256,6 +269,9 @@ export async function renderRemotionComposition(
       for (const [sourcePath, audioFilename] of audioFiles.entries()) {
         fs.copyFileSync(sourcePath, path.join(bundlePublicDir, audioFilename));
       }
+      for (const [sourcePath, imageFilename] of imageFiles.entries()) {
+        fs.copyFileSync(sourcePath, path.join(bundlePublicDir, imageFilename));
+      }
 
       const teacherAvatarCandidates = [
         path.join(process.cwd(), 'public', 'avatars', FEMALE_TEACHER_AVATAR_STATIC),
@@ -272,6 +288,7 @@ export async function renderRemotionComposition(
         attempt,
         bundlePublicDir,
         audioAssetCount: audioFiles.size,
+        imageAssetCount: imageFiles.size,
       });
       // #endregion
 

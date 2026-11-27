@@ -14,11 +14,21 @@ import {
   Easing,
   Img,
   AbsoluteFill,
+  staticFile,
 } from 'remotion';
 import type { SlideData } from './types';
+import {
+  getActiveBulletIndex,
+  getCrossfadeOpacity,
+  getKenBurnsParams,
+} from './motion';
 
 interface SlideSceneProps {
   slide: SlideData;
+  /** Frames the Sequence starts before this slide's official start (crossfade in). */
+  frameOffsetFrames?: number;
+  crossfadeInFrames?: number;
+  crossfadeOutFrames?: number;
 }
 
 /** Convert a 0xRRGGBB hex string to a CSS #RRGGBB value. */
@@ -35,13 +45,24 @@ const POWER2_OUT = Easing.out(Easing.cubic);
 const POWER3_OUT = Easing.out(Easing.quad);
 const POWER2_IN = Easing.in(Easing.cubic);
 
-export const SlideScene: React.FC<SlideSceneProps> = ({ slide }) => {
-  const frame = useCurrentFrame();
+export const SlideScene: React.FC<SlideSceneProps> = ({
+  slide,
+  frameOffsetFrames = 0,
+  crossfadeInFrames = 0,
+  crossfadeOutFrames = 0,
+}) => {
+  const sequenceFrame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const localFrame = frame;
+  // Slideshow renders visual Sequences with a crossfade pre-roll; keep all
+  // per-slide animations (and therefore audio-aligned narration) on the
+  // original timeline.
+  const localFrame = sequenceFrame - frameOffsetFrames;
 
   // ── Slide container fade-in/out ──────────────────────────────────────
-  const slideEnterProgress = Math.min(1, Math.max(0, localFrame / (0.45 * fps)));
+  // Use the sequence frame for the entrance so the incoming slide is already
+  // visible during the crossfade pre-roll (content animations still use the
+  // original localFrame, keeping narration in sync).
+  const slideEnterProgress = Math.min(1, Math.max(0, sequenceFrame / (0.45 * fps)));
   const slideOpacity = interpolate(slideEnterProgress, [0, 1], [0, 1], {
     easing: POWER2_OUT,
   });
@@ -52,22 +73,32 @@ export const SlideScene: React.FC<SlideSceneProps> = ({ slide }) => {
     easing: POWER2_OUT,
   });
 
-  // Fade out near end
+  // Fade out near end. When a crossfade neighbour exists the top-level
+  // crossfade owns the exit so two fades don't multiply into a dark dip.
   const fadeOutStartFrame = slide.durationFrames - Math.round(0.34 * fps);
-  let finalOpacity = slideOpacity;
+  let exitOpacity = slideOpacity;
   let finalY = slideY;
-  if (localFrame >= fadeOutStartFrame) {
+  if (crossfadeOutFrames <= 0 && localFrame >= fadeOutStartFrame) {
     const fadeOutProgress = Math.min(
       1,
       (localFrame - fadeOutStartFrame) / (0.34 * fps),
     );
-    finalOpacity = interpolate(fadeOutProgress, [0, 1], [1, 0], {
+    exitOpacity = interpolate(fadeOutProgress, [0, 1], [1, 0], {
       easing: POWER2_IN,
     });
     finalY = interpolate(fadeOutProgress, [0, 1], [0, -16], {
       easing: POWER2_IN,
     });
   }
+
+  const crossfadeOpacity = getCrossfadeOpacity({
+    sequenceFrame,
+    localFrame,
+    durationFrames: slide.durationFrames,
+    crossfadeInFrames,
+    crossfadeOutFrames,
+  });
+  const finalOpacity = exitOpacity * crossfadeOpacity;
 
   // ── Panel slide-up ───────────────────────────────────────────────────
   const panelStartFrame = Math.round(0.06 * fps);
@@ -94,6 +125,11 @@ export const SlideScene: React.FC<SlideSceneProps> = ({ slide }) => {
   const kickerY = interpolate(kickerProgress, [0, 1], [20, 0], {
     easing: POWER2_OUT,
   });
+  const kickerBlur = interpolate(kickerProgress, [0, 1], [6, 0], {
+    easing: POWER2_OUT,
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
 
   // ── Title animation ──────────────────────────────────────────────────
   const titleStartFrame = Math.round(0.18 * fps);
@@ -107,11 +143,21 @@ export const SlideScene: React.FC<SlideSceneProps> = ({ slide }) => {
   const titleY = interpolate(titleProgress, [0, 1], [24, 0], {
     easing: POWER3_OUT,
   });
+  const titleBlur = interpolate(titleProgress, [0, 1], [10, 0], {
+    easing: POWER3_OUT,
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
 
   // ── Bullet animations (staggered) ────────────────────────────────────
   const bulletStartBase = Math.round(0.32 * fps);
   const bulletStagger = Math.round(0.11 * fps);
   const bulletDuration = Math.round(0.36 * fps);
+  const activeBulletIndex = getActiveBulletIndex({
+    localFrame,
+    audioDurationFrames: slide.audioDurationFrames,
+    bulletCount: slide.bullets.length,
+  });
 
   // ── Footer animation ─────────────────────────────────────────────────
   const footerStartFrame = Math.round(0.5 * fps);
@@ -143,17 +189,17 @@ export const SlideScene: React.FC<SlideSceneProps> = ({ slide }) => {
     },
   );
 
-  // ── Media frame subtle scale ─────────────────────────────────────────
-  const mediaScale = interpolate(
+  // ── Ken Burns camera move for the page image ─────────────────────────
+  const kenBurns = getKenBurnsParams({
+    index: slide.index,
     localFrame,
-    [0, Math.max(fps * 1.2, slide.durationFrames - Math.round(0.1 * fps))],
-    [1, 1.02],
-    {
-      easing: Easing.linear,
-      extrapolateLeft: 'clamp',
-      extrapolateRight: 'clamp',
-    },
-  );
+    durationFrames: slide.durationFrames,
+  });
+  const snapshotSrc = slide.snapshotImage
+    ? slide.snapshotImage.startsWith('data:')
+      ? slide.snapshotImage
+      : staticFile(slide.snapshotImage)
+    : undefined;
 
   const theme = slide.theme;
   const accentHex = hexColor(theme.accent);
@@ -212,6 +258,7 @@ export const SlideScene: React.FC<SlideSceneProps> = ({ slide }) => {
               color: accentHex,
               opacity: kickerOpacity,
               transform: `translateY(${kickerY}px)`,
+              filter: `blur(${kickerBlur}px)`,
             }}
           >
             {slide.kicker}
@@ -226,6 +273,7 @@ export const SlideScene: React.FC<SlideSceneProps> = ({ slide }) => {
               letterSpacing: '-0.04em',
               opacity: titleOpacity,
               transform: `translateY(${titleY}px)`,
+              filter: `blur(${titleBlur}px)`,
             }}
           >
             {slide.title}
@@ -253,6 +301,11 @@ export const SlideScene: React.FC<SlideSceneProps> = ({ slide }) => {
               const bX = interpolate(bProgress, [0, 1], [-26, 0], {
                 easing: POWER2_OUT,
               });
+              // Track the spoken bullet so the audience can follow along.
+              const isActive = bulletIndex === activeBulletIndex;
+              const activePulse = isActive
+                ? 1 + 0.012 * Math.sin((localFrame / Math.max(1, fps)) * 2)
+                : 1;
 
               return (
                 <li
@@ -263,13 +316,16 @@ export const SlideScene: React.FC<SlideSceneProps> = ({ slide }) => {
                     alignItems: 'flex-start',
                     padding: '14px 16px',
                     borderRadius: 18,
-                    background: canvasHex,
-                    color: subtextHex,
+                    background: isActive ? `${accentHex}1F` : canvasHex,
+                    color: isActive ? textHex : subtextHex,
                     fontSize: 22,
+                    fontWeight: isActive ? 600 : 400,
                     lineHeight: 1.35,
-                    boxShadow: 'inset 0 0 0 1px rgba(148, 163, 184, 0.18)',
-                    opacity: bOpacity,
-                    transform: `translateX(${bX}px)`,
+                    boxShadow: isActive
+                      ? `inset 0 0 0 2px ${accentHex}8C, 0 10px 28px ${accentHex}26`
+                      : 'inset 0 0 0 1px rgba(148, 163, 184, 0.18)',
+                    opacity: bOpacity * (isActive ? 1 : 0.58),
+                    transform: `translateX(${bX}px) scale(${isActive ? 1.02 * activePulse : 1})`,
                   }}
                 >
                   <span
@@ -279,8 +335,8 @@ export const SlideScene: React.FC<SlideSceneProps> = ({ slide }) => {
                       height: 10,
                       marginTop: 10,
                       borderRadius: 999,
-                      background: accentHex,
-                      boxShadow: `0 0 0 6px ${accentHex}24`,
+                      background: isActive ? accentHex : `${accentHex}80`,
+                      boxShadow: `0 0 0 ${isActive ? 8 : 6}px ${accentHex}${isActive ? '3D' : '18'}`,
                     }}
                   />
                   {bullet}
@@ -344,20 +400,22 @@ export const SlideScene: React.FC<SlideSceneProps> = ({ slide }) => {
               overflow: 'hidden',
               background: `linear-gradient(160deg, ${accentHex}29, rgba(255,255,255,0.82))`,
               boxShadow: '0 24px 50px rgba(15, 23, 42, 0.16)',
-              transform: `scale(${mediaScale})`,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            {slide.snapshotImage ? (
+            {snapshotSrc ? (
               <Img
-                src={slide.snapshotImage}
+                src={snapshotSrc}
                 alt={slide.title}
                 style={{
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',
+                  transform: `scale(${kenBurns.scale}) translate(${kenBurns.translateX}px, ${kenBurns.translateY}px)`,
+                  transformOrigin: kenBurns.transformOrigin,
+                  willChange: 'transform',
                 }}
               />
             ) : (

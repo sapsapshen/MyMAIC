@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { promises as fs, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import type { VideoGenerationTask } from '@/lib/types';
 import { renderRemotionComposition } from '@/lib/server/remotion-render';
 import type { SlideshowProps, SlideData, SlideTheme } from '@/components/remotion-composition/src/types';
@@ -190,6 +191,7 @@ interface SlideRenderJob {
 
 interface CommandRunOptions {
   onStdoutLine?: (line: string) => void;
+  env?: NodeJS.ProcessEnv;
 }
 
 function buildStageMessage(
@@ -358,30 +360,58 @@ function resolveSlideTheme(index: number) {
   return SLIDE_COMPOSITION_THEMES[index % SLIDE_COMPOSITION_THEMES.length];
 }
 
-async function renderSlideSnapshotsFromDeck(sourceDeckId: string, workDir: string) {
+async function renderSlideSnapshotsFromDeck(
+  sourceDeckId: string,
+  workDir: string,
+  options?: { safeHeadless?: boolean },
+) {
   const { resolveStoredPptDeck } = await import('@/lib/server/pptx-preview-extractor');
   const resolved = await resolveStoredPptDeck(sourceDeckId);
   if (!resolved) return [] as string[];
 
   const sofficeCmd = getSofficeCommand();
-  const pdftoppmCmd = getPdftoppmCommand();
   const deckFileName = path.basename(resolved.filePath);
   const deckBaseName = path.parse(deckFileName).name;
   const pdfPath = path.join(workDir, `${deckBaseName}.pdf`);
   const imagePrefix = path.join(workDir, 'deck-slide');
 
-  await runCommand(sofficeCmd, [
+  let sofficeArgs = [
     '--headless',
     '--convert-to',
     'pdf',
     '--outdir',
     workDir,
     resolved.filePath,
-  ]);
+  ];
+  let commandEnv: NodeJS.ProcessEnv | undefined;
+
+  if (options?.safeHeadless) {
+    // Safe fallback: isolated LO profile + the headless svp plugin keeps the
+    // conversion off the desktop, so it does not need the unsafe Office opt-in.
+    const profileDir = path.join(workDir, `soffice-profile-${Date.now()}`);
+    await fs.mkdir(profileDir, { recursive: true });
+    sofficeArgs = [
+      `-env:UserInstallation=${pathToFileURL(profileDir).href}`,
+      ...sofficeArgs,
+    ];
+    commandEnv = { ...process.env, SAL_USE_VCLPLUGIN: 'svp' };
+  }
+
+  await runCommand(sofficeCmd, sofficeArgs, undefined, undefined, { env: commandEnv });
 
   await fs.access(pdfPath);
 
-  await runCommand(pdftoppmCmd, [
+  return renderSlideSnapshotsFromPdf(pdfPath, workDir, 'deck-slide');
+}
+
+/**
+ * pdftoppm-only path: turn an already available PDF into PNG page images
+ * without invoking soffice at all. Used as the fallback when Office conversion
+ * is disabled or unavailable but a source PDF is already on disk.
+ */
+async function renderSlideSnapshotsFromPdf(pdfPath: string, workDir: string, prefixName = 'pdf-slide') {
+  const imagePrefix = path.join(workDir, prefixName);
+  await runCommand(getPdftoppmCommand(), [
     '-png',
     '-r',
     '180',
@@ -390,12 +420,100 @@ async function renderSlideSnapshotsFromDeck(sourceDeckId: string, workDir: strin
   ]);
 
   const files = await fs.readdir(workDir);
-  const pngs = files
-    .filter((name) => /^deck-slide-\d+\.png$/i.test(name))
+  const pattern = new RegExp(`^${prefixName}-\\d+\\.png$`, 'i');
+  return files
+    .filter((name) => pattern.test(name))
     .sort((a, b) => parseNumericSuffix(a, 0) - parseNumericSuffix(b, 0))
     .map((name) => path.join(workDir, name));
+}
 
-  return pngs;
+/** Look for an existing source PDF so pdftoppm can run without soffice. */
+async function findExistingDeckPdf(sourceDeckId: string, workDir: string): Promise<string | null> {
+  const { resolveStoredPptDeck } = await import('@/lib/server/pptx-preview-extractor');
+  const resolved = await resolveStoredPptDeck(sourceDeckId);
+  if (!resolved) return null;
+
+  const deckBaseName = path.parse(path.basename(resolved.filePath)).name;
+  const candidates = [
+    path.join(workDir, `${deckBaseName}.pdf`),
+    path.join(path.dirname(resolved.filePath), `${sourceDeckId}.pdf`),
+    path.join(path.dirname(resolved.filePath), `${deckBaseName}.pdf`),
+  ];
+
+  for (const candidate of candidates) {
+    try {
+      await fs.access(candidate);
+      return candidate;
+    } catch {
+      // Keep probing the next candidate.
+    }
+  }
+  return null;
+}
+
+/** Last-resort page frame: a structured slide card instead of an abstract placeholder. */
+function buildTextSlideFrame(
+  slide: LocalPptSlide,
+  index: number,
+  language: LocalPptDocument['language'],
+): string {
+  const theme = resolveSlideTheme(index);
+  const accent = hexColorFromTheme(theme.accent);
+  const escapeXml = (value: string) => value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+
+  const lines = (slide.bullets.length > 0 ? slide.bullets : [slide.narration])
+    .slice(0, 5)
+    .map((bullet, bulletIndex) => {
+      const safe = escapeXml(String(bullet).slice(0, 60));
+      return `<text x="64" y="${272 + bulletIndex * 56}" font-size="24" fill="#334155" font-family="sans-serif">${safe}</text>`;
+    })
+    .join('');
+  const label = language === 'zh-CN' ? `第 ${index + 1} 页` : `Slide ${index + 1}`;
+
+  const svg = [
+    '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">',
+    `<rect width="960" height="540" fill="#ffffff"/>`,
+    `<rect x="0" y="0" width="960" height="12" fill="${accent}"/>`,
+    `<text x="64" y="96" font-size="20" font-weight="700" fill="${accent}" font-family="sans-serif">${escapeXml(label)}</text>`,
+    `<text x="64" y="170" font-size="40" font-weight="700" fill="#0f172a" font-family="sans-serif">${escapeXml(String(slide.title).slice(0, 44))}</text>`,
+    `<line x1="64" y1="212" x2="896" y2="212" stroke="#e2e8f0" stroke-width="2"/>`,
+    lines,
+    '</svg>',
+  ].join('');
+
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+function hexColorFromTheme(value: string) {
+  return value.startsWith('0x') ? `#${value.slice(2)}` : value;
+}
+
+/** Materialize every slide's page image at `imagePath` so it can be composed reliably. */
+async function materializeSlideImages(args: {
+  jobs: SlideRenderJob[];
+  snapshotImages: string[];
+  language: LocalPptDocument['language'];
+}) {
+  for (const job of args.jobs) {
+    const source = args.snapshotImages[job.index];
+    if (source) {
+      try {
+        if (path.resolve(source) !== path.resolve(job.imagePath)) {
+          await fs.copyFile(source, job.imagePath);
+        }
+        job.snapshotImage = job.imagePath;
+        continue;
+      } catch (error) {
+        console.warn(`[local-ppt-video] Failed to materialize slide image ${job.imagePath}:`, error);
+      }
+    }
+    job.snapshotImage = buildTextSlideFrame(job.slide, job.index, args.language);
+  }
 }
 
 function mapRemotionProgressToTaskProgress(percent: number) {
@@ -419,6 +537,7 @@ async function runCommand(
     );
     const child = spawn(command, args, {
       cwd,
+      env: options?.env,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
 
@@ -757,12 +876,32 @@ async function buildSlideshowInBackground(
           clearInterval(snapshotHeartbeat);
         }
       }
-    } else if (ppt.sourceDeckId && enableDeckSnapshots && !allowOfficeSnapshotExtraction) {
+    } else if (ppt.sourceDeckId) {
       console.info(
-        '[local-ppt-video] Skipping deck snapshot extraction because LOCAL_PPT_ALLOW_UNSAFE_OFFICE_SNAPSHOT is not enabled; this avoids launching Office-based conversion during video generation.',
+        '[local-ppt-video] Unsafe Office snapshot is disabled; trying safe headless / pdftoppm-only page images instead.',
       );
-    } else if (ppt.sourceDeckId && !enableDeckSnapshots) {
-      console.info('[local-ppt-video] Skipping deck snapshot extraction (LOCAL_PPT_ENABLE_DECK_SNAPSHOT is not enabled).');
+    }
+
+    // Explicit fallback: the flags only gate the bare Office conversion. Slide
+    // page images are still produced so the video never falls back to an
+    // abstract placeholder. Prefer an existing PDF (pdftoppm, no soffice),
+    // then a safe isolated-profile soffice conversion.
+    if (ppt.sourceDeckId && snapshotImages.length === 0) {
+      try {
+        const existingPdf = await findExistingDeckPdf(ppt.sourceDeckId, workDir);
+        if (existingPdf) {
+          snapshotImages = await renderSlideSnapshotsFromPdf(existingPdf, workDir);
+        }
+      } catch (error) {
+        console.warn(`[local-ppt-video] pdftoppm-only snapshot failed for ${ppt.sourceDeckId}:`, error);
+      }
+    }
+    if (ppt.sourceDeckId && snapshotImages.length === 0) {
+      try {
+        snapshotImages = await renderSlideSnapshotsFromDeck(ppt.sourceDeckId, workDir, { safeHeadless: true });
+      } catch (error) {
+        console.warn(`[local-ppt-video] Safe headless snapshot failed for ${ppt.sourceDeckId}:`, error);
+      }
     }
 
     const slideshowTtsOptions = resolveSlideshowTtsOptions(ttsOptions);
@@ -772,8 +911,8 @@ async function buildSlideshowInBackground(
       imagePath: path.join(workDir, `slide-${index + 1}.png`),
       audioPath: path.join(workDir, `slide-${index + 1}.wav`),
       segmentPath: path.join(workDir, `segment-${index + 1}.mp4`),
-      snapshotImage: snapshotImages[index],
     }));
+    await materializeSlideImages({ jobs, snapshotImages, language: ppt.language });
     const totalSlides = jobs.length;
     const safeTotalSlides = Math.max(totalSlides, 1);
 

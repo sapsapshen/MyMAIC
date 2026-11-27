@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { buildTeachingIllustrationSvg } from './ppt-illustration.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -57,6 +58,80 @@ test('decks use scheme colors, multiple masters, and native charts', () => {
 test('compliance AI label and lively-layout prompt are preserved', () => {
   assert.match(videoPpt, /aiContentCoverLabel\(input\.language\)/, 'video PPT cover must be labeled');
   assert.match(llmPrompt, /生动版式|lively layout|diseno vivo/);
+});
+
+test('SKILL.md design rules are injected into all three prompt languages', () => {
+  const skill = read('src/lib/server/pptx-skill/SKILL.md');
+  assert.match(skill, /## Structured decks/, 'SKILL.md must keep the structured-decks rules');
+  assert.match(skill, /## Design Ideas/);
+  assert.match(skill, /showTitle/);
+  assert.match(skill, /dataLabelPosition/);
+  assert.match(llmPrompt, /structured decks/);
+  assert.match(llmPrompt, /原生图表必须有标题和数据标签/);
+  assert.match(llmPrompt, /Native charts need a title and data labels/);
+  assert.match(llmPrompt, /Los graficos nativos deben llevar titulo y etiquetas de datos/);
+  assert.match(llmPrompt, /每页至少一种视觉元素|at least one visual element/);
+  assert.match(llmPrompt, /cards\/timeline\/compare\/chart-table/);
+});
+
+test('normalizeSlide keeps layoutHint and highlightStat end to end', () => {
+  assert.match(llmPrompt, /layoutHint: normalizeLayoutHint\(/);
+  assert.match(llmPrompt, /highlightStat: normalizeHighlightStat\(/);
+  assert.match(llmPrompt, /VALID_LAYOUT_HINTS/);
+  assert.match(llmPrompt, /layoutHint: slide\.layoutHint/);
+  assert.match(llmPrompt, /highlightStat: slide\.highlightStat/);
+  const types = read('src/lib/types.ts');
+  assert.match(types, /export type SlideLayoutHint = 'cards' \| 'timeline' \| 'compare' \| 'chart-table'/);
+  assert.match(types, /layoutHint\?: SlideLayoutHint;/);
+  assert.match(types, /highlightStat\?: string;/);
+  assert.match(videoPpt, /highlightStat\?: string;/);
+  assert.match(videoPpt, /sanitizePptText\(slideData\.highlightStat \|\| ''\)/);
+  assert.match(videoPpt, /pickHighlightStat\(contentBullets\)/, 'LLM stat must fall back to the old picker');
+});
+
+test('teaching illustrations are rasterized and inserted into the visual box', () => {
+  const illustration = read('src/lib/server/ppt-illustration.ts');
+  assert.match(illustration, /export async function renderTeachingIllustration/);
+  assert.match(illustration, /nodeRequire\('sharp'\)/, 'must use the installed sharp, not an image API');
+  assert.match(illustration, /image\/png;base64,/);
+  assert.match(videoPpt, /renderTeachingIllustration\(\{/);
+  assert.match(
+    videoPpt,
+    /addImage\(\{[\s\S]*?data: illustrationPng[\s\S]*?objectName: `teaching-illustration-\$\{index\}`/,
+    'illustration PNG must be added with addImage and an objectName',
+  );
+  assert.match(videoPpt, /if \(hasIllustration\)[\s\S]*?renderFallbackVisualComposition/, 'sharp-less fallback must remain');
+  for (const renderer of [
+    'renderContentCards',
+    'renderContentTimeline',
+    'renderContentCompare',
+    'renderContentCompactBullets',
+  ]) {
+    assert.match(videoPpt, new RegExp(renderer), `${renderer} layout must be wired`);
+  }
+});
+
+test('illustration SVG has a distinct composition per layout hint', () => {
+  const base = {
+    title: '关键概念',
+    bullets: ['35% 增长', '4 个阶段', '对比方案', '执行步骤'],
+    visualDirection: '专业蓝',
+    language: 'zh-CN' as const,
+  };
+  const cards = buildTeachingIllustrationSvg({ ...base, layoutHint: 'cards' });
+  const timeline = buildTeachingIllustrationSvg({ ...base, layoutHint: 'timeline' });
+  const compare = buildTeachingIllustrationSvg({ ...base, layoutHint: 'compare' });
+  const bars = buildTeachingIllustrationSvg({ ...base, layoutHint: 'chart-table' });
+  assert.match(cards, /^<svg/);
+  assert.match(cards, /rx="20"/);
+  const escaped = buildTeachingIllustrationSvg({ ...base, title: 'A & B <C>' });
+  assert.match(escaped, /A &amp; B &lt;C&gt;/, 'SVG text must be XML-escaped');
+  assert.match(timeline, /STEP 1/);
+  assert.match(compare, />VS</);
+  assert.match(bars, /stroke-width="2"/);
+  assert.notEqual(cards, timeline);
+  assert.notEqual(timeline, compare);
+  assert.notEqual(compare, bars);
 });
 
 test('pipeline version invalidates legacy decks', () => {

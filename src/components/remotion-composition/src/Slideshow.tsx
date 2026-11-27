@@ -7,7 +7,7 @@
  */
 
 import React from 'react';
-import { AbsoluteFill, Audio, Sequence, staticFile } from 'remotion';
+import { AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig } from 'remotion';
 import type { SlideshowProps } from './types';
 import { SlideScene } from './SlideScene';
 import { TeacherAvatarLayer } from './TeacherAvatarLayer';
@@ -16,6 +16,9 @@ export const Slideshow: React.FC<SlideshowProps> = ({
   slides,
   teacher,
 }) => {
+  const { fps } = useVideoConfig();
+  const transitionFrames = Math.max(1, Math.round(0.3 * fps));
+
   return (
     <AbsoluteFill
       style={{
@@ -70,16 +73,27 @@ export const Slideshow: React.FC<SlideshowProps> = ({
         }}
       />
 
-      {/* Slides */}
-      {slides.map((slide) => (
-        <Sequence
-          key={slide.id}
-          from={slide.startFrame}
-          durationInFrames={slide.durationFrames}
-        >
-          <SlideScene slide={slide} />
-        </Sequence>
-      ))}
+      {/* Slides — visual Sequences overlap by a short crossfade while the
+          audio Sequences below stay on the original, unshifted timeline. */}
+      {slides.map((slide, index) => {
+        const overlapBefore = index > 0 ? transitionFrames : 0;
+        const overlapAfter = index < slides.length - 1 ? transitionFrames : 0;
+
+        return (
+          <Sequence
+            key={slide.id}
+            from={Math.max(0, slide.startFrame - overlapBefore)}
+            durationInFrames={slide.durationFrames + overlapBefore + overlapAfter}
+          >
+            <SlideScene
+              slide={slide}
+              frameOffsetFrames={overlapBefore}
+              crossfadeInFrames={overlapBefore}
+              crossfadeOutFrames={overlapAfter}
+            />
+          </Sequence>
+        );
+      })}
 
       {/* Audio tracks */}
       {slides.map((slide) => {

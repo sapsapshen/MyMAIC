@@ -423,9 +423,15 @@ export interface PptPreviewSnapshot {
     title: string;
     bullets: string[];
     narration: string;
+    visualDirection?: string;
+    layoutHint?: SlideLayoutHint;
+    highlightStat?: string;
     visual?: SlideVisual;
   }>;
 }
+
+/** 内容页版式提示：渲染器据此切换 cards / timeline / compare / chart-table 四种构图。 */
+export type SlideLayoutHint = 'cards' | 'timeline' | 'compare' | 'chart-table';
 
 export type SlideVisual =
   | {
