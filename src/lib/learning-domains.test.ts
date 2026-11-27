@@ -14,23 +14,8 @@ import {
 
 const LANGUAGES: readonly LearningDomainLanguage[] = ['zh-CN', 'en-US', 'es-ES'];
 
-/** The 14 presets in the practice dropdown: 6 curated + 8 open courses. */
-const PRESET_IDS = [
-  'transformer-attention-basics',
-  'diffusion-for-beginners',
-  'ai-safety-practice',
-  'rl-decision-simulation',
-  'prompt-engineering-workshop',
-  'multimodal-agent-pipeline',
-  'oc:ms-genai-beginners',
-  'oc:ms-agents-beginners',
-  'oc:hf-agents-course',
-  'oc:ms-mcp-beginners',
-  'oc:datawhale-self-llm',
-  'oc:mlabonne-llm-course',
-  'oc:dair-prompt-guide',
-  'oc:datawhale-hello-agents',
-] as const;
+/** Every domain now owns exactly one scoped requirement preset. */
+const PRESET_IDS: string[] = LEARNING_DOMAIN_IDS.map((id) => `domain:${id}`);
 const VALID_PRESET_IDS = new Set<string>(PRESET_IDS);
 
 const LEGACY_DOMAIN_IDS = [
@@ -45,12 +30,8 @@ const LEGACY_DOMAIN_IDS = [
 ];
 
 const PRESETS = [
+  ...LEARNING_DOMAIN_IDS.map((id) => ({ id: `domain:${id}` })),
   { id: 'transformer-attention-basics' },
-  { id: 'prompt-engineering-workshop' },
-  { id: 'ai-safety-practice' },
-  { id: 'oc:ms-genai-beginners' },
-  { id: 'oc:ms-agents-beginners' },
-  { id: 'unmapped-preset' },
 ];
 
 describe('learning domains', () => {
@@ -59,19 +40,18 @@ describe('learning domains', () => {
   });
 
   it('filters to a single domain preset list', () => {
-    const result = filterPresetsByDomains(PRESETS, ['agents']);
-    assert.deepEqual(result.map((preset) => preset.id), ['oc:ms-agents-beginners']);
+    const result = filterPresetsByDomains(PRESETS, ['domain:agents'.replace('domain:', '')]);
+    assert.deepEqual(result.map((preset) => preset.id), ['domain:agents']);
   });
 
   it('unions multiple domains without duplicates', () => {
     const result = filterPresetsByDomains(PRESETS, ['ai-safety', 'education', 'ai-foundations']);
     const ids = result.map((preset) => preset.id);
-    assert.deepEqual(ids, [
-      'transformer-attention-basics',
-      'prompt-engineering-workshop',
-      'ai-safety-practice',
-      'oc:ms-genai-beginners',
-    ]);
+    assert.deepEqual([...ids].sort(), [
+      'domain:ai-foundations',
+      'domain:ai-safety',
+      'domain:education',
+    ].sort());
     assert.equal(new Set(ids).size, ids.length);
   });
 
@@ -84,13 +64,11 @@ describe('learning domains', () => {
         assert.ok(domain.description[language]?.trim(), `${domain.id} description ${language}`);
         assert.equal(getDomainLabel(domain.id, language), domain.label[language]);
       }
-      assert.ok(domain.presetIds.length >= 1, `${domain.id} has at least one preset`);
+      assert.deepEqual(domain.presetIds, [`domain:${domain.id}`], `${domain.id} owns one scoped preset`);
       for (const presetId of domain.presetIds) {
         assert.ok(VALID_PRESET_IDS.has(presetId), `${domain.id} references ${presetId}`);
       }
-      // Both practice dropdown groups (curated and open course) stay usable.
-      assert.ok(domain.presetIds.some((id) => !id.startsWith('oc:')), `${domain.id} has a curated preset`);
-      assert.ok(domain.presetIds.some((id) => id.startsWith('oc:')), `${domain.id} has an open-course preset`);
+      assert.ok(domain.groupId, `${domain.id} belongs to a stage group`);
     }
   });
 
@@ -120,5 +98,14 @@ describe('learning domains', () => {
     for (const id of LEGACY_DOMAIN_IDS) {
       assert.ok(LEARNING_DOMAIN_IDS.includes(id), `${id} is still selectable`);
     }
+  });
+});
+
+
+describe('scoped practice presets', () => {
+  it('never leaks generic AI presets into a stage selection', () => {
+    const result = filterPresetsByDomains(PRESETS, ['elementary-math']);
+    assert.deepEqual(result.map((preset) => preset.id), ['domain:elementary-math']);
+    assert.ok(!result.some((preset) => preset.id === 'transformer-attention-basics'));
   });
 });

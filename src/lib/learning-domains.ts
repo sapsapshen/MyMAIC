@@ -7,15 +7,16 @@
  * while `LEARNING_DOMAINS` stays a flat list so the existing normalisation,
  * label lookup, preset filtering, and API whitelist keep working unchanged.
  *
- * Preset ids mirror the two sources in the practice dropdown:
- * - curated presets in `src/app/practice/page.tsx`
- * - open-course presets in `src/lib/courses/practice-presets.ts`
+ * Every domain owns exactly one scoped requirement preset (`domain:<id>`), so
+ * selecting a stage shows only that stage's lesson requirements in the practice
+ * dropdown instead of unrelated generic AI presets.
  */
 
 export type LearningDomainLanguage = 'zh-CN' | 'en-US' | 'es-ES';
 
 export interface LearningDomain {
   id: string;
+  groupId?: string;
   label: Record<LearningDomainLanguage, string>;
   description: Record<LearningDomainLanguage, string>;
   presetIds: string[];
@@ -40,7 +41,7 @@ const ADVANCED_PRESETS: string[] = ['transformer-attention-basics', 'oc:mlabonne
 const FRONTIER_PRESETS: string[] = ['transformer-attention-basics', 'diffusion-for-beginners', 'oc:mlabonne-llm-course', 'oc:hf-agents-course'];
 const VOCATIONAL_PRESETS: string[] = ['prompt-engineering-workshop', 'oc:ms-mcp-beginners', 'oc:ms-agents-beginners'];
 
-export const LEARNING_DOMAIN_GROUPS: readonly LearningDomainGroup[] = [
+const RAW_LEARNING_DOMAIN_GROUPS: readonly LearningDomainGroup[] = [
   {
     id: 'primary',
     label: { 'zh-CN': '小学', 'en-US': 'Primary School', 'es-ES': 'Primaria' },
@@ -453,6 +454,19 @@ export const LEARNING_DOMAIN_GROUPS: readonly LearningDomainGroup[] = [
 ];
 
 /** Flat view kept for normalisation, label lookup, filtering, and API whitelists. */
+/**
+ * Each domain gets its own requirement preset and remembers its stage, so the
+ * practice dropdown can group options by stage and filter them by selection.
+ */
+export const LEARNING_DOMAIN_GROUPS: readonly LearningDomainGroup[] = RAW_LEARNING_DOMAIN_GROUPS.map((group) => ({
+  ...group,
+  domains: group.domains.map((domain) => ({
+    ...domain,
+    groupId: group.id,
+    presetIds: [`domain:${domain.id}`],
+  })),
+}));
+
 export const LEARNING_DOMAINS: readonly LearningDomain[] = LEARNING_DOMAIN_GROUPS.flatMap((group) => group.domains);
 
 export const LEARNING_DOMAIN_IDS: readonly string[] = LEARNING_DOMAINS.map((domain) => domain.id);

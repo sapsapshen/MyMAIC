@@ -12,9 +12,8 @@ import { islandLightAccent } from '@/components/island/island-palette';
 import { SubscribeFooter } from '@/components/subscribe-footer';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { getMessages } from '@/lib/i18n';
-import { filterPresetsByDomains } from '@/lib/learning-domains';
+import { LEARNING_DOMAINS, LEARNING_DOMAIN_GROUPS, filterPresetsByDomains, getDomainGroupLabel, type LearningDomain } from '@/lib/learning-domains';
 import { AGENT_PROFILE_LIBRARY, DEFAULT_SELECTED_AGENT_IDS } from '@/lib/agent-profiles';
-import { OPEN_COURSE_PRESETS } from '@/lib/courses/practice-presets';
 import { deriveClassroomTitle } from '@/lib/ppt-preview';
 import {
   loadProviderSettings,
@@ -64,7 +63,7 @@ type LocaleCode = CourseDraft['language'];
 interface RequirementPreset {
   id: string;
   /** Dropdown grouping. Curated presets omit it and fall back to 'curated'. */
-  group?: 'curated' | 'open-course';
+  group?: string;
   /** Short menu label. Falls back to the full requirement when absent. */
   label?: Record<LocaleCode, string>;
   requirement: Record<LocaleCode, string>;
@@ -73,129 +72,38 @@ interface RequirementPreset {
   defaults: Pick<CourseDraft, 'webSearch' | 'includeVoice' | 'includeVideoSearch' | 'includeVideoGeneration'>;
 }
 
-const curatedPresets: RequirementPreset[] = [
-  {
-    id: 'transformer-attention-basics',
+/** Every learning domain gets one scoped requirement preset, grouped by stage. */
+function buildDomainPreset(domain: LearningDomain): RequirementPreset {
+  const zh = domain.label['zh-CN'];
+  const en = domain.label['en-US'];
+  const es = domain.label['es-ES'];
+  const zhFocus = domain.description['zh-CN'].replace(/。$/, '');
+  const enFocus = domain.description['en-US'].replace(/\.$/, '');
+  const esFocus = domain.description['es-ES'].replace(/\.$/, '');
+  return {
+    id: `domain:${domain.id}`,
+    group: domain.groupId,
+    label: domain.label,
     requirement: {
-      'zh-CN': '设计一节面向本科生的 Transformer 注意力机制课堂，包含引导问答与小测。',
-      'en-US': 'Design an undergraduate lesson on Transformer attention with guided Q&A and one mini quiz.',
-      'es-ES': 'Disena una clase universitaria sobre atencion en Transformers con preguntas guiadas y una mini evaluacion.',
+      'zh-CN': `为${zh}学习者设计一节课堂，聚焦${zhFocus}，包含讲解、示例与随堂练习。`,
+      'en-US': `Design a lesson for ${en} learners focused on ${enFocus}, with explanation, examples, and practice.`,
+      'es-ES': `Diseña una clase para estudiantes de ${es} centrada en ${esFocus}, con explicación, ejemplos y práctica.`,
     },
     classroomPrompt: {
-      'zh-CN': '你是一名大学 AI 课程设计师。请围绕 Transformer 注意力机制输出一节 35 分钟课堂方案，包含：概念导入、Q/K/V 直觉解释、Scaled Dot-Product 数值示例、多头注意力对比、常见误区、互动提问与 3 题形成性小测。学习者为本科生，要求语言清晰、层次分明。',
-      'en-US': 'You are an AI curriculum designer. Create a 35-minute undergraduate lesson plan on Transformer attention covering concept warm-up, Q/K/V intuition, scaled dot-product numeric walkthrough, multi-head attention comparison, common misconceptions, guided questions, and a 3-question formative quiz.',
-      'es-ES': 'Eres un disenador curricular de IA. Crea una clase de 35 minutos para universitarios sobre atencion en Transformers: introduccion conceptual, intuicion de Q/K/V, ejemplo numerico de producto punto escalado, comparacion de multi-head attention, errores comunes, preguntas guiadas y un mini quiz de 3 preguntas.',
+      'zh-CN': `你是${zh}课程设计师。请围绕「${zhFocus}」输出一节完整课堂方案：学习目标、情境导入、核心讲解、2 个示例、互动提问、形成性评估与课后延伸；语言与难度须适合${zh}学习者。`,
+      'en-US': `You are a ${en} curriculum designer. Build a complete lesson on "${enFocus}" with learning objectives, a contextual warm-up, core explanation, two worked examples, guided questions, formative assessment, and follow-up. Keep the language and level appropriate for ${en} learners.`,
+      'es-ES': `Eres diseñador curricular de ${es}. Crea una clase completa sobre "${esFocus}" con objetivos, introducción contextual, explicacion central, dos ejemplos, preguntas guiadas, evaluación formativa y extensión. Adapta el nivel al estudiantado de ${es}.`,
     },
     videoPrompt: {
-      'zh-CN': '生成一段 32 秒 16:9 教学动画：主题为 Transformer 注意力机制。画面包含 token 向量、Q/K/V 流向、注意力权重热力图、多头并行示意与简洁字幕，风格干净、科技感、节奏平稳。',
-      'en-US': 'Generate a 32-second 16:9 educational animation on Transformer attention. Show token vectors, Q/K/V flow, attention heatmaps, multi-head parallelism, and concise captions. Keep a clean modern visual style and smooth pacing.',
-      'es-ES': 'Genera una animacion educativa de 32 segundos en formato 16:9 sobre atencion en Transformers. Muestra vectores de tokens, flujo Q/K/V, mapas de calor de atencion, paralelismo multi-cabeza y subtitulos breves con un estilo moderno y limpio.',
+      'zh-CN': `生成一段 30 秒 16:9 教学动画，主题为「${zhFocus}」。用清晰的图示、分步演示与简洁字幕呈现关键概念，风格明亮克制、节奏平稳。`,
+      'en-US': `Generate a 30-second 16:9 teaching animation about "${enFocus}". Present the key ideas with clear diagrams, step-by-step visuals, and concise captions in a bright, calm style.`,
+      'es-ES': `Genera una animación didáctica de 30 segundos en 16:9 sobre "${esFocus}". Presenta las ideas clave con diagramas claros, demostraciones paso a paso y subtítulos breves, con un estilo luminoso y pausado.`,
     },
-    defaults: { webSearch: true, includeVoice: true, includeVideoSearch: true, includeVideoGeneration: false },
-  },
-  {
-    id: 'diffusion-for-beginners',
-    requirement: {
-      'zh-CN': '为初学者创建一节双语扩散模型课程，带视觉类比。',
-      'en-US': 'Create a bilingual lesson about diffusion models for beginners with visual analogies.',
-      'es-ES': 'Crea una clase bilingue para principiantes sobre modelos de difusion con analogias visuales.',
-    },
-    classroomPrompt: {
-      'zh-CN': '请生成一节双语（中文主讲 + 英文关键词）扩散模型入门课，覆盖正向加噪、反向去噪、条件生成与常见应用。每个概念都提供生活类比和 1 个可视化活动，最后附 3 条复习要点。',
-      'en-US': 'Create a bilingual beginner lesson (Chinese narration + English keywords) on diffusion models, covering forward noise, reverse denoising, conditional generation, and practical applications. Include everyday analogies and one visual activity per concept, then summarize three review takeaways.',
-      'es-ES': 'Crea una clase bilingue para principiantes (narracion en espanol + palabras clave en ingles) sobre modelos de difusion: ruido hacia adelante, denoising inverso, generacion condicionada y aplicaciones practicas. Incluye analogias cotidianas y una actividad visual por concepto, y cierra con 3 puntos de repaso.',
-    },
-    videoPrompt: {
-      'zh-CN': '生成一段 32 秒教学视频，展示图像从清晰到噪声再逐步还原的过程，标注"Forward Process / Reverse Process"，配合粒子与网格动画，适合初学者理解。',
-      'en-US': 'Generate a 32-second educational clip showing an image evolving from clear to noisy and then denoised back, labeled "Forward Process" and "Reverse Process" with particle and grid effects for beginner understanding.',
-      'es-ES': 'Genera un clip educativo de 32 segundos mostrando una imagen desde nitida a ruidosa y luego de vuelta por denoising, con etiquetas "Forward Process" y "Reverse Process" y efectos de particulas y rejilla para principiantes.',
-    },
-    defaults: { webSearch: true, includeVoice: true, includeVideoSearch: true, includeVideoGeneration: true },
-  },
-  {
-    id: 'ai-safety-practice',
-    requirement: {
-      'zh-CN': '规划一节 AI 安全基础实战课，包含语音讨论和案例参考。',
-      'en-US': 'Plan a practical classroom on AI safety basics with voice discussion and case references.',
-      'es-ES': 'Planifica una clase practica de fundamentos de seguridad en IA con discusion por voz y casos de referencia.',
-    },
-    classroomPrompt: {
-      'zh-CN': '请设计一节 AI 安全实战导向课程，包含风险识别、越权与数据泄露案例、提示词注入示例、防护清单与课堂辩论环节。输出分阶段教学安排，并给出可直接执行的课堂活动。',
-      'en-US': 'Design a practical AI safety lesson with risk identification, misuse and data leakage cases, prompt-injection examples, mitigation checklists, and a structured debate segment. Output a phase-based teaching flow with executable class activities.',
-      'es-ES': 'Disena una clase practica de seguridad en IA con identificacion de riesgos, casos de abuso y fuga de datos, ejemplos de prompt injection, checklist de mitigacion y un segmento de debate estructurado. Entrega un flujo por fases con actividades ejecutables.',
-    },
-    videoPrompt: {
-      'zh-CN': '生成一段 30-32 秒安全教育短片：展示 AI 应用中的风险路径、告警提示与防护动作，画面专业简洁，强调"识别风险-设置边界-持续监控"三步法。',
-      'en-US': 'Generate a 30-32 second safety explainer clip that visualizes AI risk paths, alerts, and mitigations, emphasizing a three-step loop: identify risks, enforce boundaries, and monitor continuously.',
-      'es-ES': 'Genera un clip explicativo de 30-32 segundos que visualice rutas de riesgo en IA, alertas y mitigaciones, destacando un ciclo de tres pasos: identificar riesgos, imponer limites y monitorear continuamente.',
-    },
-    defaults: { webSearch: true, includeVoice: true, includeVideoSearch: true, includeVideoGeneration: false },
-  },
-  {
-    id: 'rl-decision-simulation',
-    requirement: {
-      'zh-CN': '设计一节强化学习决策模拟课，包含情境推演与策略反馈。',
-      'en-US': 'Design a reinforcement learning decision simulation class with scenario gameplay and strategy feedback.',
-      'es-ES': 'Disena una clase de simulacion de decisiones con aprendizaje por refuerzo, con escenarios y retroalimentacion estrategica.',
-    },
-    classroomPrompt: {
-      'zh-CN': '请输出一节强化学习课堂，围绕状态、动作、奖励、策略更新展开。加入简化环境模拟（例如机器人路径选择）和分组对抗环节，最后对比不同策略的收益与稳定性。',
-      'en-US': 'Create an RL class centered on state, action, reward, and policy updates. Include a simplified environment simulation (e.g., robot path selection), team-based strategy play, and a closing comparison of policy returns and stability.',
-      'es-ES': 'Crea una clase de aprendizaje por refuerzo centrada en estado, accion, recompensa y actualizacion de politica. Incluye una simulacion de entorno simplificada (por ejemplo, eleccion de rutas de un robot), dinamicas por equipos y una comparacion final de retorno y estabilidad de estrategias.',
-    },
-    videoPrompt: {
-      'zh-CN': '生成一段 32 秒 16:9 动画，展示智能体在网格环境中试错学习、奖励变化与策略收敛过程，使用路径高亮和回报曲线。',
-      'en-US': 'Generate a 32-second 16:9 animation showing an agent learning in a grid world through trial-and-error, with reward shifts and policy convergence using path highlights and return curves.',
-      'es-ES': 'Genera una animacion de 32 segundos en 16:9 mostrando a un agente aprendiendo por prueba y error en un entorno de rejilla, con cambios de recompensa y convergencia de politica usando rutas resaltadas y curvas de retorno.',
-    },
-    defaults: { webSearch: true, includeVoice: true, includeVideoSearch: true, includeVideoGeneration: true },
-  },
-  {
-    id: 'prompt-engineering-workshop',
-    requirement: {
-      'zh-CN': '创建一节 Prompt Engineering 工作坊，包含错误示例与改写练习。',
-      'en-US': 'Create a prompt engineering workshop with failure examples and rewrite drills.',
-      'es-ES': 'Crea un taller de Prompt Engineering con ejemplos de fallo y ejercicios de reescritura.',
-    },
-    classroomPrompt: {
-      'zh-CN': '请设计一节 Prompt Engineering 工作坊课程，覆盖目标定义、上下文约束、输出格式控制与评估迭代。提供至少 3 个错误 prompt 诊断案例，并给出逐步改写任务。',
-      'en-US': 'Design a prompt engineering workshop covering objective framing, context constraints, output formatting control, and evaluation loops. Include at least three failed prompt diagnosis cases and guided rewrite exercises.',
-      'es-ES': 'Disena un taller de Prompt Engineering que cubra definicion de objetivos, restricciones de contexto, control del formato de salida y ciclos de evaluacion. Incluye al menos 3 casos de diagnostico de prompts fallidos y ejercicios guiados de reescritura.',
-    },
-    videoPrompt: {
-      'zh-CN': '生成一段 30 秒教学片段，展示 prompt 从模糊到结构化的优化过程，包含前后对比卡片、关键词高亮与结果质量变化。',
-      'en-US': 'Generate a 30-second teaching clip visualizing prompt refinement from vague to structured, with before/after cards, keyword highlights, and quality outcome shifts.',
-      'es-ES': 'Genera un clip didactico de 30 segundos que muestre el refinamiento de prompts desde ambiguo a estructurado, con tarjetas antes/despues, palabras clave resaltadas y cambios de calidad.',
-    },
-    defaults: { webSearch: true, includeVoice: true, includeVideoSearch: true, includeVideoGeneration: false },
-  },
-  {
-    id: 'multimodal-agent-pipeline',
-    requirement: {
-      'zh-CN': '搭建一节多模态智能体协作课，串联文本、语音与视频任务。',
-      'en-US': 'Build a multimodal agent collaboration class connecting text, voice, and video tasks.',
-      'es-ES': 'Construye una clase de colaboracion multimodal de agentes conectando tareas de texto, voz y video.',
-    },
-    classroomPrompt: {
-      'zh-CN': '请生成一节多模态智能体协作课程，重点讲解任务拆解、角色协同、工具调用与结果评估。课堂中需包含文本分析、语音互动与视频参考三种模态联动示例。',
-      'en-US': 'Generate a multimodal agent collaboration lesson focused on task decomposition, role coordination, tool invocation, and outcome evaluation. Include integrated examples across text analysis, voice interaction, and video reference workflows.',
-      'es-ES': 'Genera una clase de colaboracion multimodal de agentes centrada en descomposicion de tareas, coordinacion de roles, uso de herramientas y evaluacion de resultados. Incluye ejemplos integrados de analisis de texto, interaccion por voz y referencia de video.',
-    },
-    videoPrompt: {
-      'zh-CN': '生成一段 32 秒教学动画，演示多智能体流水线：需求输入、角色分工、工具调用、结果汇总与质量复核，视觉风格简约科技。',
-      'en-US': 'Generate a 32-second educational animation of a multi-agent pipeline: requirement intake, role assignment, tool calls, result aggregation, and quality review in a clean modern style.',
-      'es-ES': 'Genera una animacion educativa de 32 segundos sobre un pipeline multiagente: entrada de requisitos, asignacion de roles, llamadas a herramientas, agregacion de resultados y control de calidad en un estilo moderno y limpio.',
-    },
-    defaults: { webSearch: true, includeVoice: true, includeVideoSearch: true, includeVideoGeneration: true },
-  },
-];
+    defaults: { webSearch: false, includeVoice: true, includeVideoSearch: false, includeVideoGeneration: false },
+  };
+}
 
-/**
- * Curated presets plus one entry per verified open course. The course entries
- * come from `@/lib/courses/practice-presets`, so the dropdown and the
- * `/api/courses/open-source` catalogue can never drift apart.
- */
-const requirementPresets: RequirementPreset[] = [...curatedPresets, ...OPEN_COURSE_PRESETS];
+const requirementPresets: RequirementPreset[] = LEARNING_DOMAINS.map(buildDomainPreset);
 
 const agentLocaleZh: Record<string, { name: string; persona: string }> = {
   'agent-teacher': { name: 'AI 教师', persona: '主讲并控节奏。' },
@@ -316,9 +224,8 @@ export default function PracticePage() {
     // Course presets carry a short name; curated ones show the requirement itself.
     label: preset.label?.[draft.language] ?? preset.requirement[draft.language],
   }));
-  const curatedPresetOptions = filterPresetsByDomains(localizedPresets.filter((preset) => preset.group === 'curated'), preferredDomains);
-  const openCoursePresetOptions = filterPresetsByDomains(localizedPresets.filter((preset) => preset.group === 'open-course'), preferredDomains);
-  const hasVisiblePresets = curatedPresetOptions.length > 0 || openCoursePresetOptions.length > 0;
+  const visiblePresetOptions = filterPresetsByDomains(localizedPresets, preferredDomains);
+  const hasVisiblePresets = visiblePresetOptions.length > 0;
   const selectedPresetByRequirement = requirementPresets.find((preset) => preset.requirement[draft.language] === draft.requirement);
   const selectedPresetId = draft.promptHints?.presetId || selectedPresetByRequirement?.id || '';
   const selectedAgentIds = draft.agentConfig?.selectedIds || DEFAULT_SELECTED_AGENT_IDS;
@@ -562,12 +469,15 @@ export default function PracticePage() {
               <p className="panel-section__label">{text.courseRequirement}</p>
               <select className="preset-select" value={selectedPresetId} onChange={(event) => applyPreset(event.target.value)}>
                 <option value="">{text.selectPreset}</option>
-                <optgroup label={text.presetGroupCurated}>
-                  {curatedPresetOptions.map((preset) => (<option key={preset.id} value={preset.id}>{preset.label}</option>))}
-                </optgroup>
-                <optgroup label={text.presetGroupOpenCourse}>
-                  {openCoursePresetOptions.map((preset) => (<option key={preset.id} value={preset.id}>{preset.label}</option>))}
-                </optgroup>
+                {LEARNING_DOMAIN_GROUPS.map((group) => {
+                  const options = visiblePresetOptions.filter((preset) => preset.group === group.id);
+                  if (options.length === 0) return null;
+                  return (
+                    <optgroup key={group.id} label={getDomainGroupLabel(group.id, draft.language)}>
+                      {options.map((preset) => (<option key={preset.id} value={preset.id}>{preset.label}</option>))}
+                    </optgroup>
+                  );
+                })}
               </select>
               {preferredDomains.length > 0 && !hasVisiblePresets ? (
                 <p className="composer-hint" role="status">{text.noMatchingPreset}</p>
