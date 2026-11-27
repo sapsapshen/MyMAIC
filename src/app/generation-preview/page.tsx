@@ -12,7 +12,17 @@ import { islandLightAccent } from '@/components/island/island-palette';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { getMessages, getStepTitles, getStepDescriptions } from '@/lib/i18n';
 import { SubscribeFooter } from '@/components/subscribe-footer';
-import { buildAgentsFromDraft, buildScenesFromDraft, buildScenesFromPptPreview, generationSteps, getGenerationStepsForDraft } from '@/lib/mock';
+import {
+  buildAgentsFromDraft,
+  buildSceneActionsFromContent,
+  buildSceneContentFromDraft,
+  buildScenesFromDraft,
+  buildScenesFromPptPreview,
+  generationSteps,
+  getGenerationStepsForDraft,
+  isRetryableStreamError,
+  isRetryableStreamStatus,
+} from '@/lib/mock';
 import { buildVideoGenerationRuntimeSettings } from '@/lib/provider-settings';
 import { sanitizeForUiLanguage } from '@/lib/ui-text-sanitizer';
 import {
@@ -123,6 +133,8 @@ export default function GenerationPreviewPage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [statusMessage, setStatusMessage] = useState('Preparing generation pipeline.');
   const [error, setError] = useState<string | null>(null);
+  /** 非致命降级说明：与致命 error 分开显示，避免把可继续生成误报为失败。 */
+  const [degradedNotes, setDegradedNotes] = useState<string[]>([]);
   const [sources, setSources] = useState<ResearchSource[]>([]);
   const [, setPdfSummary] = useState<PdfAnalysisResult | null>(null);
   const [firstSceneContent, setFirstSceneContent] = useState<SceneContentResult | null>(null);
@@ -140,6 +152,9 @@ export default function GenerationPreviewPage() {
     ),
     [language],
   );
+  const noteDegraded = useCallback((note: string) => {
+    setDegradedNotes((previous) => (previous.includes(note) ? previous : [...previous, note]));
+  }, []);
 
   const text = useMemo(() => getMessages(language, 'generation'), [language]);
   const stepTitles = useMemo(() => getStepTitles(language), [language]);
@@ -359,19 +374,27 @@ export default function GenerationPreviewPage() {
             setActiveIndex(pdfStepIndex);
           }
           setStatusMessage(text.readingPdf);
-          const pdfResponse = await fetch('/api/parse-pdf', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ draft: session.draft }),
-            signal: controller.signal,
-          });
+          try {
+            const pdfResponse = await fetch('/api/parse-pdf', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ draft: session.draft }),
+              signal: controller.signal,
+            });
 
-          if (!pdfResponse.ok) {
-            throw new Error(text.pdfFailed);
+            if (pdfResponse.ok) {
+              parsedPdf = (await pdfResponse.json()) as PdfAnalysisResult;
+              setPdfSummary(parsedPdf);
+            } else {
+              noteDegraded(text.pdfDegraded);
+              setStatusMessage(text.pdfDegraded);
+            }
+          } catch (pdfError) {
+            if (controller.signal.aborted) return;
+            console.warn('[generation-preview] PDF parsing failed; continuing with the written goal', pdfError);
+            noteDegraded(text.pdfDegraded);
+            setStatusMessage(text.pdfDegraded);
           }
-
-          parsedPdf = (await pdfResponse.json()) as PdfAnalysisResult;
-          setPdfSummary(parsedPdf);
         }
 
         if (session.draft.webSearch) {
@@ -410,41 +433,52 @@ export default function GenerationPreviewPage() {
         }
 
         if (session.draft.includeVideoSearch) {
-          setStatusMessage(text.searchingExternalVideos);
-          const externalVideoResponse = await fetch('/api/video-search/external', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ draft: session.draft }),
-            signal: controller.signal,
-          });
+          try {
+            setStatusMessage(text.searchingExternalVideos);
+            const externalVideoResponse = await fetch('/api/video-search/external', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ draft: session.draft }),
+              signal: controller.signal,
+            });
 
-          if (!externalVideoResponse.ok) {
-            throw new Error(text.externalVideoSearchFailed);
+            if (!externalVideoResponse.ok) {
+              throw new Error(text.externalVideoSearchFailed);
+            }
+
+            const externalVideoPayload = (await externalVideoResponse.json()) as {
+              videos: ExternalVideoResult[];
+            };
+            externalVideoResults = externalVideoPayload.videos;
+            setExternalVideos(externalVideoPayload.videos);
+
+            setStatusMessage(text.searchingInternalVideos);
+            const internalVideoResponse = await fetch('/api/video-search/internal', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ draft: session.draft }),
+              signal: controller.signal,
+            });
+
+            if (!internalVideoResponse.ok) {
+              throw new Error(text.internalVideoSearchFailed);
+            }
+
+            const internalVideoPayload = (await internalVideoResponse.json()) as {
+              chunks: InternalVideoChunkResult[];
+            };
+            internalVideoResults = internalVideoPayload.chunks;
+            setInternalVideoChunks(internalVideoPayload.chunks);
+          } catch (videoSearchError) {
+            if (controller.signal.aborted) return;
+            console.warn('[generation-preview] video search failed; continuing without video references', videoSearchError);
+            externalVideoResults = [];
+            internalVideoResults = [];
+            setExternalVideos([]);
+            setInternalVideoChunks([]);
+            noteDegraded(text.videoSearchDegraded);
+            setStatusMessage(text.videoSearchDegraded);
           }
-
-          const externalVideoPayload = (await externalVideoResponse.json()) as {
-            videos: ExternalVideoResult[];
-          };
-          externalVideoResults = externalVideoPayload.videos;
-          setExternalVideos(externalVideoPayload.videos);
-
-          setStatusMessage(text.searchingInternalVideos);
-          const internalVideoResponse = await fetch('/api/video-search/internal', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ draft: session.draft }),
-            signal: controller.signal,
-          });
-
-          if (!internalVideoResponse.ok) {
-            throw new Error(text.internalVideoSearchFailed);
-          }
-
-          const internalVideoPayload = (await internalVideoResponse.json()) as {
-            chunks: InternalVideoChunkResult[];
-          };
-          internalVideoResults = internalVideoPayload.chunks;
-          setInternalVideoChunks(internalVideoPayload.chunks);
         }
 
         let nextSessionWithTask = session;
@@ -601,199 +635,264 @@ export default function GenerationPreviewPage() {
         }
 
         setStatusMessage(text.draftingScene);
-        const contentResponse = await fetch('/api/generate/scene-content', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            draft: session.draft,
-            sceneIndex: 0,
-            sources: research?.sources ?? [],
-          }),
-          signal: controller.signal,
-        });
+        let content: SceneContentResult;
+        try {
+          const contentResponse = await fetch('/api/generate/scene-content', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              draft: session.draft,
+              sceneIndex: 0,
+              sources: research?.sources ?? [],
+            }),
+            signal: controller.signal,
+          });
 
-        if (!contentResponse.ok) {
-          throw new Error(text.sceneContentFailed);
+          if (!contentResponse.ok) {
+            throw new Error(text.sceneContentFailed);
+          }
+          content = (await contentResponse.json()) as SceneContentResult;
+        } catch (contentError) {
+          if (controller.signal.aborted) return;
+          console.warn('[generation-preview] scene-content failed; using deterministic local draft', contentError);
+          content = buildSceneContentFromDraft(session.draft, 0, research?.sources ?? []);
+          noteDegraded(text.sceneContentDegraded);
+          setStatusMessage(text.sceneContentDegraded);
         }
-
-        const content = (await contentResponse.json()) as SceneContentResult;
         setFirstSceneContent(content);
 
         setStatusMessage(text.sequencingActions);
-        const actionsResponse = await fetch('/api/generate/scene-actions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ content }),
-          signal: controller.signal,
-        });
+        let actionPlan: SceneActionResult;
+        try {
+          const actionsResponse = await fetch('/api/generate/scene-actions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content }),
+            signal: controller.signal,
+          });
 
-        if (!actionsResponse.ok) {
-          throw new Error(text.sceneActionsFailed);
+          if (!actionsResponse.ok) {
+            throw new Error(text.sceneActionsFailed);
+          }
+          actionPlan = (await actionsResponse.json()) as SceneActionResult;
+        } catch (actionsError) {
+          if (controller.signal.aborted) return;
+          console.warn('[generation-preview] scene-actions failed; using deterministic local actions', actionsError);
+          actionPlan = buildSceneActionsFromContent(content);
+          noteDegraded(text.sceneActionsDegraded);
+          setStatusMessage(text.sceneActionsDegraded);
         }
-
-        const actionPlan = (await actionsResponse.json()) as SceneActionResult;
         setFirstSceneActions(actionPlan);
 
-        const response = await fetch('/api/generate-classroom/stream', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            draft: session.draft,
-            classroomId: session.classroomId,
-            classroomTitle: session.classroomTitle,
-            pptPreview: session.pptPreview ?? null,
-            videoGenerationTaskId: submittedVideoTask?.id,
-            parsedPdf,
-            sources: research?.sources ?? [],
-          }),
-          signal: controller.signal,
-        });
+        type StreamOutcome =
+          | { status: 'done'; classroom: ClassroomPayload }
+          | { status: 'error'; message: string; retryable: boolean }
+          | { status: 'aborted' };
 
-        if (!response.ok) {
-          const errorPayload = (await response.json().catch(() => null)) as {
-            code?: string;
-          } | null;
-
-          if (
-            response.status === 401
-            || (response.status === 403 && errorPayload?.code === 'AUTH_TEACHER_REQUIRED')
-          ) {
-            throw new Error(text.teacherRequired);
+        // 只重试网络错误 / 5xx / 429。服务端失败时会回补预占额度，
+        // 所以重试不会重复扣费；业务错误（401/403/SSE error）不重试。
+        const runGenerationStream = async (): Promise<StreamOutcome> => {
+          let response: Response;
+          try {
+            response = await fetch('/api/generate-classroom/stream', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                draft: session.draft,
+                classroomId: session.classroomId,
+                classroomTitle: session.classroomTitle,
+                pptPreview: session.pptPreview ?? null,
+                videoGenerationTaskId: submittedVideoTask?.id,
+                parsedPdf,
+                sources: research?.sources ?? [],
+                language,
+              }),
+              signal: controller.signal,
+            });
+          } catch (fetchError) {
+            if (controller.signal.aborted) return { status: 'aborted' };
+            console.warn('[generation-preview] stream request failed', fetchError);
+            return { status: 'error', message: text.streamFailed, retryable: true };
           }
 
-          throw new Error(text.streamFailed);
-        }
-
-        if (!response.body) {
-          throw new Error(text.streamFailed);
-        }
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = '';
-
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-
-          const chunks = buffer.split('\n\n');
-          buffer = chunks.pop() || '';
-
-          for (const chunk of chunks) {
-            const line = chunk
-              .split('\n')
-              .find((entry) => entry.startsWith('data:'));
-
-            if (!line) continue;
-
-            const payload = JSON.parse(line.slice(5).trim()) as
-              | GenerationStepEvent
-              | GenerationDoneEvent
-              | GenerationErrorEvent;
-
-            if (payload.type === 'step') {
-              const nextIndex = activeSteps.findIndex((step) => step.id === payload.stepId);
-              if (nextIndex >= 0) {
-                setActiveIndex(nextIndex);
-              }
-              const localizedStatus = stepDescriptions[payload.stepId];
-              setStatusMessage(localizedStatus || payload.statusMessage);
-              continue;
+          if (!response.ok) {
+            const errorPayload = (await response.json().catch(() => null)) as { code?: string } | null;
+            if (
+              response.status === 401
+              || (response.status === 403 && errorPayload?.code === 'AUTH_TEACHER_REQUIRED')
+            ) {
+              return { status: 'error', message: text.teacherRequired, retryable: false };
             }
+            return {
+              status: 'error',
+              message: text.streamFailed,
+              retryable: isRetryableStreamStatus(response.status),
+            };
+          }
 
-            if (payload.type === 'done') {
-              const generatedVideos = loadGeneratedClassroomVideos();
-              saveGenerationSession({
-                ...nextSessionWithTask,
-                parsedPdf,
-                research,
-                externalVideos: externalVideoResults,
-                internalVideoChunks: internalVideoResults,
-                videoGenerationTaskId: submittedVideoTask?.id,
-              });
+          if (!response.body) {
+            return { status: 'error', message: text.streamFailed, retryable: false };
+          }
 
-              if (submittedVideoTask?.status === 'completed' && submittedVideoTask.outputUrl) {
-                saveGeneratedClassroomVideo({
-                  classroomId: session.classroomId,
-                  classroomTitle: session.classroomTitle,
-                  outputUrl: submittedVideoTask.outputUrl,
-                  mode: submittedVideoTask.mode,
-                  renderEngine: submittedVideoTask.renderEngine,
-                  taskId: submittedVideoTask.id,
-                  updatedAt: Date.now(),
-                });
-              } else if (generatedVideos[session.classroomId]) {
-                // Keep previously saved generated video metadata when current run has no completed output yet.
-                saveGeneratedClassroomVideo(generatedVideos[session.classroomId]);
-              }
+          try {
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
 
-              if (session.draft.includeVideoGeneration) {
-                const taskId = submittedVideoTask?.id;
-                if (!taskId) {
-                  setError(text.videoRequiredBeforeClassroom);
-                  return;
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+
+              const chunks = buffer.split('\n\n');
+              buffer = chunks.pop() || '';
+
+              for (const chunk of chunks) {
+                const line = chunk
+                  .split('\n')
+                  .find((entry) => entry.startsWith('data:'));
+
+                if (!line) continue;
+
+                const payload = JSON.parse(line.slice(5).trim()) as
+                  | GenerationStepEvent
+                  | GenerationDoneEvent
+                  | GenerationErrorEvent;
+
+                if (payload.type === 'step') {
+                  const nextIndex = activeSteps.findIndex((step) => step.id === payload.stepId);
+                  if (nextIndex >= 0) {
+                    setActiveIndex(nextIndex);
+                  }
+                  const localizedStatus = stepDescriptions[payload.stepId];
+                  setStatusMessage(localizedStatus || payload.statusMessage);
+                  continue;
                 }
 
-                let finalTask = submittedVideoTask;
+                if (payload.type === 'done') {
+                  const generatedVideos = loadGeneratedClassroomVideos();
+                  saveGenerationSession({
+                    ...nextSessionWithTask,
+                    parsedPdf,
+                    research,
+                    externalVideos: externalVideoResults,
+                    internalVideoChunks: internalVideoResults,
+                    videoGenerationTaskId: submittedVideoTask?.id,
+                  });
 
-                if (!finalTask || finalTask.status !== 'completed' || !finalTask.outputUrl) {
-                  setStatusMessage(text.videoRequiredBeforeClassroom);
-                  const maxPollAttempts = getVideoPollMaxAttempts(
-                    finalTask || submittedVideoTask || null,
-                    estimatedVideoSlideCount,
-                  );
-                  for (let attempt = 0; attempt < maxPollAttempts; attempt += 1) {
-                    await new Promise((resolve) => window.setTimeout(resolve, VIDEO_POLL_INTERVAL_MS));
-
-                    const taskResponse = await fetch(`/api/video-generation/task/${taskId}`, {
-                      method: 'GET',
-                      cache: 'no-store',
-                      signal: controller.signal,
+                  if (submittedVideoTask?.status === 'completed' && submittedVideoTask.outputUrl) {
+                    saveGeneratedClassroomVideo({
+                      classroomId: session.classroomId,
+                      classroomTitle: session.classroomTitle,
+                      outputUrl: submittedVideoTask.outputUrl,
+                      mode: submittedVideoTask.mode,
+                      renderEngine: submittedVideoTask.renderEngine,
+                      taskId: submittedVideoTask.id,
+                      updatedAt: Date.now(),
                     });
+                  } else if (generatedVideos[session.classroomId]) {
+                    // Keep previously saved generated video metadata when current run has no completed output yet.
+                    saveGeneratedClassroomVideo(generatedVideos[session.classroomId]);
+                  }
 
-                    if (!taskResponse.ok) {
-                      continue;
+                  if (session.draft.includeVideoGeneration) {
+                    const taskId = submittedVideoTask?.id;
+                    if (!taskId) {
+                      return { status: 'error', message: text.videoRequiredBeforeClassroom, retryable: false };
                     }
 
-                    const taskPayload = (await taskResponse.json()) as { task: VideoGenerationTask };
-                    finalTask = taskPayload.task;
-                    setVideoTask(finalTask);
+                    let finalTask = submittedVideoTask;
 
-                    if (finalTask.status === 'completed' && finalTask.outputUrl) {
-                      saveGeneratedClassroomVideo({
-                        classroomId: session.classroomId,
-                        classroomTitle: session.classroomTitle,
-                        outputUrl: finalTask.outputUrl,
-                        mode: finalTask.mode,
-                        renderEngine: finalTask.renderEngine,
-                        taskId: finalTask.id,
-                        updatedAt: Date.now(),
-                      });
-                      break;
+                    if (!finalTask || finalTask.status !== 'completed' || !finalTask.outputUrl) {
+                      setStatusMessage(text.videoRequiredBeforeClassroom);
+                      const maxPollAttempts = getVideoPollMaxAttempts(
+                        finalTask || submittedVideoTask || null,
+                        estimatedVideoSlideCount,
+                      );
+                      for (let poll = 0; poll < maxPollAttempts; poll += 1) {
+                        await new Promise((resolve) => window.setTimeout(resolve, VIDEO_POLL_INTERVAL_MS));
+
+                        const taskResponse = await fetch(`/api/video-generation/task/${taskId}`, {
+                          method: 'GET',
+                          cache: 'no-store',
+                          signal: controller.signal,
+                        });
+
+                        if (!taskResponse.ok) {
+                          continue;
+                        }
+
+                        const taskPayload = (await taskResponse.json()) as { task: VideoGenerationTask };
+                        finalTask = taskPayload.task;
+                        setVideoTask(finalTask);
+
+                        if (finalTask.status === 'completed' && finalTask.outputUrl) {
+                          saveGeneratedClassroomVideo({
+                            classroomId: session.classroomId,
+                            classroomTitle: session.classroomTitle,
+                            outputUrl: finalTask.outputUrl,
+                            mode: finalTask.mode,
+                            renderEngine: finalTask.renderEngine,
+                            taskId: finalTask.id,
+                            updatedAt: Date.now(),
+                          });
+                          break;
+                        }
+
+                        if (finalTask.status === 'failed') {
+                          return {
+                            status: 'error',
+                            message: finalTask.error || text.videoFailed,
+                            retryable: false,
+                          };
+                        }
+                      }
                     }
 
-                    if (finalTask.status === 'failed') {
-                      setError(finalTask.error || text.videoFailed);
-                      return;
+                    if (!finalTask || finalTask.status !== 'completed' || !finalTask.outputUrl) {
+                      return { status: 'error', message: text.videoRequiredBeforeClassroom, retryable: false };
                     }
                   }
+
+                  return { status: 'done', classroom: payload.classroom };
                 }
 
-                if (!finalTask || finalTask.status !== 'completed' || !finalTask.outputUrl) {
-                  setError(text.videoRequiredBeforeClassroom);
-                  return;
+                if (payload.type === 'error') {
+                  // 服务端已回补额度；这是业务失败，不做网络重试。
+                  return {
+                    status: 'error',
+                    message: payload.message || text.generationFailed,
+                    retryable: false,
+                  };
                 }
               }
-
-              finalizeGeneration(session, payload.classroom);
-              return;
             }
-
-            if (payload.type === 'error') {
-              throw new Error(payload.message);
-            }
+          } catch (streamError) {
+            if (controller.signal.aborted) return { status: 'aborted' };
+            const detail = streamError instanceof Error ? streamError.message : '';
+            return {
+              status: 'error',
+              message: detail || text.generationFailed,
+              retryable: isRetryableStreamError(streamError),
+            };
           }
+
+          return { status: 'error', message: text.generationFailed, retryable: false };
+        };
+
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          const outcome = await runGenerationStream();
+          if (outcome.status === 'aborted') return;
+          if (outcome.status === 'done') {
+            finalizeGeneration(session, outcome.classroom);
+            return;
+          }
+          if (!outcome.retryable || attempt === 1) {
+            setError(outcome.message);
+            return;
+          }
+          noteDegraded(text.streamRetrying);
+          setStatusMessage(text.streamRetrying);
         }
       } catch (streamError) {
         if (controller.signal.aborted) return;
@@ -808,11 +907,18 @@ export default function GenerationPreviewPage() {
     activeSteps,
     estimatedVideoSlideCount,
     finalizeGeneration,
+    language,
     localizedActiveSteps,
+    noteDegraded,
     pptSlidesPayload,
     runtimeProviderSettings,
     session,
     text.draftingScene,
+    text.pdfDegraded,
+    text.videoSearchDegraded,
+    text.sceneContentDegraded,
+    text.sceneActionsDegraded,
+    text.streamRetrying,
     text.externalVideoSearchFailed,
     text.generationFailed,
     text.internalVideoSearchFailed,
@@ -1222,6 +1328,14 @@ export default function GenerationPreviewPage() {
             <strong className="gen-status-card__value">{draftedScenes.length}</strong>
           </div>
         </div>
+
+        {degradedNotes.length > 0 ? (
+          <div className="gen-status-row" style={{ gridColumn: 'span 4' }} role="status" aria-live="polite">
+            <div className="gen-status-card gen-status-card--warning">
+              {degradedNotes.map((note) => <p key={note} style={{ margin: 0 }}>{note}</p>)}
+            </div>
+          </div>
+        ) : null}
 
         <section className="gen-video-console gen-video-console--bare" style={{ gridColumn: 'span 4' }}>
           <div className="gen-video-console__summary">

@@ -25,7 +25,9 @@ body.mymaic-redesign-body:has(.classroom-page--runtime) .plat-progress {
    Use min-height (not a pinned height + hidden overflow): the shell still fills one
    viewport, but the document stays scrollable so the subscribe footer is reachable. */
 body.mymaic-redesign-body .classroom-page--runtime {
-  --classroom-chrome-offset: calc(var(--plat-nav-height, 72px) + 80px);
+  /* Sticky chrome already occupies the nav lane; reserving another 80px here
+     left a visible empty band above the sample classroom. */
+  --classroom-chrome-offset: var(--plat-nav-height, 72px);
   display: grid !important;
   grid-template-rows: auto minmax(0, 1fr) !important;
   min-height: calc(100dvh - var(--classroom-chrome-offset)) !important;
@@ -123,6 +125,11 @@ body.mymaic-redesign-body .classroom-page--runtime .plat-classroom-topbar__scene
   background: var(--c-primary);
   transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* The sample-classroom banner sits directly under the topbar. */
+body.mymaic-redesign-body:has(.classroom-page--runtime) .plat-demo-banner {
+  margin-top: 0 !important;
+}
+
 /* ═══ 3. VIEWPORT (quiz/PBL scroll) ═══ */
 
 .classroom-page--runtime > .cr-viewport {

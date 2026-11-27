@@ -1,5 +1,6 @@
 'use client';
 
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Compass, CreditCard, GraduationCap, LogIn, Palette, PenLine, PlayCircle } from 'lucide-react';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
@@ -22,6 +23,13 @@ const COPY = {
     closeTitle: '从一句话目标开始',
     closeText: '路线图结束。下一步直接在创作页写下你的课堂目标。',
     closeCta: '开始创建课堂',
+    certificateTitle: '学习路径证书',
+    certificateText: '按顺序完成下方四个步骤，即可生成一张学习完成纪念证书，记录你走过的创作路径。',
+    certificateDisclaimer: '此证书仅记录本站在学习路径中的完成情况，不是学历、资格或官方认证。',
+    certificateDownload: '下载纪念证书',
+    certificateProgress: '完成进度',
+    certificateReady: '四步已完成，可下载证书',
+    certificateStepPrefix: '已完成步骤',
     coreSteps: [
       { index: '01', tag: '账号', title: '登录', text: '先确认身份，后续工作台、订阅和课堂状态都复用这套账号。', href: '/auth?redirect=%2Fmentor&focus=auth-email', cta: '登录邮箱输入框' },
       { index: '02', tag: '需求', title: '写目标', text: '在创作页需求框中写清学习对象、目标和预期产出。', href: '/practice?focus=requirement-composer-input', cta: '创作页需求输入框' },
@@ -50,6 +58,13 @@ const COPY = {
     closeTitle: 'Start with a real goal',
     closeText: 'The map ends here. Next, write your classroom goal in the practice page.',
     closeCta: 'Create a classroom',
+    certificateTitle: 'Learning path certificate',
+    certificateText: 'Complete the four steps below to generate a keepsake certificate that records your path through MyMAIC.',
+    certificateDisclaimer: 'This certificate records in-site learning progress only. It is not an academic, professional, or official credential.',
+    certificateDownload: 'Download keepsake certificate',
+    certificateProgress: 'Progress',
+    certificateReady: 'All four steps complete — certificate ready',
+    certificateStepPrefix: 'Steps completed',
     coreSteps: [
       { index: '01', tag: 'Account', title: 'Sign in', text: 'Lock identity first so workspace, subscription, and classroom state stay connected.', href: '/auth?redirect=%2Fmentor&focus=auth-email', cta: 'Auth email field' },
       { index: '02', tag: 'Brief', title: 'Write the goal', text: 'State learner, objective, and outcome in the practice requirement box.', href: '/practice?focus=requirement-composer-input', cta: 'Practice requirement box' },
@@ -78,6 +93,13 @@ const COPY = {
     closeTitle: 'Empieza con un objetivo real',
     closeText: 'El mapa termina aqui. El siguiente paso es escribir tu objetivo de aula en la pagina de practica.',
     closeCta: 'Crear un aula',
+    certificateTitle: 'Certificado de ruta de aprendizaje',
+    certificateText: 'Completa los cuatro pasos siguientes para generar un certificado conmemorativo de tu recorrido por MyMAIC.',
+    certificateDisclaimer: 'Este certificado solo registra el avance dentro del sitio; no es un titulo academico, profesional ni oficial.',
+    certificateDownload: 'Descargar certificado',
+    certificateProgress: 'Progreso',
+    certificateReady: 'Cuatro pasos completados: certificado listo',
+    certificateStepPrefix: 'Pasos completados',
     coreSteps: [
       { index: '01', tag: 'Cuenta', title: 'Entrar', text: 'Confirma identidad para reutilizar cuenta, suscripcion y estado del aula.', href: '/auth?redirect=%2Fmentor&focus=auth-email', cta: 'Correo de acceso' },
       { index: '02', tag: 'Objetivo', title: 'Escribir meta', text: 'Resume alumno, meta y resultado esperado en el cuadro de requisitos.', href: '/practice?focus=requirement-composer-input', cta: 'Cuadro de requisitos' },
@@ -102,9 +124,65 @@ const STEP_ICONS = {
   '07': Palette,
 } as const;
 
+const CERT_STORAGE_KEY = 'mymaic:guide-certificate-steps';
+
+function escapeXml(value: string): string {
+  return value.replace(/[<>&"']/g, (char) => ({
+    '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;',
+  })[char] ?? char);
+}
+
 export default function GuidePage() {
   const { isReady, language } = useUiPreferences();
   const copy = COPY[language] ?? COPY['zh-CN'];
+  const [completedSteps, setCompletedSteps] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(CERT_STORAGE_KEY);
+      if (!raw) return;
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed)) setCompletedSteps(parsed.filter((item): item is string => typeof item === 'string'));
+    } catch {
+      // corrupted or blocked storage — start with an empty checklist
+    }
+  }, []);
+
+  const toggleStep = (index: string) => {
+    setCompletedSteps((previous) => {
+      const next = previous.includes(index) ? previous.filter((item) => item !== index) : [...previous, index];
+      try { window.localStorage.setItem(CERT_STORAGE_KEY, JSON.stringify(next)); } catch { /* storage blocked */ }
+      return next;
+    });
+  };
+
+  const certificateReady = completedSteps.length >= copy.coreSteps.length;
+
+  const downloadCertificate = useCallback(() => {
+    const done = copy.coreSteps
+      .map((step, position) => ({ step, position }))
+      .filter(({ step }) => completedSteps.includes(step.index))
+      .map(({ step, position }) => `<text x="120" y="${430 + position * 46}" font-size="22" fill="#10231b">${escapeXml(`${step.index}  ${step.title}`)}</text>`)
+      .join('');
+    const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#f7faf5"/>
+  <rect x="40" y="40" width="1120" height="720" fill="none" stroke="#176b4d" stroke-width="4"/>
+  <text x="120" y="170" font-family="sans-serif" font-size="26" letter-spacing="6" fill="#176b4d">MYMAIC · ${escapeXml(language)}</text>
+  <text x="120" y="250" font-family="sans-serif" font-size="48" font-weight="700" fill="#10231b">${escapeXml(copy.certificateTitle)}</text>
+  <text x="120" y="320" font-family="sans-serif" font-size="24" fill="#2e3d36">${escapeXml(copy.certificateStepPrefix)}: ${completedSteps.length}/${copy.coreSteps.length} · ${new Date().toISOString().slice(0, 10)}</text>
+  ${done}
+  <text x="120" y="690" font-family="sans-serif" font-size="18" fill="#55635c">${escapeXml(copy.certificateDisclaimer)}</text>
+</svg>`;
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'mymaic-learning-certificate.svg';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }, [completedSteps, copy, language]);
 
   if (!isReady) return <main className={styles.page} aria-busy="true" />;
 
@@ -208,6 +286,48 @@ export default function GuidePage() {
             </div>
           </div>
           <p className={styles.largeText} data-gsap-reveal>{copy.principlesText}</p>
+        </div>
+      </section>
+
+      <section className={styles.content} id="learning-certificate">
+        <div className={styles.contentInner}>
+          <div className={styles.sectionHeading} data-gsap-reveal>
+            <span className={styles.index}>04</span>
+            <div>
+              <span className={styles.label}>{copy.certificateTitle}</span>
+              <h2>{copy.certificateTitle}</h2>
+            </div>
+          </div>
+          <p className={styles.largeText} data-gsap-reveal>{copy.certificateText}</p>
+          <div className={styles.certificateKeepsake}>
+            <div className={styles.certificateSteps}>
+              {copy.coreSteps.map((step) => (
+                <label key={step.index} className={styles.certificateStep}>
+                  <input
+                    type="checkbox"
+                    checked={completedSteps.includes(step.index)}
+                    onChange={() => toggleStep(step.index)}
+                  />
+                  <span>{step.index} · {step.title}</span>
+                </label>
+              ))}
+            </div>
+            <div className={styles.certificateActions}>
+              <span>
+                {copy.certificateProgress}: {completedSteps.length}/{copy.coreSteps.length}
+                {certificateReady ? ` — ${copy.certificateReady}` : ''}
+              </span>
+              <button
+                type="button"
+                className={styles.cta}
+                disabled={!certificateReady}
+                onClick={downloadCertificate}
+              >
+                {copy.certificateDownload}
+              </button>
+            </div>
+            <p className={styles.certificateDisclaimer}>{copy.certificateDisclaimer}</p>
+          </div>
         </div>
       </section>
 

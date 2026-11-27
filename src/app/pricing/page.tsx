@@ -15,9 +15,17 @@ import { getIslandCopy } from '@/components/island/island-copy';
 import styles from './pricing.module.css';
 
 const PLAN_ICONS = {
+  'teacher-lite': BookOpen,
   teacher: BookOpen,
   student: GraduationCap,
 } as const;
+
+/** API 不可用时至少把三档公开价格展示出来，避免定价页空白。 */
+const FALLBACK_LESSON_PACKS: LessonPackSummary[] = [
+  { id: 'pack_single_lesson', code: 'single-lesson', name: '单节课', description: '生成 1 节完整课堂', currency: 'CNY', amountMinor: 1990, credits: 1, validDays: 30 },
+  { id: 'pack_twelve_lessons', code: 'twelve-lessons', name: '12 节课', description: '生成 12 节完整课堂', currency: 'CNY', amountMinor: 7900, credits: 12, validDays: 60 },
+  { id: 'pack_twenty_lessons', code: 'twenty-lessons', name: '20 节课', description: '生成 20 节完整课堂', currency: 'CNY', amountMinor: 19900, credits: 20, validDays: 90 },
+];
 
 const PRICING_THEME_CLASS: Record<ThemeId, string> = {
   'campus-light': styles.themeShell,
@@ -235,7 +243,7 @@ function PricingPageContent() {
   const activePlan = content.plans.find((plan) => plan.id === selectedPlan) ?? content.plans[0];
   const activeMethod = content.paymentMethods.find((method) => method.id === selectedMethod) ?? content.paymentMethods[0];
   const ActivePlanIcon = PLAN_ICONS[activePlan.id];
-  const selectedPlanSummary = plans.find((plan) => plan.audience === selectedPlan);
+  const selectedPlanSummary = plans.find((plan) => plan.code === activePlan.planCode);
   const hasTeacherAccess = session?.user?.entitlements.includes('teacher') ?? false;
   const hasStudentAccess = session?.user?.entitlements.includes('student') ?? false;
   const shellClassName = `${styles.shell} ${PRICING_THEME_CLASS[themeId] ?? styles.themeShell}`;
@@ -475,7 +483,7 @@ function PricingPageContent() {
       const response = await fetch('/api/billing/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ audience: selectedPlan, provider: selectedMethod }),
+        body: JSON.stringify({ audience: selectedPlan, planCode: activePlan.planCode, provider: selectedMethod }),
       });
       const payload = await response.json().catch(() => null) as {
         error?: string;
@@ -609,13 +617,12 @@ function PricingPageContent() {
   // A plain filter, not useMemo: this lives after the `!isReady` early return,
   // and a hook here would change the hook order between renders.
   const paidOrders = (session?.recentOrders ?? []).filter((order) => order.status === 'paid');
-  const schoolMailto = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
-    language === 'zh-CN'
-      ? 'MyMAIC 学校与团队询价'
-      : language === 'es-ES'
-        ? 'MyMAIC - presupuesto para escuelas y equipos'
-        : 'MyMAIC — schools and teams quote request',
-  )}`;
+  const displayedPacks = lessonPacks.length > 0 ? lessonPacks : FALLBACK_LESSON_PACKS;
+  const schoolMailto = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(content.schoolPlan.mailSubject)}&body=${encodeURIComponent(content.schoolPlan.mailBody)}`;
+  const customMailto = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(content.customPlan.mailSubject)}&body=${encodeURIComponent(content.customPlan.mailBody)}`;
+  const remarkLabel = language === 'zh-CN'
+    ? `${content.invoice.remarkLabel}（${content.invoice.optional}）`
+    : `${content.invoice.remarkLabel} (${content.invoice.optional})`;
 
   async function handleInvoiceSubmit() {
     if (!session?.authenticated || !invoiceOrderId || !invoiceBuyerTitle.trim() || !invoiceEmail.trim()) {
@@ -807,6 +814,7 @@ function PricingPageContent() {
             <p className={styles.schoolNote}>{content.schoolPlan.note}</p>
           </div>
         </div>
+        <p className={styles.schoolNote} role="note">{content.studentMinorNote}</p>
       </section>
 
       {/* Payment console */}
@@ -1006,7 +1014,7 @@ function PricingPageContent() {
 
                         <div>
                           <label className={styles.invoiceLabel} htmlFor="invoice-remark">
-                            {`${content.invoice.remarkLabel}（${content.invoice.optional}）`}
+                            {remarkLabel}
                           </label>
                           <input
                             id="invoice-remark"
@@ -1049,7 +1057,7 @@ function PricingPageContent() {
         </div>
       </section>
 
-      {lessonPacks.length > 0 ? (
+      {displayedPacks.length > 0 ? (
         <section className="ss-hero" id="lesson-packs" aria-labelledby="lesson-packs-title">
           <div className="ss-container" style={{ width: 'auto', maxWidth: 'none', boxSizing: 'border-box' }}>
             <span className="ss-kicker">Lesson packs</span>
@@ -1075,7 +1083,7 @@ function PricingPageContent() {
                 marginTop: 24,
               }}
             >
-              {lessonPacks.map((pack) => (
+              {displayedPacks.map((pack) => (
                 <article
                   key={pack.id}
                   style={{
@@ -1123,6 +1131,26 @@ function PricingPageContent() {
           </div>
         </section>
       ) : null}
+
+      {/* 额外收入：定制项目 / 模板投稿 + 视频按量计费 */}
+      <section className="ss-hero" id="custom-and-templates" aria-labelledby="custom-plan-title">
+        <div className="ss-container" style={{ width: 'auto', maxWidth: 'none', boxSizing: 'border-box' }}>
+          <span className="ss-kicker">{content.customPlan.label}</span>
+          <h2 className="ss-title" id="custom-plan-title">{content.customPlan.title}</h2>
+          <p className="ss-lead">{content.customPlan.body}</p>
+          <ul style={{ margin: '20px 0', paddingLeft: 20, lineHeight: 1.8 }}>
+            {content.customPlan.features.map((feature) => <li key={feature}>{feature}</li>)}
+          </ul>
+          <a className={styles.planCta} href={customMailto}>
+            <span>{content.customPlan.cta}</span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </a>
+          <div style={{ marginTop: 28, borderTop: '1px solid rgba(255,255,255,0.16)', paddingTop: 20 }}>
+            <h3 style={{ margin: 0, fontSize: 20 }}>{content.videoBilling.title}</h3>
+            <p className="ss-lead" style={{ marginTop: 10 }}>{content.videoBilling.body}</p>
+          </div>
+        </div>
+      </section>
 
     </main>
     <SubscribeFooter locale={language} />

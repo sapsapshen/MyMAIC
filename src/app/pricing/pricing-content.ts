@@ -1,10 +1,12 @@
 import type { UiLanguage } from '@/lib/hooks/use-ui-preferences';
 
-export type PricingPlanId = 'teacher' | 'student';
+export type PricingPlanId = 'teacher-lite' | 'teacher' | 'student';
 export type PaymentMethodId = 'paypal' | 'alipay' | 'wechat';
 
 export interface PricingPlan {
   id: PricingPlanId;
+  /** 对应 billing_plans.code，用于同角色多档套餐的精确下单。 */
+  planCode: string;
   name: string;
   audience: string;
   price: string;
@@ -35,6 +37,7 @@ interface PricingContent {
   comparisonTitle: string;
   comparisonBody: string;
   plans: PricingPlan[];
+  studentMinorNote: string;
   paymentSectionLabel: string;
   paymentSectionTitle: string;
   paymentSectionBody: string;
@@ -71,37 +74,67 @@ interface PricingContent {
     features: string[];
     cta: string;
     note: string;
+    mailSubject: string;
+    mailBody: string;
+  };
+  customPlan: {
+    label: string;
+    title: string;
+    body: string;
+    features: string[];
+    cta: string;
+    mailSubject: string;
+    mailBody: string;
+  };
+  videoBilling: {
+    title: string;
+    body: string;
   };
 }
 
 const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
   'zh-CN': {
     navLabel: '付费',
-    heroKicker: '教师与学生分层月付',
-    heroTitle: '把教师增效与学生进步，拆成两条清晰的月付订阅路径。',
+    heroKicker: '教师轻量版 / 完整版与学生月付',
+    heroTitle: '把教师增效与学生进步，拆成一目了然的月付订阅路径。',
     heroSubtitle:
-      '顶部入口统一收敛到专业付费页。教师方案聚焦备课、课堂编排与复盘；学生方案聚焦问答、诊断与个性化练习，按月结算，PayPal 直接跳转，支付宝与微信支付支持生成扫码支付。',
-    heroHighlights: ['按月付费', '教师 / 学生分开购买', 'PayPal / 支付宝 / 微信支付'],
+      '教师 ¥99/月为非定制轻量版，¥199/月含定制支持；学生 ¥49/月。单节课与额度包可按需购买，学校与培训机构按教师席位年费 + 实施培训费询价。PayPal 直接跳转，支付宝与微信支付支持扫码支付。',
+    heroHighlights: ['按月付费', '教师两档 / 学生分开购买', 'PayPal / 支付宝 / 微信支付'],
     planSectionLabel: 'Monthly plans',
-    planSectionTitle: '两类身份，两套节奏，一眼就能选对。',
+    planSectionTitle: '教师两档、学生一档，一眼就能选对。',
     comparisonTitle: '统一视觉，不打断决策',
     comparisonBody:
       '页面延续当前站点的玻璃感面板、品牌高亮与分层排版，只保留语种切换，不在付费流程中暴露主题切换，减少分心。',
     plans: [
       {
+        id: 'teacher-lite',
+        planCode: 'teacher-lite-monthly',
+        name: '教师轻量版',
+        audience: '适合已认证教师、个人备课与小班教学',
+        price: '¥99',
+        billingPeriod: '/月',
+        description: '非定制标准版：备课、课堂脚本、辅导与复盘，不含定制与实施支持。',
+        badge: '认证教师自助',
+        features: ['多智能体备课与课堂脚本', '学情洞察卡与复盘建议', '标准素材与视频工作流'],
+        cta: '选择教师轻量版',
+        helper: '按月续费，不附加定制服务；需要定制支持请选择 ¥199 完整版。',
+      },
+      {
         id: 'teacher',
-        name: '教师月付',
-        audience: '适合老师、教研组、内容负责人',
+        planCode: 'teacher-monthly',
+        name: '教师完整版',
+        audience: '适合需要定制支持、教研协作与采购留痕的团队',
         price: '¥199',
         billingPeriod: '/月',
-        description: '围绕备课提速、课堂协作、学情复盘与教案沉淀设计。',
-        badge: '专业教学控制台',
-        features: ['多智能体备课与课堂脚本', '学情洞察卡与复盘建议', '课堂素材与视频生成工作流'],
-        cta: '选择教师月付',
+        description: '在轻量版基础上包含定制支持、课堂协作与教案沉淀。',
+        badge: '含定制支持',
+        features: ['轻量版全部能力', '定制场景与脚本调整支持', '课堂协作、复盘与教案沉淀'],
+        cta: '选择教师完整版',
         helper: '按月续费，可随时调整团队采购节奏。',
       },
       {
         id: 'student',
+        planCode: 'student-monthly',
         name: '学生月付',
         audience: '适合个人学习者、训练营学员',
         price: '¥49',
@@ -113,6 +146,7 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
         helper: '以个人账户按月订阅，适合轻量持续学习。',
       },
     ],
+    studentMinorNote: '学生方案面向个人学习者；未成年人请在监护人同意与陪同下使用，勿在对话中提交个人敏感信息。',
     paymentSectionLabel: 'Payment methods',
     paymentSectionTitle: '先选月付身份，再选最顺手的支付方式。',
     paymentSectionBody: 'PayPal 走跳转式收银台；支付宝与微信支付走扫码支付。若商户参数或公网回调域名未配置，系统会直接提示缺失项。',
@@ -170,40 +204,70 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
     schoolPlan: {
       name: '学校与团队',
       audience: '适合学校、教研组、培训机构与政府采购',
-      price: '按需报价',
+      price: '席位年费 + 实施培训费',
       badge: '校级采购',
-      features: ['教师席位批量开通与管理员控制台', '对公转账、合同与采购流程支持', '数电票开票与财务留痕', '实施与培训服务'],
+      features: ['按教师席位年费开通，含管理员控制台', '实施与培训服务单独报价', '对公转账、合同与采购流程支持', '数电票开票与财务留痕'],
       cta: '邮件询价',
-      note: '注明学校 / 机构名称、教师人数与期望开通时间，我们会回复报价与合同样本。',
+      note: '邮件请写明学校 / 机构名称、教师席位数量、期望开通时间与培训需求，我们会回复席位年费与实施培训费报价及合同样本。',
+      mailSubject: 'MyMAIC 学校与培训机构席位询价',
+      mailBody: '学校/机构名称：\n教师席位数量：\n期望开通时间：\n实施与培训需求：\n其他要求：',
+    },
+    customPlan: {
+      label: 'Additional services',
+      title: '定制项目 / 模板投稿',
+      body: '需要学科定制、私有模板或把你的课堂模板上架到模板市场？通过邮件告诉我们场景与交付范围，我们按项目单独报价。',
+      features: ['定制项目：学科场景、脚本与私有化素材', '模板投稿：投稿课堂模板并按采用情况结算', '视频渲染按量计费：复用现有额度包，不另设新币种'],
+      cta: '邮件沟通定制 / 投稿',
+      mailSubject: 'MyMAIC 定制项目 / 模板投稿咨询',
+      mailBody: '需求类型（定制项目 / 模板投稿）：\n学科与场景：\n模板或交付范围：\n期望时间：\n联系方式：',
+    },
+    videoBilling: {
+      title: '视频渲染按量计费',
+      body: '视频渲染使用与课堂生成相同的额度包：¥19.9 / 1 节、¥79 / 12 节、¥199 / 20 节，按实际消耗扣减，不单独售卖视频币。',
     },
   },
   'en-US': {
     navLabel: 'Pricing',
-    heroKicker: 'Separate monthly plans for teachers and students',
-    heroTitle: 'Turn teaching operations and learner growth into two clear monthly subscription paths.',
+    heroKicker: 'Teacher Lite, Teacher Pro, and student monthly plans',
+    heroTitle: 'Turn teaching operations and learner growth into clear monthly subscription paths.',
     heroSubtitle:
-      'The top navigation now leads into a dedicated billing page. Teacher plans focus on lesson design, classroom orchestration, and post-class review; student plans focus on tutoring, diagnosis, and guided practice with monthly billing, PayPal redirect checkout, and QR payment generation for Alipay and WeChat Pay.',
+      'Teacher Lite is ¥99/mo without customization, Teacher Pro is ¥199/mo with custom support, and Student is ¥49/mo. Single lessons and credit packs are available on demand; schools and training providers are quoted by annual teacher seat fee plus implementation training. PayPal redirect, Alipay and WeChat QR checkout are supported.',
     heroHighlights: ['Monthly billing', 'Teacher and student plans', 'PayPal / Alipay / WeChat Pay'],
     planSectionLabel: 'Monthly plans',
-    planSectionTitle: 'Two roles, two rhythms, one fast decision surface.',
+    planSectionTitle: 'Two teacher tiers, one student tier, one fast decision surface.',
     comparisonTitle: 'Consistent visual language, less decision friction',
     comparisonBody:
       'The page keeps the current product atmosphere with layered glass panels, brand highlights, and structured typography. Language switching stays available, while theme switching is intentionally removed from the billing flow.',
     plans: [
       {
+        id: 'teacher-lite',
+        planCode: 'teacher-lite-monthly',
+        name: 'Teacher Lite',
+        audience: 'For certified teachers, solo planning, and small classes',
+        price: '¥99',
+        billingPeriod: '/mo',
+        description: 'Standard non-customized plan: planning, scripts, tutoring, and review. Custom and implementation support are not included.',
+        badge: 'Self-serve for certified teachers',
+        features: ['Multi-agent lesson planning and scripts', 'Learner insight cards and recap guidance', 'Standard media and video workflow'],
+        cta: 'Choose Teacher Lite',
+        helper: 'Monthly renewal without custom services. Choose Teacher Pro if you need custom support.',
+      },
+      {
         id: 'teacher',
-        name: 'Teacher Monthly',
-        audience: 'For instructors, curriculum leads, and teaching teams',
+        planCode: 'teacher-monthly',
+        name: 'Teacher Pro',
+        audience: 'For teams needing custom support and procurement records',
         price: '¥199',
         billingPeriod: '/mo',
-        description: 'Built for faster planning, classroom coordination, learner insight review, and reusable teaching assets.',
-        badge: 'Instruction control center',
-        features: ['Multi-agent lesson planning and scripts', 'Learner insight cards and recap guidance', 'Media and video generation workflow'],
-        cta: 'Choose teacher monthly',
+        description: 'Everything in Lite, plus custom support, classroom coordination, and reusable teaching assets.',
+        badge: 'Custom support included',
+        features: ['Everything in Teacher Lite', 'Custom scenarios and script adjustments', 'Classroom coordination, review, and lesson assets'],
+        cta: 'Choose Teacher Pro',
         helper: 'Monthly renewal keeps pilots and team rollouts flexible.',
       },
       {
         id: 'student',
+        planCode: 'student-monthly',
         name: 'Student Monthly',
         audience: 'For individual learners and cohort members',
         price: '¥49',
@@ -215,6 +279,7 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
         helper: 'Personal monthly subscription for steady week-by-week learning.',
       },
     ],
+    studentMinorNote: 'The student plan is for individual learners. Minors should use it with guardian consent and supervision, and should not share sensitive personal information in chat.',
     paymentSectionLabel: 'Payment methods',
     paymentSectionTitle: 'Select the monthly plan first, then use the payment rail that fits best.',
     paymentSectionBody:
@@ -273,40 +338,70 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
     schoolPlan: {
       name: 'Schools and teams',
       audience: 'For schools, curriculum groups, training providers, and procurement',
-      price: 'Quote-based',
+      price: 'Annual seat fee + training fee',
       badge: 'Institutional',
-      features: ['Bulk teacher seats and an admin console', 'Contract, procurement, and bank transfer support', 'China digital e-invoicing and finance records', 'Onboarding and training services'],
+      features: ['Annual per-teacher-seat billing with an admin console', 'Implementation and training quoted separately', 'Contract, procurement, and bank transfer support', 'China digital e-invoicing and finance records'],
       cta: 'Email for a quote',
-      note: 'Include the school name, number of teacher seats, and expected start date; we will reply with a quote and a contract sample.',
+      note: 'Include the school name, number of teacher seats, expected start date, and training needs. We will reply with the annual seat fee, implementation/training quote, and a contract sample.',
+      mailSubject: 'MyMAIC school and training provider seat quote',
+      mailBody: 'School / institution:\nNumber of teacher seats:\nExpected start date:\nImplementation and training needs:\nOther requirements:',
+    },
+    customPlan: {
+      label: 'Additional services',
+      title: 'Custom projects / template submissions',
+      body: 'Need subject-specific customization, private templates, or want your classroom template listed in the template marketplace? Email us the scenario and delivery scope for a project quote.',
+      features: ['Custom projects: subject scenarios, scripts, and private assets', 'Template submissions: publish classroom templates and earn per adoption', 'Video rendering is usage-based via existing credit packs, no separate video currency'],
+      cta: 'Email about custom work / templates',
+      mailSubject: 'MyMAIC custom project / template submission inquiry',
+      mailBody: 'Request type (custom project / template submission):\nSubject and scenario:\nTemplate or delivery scope:\nExpected timeline:\nContact details:',
+    },
+    videoBilling: {
+      title: 'Usage-based video rendering',
+      body: 'Video rendering uses the same credit packs as classroom generation: ¥19.9 / 1 lesson, ¥79 / 12 lessons, ¥199 / 20 lessons. Credits are consumed per use; there is no separate video currency.',
     },
   },
   'es-ES': {
     navLabel: 'Planes',
-    heroKicker: 'Mensualidades separadas para docentes y estudiantes',
-    heroTitle: 'Convierte la operacion docente y el progreso del alumno en dos rutas claras de suscripcion mensual.',
+    heroKicker: 'Docente Ligero, Docente Pro y mensualidad de estudiante',
+    heroTitle: 'Convierte la operacion docente y el progreso del alumno en rutas claras de suscripcion mensual.',
     heroSubtitle:
-      'La entrada superior lleva ahora a una pagina profesional de pago. El plan docente se centra en preparacion, orquestacion de clase y revision; el plan de estudiante se centra en tutoria, diagnostico y practica guiada con cobro mensual, checkout redirigido con PayPal y generacion de QR para Alipay y WeChat Pay.',
+      'Docente Ligero cuesta ¥99/mes sin personalizacion; Docente Pro ¥199/mes con soporte a medida; Estudiante ¥49/mes. Las clases sueltas y los paquetes de creditos se compran bajo demanda. Escuelas y centros se presupuestan con cuota anual por puesto docente mas formacion. PayPal por redireccion y QR de Alipay / WeChat Pay.',
     heroHighlights: ['Pago mensual', 'Planes separados por rol', 'PayPal / Alipay / WeChat Pay'],
     planSectionLabel: 'Planes mensuales',
-    planSectionTitle: 'Dos perfiles, dos ritmos, una decision mucho mas clara.',
+    planSectionTitle: 'Dos planes docentes, uno de estudiante, una decision mas clara.',
     comparisonTitle: 'Lenguaje visual consistente, menos friccion',
     comparisonBody:
       'La pagina conserva el ambiente actual del producto con paneles en capas, acentos de marca y tipografia jerarquica. El cambio de idioma sigue disponible y el cambio de tema se elimina dentro del flujo de pago.',
     plans: [
       {
+        id: 'teacher-lite',
+        planCode: 'teacher-lite-monthly',
+        name: 'Docente Ligero',
+        audience: 'Para docentes certificados, preparacion individual y clases pequenas',
+        price: '¥99',
+        billingPeriod: '/mes',
+        description: 'Plan estandar sin personalizacion: preparacion, guiones, tutoria y revision. No incluye soporte a medida ni implantacion.',
+        badge: 'Autoservicio para docentes certificados',
+        features: ['Planificacion y guiones con multiagentes', 'Tarjetas de insight del alumno y recap', 'Flujo estandar de materiales y video'],
+        cta: 'Elegir Docente Ligero',
+        helper: 'Renovacion mensual sin servicios a medida. Elige Docente Pro si necesitas soporte personalizado.',
+      },
+      {
         id: 'teacher',
-        name: 'Mensual Docente',
-        audience: 'Para profesorado, coordinacion academica y equipos docentes',
+        planCode: 'teacher-monthly',
+        name: 'Docente Pro',
+        audience: 'Para equipos que necesitan soporte a medida y trazabilidad de compra',
         price: '¥199',
         billingPeriod: '/mes',
-        description: 'Pensado para acelerar la planificacion, coordinar la clase y consolidar aprendizajes reutilizables.',
-        badge: 'Centro de control docente',
-        features: ['Planificacion y guiones con multiagentes', 'Tarjetas de insight del alumno y recap', 'Flujo de generacion de materiales y video'],
-        cta: 'Elegir mensual docente',
+        description: 'Incluye todo lo del plan Ligero mas soporte personalizado, coordinacion de clase y materiales reutilizables.',
+        badge: 'Soporte a medida incluido',
+        features: ['Todo lo de Docente Ligero', 'Escenarios y guiones personalizados', 'Coordinacion, revision y materiales de clase'],
+        cta: 'Elegir Docente Pro',
         helper: 'La renovacion mensual facilita pilotos y despliegues progresivos.',
       },
       {
         id: 'student',
+        planCode: 'student-monthly',
         name: 'Mensual Estudiante',
         audience: 'Para aprendizaje individual y cohorts de entrenamiento',
         price: '¥49',
@@ -318,6 +413,7 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
         helper: 'Suscripcion personal mensual para avanzar con constancia.',
       },
     ],
+    studentMinorNote: 'El plan de estudiante es para aprendizaje individual. Los menores deben usarlo con consentimiento y supervision de un tutor, y no compartir informacion personal sensible en el chat.',
     paymentSectionLabel: 'Metodos de pago',
     paymentSectionTitle: 'Primero elige el plan mensual y luego el canal de pago mas comodo.',
     paymentSectionBody:
@@ -376,11 +472,26 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
     schoolPlan: {
       name: 'Escuelas y equipos',
       audience: 'Para escuelas, coordinaciones academicas, centros de formacion y compras institucionales',
-      price: 'Segun presupuesto',
+      price: 'Cuota anual por puesto + formacion',
       badge: 'Institucional',
-      features: ['Puestos docentes por volumen y consola de administracion', 'Contrato, proceso de compra y transferencia bancaria', 'Factura electronica digital y trazabilidad', 'Implementacion y formacion'],
+      features: ['Cuota anual por puesto docente y consola de administracion', 'Implementacion y formacion presupuestadas aparte', 'Contrato, proceso de compra y transferencia bancaria', 'Factura electronica digital y trazabilidad'],
       cta: 'Pedir presupuesto por correo',
-      note: 'Indica el nombre de la institucion, el numero de puestos docentes y la fecha de inicio prevista; responderemos con presupuesto y modelo de contrato.',
+      note: 'Indica el nombre de la institucion, el numero de puestos docentes, la fecha de inicio y las necesidades de formacion; responderemos con la cuota anual, el presupuesto de implantacion y un modelo de contrato.',
+      mailSubject: 'MyMAIC - presupuesto de puestos para escuelas y centros de formacion',
+      mailBody: 'Institucion:\nNumero de puestos docentes:\nFecha prevista de inicio:\nNecesidades de implantacion y formacion:\nOtros requisitos:',
+    },
+    customPlan: {
+      label: 'Servicios adicionales',
+      title: 'Proyectos a medida / envio de plantillas',
+      body: 'Necesitas personalizacion por materia, plantillas privadas o publicar tu plantilla de aula en el mercado de plantillas? Escribenos el escenario y el alcance para presupuestar el proyecto.',
+      features: ['Proyectos a medida: escenarios, guiones y materiales privados', 'Envio de plantillas: publica plantillas de aula y recibe ingresos segun adopcion', 'Render de video por uso con los paquetes de creditos existentes, sin moneda propia'],
+      cta: 'Consultar proyecto / plantilla por correo',
+      mailSubject: 'MyMAIC - consulta de proyecto a medida / plantilla',
+      mailBody: 'Tipo de solicitud (proyecto / plantilla):\nMateria y escenario:\nPlantilla o alcance de entrega:\nPlazo previsto:\nDatos de contacto:',
+    },
+    videoBilling: {
+      title: 'Render de video por uso',
+      body: 'El render de video usa los mismos paquetes de creditos que la generacion de aulas: ¥19.9 / 1 clase, ¥79 / 12 clases, ¥199 / 20 clases. Se consumen creditos segun uso, sin una moneda de video separada.',
     },
   },
 };

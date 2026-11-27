@@ -305,7 +305,9 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
               aria-label={copy.language}
             >
               <Globe2 size={15} />
-              <span>{LANG_OPTIONS.find((option) => option.value === locale)?.short ?? '中'}</span>
+              <span suppressHydrationWarning>
+                {LANG_OPTIONS.find((option) => option.value === locale)?.short ?? '中'}
+              </span>
               <ChevronDown size={13} />
             </button>
             {langOpen ? (

@@ -296,6 +296,65 @@
   transform: translateY(-2px);
 }
 
+/* 04 — learning-path keepsake certificate */
+.certificateKeepsake {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid var(--c-line, rgba(16, 35, 27, 0.12));
+  border-radius: 16px;
+  background: var(--c-surface, #fff);
+}
+
+.certificateSteps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.certificateStep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--c-page-alt, #f4f7f2);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.certificateStep input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--c-primary, #176b4d);
+}
+
+.certificateActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+.certificateActions .cta {
+  border: 0;
+  cursor: pointer;
+}
+
+.certificateActions .cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.certificateDisclaimer {
+  margin: 16px 0 0;
+  color: var(--c-muted, #55635c);
+  font-size: 12px;
+}
+
 /* The global content-link underline leaks into card and nav surfaces; both
    already carry their own affordances. */
 .page :where(.railCard, .backLink) {
@@ -336,7 +395,8 @@
     gap: 12px;
   }
 
-  .railGrid {
+  .railGrid,
+  .certificateSteps {
     grid-template-columns: 1fr;
   }
 

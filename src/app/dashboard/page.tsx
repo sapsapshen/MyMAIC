@@ -68,6 +68,7 @@ const DASH_COPY: Record<Lang, Record<string, string>> = {
     roadmapEmpty: '还没有学习路径。生成一个课堂后会自动创建。',
     createClassroom: '去创建课堂',
     openWorkspace: '打开工作台',
+    openCertificate: '查看学习证书',
     ledger: '易错点',
     ledgerEmpty: '暂无易错点记录。',
     attemptsUnit: '次',
@@ -94,6 +95,7 @@ const DASH_COPY: Record<Lang, Record<string, string>> = {
     roadmapEmpty: 'No learning path yet. One is created automatically when you generate a classroom.',
     createClassroom: 'Create a classroom',
     openWorkspace: 'Open workspace',
+    openCertificate: 'View learning certificate',
     ledger: 'Misconceptions',
     ledgerEmpty: 'No misconceptions recorded.',
     attemptsUnit: 'attempts',
@@ -120,6 +122,7 @@ const DASH_COPY: Record<Lang, Record<string, string>> = {
     roadmapEmpty: 'Aún no hay ruta de aprendizaje. Se crea automáticamente al generar un aula.',
     createClassroom: 'Crear un aula',
     openWorkspace: 'Abrir espacio de trabajo',
+    openCertificate: 'Ver certificado de aprendizaje',
     ledger: 'Misconceptos',
     ledgerEmpty: 'No hay misconceptos registrados.',
     attemptsUnit: 'intentos',
@@ -245,6 +248,9 @@ export default function DashboardPage() {
             </Link>
             <Link href="/mentor" className="ss-btn ss-btn--quiet">
               {t.openWorkspace}
+            </Link>
+            <Link href="/guide#learning-certificate" className="ss-btn ss-btn--quiet">
+              {t.openCertificate}
             </Link>
           </div>
         </div>

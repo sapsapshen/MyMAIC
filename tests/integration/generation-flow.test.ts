@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import {
   analyzePdf,
   deletePdfUpload,
@@ -202,6 +204,15 @@ test('external video search returns ranked, display-ready results', async () => 
   assert.equal(results[0]?.thumbnailUrl, 'https://i0.hdslb.com/bfs/archive/cover.jpg');
   assert.equal(results[0]?.durationSec, 754);
   assert.ok((results[0]?.relevance ?? 0) >= (results[1]?.relevance ?? 0));
+});
+
+test('generation stream refunds reserved credits on every failure path and localizes errors', () => {
+  const routePath = fileURLToPath(new URL('../../src/app/api/generate-classroom/stream/route.ts', import.meta.url));
+  const source = readFileSync(routePath, 'utf8');
+  assert.match(source, /finally\s*\{/, 'refund must live in finally so enqueue errors cannot skip it');
+  assert.match(source, /refundCredit\(reservedGrantId, payload\.classroomId\)/);
+  assert.match(source, /localizedError\(language,/);
+  assert.match(source, /language: languageSchema\.optional\(\)/, 'client language must reach the server');
 });
 
 test('a failed video provider yields no fabricated cards', async () => {

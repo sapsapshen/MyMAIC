@@ -90,6 +90,7 @@ export const generateClassroomStreamBodySchema = z.object({
     warnings: z.array(z.string()),
   }).nullable().optional(),
   sources: z.array(researchSourceSchema).optional(),
+  language: languageSchema.optional(),
 }).passthrough();
 
 export const classroomVideoPatchSchema = z.object({
@@ -122,6 +123,8 @@ export const checkoutBodySchema = z
     provider: paymentProviderSchema,
     /** 买额度包时必填；与 audience 二选一。 */
     packId: z.string().trim().min(1).max(64).optional(),
+    /** 同一角色多档套餐时精确选择，例如 teacher-lite-monthly。 */
+    planCode: z.string().trim().min(1).max(64).optional(),
   })
   .passthrough()
   .refine((value) => Boolean(value.audience || value.packId), {

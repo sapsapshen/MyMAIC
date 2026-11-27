@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
-import { getGenerationStepsForDraft } from '@/lib/mock';
+import { getGenerationStepsForDraft, mockApiError, type MockApiErrorKey } from '@/lib/mock';
+import type { UiLanguage } from '@/lib/i18n';
 import { checkRateLimit, createRequestId, getClientIp, jsonError } from '@/lib/server/api-utils';
 import {
   generateClassroomStreamBodySchema,
@@ -25,10 +26,15 @@ function sse(data: GenerationStepEvent | GenerationDoneEvent | GenerationErrorEv
   return `data: ${JSON.stringify(data)}\n\n`;
 }
 
-function buildGenerationStepsForStream(draft: GenerateClassroomStreamBody['draft']) {
-  return getGenerationStepsForDraft(draft).filter(
+function buildGenerationStepsForStream(draft: GenerateClassroomStreamBody['draft'], language: UiLanguage) {
+  return getGenerationStepsForDraft(draft, language).filter(
     (step) => step.id !== 'pdf-analysis' && step.id !== 'web-search',
   );
+}
+
+function localizedError(language: UiLanguage, key: MockApiErrorKey, detail?: string): string {
+  const base = mockApiError(language, key);
+  return detail ? `${base} ${detail}` : base;
 }
 
 export async function POST(request: NextRequest) {
@@ -36,8 +42,12 @@ export async function POST(request: NextRequest) {
   const requestId = createRequestId();
   const logContext = { request, routeKey: 'generate-classroom-stream', startMs } as const;
   const session = await getRequestSession(request);
+
+  // 先解析请求体，才能按客户端语言返回三语错误；签名校验顺序不变。
+  const requestBody = (await request.json().catch(() => null)) as GenerateClassroomStreamBody | null;
+  const language: UiLanguage = requestBody?.language ?? 'zh-CN';
   if (!session) {
-    return jsonError(requestId, 'Please sign in before generating classrooms.', 401, 'AUTH_NOT_AUTHENTICATED', undefined, logContext);
+    return jsonError(requestId, localizedError(language, 'signInRequired'), 401, 'AUTH_NOT_AUTHENTICATED', undefined, logContext);
   }
 
   // 两条付费路径：教师订阅（不限次）或预付额度（按次扣）。
@@ -48,7 +58,7 @@ export async function POST(request: NextRequest) {
   if (!hasSubscription && !paidWithCredit) {
     return jsonError(
       requestId,
-      'Teacher subscription or a lesson credit is required to generate classrooms.',
+      localizedError(language, 'teacherOrCreditRequired'),
       402,
       'SUBSCRIPTION_OR_CREDIT_REQUIRED',
       { packsUrl: '/api/billing/packs' },
@@ -58,17 +68,16 @@ export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
   const rate = checkRateLimit({ key: 'generate-classroom-stream', identifier: ip, limit: 30, windowMs: 60_000 });
   if (!rate.allowed) {
-    return jsonError(requestId, 'Too many requests', 429, 'RATE_LIMIT_EXCEEDED', {
+    return jsonError(requestId, localizedError(language, 'tooManyRequests'), 429, 'RATE_LIMIT_EXCEEDED', {
       retryAfterSec: rate.retryAfterSec,
     }, logContext);
   }
 
-  const body = (await request.json().catch(() => null)) as GenerateClassroomStreamBody | null;
-  const parsedBody = generateClassroomStreamBodySchema.safeParse(body || {});
+  const parsedBody = generateClassroomStreamBodySchema.safeParse(requestBody || {});
   if (!parsedBody.success) {
     return jsonError(
       requestId,
-      'Invalid generation stream payload.',
+      localizedError(language, 'invalidPayload'),
       400,
       'GENERATION_STREAM_INVALID_PAYLOAD',
       { issues: mapZodIssues(parsedBody.error.issues) },
@@ -80,7 +89,7 @@ export async function POST(request: NextRequest) {
   // 先把步骤算完再预占：buildGenerationStepsForStream 若在此处抛错，
   // 那时还没有扣额度，不会出现「预占成功、对象没建起来、额度被吞」。
   const encoder = new TextEncoder();
-  const steps = buildGenerationStepsForStream(payload.draft);
+  const steps = buildGenerationStepsForStream(payload.draft, language);
 
   // 预占额度：余额检查与扣减之间原本隔着几十秒生成窗口，N 个并发请求会同时
   // 看到 balance=1、全都生成成功、只有一个扣款成功 —— 1 份额度换 N 节课。
@@ -95,7 +104,7 @@ export async function POST(request: NextRequest) {
     if (!reservedGrantId) {
       return jsonError(
         requestId,
-        'No lesson credit left. Purchase a lesson pack to continue.',
+        localizedError(language, 'creditExhausted'),
         402,
         'CREDIT_EXHAUSTED',
         { packsUrl: '/api/billing/packs' },
@@ -107,6 +116,7 @@ export async function POST(request: NextRequest) {
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
+      let failureMessage: string | null = null;
       const emitStep = (stepId: GenerationStepEvent['stepId'], statusMessage: string) => {
         const step = steps.find((candidate) => candidate.id === stepId);
         if (!step) return;
@@ -172,7 +182,14 @@ export async function POST(request: NextRequest) {
           ),
         );
       } catch (error) {
-        // 没落库就把预占的额度退回去：失败不收费。
+        // 只记录错误；额度回补与错误事件统一放到 finally，避免回补失败或
+        // enqueue 抛错时漏退额度。失败请求绝不能扣用户的课时。
+        failureMessage = localizedError(
+          language,
+          'generationFailed',
+          error instanceof Error ? error.message : undefined,
+        );
+      } finally {
         if (reservedGrantId && !classroomSaved) {
           await refundCredit(reservedGrantId, payload.classroomId).catch((refundError: unknown) => {
             console.error('[generate-classroom] credit refund failed', {
@@ -181,15 +198,13 @@ export async function POST(request: NextRequest) {
             });
           });
         }
-        controller.enqueue(
-          encoder.encode(
-            sse({
-              type: 'error',
-              message: error instanceof Error ? error.message : 'Generation failed unexpectedly.',
-            }),
-          ),
-        );
-      } finally {
+        if (failureMessage) {
+          try {
+            controller.enqueue(encoder.encode(sse({ type: 'error', message: failureMessage })));
+          } catch (enqueueError) {
+            console.warn('[generate-classroom] error event could not be enqueued', enqueueError);
+          }
+        }
         controller.close();
       }
     },

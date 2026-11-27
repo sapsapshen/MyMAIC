@@ -59,8 +59,9 @@ test('SSR emits data-theme so the un-themed cascade cannot paint', () => {
 test('a blocking inline script corrects the theme before first paint', () => {
   const script = /<script\s+dangerouslySetInnerHTML=\{\{\s*__html:\s*`([^`]+)`/.exec(LAYOUT)?.[1] ?? '';
   assert.ok(script.length > 0, 'no inline theme script rendered in layout.tsx');
+  const scriptTag = /<script[^>]*>/.exec(LAYOUT)?.[0] ?? '';
   assert.ok(
-    !/\basync\b|\bdefer\b/.test(LAYOUT.slice(0, LAYOUT.indexOf(script)) + script),
+    !/\basync\b|\bdefer\b/.test(scriptTag) && !/\basync\b|\bdefer\b/.test(script),
     'the theme script must stay blocking; async/defer lets the un-themed frame paint',
   );
   assert.ok(

@@ -58,6 +58,7 @@ type HomeCopy = {
   capability2Text: string;
   capability3Title: string;
   capability3Text: string;
+  capabilityNote: string;
   trustTitle: string;
   trustText: string;
   trust1: string;
@@ -104,14 +105,15 @@ const COPY: Record<UiLanguage, HomeCopy> = {
     loop3: '调整与演练',
     loop3Text: '预览讲义、切换 PBL 或测验模式，继续追问。',
     loop4: '导出交付',
-    loop4Text: '得到 PPT、语音、视频和可运行的课堂。',
+    loop4Text: '得到 PPT、讲义与可运行的课堂；视频为本地 PPT 讲解视频。',
     capabilitiesTitle: '为真实教学工作准备的能力',
     capability1Title: '角色协同',
     capability1Text: '教师主讲、助教补足、学生提问，在同一课堂中保持节奏。',
     capability2Title: '多模态交付',
-    capability2Text: '从讲义到 PPT、旁白、视频素材，输出不止一种格式。',
+    capability2Text: '从讲义到 PPT 与课堂素材，输出不止一种格式。',
     capability3Title: '可追踪生成',
     capability3Text: '每个阶段都有状态、证据和下一步，不让内容生成停在“看起来不错”。',
+    capabilityNote: '能力边界（如实说明）：语音转写默认使用 mock，需配置 Whisper 后才会真实转写；视频是本地 PPT 讲解视频，不是 AI 生成视频。',
     trustTitle: '你始终知道，课堂为什么这样长出来。',
     trustText: '这是给教师和课程创作者的生产工具，不是一次性演示。',
     trust1: '结构可读',
@@ -156,14 +158,15 @@ const COPY: Record<UiLanguage, HomeCopy> = {
     loop3: 'Tune and practice',
     loop3Text: 'Preview notes, switch modes, and keep asking questions.',
     loop4: 'Deliver the package',
-    loop4Text: 'Export slides, voice, video, and a runnable classroom.',
+    loop4Text: 'Export slides, lesson notes, and a runnable classroom; video is a local PPT walkthrough.',
     capabilitiesTitle: 'Built for real teaching work',
     capability1Title: 'Roles in concert',
     capability1Text: 'Teacher leads, assistant fills the gaps, student roles ask questions in one shared class.',
     capability2Title: 'Multimodal delivery',
-    capability2Text: 'Move from lesson notes to slides, narration, and video materials in more than one format.',
+    capability2Text: 'Move from lesson notes to slides and classroom materials in more than one format.',
     capability3Title: 'Traceable generation',
     capability3Text: 'Every stage has state, evidence, and a next move, so output does not stop at “looks good”.',
+    capabilityNote: 'Capability boundary, stated honestly: speech transcription is a mock by default and only becomes real after Whisper is configured; video is a local PPT walkthrough, not AI-generated video.',
     trustTitle: 'You can always see why the class took this shape.',
     trustText: 'A production tool for educators and course creators, designed for the work after the demo.',
     trust1: 'Readable structure',
@@ -208,14 +211,15 @@ const COPY: Record<UiLanguage, HomeCopy> = {
     loop3: 'Ajusta y practica',
     loop3Text: 'Revisa materiales, cambia de modo y sigue preguntando.',
     loop4: 'Entrega el paquete',
-    loop4Text: 'Exporta diapositivas, voz, video y un aula ejecutable.',
+    loop4Text: 'Exporta diapositivas, apuntes y un aula ejecutable; el video es una explicacion local de PPT.',
     capabilitiesTitle: 'Hecho para el trabajo docente real',
     capability1Title: 'Roles coordinados',
     capability1Text: 'El docente guía, el asistente completa y los roles de estudiante preguntan.',
     capability2Title: 'Entrega multimodal',
-    capability2Text: 'Pasa de notas a diapositivas, narración y video en varios formatos.',
+    capability2Text: 'Pasa de apuntes a diapositivas y materiales de aula en varios formatos.',
     capability3Title: 'Generación trazable',
     capability3Text: 'Cada etapa tiene estado, evidencia y siguiente acción.',
+    capabilityNote: 'Limite de capacidades, dicho con claridad: la transcripcion de voz es un mock por defecto y solo es real tras configurar Whisper; el video es una explicacion local de PPT, no video generado por IA.',
     trustTitle: 'Siempre sabrás por qué la clase tomó esa forma.',
     trustText: 'Una herramienta de producción para docentes y creadores de cursos.',
     trust1: 'Estructura legible',
@@ -315,6 +319,9 @@ export default function HomePage() {
         <section className="command-capabilities" aria-labelledby="capabilities-title">
           <div className="command-container">
             <div className="command-section-head command-section-head--compact" data-gsap-reveal><div><span className="command-section-label"><span className="command-index">04</span>{copy.capabilitiesLabel}</span><h2 id="capabilities-title">{copy.capabilitiesTitle}</h2></div></div>
+            <p className="command-section-label" role="note" style={{ marginTop: 18, maxWidth: 760, lineHeight: 1.7, textTransform: 'none', letterSpacing: 'normal', fontSize: 14 }}>
+              {copy.capabilityNote}
+            </p>
             <div className="capabilities-grid" data-gsap-stagger>
               <article className="capability capability--wide"><div className="capability__visual capability__visual--agents"><UsersRound size={38} /><span /><span /><span /></div><div><h3>{copy.capability1Title}</h3><p>{copy.capability1Text}</p></div><ArrowUpRight className="capability__arrow" size={18} /></article>
               <article className="capability"><div className="capability__visual capability__visual--media"><img src="/images/home-slides/presentation-workspace.jpg" alt="" loading="lazy" /><span>{copy.mediaOutput}</span></div><h3>{copy.capability2Title}</h3><p>{copy.capability2Text}</p></article>

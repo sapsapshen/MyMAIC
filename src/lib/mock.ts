@@ -1,4 +1,5 @@
 import { createEmptyClassroomInteractionSession } from '@/lib/classroom-trace';
+import type { UiLanguage } from '@/lib/i18n';
 import type {
   ClassroomPayload,
   CourseDraft,
@@ -12,45 +13,104 @@ import type {
 } from '@/lib/types';
 import { resolveAgentsFromDraft } from '@/lib/agent-profiles';
 
-export const generationSteps = [
-  {
-    id: 'pdf-analysis',
-    title: 'Parsing source material',
-    description: 'Extracting structure, examples, and classroom constraints.',
-  },
-  {
-    id: 'web-search',
-    title: 'Researching the web',
-    description: 'Collecting supporting facts, examples, and current references.',
-  },
-  {
-    id: 'agent-generation',
-    title: 'Creating classroom roles',
-    description: 'Assembling the teacher, assistant, and student personas.',
-  },
-  {
-    id: 'outline',
-    title: 'Planning the lesson arc',
-    description: 'Building scene-by-scene progression and learning checkpoints.',
-  },
-  {
-    id: 'slide-content',
-    title: 'Drafting visual scenes',
-    description: 'Generating canvases, activities, and referenced media slots.',
-  },
-  {
-    id: 'actions',
-    title: 'Orchestrating teaching actions',
-    description: 'Sequencing narration, prompts, spotlighting, and discussion turns.',
-  },
-] satisfies readonly GenerationStep[];
+const GENERATION_STEP_IDS = [
+  'pdf-analysis',
+  'web-search',
+  'agent-generation',
+  'outline',
+  'slide-content',
+  'actions',
+] as const;
 
-export function getGenerationStepsForDraft(draft: CourseDraft): GenerationStep[] {
-  return generationSteps.filter((step) => {
-    if (step.id === 'pdf-analysis') return Boolean(draft.pdfName);
-    if (step.id === 'web-search') return draft.webSearch;
-    return true;
-  });
+type GenerationStepId = (typeof GENERATION_STEP_IDS)[number];
+
+/** 步骤文案三语化；服务端 SSE 的 statusMessage 与客户端标题共用同一份口径。 */
+const GENERATION_STEP_COPY: Record<UiLanguage, Record<GenerationStepId, { title: string; description: string }>> = {
+  'zh-CN': {
+    'pdf-analysis': { title: '解析来源材料', description: '正在提取结构、示例与课堂约束。' },
+    'web-search': { title: '检索网络资料', description: '正在收集事实、示例与当前参考。' },
+    'agent-generation': { title: '创建课堂角色', description: '正在组装教师、助教与学生角色。' },
+    outline: { title: '规划课程结构', description: '正在搭建逐场景推进与学习检查点。' },
+    'slide-content': { title: '起草视觉场景', description: '正在生成画布、活动与素材占位。' },
+    actions: { title: '编排教学动作', description: '正在排序旁白、提问、聚光与讨论。' },
+  },
+  'en-US': {
+    'pdf-analysis': { title: 'Parsing source material', description: 'Extracting structure, examples, and classroom constraints.' },
+    'web-search': { title: 'Researching the web', description: 'Collecting supporting facts, examples, and current references.' },
+    'agent-generation': { title: 'Creating classroom roles', description: 'Assembling the teacher, assistant, and student personas.' },
+    outline: { title: 'Planning the lesson arc', description: 'Building scene-by-scene progression and learning checkpoints.' },
+    'slide-content': { title: 'Drafting visual scenes', description: 'Generating canvases, activities, and referenced media slots.' },
+    actions: { title: 'Orchestrating teaching actions', description: 'Sequencing narration, prompts, spotlighting, and discussion turns.' },
+  },
+  'es-ES': {
+    'pdf-analysis': { title: 'Analizando material fuente', description: 'Extrayendo estructura, ejemplos y restricciones del aula.' },
+    'web-search': { title: 'Buscando en la web', description: 'Recopilando hechos, ejemplos y referencias actuales.' },
+    'agent-generation': { title: 'Creando roles del aula', description: 'Ensamblando perfiles de docente, asistente y estudiante.' },
+    outline: { title: 'Planificando la clase', description: 'Construyendo el avance por escenas y puntos de control.' },
+    'slide-content': { title: 'Redactando escenas visuales', description: 'Generando lienzos, actividades y espacios de medios.' },
+    actions: { title: 'Orquestando acciones', description: 'Secuenciando narracion, preguntas, foco y discusion.' },
+  },
+};
+
+export const generationSteps: GenerationStep[] = GENERATION_STEP_IDS.map((id) => ({
+  id,
+  ...GENERATION_STEP_COPY['zh-CN'][id],
+}));
+
+export function getGenerationStepsForDraft(draft: CourseDraft, language: UiLanguage = 'zh-CN'): GenerationStep[] {
+  const copy = GENERATION_STEP_COPY[language] ?? GENERATION_STEP_COPY['zh-CN'];
+  return GENERATION_STEP_IDS
+    .filter((id) => {
+      if (id === 'pdf-analysis') return Boolean(draft.pdfName);
+      if (id === 'web-search') return draft.webSearch;
+      return true;
+    })
+    .map((id) => ({ id, ...copy[id] }));
+}
+
+/** 生成流接口用到的三语错误文案，避免只回英文。 */
+export const MOCK_API_ERRORS = {
+  'zh-CN': {
+    signInRequired: '请先登录后再生成课堂。',
+    teacherOrCreditRequired: '生成课堂需要教师订阅或一节可用课时额度。',
+    tooManyRequests: '请求过于频繁，请稍后再试。',
+    invalidPayload: '生成请求参数无效。',
+    creditExhausted: '课时额度已用完，请购买课包后继续。',
+    generationFailed: '课堂生成失败。',
+  },
+  'en-US': {
+    signInRequired: 'Please sign in before generating classrooms.',
+    teacherOrCreditRequired: 'Teacher subscription or a lesson credit is required to generate classrooms.',
+    tooManyRequests: 'Too many requests',
+    invalidPayload: 'Invalid generation stream payload.',
+    creditExhausted: 'No lesson credit left. Purchase a lesson pack to continue.',
+    generationFailed: 'Generation failed unexpectedly.',
+  },
+  'es-ES': {
+    signInRequired: 'Inicia sesion antes de generar aulas.',
+    teacherOrCreditRequired: 'Se requiere suscripcion docente o un credito de clase para generar aulas.',
+    tooManyRequests: 'Demasiadas solicitudes',
+    invalidPayload: 'La solicitud de generacion no es valida.',
+    creditExhausted: 'No quedan creditos de clase. Compra un paquete para continuar.',
+    generationFailed: 'La generacion del aula fallo.',
+  },
+} as const;
+
+export type MockApiErrorKey = keyof (typeof MOCK_API_ERRORS)['zh-CN'];
+
+export function mockApiError(language: UiLanguage, key: MockApiErrorKey): string {
+  return (MOCK_API_ERRORS[language] ?? MOCK_API_ERRORS['zh-CN'])[key];
+}
+
+/** 只有 429 / 5xx 与网络异常值得重试；业务错误重试只会浪费额度。 */
+export function isRetryableStreamStatus(status: number): boolean {
+  return status === 429 || status >= 500;
+}
+
+export function isRetryableStreamError(error: unknown): boolean {
+  if (error instanceof TypeError) return true;
+  const detail = error instanceof Error ? error.message : '';
+  return /network|fetch|timeout/i.test(detail);
 }
 
 function getVisualPalette(index: number) {

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { Suspense } from 'react';
 /*
  * CSS Cascade Layer Strategy
@@ -44,6 +45,7 @@ import '@/styles/design-system/theme-charter-navy.css';
    one presentation source, painted from the themed --c-* tokens. */
 import '@/styles/design-system/chrome.css';
 import { ConditionalChrome } from '@/components/conditional-chrome';
+import { UiLanguageProvider } from '@/components/ui-language-provider';
 import { GuideFocusManager } from '@/components/guide-focus-manager';
 import { IslandHost } from '@/components/island/island-host';
 import { StudyCompanionDock } from '@/components/companion/study-companion-dock';
@@ -52,57 +54,102 @@ import { ScrollManager } from '@/components/scroll-manager';
 import { GsapAutoReveal } from '@/components/gsap-reveal';
 import { getSiteUrl } from '@/lib/site';
 
+type SiteLanguage = 'zh-CN' | 'en-US' | 'es-ES';
+
+const SITE_COPY: Record<SiteLanguage, {
+  title: string;
+  description: string;
+  keywords: string[];
+  ogLocale: string;
+  skipLink: string;
+}> = {
+  'zh-CN': {
+    title: 'MyMAIC · AI 教学工作台',
+    description: 'MyMAIC 教学工作台：把真实教学目标变成可运行的多智能体互动课堂，课后继续答疑、诊断与复习辅导。',
+    keywords: ['AI 教学', '课堂生成', '教师备课', '多智能体课堂', 'AI 教育', 'MyMAIC'],
+    ogLocale: 'zh_CN',
+    skipLink: '跳到主要内容',
+  },
+  'en-US': {
+    title: 'MyMAIC · AI Teaching Workspace',
+    description: 'MyMAIC turns real teaching goals into runnable multi-agent classrooms, with tutoring, diagnosis, and review after class.',
+    keywords: ['AI teaching', 'lesson generation', 'teacher planning', 'multi-agent classroom', 'AI education', 'MyMAIC'],
+    ogLocale: 'en_US',
+    skipLink: 'Skip to main content',
+  },
+  'es-ES': {
+    title: 'MyMAIC · Espacio de enseñanza IA',
+    description: 'MyMAIC convierte objetivos docentes reales en aulas interactivas multiagente, con tutoria, diagnostico y repaso despues de clase.',
+    keywords: ['ensenanza IA', 'generacion de clases', 'preparacion docente', 'aula multiagente', 'educacion IA', 'MyMAIC'],
+    ogLocale: 'es_ES',
+    skipLink: 'Ir al contenido principal',
+  },
+};
+
+function readSiteLanguage(raw: string | undefined): SiteLanguage {
+  return raw === 'en-US' || raw === 'es-ES' ? raw : 'zh-CN';
+}
+
+/** 服务端从 cookie 读语言，metadata / html lang / skip-link 保持一致。 */
+async function getSiteLanguage(): Promise<SiteLanguage> {
+  const store = await cookies();
+  return readSiteLanguage(store.get('mymaic-ui-language')?.value);
+}
+
 /**
  * 站点级元数据。metadataBase 让所有相对 OG/canonical 地址在生产域名下解析，
  * 而不是回落到 localhost；子路由可以覆盖 title/description，但不需要重复站点名。
  */
-export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
-  title: {
-    default: 'MyMAIC · AI 教学工作台',
-    template: '%s · MyMAIC',
-  },
-  description:
-    'MyMAIC 教学工作台：把真实教学目标变成可运行的多智能体互动课堂，课后继续答疑、诊断与复习辅导。',
-  applicationName: 'MyMAIC',
-  authors: [{ name: 'MyMAIC' }],
-  creator: 'MyMAIC',
-  keywords: ['AI 教学', '课堂生成', '教师备课', '多智能体课堂', 'AI 教育', 'MyMAIC'],
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+export async function generateMetadata(): Promise<Metadata> {
+  const language = await getSiteLanguage();
+  const copy = SITE_COPY[language];
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: {
+      default: copy.title,
+      template: '%s · MyMAIC',
+    },
+    description: copy.description,
+    applicationName: 'MyMAIC',
+    authors: [{ name: 'MyMAIC' }],
+    creator: 'MyMAIC',
+    keywords: copy.keywords,
+    robots: {
       index: true,
       follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-      'max-video-preview': -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+        'max-video-preview': -1,
+      },
     },
-  },
-  openGraph: {
-    type: 'website',
-    locale: 'zh_CN',
-    siteName: 'MyMAIC',
-    title: 'MyMAIC · AI 教学工作台',
-    description:
-      '把一句教学目标变成结构、讲义、互动与课后辅导都可运行的课堂。',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'MyMAIC · AI 教学工作台',
-    description:
-      '把一句教学目标变成结构、讲义、互动与课后辅导都可运行的课堂。',
-  },
-  icons: {
-    icon: '/icon.png',
-    apple: '/apple-icon.png',
-    shortcut: '/icon.png',
-  },
-};
+    openGraph: {
+      type: 'website',
+      locale: copy.ogLocale,
+      siteName: 'MyMAIC',
+      title: copy.title,
+      description: copy.description,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: copy.title,
+      description: copy.description,
+    },
+    icons: {
+      icon: '/icon.png',
+      apple: '/apple-icon.png',
+      shortcut: '/icon.png',
+    },
+  };
+}
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const language = await getSiteLanguage();
+  const skipLink = SITE_COPY[language].skipLink;
   return (
-    <html lang="zh-CN" data-theme="campus-light" suppressHydrationWarning>
+    <html lang={language} data-theme="campus-light" suppressHydrationWarning>
       <body className="mymaic-redesign-body" suppressHydrationWarning>
         {/*
           主题必须在首次绘制前落到 <html>：整套 chrome 规则都以 html[data-theme]
@@ -111,10 +158,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var s=JSON.parse(localStorage.getItem('mymaic-theme')||'{}').state.themeId;document.documentElement.setAttribute('data-theme',s==='charter-navy'?'charter-navy':'campus-light')}catch(e){document.documentElement.setAttribute('data-theme','campus-light')}`,
+            __html: `try{var s=JSON.parse(localStorage.getItem('mymaic-theme')||'{}').state.themeId;document.documentElement.setAttribute('data-theme',s==='charter-navy'?'charter-navy':'campus-light')}catch(e){document.documentElement.setAttribute('data-theme','campus-light')};try{var l=localStorage.getItem('mymaic:ui-language');if(l&&document.cookie.indexOf('mymaic-ui-language=')<0){document.cookie='mymaic-ui-language='+l+'; path=/; max-age=31536000; samesite=lax'}}catch(e){};document.documentElement.lang=${JSON.stringify(language)};`,
           }}
         />
         <ThemeProvider>
+          <UiLanguageProvider language={language}>
           {/*
             灵动岛（islandcn）宿主：全站唯一的任务活动栈。它渲染在 ThemeProvider 内、
             各路由之外，页面只镜像自己已有的状态，不接管任何轮询或跳转逻辑。
@@ -125,7 +173,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <GuideFocusManager />
             </Suspense>
             <a className="skip-link" href="#main-content">
-              跳到主要内容
+              {skipLink}
             </a>
             <ConditionalChrome />
             <GsapAutoReveal />
@@ -139,6 +187,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             */}
             <StudyCompanionDock />
           </IslandHost>
+          </UiLanguageProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -1,12 +1,30 @@
 'use client';
 
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useInitialUiLanguage } from '@/components/ui-language-provider';
 import { t as translate, type Locale, type Translations } from '@/lib/i18n/translations';
 
 export type UiLanguage = 'zh-CN' | 'en-US' | 'es-ES';
 
 const UI_LANGUAGE_KEY = 'mymaic:ui-language';
+/** 与 layout 服务端读取的 cookie 名称一致，保证 SSR 与首屏一致。 */
+export const UI_LANGUAGE_COOKIE = 'mymaic-ui-language';
 const UI_PREFERENCES_CHANGED_EVENT = 'mymaic:ui-preferences-changed';
+
+function isUiLanguage(value: string | undefined): value is UiLanguage {
+  return value === 'zh-CN' || value === 'en-US' || value === 'es-ES';
+}
+
+function readCookieLanguage(): UiLanguage | null {
+  if (typeof document === 'undefined') return null;
+  for (const entry of document.cookie.split(';')) {
+    const [rawKey, ...rest] = entry.trim().split('=');
+    if (rawKey !== UI_LANGUAGE_COOKIE) continue;
+    const value = decodeURIComponent(rest.join('='));
+    return isUiLanguage(value) ? value : null;
+  }
+  return null;
+}
 
 function emitPreferencesChanged() {
   if (typeof window === 'undefined') return;
@@ -15,10 +33,13 @@ function emitPreferencesChanged() {
 
 function readLanguage(): UiLanguage {
   if (typeof window === 'undefined') return 'zh-CN';
+  // cookie 是 SSR 与客户端共同的真值来源；localStorage 仅兼容旧版本偏好。
+  const fromCookie = readCookieLanguage();
+  if (fromCookie) return fromCookie;
   try {
     const value = window.localStorage.getItem(UI_LANGUAGE_KEY);
-    if (value === 'en-US') return 'en-US';
-    if (value === 'es-ES') return 'es-ES';
+    const candidate = value ?? undefined;
+    if (isUiLanguage(candidate)) return candidate;
   } catch {
     // localStorage blocked (e.g., cross-origin iframe)
   }
@@ -32,6 +53,12 @@ function persistLanguage(language: UiLanguage) {
   } catch {
     // localStorage blocked
   }
+  try {
+    document.cookie = `${UI_LANGUAGE_COOKIE}=${encodeURIComponent(language)}; path=/; max-age=31536000; samesite=lax`;
+  } catch {
+    // cookie blocked
+  }
+  document.documentElement.lang = language;
   emitPreferencesChanged();
 }
 
@@ -57,21 +84,24 @@ function getReadyServerSnapshot() {
   return true;
 }
 
-function getLanguageServerSnapshot(): UiLanguage {
-  return 'zh-CN';
-}
-
 export function useUiPreferences(): {
   isReady: boolean;
   language: UiLanguage;
   setLanguage: (nextLanguage: UiLanguage) => void;
   toggleLanguage: () => void;
 } {
+  const initialLanguage = useInitialUiLanguage();
   const language = useSyncExternalStore<UiLanguage>(
     subscribePreferences,
     readLanguage,
-    getLanguageServerSnapshot,
+    () => initialLanguage,
   );
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language;
+    }
+  }, [language]);
   const isReady = useSyncExternalStore(
     subscribePreferences,
     getReadySnapshot,

@@ -10,7 +10,18 @@ import type {
   WorkspaceAudience,
 } from '@/lib/account';
 
-const BILLING_PLAN_FALLBACKS: BillingPlanSummary[] = [
+export const BILLING_PLAN_FALLBACKS: BillingPlanSummary[] = [
+  {
+    id: 'plan_teacher_lite_fallback',
+    code: 'teacher-lite-monthly',
+    audience: 'teacher',
+    intervalUnit: 'month',
+    currency: 'CNY',
+    amountMinor: 9900,
+    name: 'Teacher Lite',
+    description: 'Non-customized monthly plan for certified teachers; no implementation or custom support included.',
+    active: true,
+  },
   {
     id: 'plan_teacher_fallback',
     code: 'teacher-monthly',
@@ -19,7 +30,7 @@ const BILLING_PLAN_FALLBACKS: BillingPlanSummary[] = [
     currency: 'CNY',
     amountMinor: 19900,
     name: 'Teacher Pro',
-    description: 'Full access for AI teaching, mentoring, and lesson generation.',
+    description: 'Full access for AI teaching, mentoring, and lesson generation, including custom support.',
     active: true,
   },
   {
@@ -130,6 +141,7 @@ export async function getPlanByAudience(audience: WorkspaceAudience) {
         SELECT id, code, audience, interval_unit, currency, amount_minor, name, description, active
         FROM billing_plans
         WHERE audience = $1 AND active = TRUE
+        ORDER BY (code = 'teacher-monthly') DESC, amount_minor DESC
         LIMIT 1
       `,
       [audience],
@@ -145,7 +157,35 @@ export async function getPlanByAudience(audience: WorkspaceAudience) {
     }
   }
 
-  return BILLING_PLAN_FALLBACKS.find((plan) => plan.audience === audience) ?? null;
+  // 两档教师套餐并存时，默认仍走含定制支持的 ¥199 方案。
+  return BILLING_PLAN_FALLBACKS
+    .filter((plan) => plan.audience === audience)
+    .sort((a, b) => Number(b.code === 'teacher-monthly') - Number(a.code === 'teacher-monthly') || b.amountMinor - a.amountMinor)[0] ?? null;
+}
+
+/** 明确选定套餐（教师轻量版 / 教师完整版 / 学生版）。 */
+export async function getPlanByCode(code: string): Promise<BillingPlanSummary | null> {
+  try {
+    const result = await query<BillingPlanRow>(
+      `
+        SELECT id, code, audience, interval_unit, currency, amount_minor, name, description, active
+        FROM billing_plans
+        WHERE code = $1 AND active = TRUE
+        LIMIT 1
+      `,
+      [code],
+    );
+    const row = firstRow(result);
+    if (row) {
+      return mapPlan(row);
+    }
+  } catch (error) {
+    if (process.env.NODE_ENV === 'production') {
+      throw error;
+    }
+  }
+
+  return BILLING_PLAN_FALLBACKS.find((plan) => plan.code === code && plan.active) ?? null;
 }
 
 /**
@@ -577,6 +617,8 @@ export async function createCheckoutIntent(args: {
   audience?: WorkspaceAudience;
   provider: PaymentProviderId;
   packId?: string;
+  /** 同一 audience 下有多档套餐（如教师 ¥99 / ¥199）时按 code 精确选择。 */
+  planCode?: string;
 }): Promise<CheckoutIntentResult> {
   // 两条商品线：订阅（audience）或预付额度包（packId）。
   // 额度包被包装成 plan 形状复用同一套支付通道，避免给三个 provider 各写一份。
@@ -599,7 +641,9 @@ export async function createCheckoutIntent(args: {
       active: true,
     };
   } else {
-    const resolved = args.audience ? await getPlanByAudience(args.audience) : null;
+    const resolved = args.planCode
+      ? await getPlanByCode(args.planCode)
+      : args.audience ? await getPlanByAudience(args.audience) : null;
     if (!resolved) {
       throw new Error(`No active plan configured for audience ${args.audience ?? 'unknown'}`);
     }

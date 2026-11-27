@@ -6,6 +6,8 @@ import {
   parseAlipayNotification,
   parseWechatNotification,
   processPaymentNotification,
+  CREDIT_PACK_FALLBACKS,
+  BILLING_PLAN_FALLBACKS,
   verifyAlipaySignature,
   verifyWechatPaySignature,
   PaymentValidationError,
@@ -93,6 +95,18 @@ function memoryRepository(initialOrder: PaymentOrderRecord) {
     processedCount: () => processed.size,
   };
 }
+
+test('published pack and plan prices match the current price sheet', () => {
+  const activePacks = CREDIT_PACK_FALLBACKS.filter((pack) => pack.active !== false);
+  assert.deepEqual(
+    activePacks.map((pack) => [pack.code, pack.amountMinor]),
+    [['single-lesson', 1990], ['twelve-lessons', 7900], ['twenty-lessons', 19900]],
+  );
+  assert.equal(CREDIT_PACK_FALLBACKS.find((pack) => pack.code === 'five-lessons')?.active, false);
+  assert.equal(BILLING_PLAN_FALLBACKS.find((plan) => plan.code === 'teacher-lite-monthly')?.amountMinor, 9900);
+  assert.equal(BILLING_PLAN_FALLBACKS.find((plan) => plan.code === 'teacher-monthly')?.amountMinor, 19900);
+  assert.equal(BILLING_PLAN_FALLBACKS.find((plan) => plan.code === 'student-monthly')?.amountMinor, 4900);
+});
 
 test('signed Alipay callback activates the order exactly once', async () => {
   const params = alipayParams();

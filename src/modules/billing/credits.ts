@@ -5,7 +5,7 @@ import type { PaymentProviderId } from '@/lib/account';
 /**
  * 预付额度（credits）。
  *
- * 为什么要有它：订阅（¥199/¥49 月付）是唯一入口时，一学期只备十几节课的老师
+ * 为什么要有它：订阅（¥99/¥199/¥49 月付）是唯一入口时，一学期只备十几节课的老师
  * 不肯为 12 个月付费，转化直接卡死在定价页。额度包把「一次决定」拆成
  * 「一次 ¥19.9」，决策成本≈0。
  *
@@ -28,9 +28,11 @@ export interface CreditPackSummary {
   credits: number;
   validDays: number;
   kind: CreditKind;
+  /** DB 里的商品也可能下架；fallback 与查询都按 active 过滤。 */
+  active?: boolean;
 }
 
-const CREDIT_PACK_FALLBACKS: CreditPackSummary[] = [
+export const CREDIT_PACK_FALLBACKS: CreditPackSummary[] = [
   {
     id: 'pack_single_lesson',
     code: 'single-lesson',
@@ -41,17 +43,31 @@ const CREDIT_PACK_FALLBACKS: CreditPackSummary[] = [
     credits: 1,
     validDays: 30,
     kind: 'classroom',
+    active: true,
   },
   {
     id: 'pack_five_lessons',
     code: 'five-lessons',
-    name: '5 节课',
-    description: '生成 5 节完整课堂，单节约 ¥15.8，30 天内有效',
+    name: '5 节课（已下架）',
+    description: '该套餐已下架，请改选 ¥79 / 12 节课包。',
     currency: 'CNY',
     amountMinor: 7900,
     credits: 5,
     validDays: 30,
     kind: 'classroom',
+    active: false,
+  },
+  {
+    id: 'pack_twelve_lessons',
+    code: 'twelve-lessons',
+    name: '12 节课',
+    description: '生成 12 节完整课堂，单节约 ¥6.58，60 天内有效',
+    currency: 'CNY',
+    amountMinor: 7900,
+    credits: 12,
+    validDays: 60,
+    kind: 'classroom',
+    active: true,
   },
   {
     id: 'pack_twenty_lessons',
@@ -63,6 +79,7 @@ const CREDIT_PACK_FALLBACKS: CreditPackSummary[] = [
     credits: 20,
     validDays: 90,
     kind: 'classroom',
+    active: true,
   },
 ];
 
@@ -76,9 +93,10 @@ interface CreditPackRow {
   credits: number;
   valid_days: number;
   kind: string;
+  active: boolean;
 }
 
-const PACK_COLUMNS = 'id, code, name, description, currency, amount_minor, credits, valid_days, kind';
+const PACK_COLUMNS = 'id, code, name, description, currency, amount_minor, credits, valid_days, kind, active';
 
 function mapPack(row: CreditPackRow): CreditPackSummary {
   return {
@@ -91,6 +109,7 @@ function mapPack(row: CreditPackRow): CreditPackSummary {
     credits: row.credits,
     validDays: row.valid_days,
     kind: 'classroom',
+    active: row.active,
   };
 }
 
@@ -113,7 +132,7 @@ export async function listCreditPacks(): Promise<CreditPackSummary[]> {
     }
   }
 
-  return CREDIT_PACK_FALLBACKS;
+  return CREDIT_PACK_FALLBACKS.filter((pack) => pack.active !== false);
 }
 
 export async function getCreditPackById(packId: string): Promise<CreditPackSummary | null> {
@@ -137,7 +156,7 @@ export async function getCreditPackById(packId: string): Promise<CreditPackSumma
     }
   }
 
-  return CREDIT_PACK_FALLBACKS.find((pack) => pack.id === packId) ?? null;
+  return CREDIT_PACK_FALLBACKS.find((pack) => pack.id === packId && pack.active !== false) ?? null;
 }
 
 export async function getCreditBalance(userId: string, kind: CreditKind = 'classroom'): Promise<number> {
