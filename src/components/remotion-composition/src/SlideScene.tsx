@@ -221,7 +221,9 @@ export const SlideScene: React.FC<SlideSceneProps> = ({
         style={{
           position: 'relative',
           display: 'grid',
-          gridTemplateColumns: 'minmax(0, 0.92fr) minmax(340px, 0.78fr)',
+          gridTemplateColumns: snapshotSrc
+            ? 'minmax(0, 0.5fr) minmax(420px, 1.16fr)'
+            : 'minmax(0, 0.92fr) minmax(340px, 0.78fr)',
           gap: 28,
           width: '100%',
           height: '100%',
