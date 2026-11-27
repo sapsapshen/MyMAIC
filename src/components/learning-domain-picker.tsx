@@ -54,11 +54,11 @@ export function LearningDomainPicker({
                 cursor: disabled ? 'not-allowed' : 'pointer',
                 padding: '6px 12px',
                 borderRadius: 999,
-                border: `1px ${active ? 'solid' : 'dashed'} var(--practice-chip-active-border, var(--color-brand, #2563eb))`,
-                background: active
-                  ? 'var(--practice-chip-active-bg, var(--color-brand, #2563eb))'
-                  : 'var(--practice-chip-bg, transparent)',
-                color: active ? '#ffffff' : 'var(--practice-ink, inherit)',
+                // Explicit high-contrast pair: the design-system chip variables are
+                // transparent by default, which used to paint white text on white.
+                border: `1px ${active ? 'solid' : 'dashed'} ${active ? '#176b4d' : '#5f7a6e'}`,
+                background: active ? '#176b4d' : 'transparent',
+                color: active ? '#ffffff' : '#1f2d24',
                 fontWeight: active ? 600 : 400,
                 opacity: disabled ? 0.6 : 1,
               }}
