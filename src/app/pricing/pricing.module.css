@@ -365,7 +365,7 @@
 
 .planName {
   margin: 0;
-  font-family: 'Space Grotesk', 'Nunito', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
   font-size: 1.2rem;
   font-weight: 700;
   color: var(--pricing-text);
@@ -377,7 +377,7 @@
 }
 
 .planPrice {
-  font-family: 'Space Grotesk', 'Nunito', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(2rem, 3.5vw, 2.6rem);
   font-weight: 700;
   line-height: 1;
@@ -682,7 +682,7 @@
 }
 
 .selectionPrice {
-  font-family: 'Space Grotesk', 'Nunito', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(1.6rem, 3vw, 2rem);
   font-weight: 700;
   line-height: 1;
@@ -1042,7 +1042,7 @@
 .planName,
 .planPrice,
 .selectionPrice {
-  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
 }
 
 .heroTitle {

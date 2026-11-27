@@ -1173,9 +1173,9 @@ body.mymaic-redesign-body {
   --chrome-stack-gap: clamp(8px, 1vw, 12px);
   --page-panel-gap: clamp(18px, 2.4vw, 28px);
   --page-sticky-top: calc(92px + var(--page-panel-gap));
-  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-  --font-body: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
-  --font-mono: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --editorial-rule: color-mix(in srgb, var(--line) 82%, rgba(76, 56, 34, 0.22));
   --editorial-rule-strong: color-mix(in srgb, var(--brand) 46%, var(--line) 54%);
   --editorial-surface: color-mix(in srgb, var(--surface) 95%, #fffdf8 5%);

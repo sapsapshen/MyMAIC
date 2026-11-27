@@ -70,9 +70,9 @@ html[data-theme] .ctaPrimary:hover {
 
 .uds-not-found__code {
   margin: 0;
-  font-family: var(--uds-font-display, "Montserrat", sans-serif);
+  font-family: var(--uds-font-display, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif);
   font-size: clamp(4rem, 12vw, 7rem);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
   color: var(--osc-ink);
@@ -80,7 +80,7 @@ html[data-theme] .ctaPrimary:hover {
 
 .uds-not-found__title {
   margin: 0;
-  font-family: var(--uds-font-display, "Montserrat", sans-serif);
+  font-family: var(--uds-font-display, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif);
   font-size: clamp(1.5rem, 3vw, 2rem);
   font-weight: 700;
   letter-spacing: -0.02em;

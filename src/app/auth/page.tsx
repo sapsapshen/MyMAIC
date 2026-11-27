@@ -73,9 +73,9 @@ export default function AuthPage() {
         }
         html[data-theme] .uds-auth-shell__brand-copy h2 {
           margin: 0;
-          font-family: var(--uds-font-display, "Montserrat", sans-serif);
+          font-family: var(--uds-font-display, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif);
           font-size: clamp(1.8rem, 3.5vw, 2.6rem);
-          font-weight: 800;
+          font-weight: 700;
           line-height: 1.1;
           letter-spacing: -0.02em;
           text-shadow: 0 2px 18px rgba(0,0,0,0.25);

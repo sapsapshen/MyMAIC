@@ -44,7 +44,7 @@
 @layer tokens {
   :root {
     color-scheme: light;
-    --font-ui: "Plus Jakarta Sans", "SF Pro Text", "SF Pro Display", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
 
     /* Reference color-system variables with Vivid defaults */
     --bg: var(--color-bg, #f3f5f8);

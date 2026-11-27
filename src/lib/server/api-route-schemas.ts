@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LEARNING_DOMAIN_IDS } from '@/lib/learning-domains';
 
 const languageSchema = z.enum(['zh-CN', 'en-US', 'es-ES']);
 const audienceSchema = z.enum(['teacher', 'student']);
@@ -107,7 +108,7 @@ export const registerBodySchema = z.object({
   password: z.string().min(8).max(128),
   displayName: z.string().trim().min(2).max(80).optional(),
   language: languageSchema.optional(),
-  domains: z.array(z.string()).max(12).optional(),
+  domains: z.array(z.string()).max(LEARNING_DOMAIN_IDS.length).optional(),
 }).passthrough();
 
 export const loginBodySchema = z.object({

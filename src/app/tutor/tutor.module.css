@@ -81,7 +81,7 @@
   line-height: 1.05;
   letter-spacing: -0.02em;
   color: var(--c-ink);
-  font-family: "Montserrat", "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
   text-transform: none;
 }
 
@@ -558,7 +558,7 @@
   font-size: 30px;
   line-height: 1.1;
   color: var(--color-text);
-  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
 }
 
 .routeDetail {
@@ -1063,7 +1063,7 @@
 .sessionTitle {
   margin: 0;
   color: var(--color-text);
-  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
 }
 
 .landingTitle {
@@ -2578,7 +2578,7 @@
 .workspaceTitle,
 .landingHero h1,
 .sessionHero h1 {
-  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
   letter-spacing: -0.04em;
 }
 

@@ -4,7 +4,7 @@ import { LEARNING_DOMAIN_IDS } from '@/lib/learning-domains';
 import { getRequestSession, getUserDomains, updateUserDomains } from '@/modules/identity';
 
 const VALID_DOMAIN_IDS = new Set<string>(LEARNING_DOMAIN_IDS);
-const MAX_DOMAINS = 12;
+const MAX_DOMAINS = LEARNING_DOMAIN_IDS.length;
 
 export async function GET(request: NextRequest) {
   const startMs = Date.now();

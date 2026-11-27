@@ -19,14 +19,11 @@
 @layer tokens {
   /* ---- Fonts: legal Apple-like system stack, no downloaded fonts ---- */
   :root {
-    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
-      "Helvetica Neue", "Segoe UI", "PingFang SC", "Hiragino Sans GB",
-      "Microsoft YaHei", sans-serif;
-    --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display",
-      "Helvetica Neue", "Segoe UI", "PingFang SC", "Hiragino Sans GB",
-      "Microsoft YaHei", sans-serif;
-    --font-mono: "SF Mono", SFMono-Regular, ui-monospace, "DejaVu Sans Mono",
-      Menlo, Consolas, monospace;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+      "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+    --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+      "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "SF Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
     /* ---- Type scale (semantic, not mechanical) ---- */
     --fs-display: clamp(2.5rem, 6vw, 4.5rem);

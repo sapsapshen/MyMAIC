@@ -18,10 +18,10 @@
   --plat-blue: #3b82f6;
   --plat-blue-soft: rgba(59, 130, 246, 0.10);
 
-  /* Typography - Modern sans-serif with strong weight contrast */
-  --plat-font-display: "Montserrat", "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --plat-font-body: "Inter", "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --plat-font-mono: "JetBrains Mono", "SF Mono", "Fira Code", monospace;
+  /* Typography - Apple system stack, no downloaded fonts */
+  --plat-font-display: var(--font-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif);
+  --plat-font-body: var(--font-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif);
+  --plat-font-mono: "SF Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* Surfaces */
   --plat-surface: #1a1a1e;
