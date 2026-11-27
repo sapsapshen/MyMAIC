@@ -39,6 +39,7 @@ export interface AuthenticatedUser {
   email: string;
   displayName: string | null;
   preferredLanguage: 'zh-CN' | 'en-US' | 'es-ES';
+  preferredDomains: string[];
   roles: UserRole[];
   entitlements: WorkspaceAudience[];
 }

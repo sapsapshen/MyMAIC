@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
+import { LearningDomainPicker } from '@/components/learning-domain-picker';
 import './auth.css';
 
 const AUTH_LABELS = {
@@ -17,6 +18,8 @@ const AUTH_LABELS = {
     password: '密码（至少 8 位）',
     passwordSignIn: '密码',
     displayName: '显示名称（可选）',
+    domainTitle: '学习领域（可选）',
+    domainDescription: '选择感兴趣的领域，练习页会优先展示相关预设；不选则显示全部。',
     signInButton: '继续',
     signUpButton: '创建账号',
     successTitle: '登录成功',
@@ -44,6 +47,8 @@ const AUTH_LABELS = {
     password: 'Password (8+ characters)',
     passwordSignIn: 'Password',
     displayName: 'Display name (optional)',
+    domainTitle: 'Learning domains (optional)',
+    domainDescription: 'Pick the topics you care about to prioritize matching practice presets. Leave empty to see all.',
     signInButton: 'Continue',
     signUpButton: 'Create account',
     successTitle: 'Signed in',
@@ -71,6 +76,8 @@ const AUTH_LABELS = {
     password: 'Contrasena (8+ caracteres)',
     passwordSignIn: 'Contrasena',
     displayName: 'Nombre visible (opcional)',
+    domainTitle: 'Áreas de aprendizaje (opcional)',
+    domainDescription: 'Elige tus temas para priorizar los presets de práctica. Sin selección verás todos.',
     signInButton: 'Continuar',
     signUpButton: 'Crear cuenta',
     successTitle: 'Sesion iniciada',
@@ -102,6 +109,7 @@ export function AuthForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [domains, setDomains] = useState<string[]>([]);
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [authSucceeded, setAuthSucceeded] = useState(false);
@@ -148,6 +156,7 @@ export function AuthForm() {
           password,
           displayName: displayName.trim() || undefined,
           language,
+          ...(mode === 'signup' ? { domains } : {}),
         }),
       });
       const payload = await res.json().catch(() => null) as { error?: string } | null;
@@ -251,6 +260,18 @@ export function AuthForm() {
                 disabled={authSucceeded}
                 onChange={(e) => setDisplayName(e.target.value)}
                 autoComplete="name"
+              />
+            </div>
+          ) : null}
+
+          {mode === 'signup' ? (
+            <div className="auth-form__field">
+              <LearningDomainPicker
+                language={language}
+                selected={domains}
+                onChange={setDomains}
+                disabled={loading || authSucceeded}
+                copy={{ title: labels.domainTitle, description: labels.domainDescription }}
               />
             </div>
           ) : null}

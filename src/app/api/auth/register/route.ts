@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, createRequestId, getClientIp, jsonError, parseJsonBody } from '@/lib/server/api-utils';
 import { mapZodIssues, registerBodySchema, type RegisterBody } from '@/lib/server/api-route-schemas';
+import { normalizeLearningDomains } from '@/lib/learning-domains';
 import { buildAuthSessionView } from '@/modules/identity';
 import { hashPassword } from '@/modules/identity';
 import { attachSessionCookie, createSession, registerAccount } from '@/modules/identity';
@@ -43,6 +44,7 @@ export async function POST(request: NextRequest) {
       passwordHash: hashPassword(parsed.data.password),
       displayName: parsed.data.displayName,
       language: parsed.data.language,
+      domains: normalizeLearningDomains(parsed.data.domains),
     });
     const claims = await createSession(userId);
     const session = await buildAuthSessionView(claims);

@@ -1,8 +1,10 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useThemeStore, type ThemeId } from '@/lib/store/theme';
 import { useUiPreferences, type UiLanguage } from '@/lib/hooks/use-ui-preferences';
+import { LearningDomainPicker } from '@/components/learning-domain-picker';
 import { SubscribeFooter } from '@/components/subscribe-footer';
 import styles from './settings.module.css';
 
@@ -65,6 +67,11 @@ const PAGE_COPY: Record<
     sampleBody: string;
     generateClassroom: string;
     enterClassroom: string;
+    domainTitle: string;
+    domainDescription: string;
+    domainSaving: string;
+    domainSaved: string;
+    domainError: string;
   }
 > = {
   'zh-CN': {
@@ -77,6 +84,11 @@ const PAGE_COPY: Record<
     sampleBody: '欢迎来到 Python 入门课。先看变量和数据类型。',
     generateClassroom: '生成课堂',
     enterClassroom: '进入课堂',
+    domainTitle: '学习领域',
+    domainDescription: '选择感兴趣的领域，练习页会优先展示相关预设；取消全部选择则显示全部。',
+    domainSaving: '正在保存...',
+    domainSaved: '已保存',
+    domainError: '保存失败，请重试。',
   },
   'en-US': {
     eyebrow: 'Appearance',
@@ -88,6 +100,11 @@ const PAGE_COPY: Record<
     sampleBody: 'Welcome to Python basics. Start with variables and data types.',
     generateClassroom: 'Generate Classroom',
     enterClassroom: 'Enter Classroom',
+    domainTitle: 'Learning Domains',
+    domainDescription: 'Pick the topics you care about to prioritize matching practice presets. Clear all to see everything.',
+    domainSaving: 'Saving...',
+    domainSaved: 'Saved',
+    domainError: 'Could not save. Please try again.',
   },
   'es-ES': {
     eyebrow: 'Apariencia',
@@ -99,6 +116,11 @@ const PAGE_COPY: Record<
     sampleBody: 'Bienvenido a Python basico. Empecemos con variables y tipos de datos.',
     generateClassroom: 'Generar aula',
     enterClassroom: 'Entrar al aula',
+    domainTitle: 'Áreas de aprendizaje',
+    domainDescription: 'Elige tus temas para priorizar los presets de práctica. Sin selección verás todos.',
+    domainSaving: 'Guardando...',
+    domainSaved: 'Guardado',
+    domainError: 'No se pudo guardar. Intenta otra vez.',
   },
 };
 
@@ -108,6 +130,54 @@ export default function SettingsPage() {
   const resolvedLanguage: UiLanguage = isReady ? language : 'zh-CN';
   const copy = PAGE_COPY[resolvedLanguage];
   const secondaryLanguage: UiLanguage = resolvedLanguage === 'zh-CN' ? 'en-US' : 'zh-CN';
+
+  const [domains, setDomains] = useState<string[]>([]);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const domainsHydrated = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/preferences/domains')
+      .then((response) => (response.ok ? response.json() : Promise.resolve(null)))
+      .then((payload) => {
+        if (cancelled || !payload || !Array.isArray(payload.domains)) return;
+        setDomains(payload.domains.filter((id: unknown): id is string => typeof id === 'string'));
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) domainsHydrated.current = true;
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleDomainsChange = (next: string[]) => {
+    setDomains(next);
+    if (!domainsHydrated.current) return;
+    setSaveState('saving');
+    fetch('/api/preferences/domains', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ domains: next }),
+    })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error('save failed'))))
+      .then((payload) => {
+        if (Array.isArray(payload?.domains)) {
+          setDomains(payload.domains.filter((id: unknown): id is string => typeof id === 'string'));
+        }
+        setSaveState('saved');
+      })
+      .catch(() => setSaveState('error'));
+  };
+
+  const saveStatus = saveState === 'saving'
+    ? copy.domainSaving
+    : saveState === 'saved'
+      ? copy.domainSaved
+      : saveState === 'error'
+        ? copy.domainError
+        : '';
 
   return (
     <div className={styles.settings}>
@@ -126,6 +196,21 @@ export default function SettingsPage() {
       </div>
 
       <div className={`${styles.main} ds-wrap`}>
+        <section
+          aria-label={copy.domainTitle}
+          style={{ gridColumn: '1 / -1', padding: 20, borderRadius: 16, border: '1px solid var(--practice-input-border, var(--c-border, #d0d5dd))' }}
+        >
+          <LearningDomainPicker
+            language={resolvedLanguage}
+            selected={domains}
+            onChange={handleDomainsChange}
+            copy={{ title: copy.domainTitle, description: copy.domainDescription }}
+          />
+          <p role="status" aria-live="polite" style={{ margin: '10px 0 0', minHeight: '1em', fontSize: '0.85em', opacity: 0.75 }}>
+            {saveStatus}
+          </p>
+        </section>
+
         <div className={styles.themeGrid} data-guide-focus="theme-grid">
           {THEMES.map((theme) => {
             const active = themeId === theme.id;

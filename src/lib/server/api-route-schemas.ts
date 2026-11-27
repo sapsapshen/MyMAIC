@@ -107,6 +107,7 @@ export const registerBodySchema = z.object({
   password: z.string().min(8).max(128),
   displayName: z.string().trim().min(2).max(80).optional(),
   language: languageSchema.optional(),
+  domains: z.array(z.string()).max(12).optional(),
 }).passthrough();
 
 export const loginBodySchema = z.object({

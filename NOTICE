@@ -1,0 +1,15 @@
+MyMAIC includes the PPTX skill assets from the anthropics/skills project
+(https://github.com/anthropics/skills), located at:
+
+  src/lib/server/pptx-skill/
+
+They are used for classroom PPT generation:
+
+  - scripts/apply_theme.js  - writes the deck's theme colors/name after pptxgenjs writes the file
+  - scripts/office/validate.py and its helpers/validators/schemas - Office OOXML validation
+
+These files are licensed under the Apache License, Version 2.0.
+A copy of the license is included at src/lib/server/pptx-skill/LICENSE.txt.
+
+The integration code that calls these scripts lives in src/lib/server/video-ppt.ts
+and is part of MyMAIC.

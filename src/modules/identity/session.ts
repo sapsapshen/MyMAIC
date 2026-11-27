@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import { firstRow, query, withTransaction } from '@/modules/kernel';
 import type { AuthenticatedUser, WorkspaceAudience, UserRole } from '@/lib/account';
+import { normalizeLearningDomains } from '@/lib/learning-domains';
 
 export const SESSION_COOKIE_NAME = 'mymaic_session';
 const SESSION_DURATION_MS = 1000 * 60 * 60 * 24 * 30;
@@ -15,6 +16,8 @@ export interface SessionCookieClaims {
   language: 'zh-CN' | 'en-US' | 'es-ES';
   roles: UserRole[];
   entitlements: WorkspaceAudience[];
+  /** Optional for cookies issued before learning domains existed. */
+  preferredDomains?: string[];
   exp: number;
 }
 
@@ -23,6 +26,7 @@ interface UserRecord {
   email: string;
   display_name: string | null;
   preferred_language: 'zh-CN' | 'en-US' | 'es-ES';
+  preferred_domains: string[] | null;
   roles: string[] | null;
   entitlements: string[] | null;
 }
@@ -87,6 +91,7 @@ async function fetchUserAccessState(userId: string) {
         u.email,
         u.display_name,
         u.preferred_language,
+        u.preferred_domains,
         ARRAY_REMOVE(ARRAY_AGG(DISTINCT r.code), NULL) AS roles,
         ARRAY_REMOVE(
           ARRAY_AGG(DISTINCT p.audience) FILTER (
@@ -122,6 +127,7 @@ export function claimsToUser(claims: SessionCookieClaims): AuthenticatedUser {
     email: claims.email,
     displayName: claims.displayName,
     preferredLanguage: claims.language,
+    preferredDomains: normalizeLearningDomains(claims.preferredDomains),
     roles: claims.roles,
     entitlements: claims.entitlements,
   };
@@ -139,6 +145,7 @@ export async function buildClaimsForUser(userId: string, sessionId: string): Pro
     email: user.email,
     displayName: user.display_name,
     language: user.preferred_language,
+    preferredDomains: normalizeLearningDomains(user.preferred_domains),
     roles: normalizeRoles(user.roles),
     entitlements: normalizeEntitlements(user.entitlements),
     exp: Date.now() + SESSION_DURATION_MS,
@@ -292,16 +299,24 @@ export async function registerAccount(args: {
   passwordHash: string;
   displayName?: string;
   language?: 'zh-CN' | 'en-US' | 'es-ES';
+  domains?: string[];
 }) {
   const userId = `usr_${randomUUID()}`;
 
   await withTransaction(async (client) => {
     await client.query(
       `
-        INSERT INTO app_users(id, email, password_hash, display_name, preferred_language)
-        VALUES ($1, LOWER($2), $3, $4, $5)
+        INSERT INTO app_users(id, email, password_hash, display_name, preferred_language, preferred_domains)
+        VALUES ($1, LOWER($2), $3, $4, $5, $6::jsonb)
       `,
-      [userId, args.email, args.passwordHash, args.displayName ?? null, args.language ?? 'en-US'],
+      [
+        userId,
+        args.email,
+        args.passwordHash,
+        args.displayName ?? null,
+        args.language ?? 'en-US',
+        JSON.stringify(normalizeLearningDomains(args.domains)),
+      ],
     );
 
     await client.query(
@@ -315,6 +330,33 @@ export async function registerAccount(args: {
   });
 
   return userId;
+}
+
+export async function getUserDomains(userId: string): Promise<string[]> {
+  const result = await query<{ preferred_domains: string[] | null }>(
+    `
+      SELECT preferred_domains
+      FROM app_users
+      WHERE id = $1
+      LIMIT 1
+    `,
+    [userId],
+  );
+  return normalizeLearningDomains(firstRow(result)?.preferred_domains);
+}
+
+export async function updateUserDomains(userId: string, domains: string[]): Promise<string[]> {
+  const normalized = normalizeLearningDomains(domains);
+  const result = await query<{ preferred_domains: string[] | null }>(
+    `
+      UPDATE app_users
+      SET preferred_domains = $2::jsonb, updated_at = NOW()
+      WHERE id = $1
+      RETURNING preferred_domains
+    `,
+    [userId, JSON.stringify(normalized)],
+  );
+  return normalizeLearningDomains(firstRow(result)?.preferred_domains ?? normalized);
 }
 
 export async function findUserByEmail(email: string) {

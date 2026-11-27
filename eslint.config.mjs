@@ -18,6 +18,8 @@ const config = [
     // src/lib/island/VENDORED.md. Linting it here only produces findings we
     // cannot carry across a refresh.
     'src/lib/island/**',
+    // Vendored Apache-2.0 skills from anthropics/skills; linted upstream, kept verbatim.
+    'src/lib/server/pptx-skill/**',
   ]),
   ...nextVitals,
   ...nextTypescript,

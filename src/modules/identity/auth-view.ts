@@ -22,10 +22,13 @@ export async function buildAuthSessionView(
     };
   }
 
+  // claimsToUser carries preferredDomains from the session into every view.
+  const user = claimsToUser(claims);
+
   if (options.lite) {
     return {
       authenticated: true,
-      user: claimsToUser(claims),
+      user,
       subscriptions: [],
       recentOrders: [],
     };
@@ -38,7 +41,7 @@ export async function buildAuthSessionView(
 
   return {
     authenticated: true,
-    user: claimsToUser(claims),
+    user,
     subscriptions,
     recentOrders,
   };

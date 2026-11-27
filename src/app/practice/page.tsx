@@ -12,6 +12,7 @@ import { islandLightAccent } from '@/components/island/island-palette';
 import { SubscribeFooter } from '@/components/subscribe-footer';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { getMessages } from '@/lib/i18n';
+import { filterPresetsByDomains } from '@/lib/learning-domains';
 import { AGENT_PROFILE_LIBRARY, DEFAULT_SELECTED_AGENT_IDS } from '@/lib/agent-profiles';
 import { OPEN_COURSE_PRESETS } from '@/lib/courses/practice-presets';
 import { deriveClassroomTitle } from '@/lib/ppt-preview';
@@ -229,6 +230,21 @@ export default function PracticePage() {
   const [isUploadingPpt, setIsUploadingPpt] = useState(false);
   const [generatedClassrooms, setGeneratedClassrooms] = useState<ClassroomListItem[]>([]);
   const [roundsText, setRoundsText] = useState<string>(() => String(draft.agentConfig?.maxDiscussionRounds ?? 10));
+  const [preferredDomains, setPreferredDomains] = useState<string[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/preferences/domains')
+      .then((response) => (response.ok ? response.json() : Promise.resolve(null)))
+      .then((payload) => {
+        if (cancelled || !payload || !Array.isArray(payload.domains)) return;
+        setPreferredDomains(payload.domains.filter((id: unknown): id is string => typeof id === 'string'));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -300,8 +316,9 @@ export default function PracticePage() {
     // Course presets carry a short name; curated ones show the requirement itself.
     label: preset.label?.[draft.language] ?? preset.requirement[draft.language],
   }));
-  const curatedPresetOptions = localizedPresets.filter((preset) => preset.group === 'curated');
-  const openCoursePresetOptions = localizedPresets.filter((preset) => preset.group === 'open-course');
+  const curatedPresetOptions = filterPresetsByDomains(localizedPresets.filter((preset) => preset.group === 'curated'), preferredDomains);
+  const openCoursePresetOptions = filterPresetsByDomains(localizedPresets.filter((preset) => preset.group === 'open-course'), preferredDomains);
+  const hasVisiblePresets = curatedPresetOptions.length > 0 || openCoursePresetOptions.length > 0;
   const selectedPresetByRequirement = requirementPresets.find((preset) => preset.requirement[draft.language] === draft.requirement);
   const selectedPresetId = draft.promptHints?.presetId || selectedPresetByRequirement?.id || '';
   const selectedAgentIds = draft.agentConfig?.selectedIds || DEFAULT_SELECTED_AGENT_IDS;
@@ -552,6 +569,9 @@ export default function PracticePage() {
                   {openCoursePresetOptions.map((preset) => (<option key={preset.id} value={preset.id}>{preset.label}</option>))}
                 </optgroup>
               </select>
+              {preferredDomains.length > 0 && !hasVisiblePresets ? (
+                <p className="composer-hint" role="status">{text.noMatchingPreset}</p>
+              ) : null}
               <textarea id="requirement-composer-input" data-guide-focus="requirement-composer-target" ref={requirementTextareaRef} className="composer-textarea" rows={3} value={draft.requirement} aria-label={text.requirementAriaLabel} onChange={(event) => setDraft((current) => ({ ...current, requirement: event.target.value, promptHints: undefined }))} placeholder={text.placeholder} />
               <div className={`composer-reveal-stack${hasRequirementContent ? '' : ' composer-reveal-stack--muted'}`}>
                 {!hasRequirementContent ? (<p className="composer-empty-note">{text.emptyNote}</p>) : null}

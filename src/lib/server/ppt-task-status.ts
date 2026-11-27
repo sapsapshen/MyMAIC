@@ -21,7 +21,7 @@ import {
 
 const TASK_TIMEOUT_MS = 300_000;
 const REUSABLE_TASK_MAX_AGE_MS = 15 * 60_000;
-const PPT_GENERATION_PIPELINE_VERSION = 'visual-direction-render-v2';
+const PPT_GENERATION_PIPELINE_VERSION = 'anthropic-pptx-skill-v1';
 
 const runningTaskIds = new Set<string>();
 const taskCreationPromises = new Map<string, Promise<PptGenerationTask>>();
