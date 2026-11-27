@@ -1,7 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import PptxGenJS from 'pptxgenjs';
@@ -196,16 +198,24 @@ function resolveSkillDir(): string {
 }
 
 async function applySkillTheme(deckPath: string, skillDir: string) {
+  // Webpack replaces createRequire() in bundled server code, so run the vendored
+  // skill as a CLI process instead. The script edits the deck in place.
+  const script = path.join(skillDir, 'scripts', 'apply_theme.js');
+  const themeFile = path.join(tmpdir(), `mymaic-pptx-theme-${randomUUID()}.json`);
   try {
-    const nodeRequire = createRequire('/');
-    const skill = nodeRequire(path.join(skillDir, 'scripts', 'apply_theme.js')) as {
-      applyTheme: (deck: string, theme: PptxThemeDefinition) => Promise<void>;
-    };
-    await skill.applyTheme(deckPath, THEME);
-    console.log(`[pptx-skill] applied theme "${THEME.name}" to ${deckPath}`);
+    writeFileSync(themeFile, JSON.stringify(THEME), 'utf8');
+    const output = execFileSync('node', [script, deckPath, themeFile], {
+      cwd: skillDir,
+      encoding: 'utf8',
+      timeout: 60_000,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    console.log(`[pptx-skill] applied theme "${THEME.name}" to ${deckPath}:`, output.trim().slice(0, 200));
   } catch (error) {
     // 主题美化是增强项：失败时保留 pptxgenjs 原始 deck，不阻断生成。
     console.warn('[pptx-skill] applyTheme skipped:', error instanceof Error ? error.message : String(error));
+  } finally {
+    try { rmSync(themeFile, { force: true }); } catch { /* temp file already gone */ }
   }
 }
 
