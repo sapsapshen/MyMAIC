@@ -398,7 +398,7 @@ export const SlideScene: React.FC<SlideSceneProps> = ({
               minHeight: 440,
               borderRadius: 28,
               overflow: 'hidden',
-              background: `linear-gradient(160deg, ${accentHex}29, rgba(255,255,255,0.82))`,
+              background: snapshotSrc ? '#FFFFFF' : `linear-gradient(160deg, ${accentHex}29, rgba(255,255,255,0.82))`,
               boxShadow: '0 24px 50px rgba(15, 23, 42, 0.16)',
               display: 'flex',
               alignItems: 'center',
@@ -412,7 +412,7 @@ export const SlideScene: React.FC<SlideSceneProps> = ({
                 style={{
                   width: '100%',
                   height: '100%',
-                  objectFit: 'cover',
+                  objectFit: 'contain',
                   transform: `scale(${kenBurns.scale}) translate(${kenBurns.translateX}px, ${kenBurns.translateY}px)`,
                   transformOrigin: kenBurns.transformOrigin,
                   willChange: 'transform',
