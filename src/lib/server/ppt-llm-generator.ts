@@ -441,9 +441,12 @@ function buildStructuredDeckDocument(raw: LlmDeckDraft, language: 'zh-CN' | 'en-
       // An answer printed on the same slide as its question is useless for
       // classwork: the learner reads it before thinking. Pull answer lines
       // out into a following slide, deterministically, whatever the model did.
+      // Models sometimes prefix a bullet with "Narration:", which then shows up
+      // verbatim on the slide. Strip the label; the text itself is content.
+      const clean = (point: string) => point.replace(/^(narration|旁白|narracion)\s*[:：]\s*/i, '').trim();
       const isAnswer = (point: string) => /^(答案|参考答案|解析|answer|respuesta)\s*[:：]/i.test(point.trim());
-      const answerPoints = slide.keyPoints.filter(isAnswer);
-      const questionPoints = slide.keyPoints.filter((point) => !isAnswer(point));
+      const answerPoints = slide.keyPoints.filter(isAnswer).map(clean).filter(Boolean);
+      const questionPoints = slide.keyPoints.filter((point) => !isAnswer(point)).map(clean).filter(Boolean);
       slides.push({
         kind: 'content',
         chapterTitle: chapter.title,
