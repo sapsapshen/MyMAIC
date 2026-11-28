@@ -118,7 +118,7 @@ const COPY: Record<UiLanguageKey, Record<string, string>> = {
     pick: 'Elige una de tus aulas',
     assignCta: 'Asignar',
     insights: 'Progreso',
-    insightsEmpty: 'Aun no hay datos de pruebas.',
+    insightsEmpty: 'Aún no hay datos de pruebas.',
     attemptsShort: 'intentos',
     averageShort: 'media',
     open: 'Abrir aula',
