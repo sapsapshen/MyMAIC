@@ -40,6 +40,7 @@ import type { LedgerInsight } from '@/lib/learning-path/ledger';
 import type { Misconception, SubjectSummary } from '@/lib/learning-path/schema';
 import type { UiLanguage } from '@/lib/i18n';
 import { Roadmap } from '@/components/learning-path/roadmap';
+import { listFavorites, type FavoriteClassroom } from '@/lib/favorites';
 import styles from './dashboard.module.css';
 
 type Lang = UiLanguage;
@@ -77,6 +78,8 @@ const DASH_COPY: Record<Lang, Record<string, string>> = {
     anonymousTitle: '登录后查看你的学习数据',
     anonymousBody: '学习次数、知识点掌握与复习路线都保存在账号里；登录即可继续。',
     anonymousCta: '去登录 / 注册',
+    favorites: '收藏的课堂',
+    favoritesEmpty: '在课堂右上角点「收藏」，这里会列出你标过的课。',
     dayAvg: '日均',
   },
   'en-US': {
@@ -84,6 +87,8 @@ const DASH_COPY: Record<Lang, Record<string, string>> = {
     anonymousTitle: 'Sign in to see your learning data',
     anonymousBody: 'Practice counts, mastery and review paths live in your account. Sign in to continue.',
     anonymousCta: 'Sign in / create account',
+    favorites: 'Saved classrooms',
+    favoritesEmpty: 'Use “Save” in the classroom top bar to collect lessons here.',
     welcome: 'Your learning progress',
     intro: 'Every figure below comes from your own practice records.',
     subjects: 'Subjects',
@@ -184,6 +189,7 @@ export default function DashboardPage() {
   const [payload, setPayload] = useState<DashboardPayload | null>(null);
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [favorites, setFavorites] = useState<FavoriteClassroom[]>([]);
 
   const { subjects, activeSubjectId, graph, selectSubject } = useLearningPath();
 
@@ -219,6 +225,10 @@ export default function DashboardPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Favourites live in localStorage; reading them after mount avoids a
+  // hydration mismatch between the server render and the browser's list.
+  useEffect(() => { setFavorites(listFavorites()); }, []);
 
   const maxAttempts = useMemo(
     () => Math.max(1, ...(payload?.weekly ?? []).map((d) => d.attempts)),
@@ -442,6 +452,22 @@ export default function DashboardPage() {
         </div>
       </section>
 
+      <section className="ss-section ss-section--tight">
+        <div className="ss-container">
+          <h2>{t.favorites}</h2>
+          {favorites.length === 0 ? (
+            <p>{t.favoritesEmpty}</p>
+          ) : (
+            <ul>
+              {favorites.map((item) => (
+                <li key={item.id}>
+                  <Link href={`/classroom/${encodeURIComponent(item.id)}`}>{item.title || item.id}</Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
       <SubscribeFooter locale={language} />
     </motion.div>
   );

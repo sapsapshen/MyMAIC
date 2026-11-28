@@ -10,6 +10,7 @@ import {
   CreditCard,
   GraduationCap,
   Grid3X3,
+  Users,
   LogIn,
   LogOut,
   Menu,
@@ -38,6 +39,7 @@ const NAV_COPY: Record<UiLanguage, {
   settings: string;
   signOut: string;
   myLearning: string;
+  classes: string;
   menu: string;
   close: string;
   language: string;
@@ -54,6 +56,7 @@ const NAV_COPY: Record<UiLanguage, {
     settings: '设置',
     signOut: '退出登录',
     myLearning: '我的学习',
+    classes: '班级',
     menu: '菜单',
     close: '关闭',
     language: '语言',
@@ -70,6 +73,7 @@ const NAV_COPY: Record<UiLanguage, {
     settings: 'Settings',
     signOut: 'Sign Out',
     myLearning: 'My Learning',
+    classes: 'Classes',
     menu: 'Menu',
     close: 'Close',
     language: 'Language',
@@ -86,6 +90,7 @@ const NAV_COPY: Record<UiLanguage, {
     settings: 'Ajustes',
     signOut: 'Salir',
     myLearning: 'Mi Aprendizaje',
+    classes: 'Clases',
     menu: 'Menu',
     close: 'Cerrar',
     language: 'Idioma',
@@ -234,6 +239,7 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
     { href: '/', label: copy.home, icon: <GraduationCap size={17} />, active: pathname === '/' },
     { href: '/practice', label: copy.practice, icon: <BookOpen size={17} />, active: pathname.startsWith('/practice') },
     { href: '/mentor', label: copy.myLearning, icon: <Grid3X3 size={17} />, active: pathname.startsWith('/mentor') || pathname.startsWith('/dashboard') },
+    { href: '/classes', label: copy.classes, icon: <Users size={17} />, active: pathname.startsWith('/classes') },
     { href: '/explore', label: copy.explore, icon: <Compass size={17} />, active: pathname.startsWith('/explore') },
     { href: '/pricing', label: copy.pricing, icon: <CreditCard size={17} />, active: pathname.startsWith('/pricing') },
   ];

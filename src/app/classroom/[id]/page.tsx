@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, Star } from 'lucide-react';
 import { ClassroomShell } from '@/components/classroom-shell';
 import { SubscribeFooter } from '@/components/subscribe-footer';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
@@ -18,6 +18,7 @@ import {
   saveGeneratedClassroomVideo,
 } from '@/lib/storage';
 import { useClassroomStore } from '@/lib/store/classroom';
+import { isFavorite, toggleFavorite } from '@/lib/favorites';
 import type { ClassroomPayload, GenerationSession, VideoGenerationTask } from '@/lib/types';
 
 export default function ClassroomPage() {
@@ -30,6 +31,7 @@ export default function ClassroomPage() {
   const [loading, setLoading] = useState(!currentClassroom);
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState<string | null>(null);
   const [videoStatusText, setVideoStatusText] = useState<string | null>(null);
+  const [favorited, setFavorited] = useState(false);
   const [activeSceneId, setActiveSceneId] = useState<string | undefined>(currentClassroom?.scenes?.[0]?.id);
 
   const syncLearningPathScene = useCallback((sceneId: string) => {
@@ -425,6 +427,23 @@ export default function ClassroomPage() {
             <span className="plat-classroom-topbar__scenes">
               {classroom.scenes?.length ?? 0} {language === 'zh-CN' ? '个场景' : language === 'es-ES' ? 'escenas' : 'scenes'}
             </span>
+            <button
+              type="button"
+              className="plat-classroom-topbar__back"
+              aria-pressed={favorited}
+              title={favorited
+                ? (language === 'zh-CN' ? '取消收藏' : language === 'es-ES' ? 'Quitar de favoritos' : 'Remove from favorites')
+                : (language === 'zh-CN' ? '收藏这堂课' : language === 'es-ES' ? 'Guardar en favoritos' : 'Save to favorites')}
+              onClick={() => {
+                const next = toggleFavorite(classroom.id, classroom.title);
+                setFavorited(next);
+              }}
+            >
+              <Star size={16} fill={favorited ? 'currentColor' : 'none'} />
+              {favorited
+                ? (language === 'zh-CN' ? '已收藏' : language === 'es-ES' ? 'Guardado' : 'Saved')
+                : (language === 'zh-CN' ? '收藏' : language === 'es-ES' ? 'Guardar' : 'Save')}
+            </button>
           </div>
           <ClassroomShell
             classroomId={classroom.id}
