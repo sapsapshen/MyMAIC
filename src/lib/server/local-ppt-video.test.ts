@@ -109,3 +109,10 @@ test('crossfade ramps 0 → 1 → 0 without shifting slide timing', () => {
   assert.match(slideshow, /frameOffsetFrames=\{overlapBefore\}/);
   assert.match(slideshow, /crossfadeOutFrames=\{overlapAfter\}/);
 });
+
+test('target duration is read from the prompt', async () => {
+  const { parseTargetDurationSec } = await import('./local-ppt-video.ts');
+  assert.equal(parseTargetDurationSec('讲光合作用，5 分钟'), 300);
+  assert.equal(parseTargetDurationSec('a 12-minute lesson'), 720);
+  assert.equal(parseTargetDurationSec('no duration here'), undefined);
+});

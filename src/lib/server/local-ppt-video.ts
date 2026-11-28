@@ -655,6 +655,15 @@ async function probeMediaDurationSec(mediaPath: string) {
 
 
 
+/** Read "5 分钟 / 5 minutes / 5-minute" out of the generation prompt. */
+export function parseTargetDurationSec(prompt: string | undefined): number | undefined {
+  const match = String(prompt || '').match(/(\d{1,3}(?:\.\d+)?)[\s-]*(?:分钟|分|minutes?|min\b)/i);
+  if (!match) return undefined;
+  const value = Number.parseFloat(match[1]);
+  if (!Number.isFinite(value) || value <= 0) return undefined;
+  return Math.min(3600, Math.max(60, Math.round(value * 60)));
+}
+
 async function buildRemotionInputProps(args: {
   ppt: LocalPptDocument;
   jobs: SlideRenderJob[];
@@ -663,6 +672,8 @@ async function buildRemotionInputProps(args: {
     name: string;
     accentColor: string;
   };
+  /** Hard ceiling from the prompt; the renderer trims instead of overrunning. */
+  maxDurationSec?: number;
 }): Promise<{ inputProps: SlideshowProps; totalDurationSec: number }> {
   const slideTimings: Array<{
     index: number;
@@ -688,6 +699,29 @@ async function buildRemotionInputProps(args: {
       slide: job.slide,
     });
     currentStartSec += totalDurationSec;
+  }
+
+  // Honor the requested lesson length. Speech is generated per slide before
+  // this point, so the only safe trim is a timeline cut: keep whole slides
+  // until the ceiling and clamp the slide that crosses it. Audio is trimmed to
+  // the same duration by the composition, so the video never runs past the
+  // duration the teacher asked for.
+  if (args.maxDurationSec && slideTimings.length > 0) {
+    const kept: typeof slideTimings = [];
+    for (const timing of slideTimings) {
+      if (timing.startSec >= args.maxDurationSec - 0.5) break;
+      const remaining = args.maxDurationSec - timing.startSec;
+      if (timing.totalDurationSec > remaining) {
+        kept.push({
+          ...timing,
+          totalDurationSec: Math.max(1.5, remaining),
+          audioDurationSec: Math.min(timing.audioDurationSec, Math.max(1.5, remaining)),
+        });
+        break;
+      }
+      kept.push(timing);
+    }
+    if (kept.length) slideTimings.splice(0, slideTimings.length, ...kept);
   }
 
   const totalDurationSec = slideTimings.length > 0
@@ -807,6 +841,7 @@ async function buildSlideshowInBackground(
 ) {
   const workDir = path.join(VIDEO_TMP_DIR, task.id);
   const outputPath = path.join(VIDEO_OUTPUT_DIR, `${task.id}.mp4`);
+  const targetDurationSec = parseTargetDurationSec(task.prompt);
 
   try {
     let taskUpdateChain = Promise.resolve();
@@ -912,6 +947,12 @@ async function buildSlideshowInBackground(
       audioPath: path.join(workDir, `slide-${index + 1}.wav`),
       segmentPath: path.join(workDir, `segment-${index + 1}.mp4`),
     }));
+    // Do not synthesize narration for slides that cannot fit: at ~30s per
+    // slide, a 5-minute request can only use about 10 slides.
+    if (targetDurationSec) {
+      const maxJobs = Math.max(3, Math.ceil(targetDurationSec / 30));
+      if (jobs.length > maxJobs) jobs.splice(maxJobs);
+    }
     await materializeSlideImages({ jobs, snapshotImages, language: ppt.language });
     const totalSlides = jobs.length;
     const safeTotalSlides = Math.max(totalSlides, 1);
@@ -966,6 +1007,7 @@ async function buildSlideshowInBackground(
       ppt,
       jobs,
       workDir,
+      maxDurationSec: targetDurationSec,
     });
 
     await enqueueTaskUpdate({
