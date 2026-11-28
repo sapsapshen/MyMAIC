@@ -1,10 +1,20 @@
 'use client';
 
-import { LEARNING_DOMAIN_GROUPS, getDomainGroupLabel, getDomainLabel, type LearningDomainLanguage } from '@/lib/learning-domains';
+import { useState } from 'react';
+import {
+  LEARNING_DOMAIN_GROUPS,
+  getDomainGroupLabel,
+  getDomainLabel,
+  type CustomLearningDomain,
+  type LearningDomainLanguage,
+} from '@/lib/learning-domains';
 
 export interface LearningDomainPickerCopy {
   title: string;
   description: string;
+  customPlaceholder?: string;
+  customAdd?: string;
+  customRemove?: string;
 }
 
 interface LearningDomainPickerProps {
@@ -13,6 +23,53 @@ interface LearningDomainPickerProps {
   onChange: (domains: string[]) => void;
   copy: LearningDomainPickerCopy;
   disabled?: boolean;
+  custom?: readonly CustomLearningDomain[];
+  onAddCustom?: (groupId: string, label: string) => void;
+  onRemoveCustom?: (id: string) => void;
+}
+
+/** One text field per stage: the learner names a domain the curated list missed. */
+function CustomDomainAdder({
+  groupId,
+  copy,
+  disabled,
+  onAdd,
+}: {
+  groupId: string;
+  copy: LearningDomainPickerCopy;
+  disabled: boolean;
+  onAdd?: (groupId: string, label: string) => void;
+}) {
+  const [value, setValue] = useState('');
+  const submit = () => {
+    const label = value.trim().slice(0, 40);
+    if (!label || !onAdd) return;
+    onAdd(groupId, label);
+    setValue('');
+  };
+  return (
+    <form
+      onSubmit={(event) => { event.preventDefault(); submit(); }}
+      style={{ display: 'flex', gap: 6, marginTop: 10, maxWidth: 360 }}
+    >
+      <input
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        placeholder={copy.customPlaceholder || '添加自定义领域'} 
+        maxLength={40}
+        disabled={disabled}
+        aria-label={`${copy.customAdd || '添加'}: ${getDomainGroupLabel(groupId, 'zh-CN')}`}
+        style={{ flex: 1, minWidth: 0, padding: '6px 10px', borderRadius: 8, border: '1px dashed #5f7a6e', background: 'transparent', color: 'inherit', fontSize: '0.86em' }}
+      />
+      <button
+        type="submit"
+        disabled={disabled || !value.trim()}
+        style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid #176b4d', background: 'transparent', color: '#176b4d', cursor: 'pointer', fontSize: '0.86em' }}
+      >
+        {copy.customAdd || '添加'}
+      </button>
+    </form>
+  );
 }
 
 /** Controlled multi-select: dashed when unselected, solid + highlighted when selected. */
@@ -22,6 +79,9 @@ export function LearningDomainPicker({
   onChange,
   copy,
   disabled = false,
+  custom = [],
+  onAddCustom,
+  onRemoveCustom,
 }: LearningDomainPickerProps) {
   const toggle = (id: string) => {
     if (selected.includes(id)) {
@@ -75,7 +135,53 @@ export function LearningDomainPicker({
                   </button>
                 );
               })}
+              {custom.filter((entry) => entry.groupId === group.id).map((entry) => {
+                const active = selected.includes(entry.id);
+                return (
+                  <span key={entry.id} style={{ display: 'inline-flex', alignItems: 'stretch' }}>
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      disabled={disabled}
+                      onClick={() => toggle(entry.id)}
+                      style={{
+                        cursor: disabled ? 'not-allowed' : 'pointer',
+                        padding: '6px 8px 6px 12px',
+                        borderRadius: '999px 0 0 999px',
+                        border: `1px ${active ? 'solid' : 'dashed'} ${active ? '#176b4d' : '#5f7a6e'}`,
+                        borderRight: 0,
+                        background: active ? '#176b4d' : 'transparent',
+                        color: active ? '#ffffff' : '#1f2d24',
+                        WebkitTextFillColor: active ? '#ffffff' : '#1f2d24',
+                        fontWeight: active ? 600 : 400,
+                        opacity: disabled ? 0.6 : 1,
+                      }}
+                    >
+                      {entry.label}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={disabled}
+                      aria-label={`${copy.customRemove || '移除'} ${entry.label}`}
+                      title={copy.customRemove || '移除'}
+                      onClick={() => onRemoveCustom?.(entry.id)}
+                      style={{
+                        cursor: disabled ? 'not-allowed' : 'pointer',
+                        padding: '6px 10px',
+                        borderRadius: '0 999px 999px 0',
+                        border: `1px ${active ? 'solid' : 'dashed'} ${active ? '#176b4d' : '#5f7a6e'}`,
+                        background: active ? '#176b4d' : 'transparent',
+                        color: active ? '#ffffff' : '#1f2d24',
+                        opacity: disabled ? 0.6 : 1,
+                      }}
+                    >
+                      ×
+                    </button>
+                  </span>
+                );
+              })}
             </div>
+            {onAddCustom ? <CustomDomainAdder groupId={group.id} copy={copy} disabled={disabled} onAdd={onAddCustom} /> : null}
           </section>
         ))}
       </div>

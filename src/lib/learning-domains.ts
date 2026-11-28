@@ -22,6 +22,14 @@ export interface LearningDomain {
   presetIds: string[];
 }
 
+/** A domain typed by the learner; stored per user, not baked into the build. */
+export interface CustomLearningDomain {
+  id: string;
+  groupId: string;
+  label: string;
+  description?: string;
+}
+
 export interface LearningDomainGroup {
   id: string;
   label: Record<LearningDomainLanguage, string>;
@@ -498,11 +506,14 @@ export function getDomainGroupLabel(id: string, language: LearningDomainLanguage
 
 /** Empty domains means no preference: show every preset. */
 export function filterPresetsByDomains<T extends { id: string }>(presets: readonly T[], domains: readonly string[]): T[] {
-  const selected = normalizeLearningDomains(domains);
+  // Custom ids are not in DOMAIN_BY_ID, so filtering must not discard them.
+  const selected = [...new Set(domains.filter((id): id is string => typeof id === 'string' && id.length > 0))];
   if (selected.length === 0) return [...presets];
 
   const presetIds = new Set<string>();
   for (const id of selected) {
+    // Every domain (curated or custom) owns `domain:<id>`.
+    presetIds.add(`domain:${id}`);
     for (const presetId of DOMAIN_BY_ID.get(id)?.presetIds ?? []) presetIds.add(presetId);
   }
   // Iterating presets (rather than concatenating domain lists) keeps the union duplicate-free.

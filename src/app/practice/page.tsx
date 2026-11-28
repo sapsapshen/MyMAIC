@@ -12,7 +12,7 @@ import { islandLightAccent } from '@/components/island/island-palette';
 import { SubscribeFooter } from '@/components/subscribe-footer';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { getMessages } from '@/lib/i18n';
-import { LEARNING_DOMAINS, LEARNING_DOMAIN_GROUPS, filterPresetsByDomains, getDomainGroupLabel, type LearningDomain } from '@/lib/learning-domains';
+import { LEARNING_DOMAINS, LEARNING_DOMAIN_GROUPS, filterPresetsByDomains, getDomainGroupLabel, type CustomLearningDomain, type LearningDomain } from '@/lib/learning-domains';
 import { AGENT_PROFILE_LIBRARY, DEFAULT_SELECTED_AGENT_IDS } from '@/lib/agent-profiles';
 import { deriveClassroomTitle } from '@/lib/ppt-preview';
 import {
@@ -103,8 +103,6 @@ function buildDomainPreset(domain: LearningDomain): RequirementPreset {
   };
 }
 
-const requirementPresets: RequirementPreset[] = LEARNING_DOMAINS.map(buildDomainPreset);
-
 const agentLocaleZh: Record<string, { name: string; persona: string }> = {
   'agent-teacher': { name: 'AI 教师', persona: '主讲并控节奏。' },
   'agent-assistant': { name: 'AI 助教', persona: '补例子并查理解。' },
@@ -157,6 +155,22 @@ export default function PracticePage() {
   const [generatedClassrooms, setGeneratedClassrooms] = useState<ClassroomListItem[]>([]);
   const [roundsText, setRoundsText] = useState<string>(() => String(draft.agentConfig?.maxDiscussionRounds ?? 10));
   const [preferredDomains, setPreferredDomains] = useState<string[]>([]);
+  const [customDomains, setCustomDomains] = useState<CustomLearningDomain[]>([]);
+
+  const requirementPresets = useMemo<RequirementPreset[]>(() => {
+    const customAsDomains: LearningDomain[] = customDomains.map((entry) => ({
+      id: entry.id,
+      groupId: entry.groupId,
+      label: { 'zh-CN': entry.label, 'en-US': entry.label, 'es-ES': entry.label },
+      description: {
+        'zh-CN': entry.description || entry.label,
+        'en-US': entry.description || entry.label,
+        'es-ES': entry.description || entry.label,
+      },
+      presetIds: [`domain:${entry.id}`],
+    }));
+    return [...LEARNING_DOMAINS, ...customAsDomains].map(buildDomainPreset);
+  }, [customDomains]);
 
   useEffect(() => {
     let cancelled = false;
@@ -165,6 +179,13 @@ export default function PracticePage() {
       .then((payload) => {
         if (cancelled || !payload || !Array.isArray(payload.domains)) return;
         setPreferredDomains(payload.domains.filter((id: unknown): id is string => typeof id === 'string'));
+        if (Array.isArray(payload.custom)) {
+          setCustomDomains(payload.custom.filter((entry: unknown): entry is CustomLearningDomain => {
+            if (!entry || typeof entry !== 'object') return false;
+            const item = entry as Partial<CustomLearningDomain>;
+            return typeof item.id === 'string' && typeof item.groupId === 'string' && typeof item.label === 'string';
+          }));
+        }
       })
       .catch(() => undefined);
     return () => {

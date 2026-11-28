@@ -359,11 +359,14 @@ export async function getUserDomains(userId: string): Promise<string[]> {
     `,
     [userId],
   );
-  return normalizeLearningDomains(firstRow(result)?.preferred_domains);
+  // Custom ids (`custom:...`) are valid selections but are not in the curated
+  // whitelist, so read them back verbatim instead of normalising them away.
+  const raw = firstRow(result)?.preferred_domains;
+  return Array.isArray(raw) ? [...new Set(raw.filter((id): id is string => typeof id === 'string' && id.length > 0))] : [];
 }
 
 export async function updateUserDomains(userId: string, domains: string[]): Promise<string[]> {
-  const normalized = normalizeLearningDomains(domains);
+  const normalized = [...new Set(domains.filter((id): id is string => typeof id === 'string' && id.length > 0))];
   const result = await query<{ preferred_domains: string[] | null }>(
     `
       UPDATE app_users
@@ -373,7 +376,34 @@ export async function updateUserDomains(userId: string, domains: string[]): Prom
     `,
     [userId, JSON.stringify(normalized)],
   );
-  return normalizeLearningDomains(firstRow(result)?.preferred_domains ?? normalized);
+  const stored = firstRow(result)?.preferred_domains;
+  return Array.isArray(stored) ? stored : normalized;
+}
+
+export interface StoredCustomDomain {
+  id: string;
+  groupId: string;
+  label: string;
+  description?: string;
+}
+
+export async function getUserCustomDomains(userId: string): Promise<StoredCustomDomain[]> {
+  const result = await query<{ custom_domains: StoredCustomDomain[] | null }>(
+    `SELECT custom_domains FROM app_users WHERE id = $1 LIMIT 1`,
+    [userId],
+  );
+  const raw = firstRow(result)?.custom_domains;
+  return Array.isArray(raw) ? raw : [];
+}
+
+export async function updateUserCustomDomains(userId: string, domains: StoredCustomDomain[]): Promise<StoredCustomDomain[]> {
+  const result = await query<{ custom_domains: StoredCustomDomain[] | null }>(
+    `UPDATE app_users SET custom_domains = $2::jsonb, updated_at = NOW()
+      WHERE id = $1 RETURNING custom_domains`,
+    [userId, JSON.stringify(domains)],
+  );
+  const stored = firstRow(result)?.custom_domains;
+  return Array.isArray(stored) ? stored : domains;
 }
 
 export async function findUserByEmail(email: string) {

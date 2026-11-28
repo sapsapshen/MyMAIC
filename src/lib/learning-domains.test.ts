@@ -109,3 +109,11 @@ describe('scoped practice presets', () => {
     assert.ok(!result.some((preset) => preset.id === 'transformer-attention-basics'));
   });
 });
+
+it('keeps custom domain ids when filtering presets', () => {
+  const presets = [{ id: 'domain:custom:junior-robotics-ab12' }, { id: 'domain:junior-math' }];
+  assert.deepEqual(
+    filterPresetsByDomains(presets, ['custom:junior-robotics-ab12']).map((p) => p.id),
+    ['domain:custom:junior-robotics-ab12'],
+  );
+});

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useThemeStore, type ThemeId } from '@/lib/store/theme';
 import { useUiPreferences, type UiLanguage } from '@/lib/hooks/use-ui-preferences';
 import { LearningDomainPicker } from '@/components/learning-domain-picker';
+import type { CustomLearningDomain } from '@/lib/learning-domains';
 import { SubscribeFooter } from '@/components/subscribe-footer';
 import styles from './settings.module.css';
 
@@ -85,6 +86,9 @@ const PAGE_COPY: Record<
     changePassword: string;
     passwordSaved: string;
     passwordError: string;
+    customPlaceholder: string;
+    customAdd: string;
+    customRemove: string;
   }
 > = {
   'zh-CN': {
@@ -115,6 +119,9 @@ const PAGE_COPY: Record<
     changePassword: '更新密码',
     passwordSaved: '密码已更新',
     passwordError: '密码错误或更新失败',
+    customPlaceholder: '没有合适的？输入自定义领域',
+    customAdd: '添加',
+    customRemove: '移除',
   },
   'en-US': {
     eyebrow: 'Appearance',
@@ -144,6 +151,9 @@ const PAGE_COPY: Record<
     changePassword: 'Update password',
     passwordSaved: 'Password updated',
     passwordError: 'Wrong password or update failed',
+    customPlaceholder: 'Missing yours? Add a custom domain',
+    customAdd: 'Add',
+    customRemove: 'Remove',
   },
   'es-ES': {
     eyebrow: 'Apariencia',
@@ -173,6 +183,9 @@ const PAGE_COPY: Record<
     changePassword: 'Actualizar contraseña',
     passwordSaved: 'Contraseña actualizada',
     passwordError: 'Contraseña incorrecta o fallo al actualizar',
+    customPlaceholder: '¿Falta la tuya? Añade un área personalizada',
+    customAdd: 'Añadir',
+    customRemove: 'Quitar',
   },
 };
 
@@ -184,6 +197,7 @@ export default function SettingsPage() {
   const secondaryLanguage: UiLanguage = resolvedLanguage === 'zh-CN' ? 'en-US' : 'zh-CN';
 
   const [domains, setDomains] = useState<string[]>([]);
+  const [customDomains, setCustomDomains] = useState<CustomLearningDomain[]>([]);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [email, setEmail] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -208,6 +222,13 @@ export default function SettingsPage() {
       .then((payload) => {
         if (cancelled || !payload || !Array.isArray(payload.domains)) return;
         setDomains(payload.domains.filter((id: unknown): id is string => typeof id === 'string'));
+        if (Array.isArray(payload.custom)) {
+          setCustomDomains(payload.custom.filter((entry: unknown): entry is CustomLearningDomain => {
+            if (!entry || typeof entry !== 'object') return false;
+            const item = entry as Partial<CustomLearningDomain>;
+            return typeof item.id === 'string' && typeof item.groupId === 'string' && typeof item.label === 'string';
+          }));
+        }
       })
       .catch(() => undefined)
       .finally(() => {
@@ -218,23 +239,48 @@ export default function SettingsPage() {
     };
   }, []);
 
-  const handleDomainsChange = (next: string[]) => {
-    setDomains(next);
-    if (!domainsHydrated.current) return;
+  const persistDomains = (next: string[], nextCustom: CustomLearningDomain[]) => {
     setSaveState('saving');
     fetch('/api/preferences/domains', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ domains: next }),
+      body: JSON.stringify({ domains: next, custom: nextCustom }),
     })
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error('save failed'))))
       .then((payload) => {
         if (Array.isArray(payload?.domains)) {
           setDomains(payload.domains.filter((id: unknown): id is string => typeof id === 'string'));
         }
+        if (Array.isArray(payload?.custom)) setCustomDomains(payload.custom);
         setSaveState('saved');
       })
       .catch(() => setSaveState('error'));
+  };
+
+  const handleDomainsChange = (next: string[]) => {
+    setDomains(next);
+    if (!domainsHydrated.current) return;
+    persistDomains(next, customDomains);
+  };
+
+  const addCustomDomain = (groupId: string, label: string) => {
+    const clean = label.trim().slice(0, 40);
+    if (!clean || customDomains.length >= 20) return;
+    const id = `custom:${groupId}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`.toLowerCase();
+    const entry: CustomLearningDomain = { id, groupId, label: clean, description: clean };
+    const nextCustom = [...customDomains, entry];
+    const nextDomains = [...domains, id];
+    setCustomDomains(nextCustom);
+    setDomains(nextDomains);
+    persistDomains(nextDomains, nextCustom);
+  };
+
+  const removeCustomDomain = (id: string) => {
+    const nextCustom = customDomains.filter((entry) => entry.id !== id);
+    const nextDomains = domains.filter((domain) => domain !== id);
+    setCustomDomains(nextCustom);
+    setDomains(nextDomains);
+    persistDomains(nextDomains, nextCustom);
   };
 
   const saveProfile = () => {
@@ -298,7 +344,16 @@ export default function SettingsPage() {
             language={resolvedLanguage}
             selected={domains}
             onChange={handleDomainsChange}
-            copy={{ title: copy.domainTitle, description: copy.domainDescription }}
+            copy={{
+              title: copy.domainTitle,
+              description: copy.domainDescription,
+              customPlaceholder: copy.customPlaceholder,
+              customAdd: copy.customAdd,
+              customRemove: copy.customRemove,
+            }}
+            custom={customDomains}
+            onAddCustom={addCustomDomain}
+            onRemoveCustom={removeCustomDomain}
           />
           <p role="status" aria-live="polite" style={{ margin: '10px 0 0', minHeight: '1em', fontSize: '0.85em', opacity: 0.75 }}>
             {saveStatus}
