@@ -72,6 +72,9 @@ export async function GET(request: NextRequest) {
        FROM class_members m
        JOIN classes c ON c.id = m.class_id
       WHERE m.user_id = $1
+        -- The owner is also a member (so the roster has a teacher row), but the
+        -- class belongs in "I teach", not in "I joined" as well.
+        AND c.owner_user_id <> $1
       ORDER BY m.joined_at DESC`,
     [session.uid],
   );
