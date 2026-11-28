@@ -43,7 +43,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
        LEFT JOIN classroom_quiz_attempts q
          ON q.learner_id = m.user_id
         AND q.classroom_id IN (SELECT classroom_id FROM class_assignments WHERE class_id = $1)
-      WHERE m.class_id = $1
+      WHERE m.class_id = $1 AND m.role = 'student'
       GROUP BY m.user_id, u.display_name, u.email, m.joined_at
       ORDER BY m.joined_at ASC`,
     [id],

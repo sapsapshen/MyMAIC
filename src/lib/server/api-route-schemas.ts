@@ -89,6 +89,10 @@ export const generateClassroomStreamBodySchema = z.object({
     documentName: z.string(),
     summary: z.string(),
     warnings: z.array(z.string()),
+    // The verbatim text is what the classroom prompt teaches from. Without
+    // this field Zod stripped it and every uploaded PDF fell back to generic
+    // content -- the exact "materials not used" defect in the report.
+    text: z.string().optional(),
   }).nullable().optional(),
   sources: z.array(researchSourceSchema).optional(),
   language: languageSchema.optional(),
