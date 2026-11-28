@@ -94,12 +94,21 @@ function buildPrompt(input: ClassroomGenerationInput, sources: ResearchSource[])
     ? pptPreview.slides.map((slide, index) => `${index + 1}. ${slide.title}: ${slide.bullets.join(' | ')}`).join('\n')
     : 'None';
 
+
+  // The summary loses the facts a lesson needs (names, numbers, experimental
+  // details). The verbatim text is what the model can actually teach from.
+  const material = [parsedPdf?.text, draft.uploadedPpt?.text]
+    .filter((value): value is string => Boolean(value && value.trim()))
+    .join('\n\n---\n\n')
+    .slice(0, 16000);
+
   return [
     `Course requirement:\n${draft.requirement}`,
     `Output language: ${LANGUAGE_NAMES[draft.language]}`,
     parsedPdf?.summary ? `Source PDF summary:\n${parsedPdf.summary}` : 'Source PDF summary: none',
     `Web research sources:\n${sourceLines}`,
     `Uploaded deck outline:\n${deckLines}`,
+    material ? `Uploaded material (authoritative -- use its facts, names and numbers):\n${material}` : 'Uploaded material: none',
     'Create a teachable classroom plan with 4-6 scenes. Each scene needs a title, a concise summary, and 3-5 concrete teaching beats.',
     'When uploaded material is present, every scene must use at least one specific fact from it; do not substitute generic textbook content.',
     'Also define 3-5 classroom agents: exactly one teacher, one assistant, and one to three students. Personas must be specific to this lesson.',
