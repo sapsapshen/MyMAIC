@@ -64,9 +64,27 @@ function CustomDomainAdder({
       <button
         type="submit"
         disabled={disabled || !value.trim()}
-        style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid #176b4d', background: 'transparent', color: '#176b4d', cursor: 'pointer', fontSize: '0.86em' }}
+        aria-label={copy.customAdd || '添加自定义领域'}
+        title={copy.customAdd || '添加自定义领域'}
+        style={{
+          width: 34,
+          height: 34,
+          flex: 'none',
+          display: 'grid',
+          placeItems: 'center',
+          padding: 0,
+          border: 0,
+          outline: 'none',
+          background: 'transparent',
+          color: '#176b4d',
+          cursor: disabled || !value.trim() ? 'not-allowed' : 'pointer',
+          fontSize: 24,
+          lineHeight: 1,
+          fontWeight: 400,
+          opacity: disabled || !value.trim() ? 0.35 : 1,
+        }}
       >
-        {copy.customAdd || '添加'}
+        ＋
       </button>
     </form>
   );
