@@ -49,6 +49,10 @@ const COPY: Record<UiLanguageKey, Record<string, string>> = {
     assign: '布置课堂',
     pick: '选择你的一个课堂',
     assignCta: '布置',
+    insights: '学情',
+    insightsEmpty: '还没有成员答题数据。',
+    attemptsShort: '答题',
+    averageShort: '均分',
     open: '打开课堂',
     emptyTeaching: '还没有创建班级。',
     emptyEnrolled: '还没有加入班级。',
@@ -79,6 +83,10 @@ const COPY: Record<UiLanguageKey, Record<string, string>> = {
     assign: 'Assign a classroom',
     pick: 'Pick one of your classrooms',
     assignCta: 'Assign',
+    insights: 'Insights',
+    insightsEmpty: 'No quiz data yet.',
+    attemptsShort: 'attempts',
+    averageShort: 'avg',
     open: 'Open classroom',
     emptyTeaching: 'No classes yet.',
     emptyEnrolled: 'You have not joined a class yet.',
@@ -93,33 +101,37 @@ const COPY: Record<UiLanguageKey, Record<string, string>> = {
   },
   'es-ES': {
     title: 'Clases y tareas',
-    intro: 'Crea una clase, asigna un aula y deja que el alumnado entre con un codigo, sin otro sistema de listas.',
+    intro: 'Crea una clase, asigna un aula y deja que el alumnado entre con un código, sin otro sistema de listas.',
     createLabel: 'Crear clase',
     createPlaceholder: 'p. ej. Fisica 8o, grupo 3',
     create: 'Crear',
     joinLabel: 'Unirse a una clase',
-    joinPlaceholder: 'Escribe el codigo de 6 caracteres',
+    joinPlaceholder: 'Escribe el código de 6 caracteres',
     join: 'Unirse',
     teaching: 'Clases que imparto',
     enrolled: 'Clases a las que asisto',
     members: 'personas',
-    code: 'Codigo',
+    code: 'Código',
     assignments: 'Aulas asignadas',
     noAssignments: 'Todavia no hay aulas asignadas.',
     assign: 'Asignar un aula',
     pick: 'Elige una de tus aulas',
     assignCta: 'Asignar',
+    insights: 'Progreso',
+    insightsEmpty: 'Aun no hay datos de pruebas.',
+    attemptsShort: 'intentos',
+    averageShort: 'media',
     open: 'Abrir aula',
     emptyTeaching: 'Aun no hay clases.',
-    emptyEnrolled: 'Aun no te has unido a ninguna clase.',
+    emptyEnrolled: 'Aún no te has unido a ninguna clase.',
     loading: 'Cargando…',
-    signIn: 'Inicia sesion para usar las clases.',
-    goAuth: 'Iniciar sesion',
-    failed: 'No funciono. Intentalo de nuevo.',
-    created: 'Clase creada. Comparte el codigo.',
+    signIn: 'Inicia sesión para usar las clases.',
+    goAuth: 'Iniciar sesión',
+    failed: 'No funcionó. Inténtalo de nuevo.',
+    created: 'Clase creada. Comparte el código.',
     joined: 'Te has unido a la clase.',
-    codeNotFound: 'Ninguna clase usa ese codigo. Confirma con tu docente.',
-    codeInvalid: 'El codigo tiene 6 letras o numeros.',
+    codeNotFound: 'Ninguna clase usa ese código. Confirma con tu docente.',
+    codeInvalid: 'El código tiene 6 letras o números.',
   },
 };
 
@@ -305,6 +317,16 @@ function ClassList({
   onPick: (classId: string, classroomId: string) => void;
   onAssign: (classId: string) => Promise<void>;
 }) {
+  const [insights, setInsights] = useState<Record<string, Array<{ userId: string; name: string; attempts: number; average: number }>>>({});
+
+  async function loadInsights(classId: string) {
+    if (insights[classId]) return;
+    const response = await fetch(`/api/classes/${encodeURIComponent(classId)}/insights`, { cache: 'no-store' });
+    if (!response.ok) return;
+    const payload = await response.json().catch(() => ({}));
+    setInsights((current) => ({ ...current, [classId]: payload.members ?? [] }));
+  }
+
   return (
     <section style={{ marginTop: 28 }}>
       <h2 style={{ fontSize: 22 }}>{title}</h2>
@@ -342,6 +364,35 @@ function ClassList({
                 <button type="button" className="ss-btn ss-btn--quiet" disabled={!pick[item.id]} onClick={() => void onAssign(item.id)}>
                   {copy.assignCta}
                 </button>
+                <button type="button" className="ss-btn ss-btn--quiet" onClick={() => void loadInsights(item.id)}>
+                  {copy.insights}
+                </button>
+              </div>
+            ) : null}
+            {insights[item.id] ? (
+              <div style={{ marginTop: 10, overflowX: 'auto' }}>
+                {insights[item.id].length === 0 ? <p style={{ opacity: .7 }}>{copy.insightsEmpty}</p> : (
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                    <thead>
+                      <tr>
+                        <th style={{ textAlign: 'left', padding: '4px 6px' }}>#</th>
+                        <th style={{ textAlign: 'left', padding: '4px 6px' }}>{copy.members}</th>
+                        <th style={{ textAlign: 'right', padding: '4px 6px' }}>{copy.attemptsShort}</th>
+                        <th style={{ textAlign: 'right', padding: '4px 6px' }}>{copy.averageShort}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {insights[item.id].map((member, index) => (
+                        <tr key={member.userId} style={{ borderTop: '1px solid rgba(0,0,0,.08)' }}>
+                          <td style={{ padding: '4px 6px' }}>{index + 1}</td>
+                          <td style={{ padding: '4px 6px' }}>{member.name}</td>
+                          <td style={{ textAlign: 'right', padding: '4px 6px' }}>{member.attempts}</td>
+                          <td style={{ textAlign: 'right', padding: '4px 6px' }}>{member.average}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
               </div>
             ) : null}
           </article>

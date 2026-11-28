@@ -72,6 +72,19 @@ const PAGE_COPY: Record<
     domainSaving: string;
     domainSaved: string;
     domainError: string;
+    accountTitle: string;
+    accountDesc: string;
+    displayName: string;
+    email: string;
+    saveProfile: string;
+    profileSaved: string;
+    profileError: string;
+    passwordTitle: string;
+    currentPassword: string;
+    newPassword: string;
+    changePassword: string;
+    passwordSaved: string;
+    passwordError: string;
   }
 > = {
   'zh-CN': {
@@ -89,6 +102,19 @@ const PAGE_COPY: Record<
     domainSaving: '正在保存...',
     domainSaved: '已保存',
     domainError: '保存失败，请重试。',
+    accountTitle: '账号',
+    accountDesc: '修改昵称和密码；邮箱是登录凭据，暂不支持修改。',
+    displayName: '昵称',
+    email: '邮箱',
+    saveProfile: '保存昵称',
+    profileSaved: '昵称已保存',
+    profileError: '保存失败',
+    passwordTitle: '修改密码',
+    currentPassword: '当前密码',
+    newPassword: '新密码（至少 8 位）',
+    changePassword: '更新密码',
+    passwordSaved: '密码已更新',
+    passwordError: '密码错误或更新失败',
   },
   'en-US': {
     eyebrow: 'Appearance',
@@ -105,6 +131,19 @@ const PAGE_COPY: Record<
     domainSaving: 'Saving...',
     domainSaved: 'Saved',
     domainError: 'Could not save. Please try again.',
+    accountTitle: 'Account',
+    accountDesc: 'Change your display name and password. The email is your sign-in and cannot be changed here.',
+    displayName: 'Display name',
+    email: 'Email',
+    saveProfile: 'Save name',
+    profileSaved: 'Name saved',
+    profileError: 'Could not save',
+    passwordTitle: 'Change password',
+    currentPassword: 'Current password',
+    newPassword: 'New password (8+ characters)',
+    changePassword: 'Update password',
+    passwordSaved: 'Password updated',
+    passwordError: 'Wrong password or update failed',
   },
   'es-ES': {
     eyebrow: 'Apariencia',
@@ -121,6 +160,19 @@ const PAGE_COPY: Record<
     domainSaving: 'Guardando...',
     domainSaved: 'Guardado',
     domainError: 'No se pudo guardar. Intenta otra vez.',
+    accountTitle: 'Cuenta',
+    accountDesc: 'Cambia tu nombre y contrasena. El correo es tu acceso y no se puede cambiar aqui.',
+    displayName: 'Nombre',
+    email: 'Correo',
+    saveProfile: 'Guardar nombre',
+    profileSaved: 'Nombre guardado',
+    profileError: 'No se pudo guardar',
+    passwordTitle: 'Cambiar contrasena',
+    currentPassword: 'Contrasena actual',
+    newPassword: 'Nueva contrasena (8+ caracteres)',
+    changePassword: 'Actualizar contrasena',
+    passwordSaved: 'Contrasena actualizada',
+    passwordError: 'Contrasena incorrecta o fallo al actualizar',
   },
 };
 
@@ -133,10 +185,24 @@ export default function SettingsPage() {
 
   const [domains, setDomains] = useState<string[]>([]);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [email, setEmail] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [profileState, setProfileState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [passwordState, setPasswordState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const domainsHydrated = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
+    fetch('/api/auth/session', { cache: 'no-store' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        if (cancelled || !payload?.session?.user) return;
+        setEmail(payload.session.user.email || '');
+        setDisplayName(payload.session.user.displayName || '');
+      })
+      .catch(() => undefined);
     fetch('/api/preferences/domains')
       .then((response) => (response.ok ? response.json() : Promise.resolve(null)))
       .then((payload) => {
@@ -169,6 +235,34 @@ export default function SettingsPage() {
         setSaveState('saved');
       })
       .catch(() => setSaveState('error'));
+  };
+
+  const saveProfile = () => {
+    setProfileState('saving');
+    fetch('/api/account/profile', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ displayName }),
+    })
+      .then((response) => (response.ok ? undefined : Promise.reject(new Error('failed'))))
+      .then(() => setProfileState('saved'))
+      .catch(() => setProfileState('error'));
+  };
+
+  const changePassword = () => {
+    setPasswordState('saving');
+    fetch('/api/account/password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ currentPassword, newPassword }),
+    })
+      .then((response) => (response.ok ? undefined : Promise.reject(new Error('failed'))))
+      .then(() => {
+        setPasswordState('saved');
+        setCurrentPassword('');
+        setNewPassword('');
+      })
+      .catch(() => setPasswordState('error'));
   };
 
   const saveStatus = saveState === 'saving'
@@ -209,6 +303,53 @@ export default function SettingsPage() {
           <p role="status" aria-live="polite" style={{ margin: '10px 0 0', minHeight: '1em', fontSize: '0.85em', opacity: 0.75 }}>
             {saveStatus}
           </p>
+        </section>
+
+        <section
+          aria-label={copy.accountTitle}
+          style={{ gridColumn: '1 / -1', padding: 20, borderRadius: 16, border: '1px solid var(--practice-input-border, var(--c-border, #d0d5dd))', display: 'grid', gap: 14 }}
+        >
+          <div>
+            <h2 style={{ fontSize: 18, margin: '0 0 4px' }}>{copy.accountTitle}</h2>
+            <p style={{ margin: 0, opacity: .72 }}>{copy.accountDesc}</p>
+          </div>
+          <div style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+            <label style={{ display: 'grid', gap: 4 }}>
+              <span>{copy.email}</span>
+              <input value={email} readOnly style={{ padding: '9px 10px', borderRadius: 8, border: '1px solid rgba(0,0,0,.18)', background: 'rgba(0,0,0,.04)' }} />
+            </label>
+            <label style={{ display: 'grid', gap: 4 }}>
+              <span>{copy.displayName}</span>
+              <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={80} style={{ padding: '9px 10px', borderRadius: 8, border: '1px solid rgba(0,0,0,.18)' }} />
+            </label>
+          </div>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+            <button type="button" className="ds-btn ds-btn--primary" disabled={!displayName.trim() || profileState === 'saving'} onClick={saveProfile}>
+              {copy.saveProfile}
+            </button>
+            <span role="status" style={{ fontSize: 13, opacity: .75 }}>
+              {profileState === 'saved' ? copy.profileSaved : profileState === 'error' ? copy.profileError : ''}
+            </span>
+          </div>
+          <h3 style={{ fontSize: 16, margin: '6px 0 0' }}>{copy.passwordTitle}</h3>
+          <div style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+            <label style={{ display: 'grid', gap: 4 }}>
+              <span>{copy.currentPassword}</span>
+              <input type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} autoComplete="current-password" style={{ padding: '9px 10px', borderRadius: 8, border: '1px solid rgba(0,0,0,.18)' }} />
+            </label>
+            <label style={{ display: 'grid', gap: 4 }}>
+              <span>{copy.newPassword}</span>
+              <input type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} autoComplete="new-password" style={{ padding: '9px 10px', borderRadius: 8, border: '1px solid rgba(0,0,0,.18)' }} />
+            </label>
+          </div>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+            <button type="button" className="ds-btn ds-btn--quiet" disabled={newPassword.length < 8 || !currentPassword || passwordState === 'saving'} onClick={changePassword}>
+              {copy.changePassword}
+            </button>
+            <span role="status" style={{ fontSize: 13, opacity: .75 }}>
+              {passwordState === 'saved' ? copy.passwordSaved : passwordState === 'error' ? copy.passwordError : ''}
+            </span>
+          </div>
         </section>
 
         <div className={styles.themeGrid} data-guide-focus="theme-grid">

@@ -2787,8 +2787,21 @@ export function ClassroomShell({
                     <QuizScene
                       questions={quizQuestions}
                       locale={language}
-                      onComplete={() => {
+                      onComplete={(result) => {
                         setIsQuizPanelOpen(false);
+                        // Fire-and-forget: the learner already saw the score.
+                        // A failed write must not turn the result screen into
+                        // an error dialog.
+                        void fetch('/api/practice/quiz-attempt', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            classroomId,
+                            score: result.score,
+                            totalPoints: result.totalPoints,
+                            percentage: result.percentage,
+                          }),
+                        }).catch(() => undefined);
                       }}
                       onExit={() => setIsQuizPanelOpen(false)}
                     />

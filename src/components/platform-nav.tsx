@@ -106,7 +106,7 @@ const LANG_OPTIONS: Array<{ value: UiLanguage; short: string; full: string }> = 
 
 const THEME_OPTIONS: Array<{ value: ThemeId; labels: Record<UiLanguage, string> }> = [
   { value: 'campus-light', labels: { 'zh-CN': '校园明亮', 'en-US': 'Campus Light', 'es-ES': 'Campus claro' } },
-  { value: 'charter-navy', labels: { 'zh-CN': '宪章藏青', 'en-US': 'Charter Navy', 'es-ES': 'Azul marino' } },
+  { value: 'charter-navy', labels: { 'zh-CN': '宪章海军', 'en-US': 'Charter Navy', 'es-ES': 'Azul marino' } },
 ];
 
 const PROGRESS_STEPS: Array<{

@@ -1067,7 +1067,10 @@ export async function countAttempts(learnerId: string): Promise<number> {
   if (!isDatabaseConfigured()) return 0;
 
   const result = await query<{ total: string }>(
-    `SELECT COUNT(*)::text AS total FROM practice_attempts WHERE learner_id = $1`,
+    `SELECT (
+       (SELECT COUNT(*) FROM practice_attempts WHERE learner_id = $1)
+       + (SELECT COUNT(*) FROM classroom_quiz_attempts WHERE learner_id = $1)
+     )::text AS total`,
     [learnerId],
   );
   return toNumber(result.rows[0]?.total);

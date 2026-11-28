@@ -32,6 +32,7 @@ export default function ClassroomPage() {
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState<string | null>(null);
   const [videoStatusText, setVideoStatusText] = useState<string | null>(null);
   const [favorited, setFavorited] = useState(false);
+  const [shareLabel, setShareLabel] = useState('');
   const [activeSceneId, setActiveSceneId] = useState<string | undefined>(currentClassroom?.scenes?.[0]?.id);
 
   const syncLearningPathScene = useCallback((sceneId: string) => {
@@ -443,6 +444,32 @@ export default function ClassroomPage() {
               {favorited
                 ? (language === 'zh-CN' ? '已收藏' : language === 'es-ES' ? 'Guardado' : 'Saved')
                 : (language === 'zh-CN' ? '收藏' : language === 'es-ES' ? 'Guardar' : 'Save')}
+            </button>
+            <button
+              type="button"
+              className="plat-classroom-topbar__back"
+              onClick={async () => {
+                const copy = {
+                  zh: { idle: '分享', done: '链接已复制', fail: '分享失败' },
+                  es: { idle: 'Compartir', done: 'Enlace copiado', fail: 'No se pudo compartir' },
+                  en: { idle: 'Share', done: 'Link copied', fail: 'Share failed' },
+                }[language === 'zh-CN' ? 'zh' : language === 'es-ES' ? 'es' : 'en'];
+                setShareLabel(copy.idle);
+                try {
+                  const response = await fetch(`/api/classroom/${encodeURIComponent(classroom.id)}/share`, { method: 'POST' });
+                  if (!response.ok) throw new Error('failed');
+                  const payload = await response.json();
+                  const url = `${window.location.origin}${payload.path}`;
+                  if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
+                  else window.prompt(copy.idle, url);
+                  setShareLabel(copy.done);
+                } catch {
+                  setShareLabel(copy.fail);
+                }
+                window.setTimeout(() => setShareLabel(''), 2500);
+              }}
+            >
+              {shareLabel || (language === 'zh-CN' ? '分享' : language === 'es-ES' ? 'Compartir' : 'Share')}
             </button>
           </div>
           <ClassroomShell
