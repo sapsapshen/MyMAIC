@@ -173,8 +173,12 @@ export function LearningDomainPicker({
                         background: active ? '#176b4d' : 'transparent',
                         color: active ? '#ffffff' : '#1f2d24',
                         WebkitTextFillColor: active ? '#ffffff' : '#1f2d24',
-                        fontWeight: active ? 600 : 400,
+                        // A weight change on selection re-measured the label and
+                        // pushed the × sideways. Keep the chip width stable.
+                        fontWeight: 600,
                         opacity: disabled ? 0.6 : 1,
+                        transition: 'none',
+                        transform: 'none',
                       }}
                     >
                       {entry.label}
@@ -187,12 +191,20 @@ export function LearningDomainPicker({
                       onClick={() => onRemoveCustom?.(entry.id)}
                       style={{
                         cursor: disabled ? 'not-allowed' : 'pointer',
-                        padding: '6px 10px',
+                        width: 30,
+                        minWidth: 30,
+                        padding: 0,
+                        display: 'grid',
+                        placeItems: 'center',
+                        lineHeight: 1,
                         borderRadius: '0 999px 999px 0',
                         border: `1px ${active ? 'solid' : 'dashed'} ${active ? '#176b4d' : '#5f7a6e'}`,
                         background: active ? '#176b4d' : 'transparent',
                         color: active ? '#ffffff' : '#1f2d24',
+                        WebkitTextFillColor: active ? '#ffffff' : '#1f2d24',
                         opacity: disabled ? 0.6 : 1,
+                        transition: 'none',
+                        transform: 'none',
                       }}
                     >
                       ×
