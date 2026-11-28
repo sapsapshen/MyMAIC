@@ -168,8 +168,12 @@ export function LearningDomainPicker({
                         cursor: disabled ? 'not-allowed' : 'pointer',
                         padding: '6px 8px 6px 12px',
                         borderRadius: '999px 0 0 999px',
-                        border: `1px ${active ? 'solid' : 'dashed'} ${active ? '#176b4d' : '#5f7a6e'}`,
-                        borderRightWidth: 0,
+                        // Longhands only: React's shorthand/longhand diff
+                        // dropped border-right-width on the transition back to
+                        // dashed, which shifted the × by 1px.
+                        borderWidth: '1px 0 1px 1px',
+                        borderStyle: active ? 'solid' : 'dashed',
+                        borderColor: active ? '#176b4d' : '#5f7a6e',
                         background: active ? '#176b4d' : 'transparent',
                         color: active ? '#ffffff' : '#1f2d24',
                         WebkitTextFillColor: active ? '#ffffff' : '#1f2d24',
