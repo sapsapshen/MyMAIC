@@ -77,6 +77,7 @@ function CustomDomainAdder({
           outline: 'none',
           background: 'transparent',
           color: '#176b4d',
+          WebkitTextFillColor: '#176b4d',
           cursor: disabled || !value.trim() ? 'not-allowed' : 'pointer',
           fontSize: 24,
           lineHeight: 1,
