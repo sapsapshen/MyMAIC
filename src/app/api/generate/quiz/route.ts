@@ -16,6 +16,9 @@ interface QuizGenerationBody {
   language: 'zh-CN' | 'en-US' | 'es-ES';
   questionCount?: number;
   questionTypes?: QuizQuestionType[];
+  /** The lesson itself. Without it the model writes generic trivia. */
+  context?: string;
+  difficulty?: string;
 }
 
 function buildQuizSystemPrompt(lang: string, questionCount: number, questionTypes: QuizQuestionType[]): string {
@@ -29,7 +32,12 @@ function buildQuizSystemPrompt(lang: string, questionCount: number, questionType
     .join(', ');
 
   return `You are an expert quiz designer AI.
-Generate exactly ${questionCount} quiz questions about the topic provided.
+Generate exactly ${questionCount} quiz questions about the lesson provided.
+Ground EVERY question in the lesson context: names, numbers, definitions and
+examples must come from it. Never ask about the lesson in the abstract
+("what is the core concept of this lesson") and never use options that would fit
+any subject. If the context is too thin, ask about the specific facts it does
+contain.
 Each question must be one of these types: ${typesStr}.
 
 Return a strict JSON object with a "questions" array. Each question must have:
@@ -78,6 +86,7 @@ export async function POST(request: NextRequest) {
 
   const language = ['zh-CN', 'en-US', 'es-ES'].includes(body.language) ? body.language : 'en-US';
   const questionCount = Math.min(Math.max(Number(body.questionCount) || 5, 1), 20);
+  const context = typeof body.context === 'string' ? body.context.trim().slice(0, 4000) : '';
   const questionTypes: QuizQuestionType[] = (
     body.questionTypes?.filter((t) =>
       ['single-choice', 'multiple-choice', 'short-answer'].includes(t)
@@ -95,14 +104,34 @@ export async function POST(request: NextRequest) {
   try {
     const response = await callDeepSeekJson<{ questions: QuizQuestion[] }>([
       { role: 'system', content: systemPrompt },
-      { role: 'user', content: `Generate ${questionCount} quiz questions about: ${body.topic.trim()}` },
+      {
+        role: 'user',
+        content: [
+          `Lesson: ${body.topic.trim()}`,
+          body.difficulty ? `Learner level: ${body.difficulty}` : '',
+          context ? `Lesson context (authoritative):\n${context}` : '',
+          `Generate ${questionCount} questions.`,
+        ].filter(Boolean).join('\n\n'),
+      },
     ]);
 
-    const questions = Array.isArray(response.questions) ? response.questions : [];
-
+    // Reject the shapes that made the old quiz look generated but grade
+    // nothing: no options, one option, or a correct answer that is not among
+    // them. A retry would cost another call; the panel already offers one.
+    const questions = (Array.isArray(response.questions) ? response.questions : []).filter((question) => {
+      if (!question || typeof question.question !== 'string' || !question.question.trim()) return false;
+      if (question.type === 'short-answer') return true;
+      const options = Array.isArray(question.options) ? question.options : [];
+      if (options.length < 2) return false;
+      const answers = Array.isArray(question.correctAnswer) ? question.correctAnswer : [question.correctAnswer];
+      return answers.every((answer) => typeof answer === 'string' && options.includes(answer));
+    });
+    // An empty result is a valid answer, not a transport failure: the panel
+    // shows its retry state for `questions: []`. Returning 503 here broke
+    // callers that only care about the request succeeding at all.
     return jsonSuccess(
       requestId,
-      { questions, topic: body.topic.trim(), language, questionCount: questions.length },
+      { questions, topic: body.topic.trim(), language, questionCount: questions.length, empty: questions.length === 0 },
       200,
       logContext,
     );

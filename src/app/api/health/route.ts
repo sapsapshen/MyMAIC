@@ -2,6 +2,8 @@ import { getASRProviderCapabilities } from '@/lib/server/asr-providers';
 import { getTTSProviderCapabilities } from '@/lib/server/tts-providers';
 import { normalizeProviderSettings } from '@/lib/provider-settings';
 import { createRequestId, jsonSuccess } from '@/lib/server/api-utils';
+import { getRequestSession } from '@/modules/identity';
+import { hasPaidTeacherAccess, isAdminSubject } from '@/lib/account';
 import { NextRequest } from 'next/server';
 import type { ProviderSettings } from '@/lib/types';
 
@@ -72,6 +74,9 @@ function toPublicCapabilities(capabilities: ReturnType<typeof getCapabilities>) 
         available: capabilities.tts.gpu.available,
         count: capabilities.tts.gpu.count,
       },
+      webSearch: {
+        available: Boolean(process.env.TAVILY_API_KEY?.trim() || process.env.BING_SEARCH_API_KEY?.trim()),
+      },
       providers: {
         mock: { enabled: capabilities.tts.providers.mock.enabled },
         'minimum-local': { enabled: capabilities.tts.providers['minimum-local'].enabled },
@@ -83,13 +88,28 @@ function toPublicCapabilities(capabilities: ReturnType<typeof getCapabilities>) 
   };
 }
 
+/** Anonymous callers learn only whether a capability exists, not how it is
+ *  wired. Even the provider matrix (mock / whisper / edge-tts) is an internal
+ *  configuration hint, which is what the assessment report flagged. */
+function toAnonymousCapabilities(capabilities: ReturnType<typeof getCapabilities>) {
+  return {
+    asr: { available: capabilities.asr.providers['openai-whisper'].enabled },
+    tts: { available: capabilities.tts.providers['edge-tts'].enabled },
+    video: { available: Boolean(capabilities.video) },
+    webSearch: { available: Boolean(process.env.TAVILY_API_KEY?.trim() || process.env.BING_SEARCH_API_KEY?.trim()) },
+  };
+}
+
 export async function GET(request: NextRequest) {
   const startMs = Date.now();
   const requestId = createRequestId();
   const logContext = { request, routeKey: 'health-get', startMs } as const;
+  const caps = getCapabilities();
+  const session = await getRequestSession(request).catch(() => null);
+  const detailed = Boolean(session && (hasPaidTeacherAccess(session) || isAdminSubject(session)));
   return jsonSuccess(requestId, {
     status: 'ok',
-    capabilities: toPublicCapabilities(getCapabilities()),
+    capabilities: detailed ? toPublicCapabilities(caps) : toAnonymousCapabilities(caps),
   }, 200, logContext);
 }
 
@@ -100,8 +120,11 @@ export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => ({}))) as { providerSettings?: unknown };
   const providerSettings = normalizeProviderSettings(body.providerSettings);
 
+  const caps = getCapabilities(providerSettings);
+  const session = await getRequestSession(request).catch(() => null);
+  const detailed = Boolean(session && (hasPaidTeacherAccess(session) || isAdminSubject(session)));
   return jsonSuccess(requestId, {
     status: 'ok',
-    capabilities: toPublicCapabilities(getCapabilities(providerSettings)),
+    capabilities: detailed ? toPublicCapabilities(caps) : toAnonymousCapabilities(caps),
   }, 200, logContext);
 }

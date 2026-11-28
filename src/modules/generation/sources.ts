@@ -231,7 +231,14 @@ export async function performWebSearch(
     } else if (bingKey) {
       result = await searchBing(query, { fetchImpl, signal: controller.signal, maxResults, apiKey: bingKey });
     } else {
-      result = await searchDuckDuckGo(query, { fetchImpl, signal: controller.signal });
+      // Scraping DuckDuckGo HTML used to be the no-key fallback. It is blocked
+      // or reshaped often enough that the switch said "enabled" and every
+      // generation ended with a 502 and no sources. A search provider is a
+      // configuration, not something to fake.
+      throw new WebSearchUnavailableError(
+        'Web search needs TAVILY_API_KEY or BING_SEARCH_API_KEY.',
+        'WEB_SEARCH_NOT_CONFIGURED',
+      );
     }
 
     const hits = result.hits.slice(0, maxResults);

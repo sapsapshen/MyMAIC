@@ -575,63 +575,60 @@ export default function GenerationPreviewPage() {
             saveGenerationSession(nextSessionWithTask);
           }
 
+          // Video rendering used to block the classroom: submit, then poll to
+          // completion (up to ~7 minutes) before a single scene was written.
+          // The classroom is the product; the video is an export of it. Submit,
+          // remember the task id, and let it finish in the background -- the
+          // classroom route already accepts a PATCH with the finished video.
           const maxPollAttempts = getVideoPollMaxAttempts(initialTask, estimatedVideoSlideCount);
-          for (let attempt = 0; attempt < maxPollAttempts; attempt += 1) {
-            await new Promise((resolve) => window.setTimeout(resolve, VIDEO_POLL_INTERVAL_MS));
-
-            const taskResponse = await fetch(`/api/video-generation/task/${taskIdToPoll}`, {
-              method: 'GET',
-              cache: 'no-store',
-              signal: controller.signal,
-            });
-
-            if (!taskResponse.ok) {
-              if (attempt === maxPollAttempts - 1) {
-                setStatusMessage(text.videoPollingFailed);
+          void (async () => {
+            for (let attempt = 0; attempt < maxPollAttempts; attempt += 1) {
+              await new Promise((resolve) => window.setTimeout(resolve, VIDEO_POLL_INTERVAL_MS));
+              try {
+                const taskResponse = await fetch(`/api/video-generation/task/${taskIdToPoll}`, {
+                  method: 'GET',
+                  cache: 'no-store',
+                });
+                if (!taskResponse.ok) continue;
+                const taskPayload = (await taskResponse.json()) as { task: VideoGenerationTask };
+                setVideoTask(taskPayload.task);
+                const stageSuffix = taskPayload.task.stageMessage ? ` · ${taskPayload.task.stageMessage}` : '';
+                setStatusMessage(
+                  taskPayload.task.status === 'completed'
+                    ? text.videoDone
+                    : taskPayload.task.status === 'failed'
+                      ? (taskPayload.task.error || text.videoFailed)
+                    : `${text.videoProgressPrefix}${taskPayload.task.progress}%${stageSuffix}`,
+                );
+                if (taskPayload.task.status === 'completed' && taskPayload.task.outputUrl) {
+                  saveGeneratedClassroomVideo({
+                    classroomId: session.classroomId,
+                    classroomTitle: session.classroomTitle,
+                    outputUrl: taskPayload.task.outputUrl,
+                    mode: taskPayload.task.mode,
+                    renderEngine: taskPayload.task.renderEngine,
+                    taskId: taskPayload.task.id,
+                    updatedAt: Date.now(),
+                  });
+                  await fetch(`/api/classroom/${encodeURIComponent(session.classroomId)}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ generatedVideo: {
+                      outputUrl: taskPayload.task.outputUrl,
+                      taskId: taskPayload.task.id,
+                      mode: taskPayload.task.mode,
+                      renderEngine: taskPayload.task.renderEngine,
+                      updatedAt: Date.now(),
+                    } }),
+                  }).catch(() => undefined);
+                }
+                if (taskPayload.task.status === 'failed' || taskPayload.task.status === 'completed') return;
+              } catch {
+                // A background export must never surface as a classroom error.
+                return;
               }
-              continue;
             }
-
-            const taskPayload = (await taskResponse.json()) as { task: VideoGenerationTask };
-            submittedVideoTask = taskPayload.task;
-            setVideoTask(taskPayload.task);
-            const stageSuffix = taskPayload.task.stageMessage ? ` · ${taskPayload.task.stageMessage}` : '';
-            setStatusMessage(
-              taskPayload.task.status === 'completed'
-                ? text.videoDone
-                : taskPayload.task.status === 'failed'
-                  ? (taskPayload.task.error || text.videoFailed)
-                : `${text.videoProgressPrefix}${taskPayload.task.progress}%${stageSuffix}`,
-            );
-
-            if (taskPayload.task.status === 'completed' && taskPayload.task.outputUrl) {
-              saveGeneratedClassroomVideo({
-                classroomId: session.classroomId,
-                classroomTitle: session.classroomTitle,
-                outputUrl: taskPayload.task.outputUrl,
-                mode: taskPayload.task.mode,
-                renderEngine: taskPayload.task.renderEngine,
-                taskId: taskPayload.task.id,
-                updatedAt: Date.now(),
-              });
-            }
-
-            if (taskPayload.task.status === 'failed' || taskPayload.task.status === 'completed') {
-              break;
-            }
-
-            if (attempt === maxPollAttempts - 1) {
-              setStatusMessage(text.videoTimeout);
-            }
-          }
-
-          if (submittedVideoTask?.status === 'failed') {
-            throw new Error(submittedVideoTask.error || text.videoFailed);
-          }
-
-          if (submittedVideoTask?.status !== 'completed') {
-            throw new Error(text.videoTimeout);
-          }
+          })();
         }
 
         setStatusMessage(text.draftingScene);

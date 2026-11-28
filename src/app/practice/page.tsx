@@ -135,6 +135,24 @@ export default function PracticePage() {
   const sourceInputRef = useRef<HTMLInputElement | null>(null);
   const requirementTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [draft, setDraft] = useState<CourseDraft>(initialDraft);
+
+  // The web-search pill used to default to "on" and then 502 on every run.
+  // Ask the server once whether a provider is actually configured.
+  const [webSearchAvailable, setWebSearchAvailable] = useState(true);
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/health', { cache: 'no-store' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        const available = payload?.capabilities?.webSearch?.available;
+        if (!cancelled && available === false) {
+          setWebSearchAvailable(false);
+          setDraft((current) => ({ ...current, webSearch: false }));
+        }
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
   const [isUploadingPpt, setIsUploadingPpt] = useState(false);
   const [generatedClassrooms, setGeneratedClassrooms] = useState<ClassroomListItem[]>([]);
   const [roundsText, setRoundsText] = useState<string>(() => String(draft.agentConfig?.maxDiscussionRounds ?? 10));
@@ -319,11 +337,11 @@ export default function PracticePage() {
         const formData = new FormData();
         formData.append('file', file);
         const uploadResponse = await fetch('/api/video-generation/ppt/upload', { method: 'POST', body: formData });
-        const uploadPayload = (await uploadResponse.json().catch(() => ({}))) as { deckId?: string; outputUrl?: string; sourceName?: string; error?: string };
+        const uploadPayload = (await uploadResponse.json().catch(() => ({}))) as { deckId?: string; outputUrl?: string; sourceName?: string; textPreview?: string; error?: string };
         if (!uploadResponse.ok || !uploadPayload.outputUrl || !uploadPayload.deckId) {
           throw new Error(uploadPayload.error || text.pptUploadFailed);
         }
-        setDraft((current) => ({ ...current, pdfName: undefined, pdfSizeBytes: undefined, pdfUploadId: undefined, uploadedPpt: { sourceUrl: uploadPayload.outputUrl!, sourceName: uploadPayload.sourceName || file.name, sourceDeckId: uploadPayload.deckId! } }));
+        setDraft((current) => ({ ...current, pdfName: undefined, pdfSizeBytes: undefined, pdfUploadId: undefined, uploadedPpt: { sourceUrl: uploadPayload.outputUrl!, sourceName: uploadPayload.sourceName || file.name, sourceDeckId: uploadPayload.deckId!, text: uploadPayload.textPreview || undefined } }));
       } catch (uploadError) {
         window.alert(uploadError instanceof Error ? uploadError.message : text.pptUploadFailed);
       } finally { setIsUploadingPpt(false); }
@@ -501,7 +519,7 @@ export default function PracticePage() {
               <div className="panel-section">
                 <p className="panel-section__label">{text.capabilities}</p>
                 <div className="composer-toolbar">
-                  <button type="button" className={draft.webSearch ? 'feature-pill feature-pill--active' : 'feature-pill'} style={getPracticeChipStyle(draft.webSearch)} aria-pressed={draft.webSearch} onClick={() => setDraft((current) => ({ ...current, webSearch: !current.webSearch }))}>{text.webSearch}</button>
+                  <button type="button" className={draft.webSearch ? 'feature-pill feature-pill--active' : 'feature-pill'} style={getPracticeChipStyle(draft.webSearch)} aria-pressed={draft.webSearch} disabled={!webSearchAvailable} title={webSearchAvailable ? undefined : text.webSearchUnavailable} onClick={() => setDraft((current) => ({ ...current, webSearch: !current.webSearch }))}>{text.webSearch}</button>
                   <button type="button" className={draft.includeVoice ? 'feature-pill feature-pill--active' : 'feature-pill'} style={getPracticeChipStyle(draft.includeVoice)} aria-pressed={draft.includeVoice} onClick={() => setDraft((current) => ({ ...current, includeVoice: !current.includeVoice }))}>{text.voice}</button>
                   <button type="button" className={draft.includeVideoSearch ? 'feature-pill feature-pill--active' : 'feature-pill'} style={getPracticeChipStyle(draft.includeVideoSearch)} aria-pressed={draft.includeVideoSearch} onClick={() => setDraft((current) => ({ ...current, includeVideoSearch: !current.includeVideoSearch }))}>{text.videoSearch}</button>
                   <button type="button" className={draft.includeVideoGeneration ? 'feature-pill feature-pill--active' : 'feature-pill'} style={getPracticeChipStyle(draft.includeVideoGeneration)} aria-pressed={draft.includeVideoGeneration} onClick={() => setDraft((current) => ({ ...current, includeVideoGeneration: !current.includeVideoGeneration }))}>{text.videoGeneration}</button>

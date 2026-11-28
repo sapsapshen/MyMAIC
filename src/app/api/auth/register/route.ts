@@ -38,6 +38,17 @@ export async function POST(request: NextRequest) {
     }, logContext);
   }
 
+  // RFC 2606 / 6761 reserved names can never receive mail. Allowing them made
+  // "register with example.com and use the product" a working path, which is
+  // what the assessment report recorded.
+  const domain = parsed.data.email.split('@')[1]?.toLowerCase() ?? '';
+  const reserved = domain === 'localhost'
+    || ['example.com', 'example.org', 'example.net', 'test.com', 'test.local'].includes(domain)
+    || domain.endsWith('.invalid') || domain.endsWith('.test') || domain.endsWith('.localhost');
+  if (reserved) {
+    return jsonError(requestId, 'Please use a real email address.', 422, 'AUTH_EMAIL_DOMAIN_RESERVED', undefined, logContext);
+  }
+
   try {
     const userId = await registerAccount({
       email: parsed.data.email,

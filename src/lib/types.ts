@@ -28,6 +28,8 @@ export interface CourseDraft {
   pdfSizeBytes?: number;
   pdfUploadId?: string;
   uploadedPpt?: {
+    /** Text pulled out of the uploaded deck, capped by the extractor. */
+    text?: string;
     sourceUrl: string;
     sourceName?: string;
     sourceDeckId?: string;
@@ -231,6 +233,8 @@ export interface PdfAnalysisResult {
   documentName: string;
   summary: string;
   warnings: string[];
+  /** Verbatim text, capped by the parser. Generation grounds on this, not the summary. */
+  text?: string;
 }
 
 export interface WebSearchResult {

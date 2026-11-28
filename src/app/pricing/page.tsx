@@ -44,6 +44,7 @@ const UI_CHROME: Record<UiLanguage, {
   studentAccess: string;
   qrTitle: string;
   qrHint: string;
+  paymentUnavailable: string;
   qrOpenLink: string;
   refreshAccess: string;
   creatingCheckout: string;
@@ -67,6 +68,7 @@ const UI_CHROME: Record<UiLanguage, {
     studentAccess: '学生权益',
     qrTitle: '扫码完成本次月付开通',
     qrHint: '二维码已生成，支付后等待回调确认。',
+    paymentUnavailable: '支付通道暂时不可用，请稍后重试，或先购买课包/使用免费试用额度。',
     qrOpenLink: '打开原始付款链接',
     refreshAccess: '刷新账号权限',
     creatingCheckout: '正在创建支付…',
@@ -90,6 +92,7 @@ const UI_CHROME: Record<UiLanguage, {
     studentAccess: 'Student access',
     qrTitle: 'Scan to complete this monthly activation',
     qrHint: 'The QR code is ready. Access refreshes after payment is verified.',
+    paymentUnavailable: 'The payment channel is temporarily unavailable. Try again later, or use a lesson pack / your free trial credit.',
     qrOpenLink: 'Open raw payment link',
     refreshAccess: 'Refresh account access',
     creatingCheckout: 'Creating checkout...',
@@ -113,6 +116,7 @@ const UI_CHROME: Record<UiLanguage, {
     studentAccess: 'Acceso estudiante',
     qrTitle: 'Escanea para completar esta activacion mensual',
     qrHint: 'El QR ya esta listo. Los permisos se actualizan tras la verificacion.',
+    paymentUnavailable: 'El canal de pago no esta disponible ahora. Intentalo mas tarde o usa un paquete de clases o tu credito de prueba.',
     qrOpenLink: 'Abrir enlace de pago',
     refreshAccess: 'Actualizar permisos',
     creatingCheckout: 'Creando pago…',
@@ -150,6 +154,34 @@ interface QrCheckoutState {
   qrContent: string;
   providerReference?: string | null;
   message: string;
+}
+
+
+// Credit packs are stored in the database with Chinese names, which leaked into
+// the English and Spanish pricing pages. Copy is keyed by pack code so a DB
+// edit cannot reintroduce the leak.
+const PACK_COPY: Record<string, Record<'en-US' | 'es-ES', { name: string; description: string }>> = {
+  'single-lesson': {
+    'en-US': { name: 'Single lesson', description: 'One complete classroom with handout and practice sheet, valid for 30 days.' },
+    'es-ES': { name: 'Clase suelta', description: 'Una clase completa con material y hoja de practicas, valida 30 dias.' },
+  },
+  'five-lessons': {
+    'en-US': { name: '5 lessons', description: 'Five complete classrooms, valid for 30 days.' },
+    'es-ES': { name: '5 clases', description: 'Cinco clases completas, validas 30 dias.' },
+  },
+  'twelve-lessons': {
+    'en-US': { name: '12 lessons', description: 'Twelve complete classrooms, about ¥6.58 each, valid for 60 days.' },
+    'es-ES': { name: '12 clases', description: 'Doce clases completas, unos ¥6,58 cada una, validas 60 dias.' },
+  },
+  'twenty-lessons': {
+    'en-US': { name: '20 lessons', description: 'Twenty complete classrooms, about ¥9.95 each, valid for 90 days.' },
+    'es-ES': { name: '20 clases', description: 'Veinte clases completas, unos ¥9,95 cada una, validas 90 dias.' },
+  },
+};
+
+function packCopy(pack: { code: string; name: string; description: string }, language: string) {
+  if (language === 'zh-CN') return { name: pack.name, description: pack.description };
+  return PACK_COPY[pack.code]?.[language === 'es-ES' ? 'es-ES' : 'en-US'] ?? { name: pack.name, description: pack.description };
 }
 
 export default function PricingPage() {
@@ -487,6 +519,7 @@ function PricingPageContent() {
       });
       const payload = await response.json().catch(() => null) as {
         error?: string;
+        code?: string;
         checkout?: {
           orderId?: string;
           checkoutUrl: string | null;
@@ -499,7 +532,14 @@ function PricingPageContent() {
       } | null;
 
       if (!response.ok) {
-        setCheckoutMessage(payload?.error || 'Checkout failed.');
+        // The server no longer echoes provider configuration names. Known
+        // availability codes get a localized sentence; anything else keeps the
+        // server's (already generic) message.
+        setCheckoutMessage(
+          payload?.code === 'BILLING_PROVIDER_UNAVAILABLE'
+            ? ui.paymentUnavailable
+            : payload?.error || ui.paymentUnavailable,
+        );
         return;
       }
 
@@ -551,6 +591,7 @@ function PricingPageContent() {
       });
       const payload = await response.json().catch(() => null) as {
         error?: string;
+        code?: string;
         checkout?: {
           orderId?: string;
           checkoutUrl: string | null;
@@ -563,7 +604,14 @@ function PricingPageContent() {
       } | null;
 
       if (!response.ok) {
-        setCheckoutMessage(payload?.error || 'Checkout failed.');
+        // The server no longer echoes provider configuration names. Known
+        // availability codes get a localized sentence; anything else keeps the
+        // server's (already generic) message.
+        setCheckoutMessage(
+          payload?.code === 'BILLING_PROVIDER_UNAVAILABLE'
+            ? ui.paymentUnavailable
+            : payload?.error || ui.paymentUnavailable,
+        );
         return;
       }
 
@@ -1095,7 +1143,7 @@ function PricingPageContent() {
                     gap: 10,
                   }}
                 >
-                  <h3 style={{ margin: 0, fontSize: 18 }}>{pack.name}</h3>
+                  <h3 style={{ margin: 0, fontSize: 18 }}>{packCopy(pack, language).name}</h3>
                   <p style={{ margin: 0, fontSize: 30, fontWeight: 700, lineHeight: 1.1 }}>
                     {`¥${(pack.amountMinor / 100).toFixed(2)}`}
                   </p>
@@ -1105,7 +1153,7 @@ function PricingPageContent() {
                     {` · ${pack.validDays}`}
                     {language === 'zh-CN' ? ' 天有效' : language === 'es-ES' ? ' dias' : ' days'}
                   </p>
-                  <p style={{ margin: 0, opacity: 0.86, fontSize: 13 }}>{pack.description}</p>
+                  <p style={{ margin: 0, opacity: 0.86, fontSize: 13 }}>{packCopy(pack, language).description}</p>
                   <button
                     type="button"
                     className={styles.checkoutButton}

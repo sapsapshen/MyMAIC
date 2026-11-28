@@ -185,6 +185,7 @@ const studentNavigatorSchema = z.object({
   uiLanguage: z.enum(['zh-CN', 'en-US', 'es-ES']),
   contextDigest: z.string().min(1),
   learnerGoal: z.string().max(2400).optional(),
+  learnerStage: z.string().max(64).optional(),
   scenarioPrompt: z.string().max(2400).optional(),
   stakeholderRoles: z.array(z.string().min(1).max(120)).max(8).optional(),
 });
@@ -326,8 +327,14 @@ export async function POST(request: NextRequest) {
     // 不静默改写成 claims.uid：那会让客户端以为在操作别人的空间，掩盖越权尝试。
     // 只有带 learnerId 的 action 才校验（send-message 等分支没有这个字段）。
     const requestedLearnerId = (data as { learnerId?: string }).learnerId;
+    // Older clients sent the classroom id in this field. It is not a learner
+    // and it never identified another person's profile, so map it to the
+    // caller instead of answering 403 -- the alternative is a dead "quiz"
+    // button for every classroom suggestion without an owner id.
+    const requestedIsClassroom = Boolean(requestedLearnerId?.startsWith('classroom-'));
     if (
       requestedLearnerId
+      && !requestedIsClassroom
       && requestedLearnerId !== claims.uid
       && !requestedLearnerId.startsWith(STANDALONE_LEARNER_PREFIX)
     ) {
@@ -344,7 +351,7 @@ export async function POST(request: NextRequest) {
     // 校验已通过：requestedLearnerId 要么等于 claims.uid，要么是 standalone-* 临时 id。
     // 下游一律用这个值——否则 standalone 用户会被强制写成 uid，与上面的豁免前后不一致
     // （豁免允许它存在，下游却不认它，等于豁免形同虚设）。
-    const effectiveLearnerId = requestedLearnerId ?? claims.uid;
+    const effectiveLearnerId = requestedIsClassroom ? claims.uid : (requestedLearnerId ?? claims.uid);
 
     // 登录不等于有权益（原逻辑，位置后移：见上方 K-14 顺序说明）。
     if (claims.entitlements.length === 0) {
@@ -441,6 +448,7 @@ export async function POST(request: NextRequest) {
         const artifacts = await generateStudentNavigatorArtifacts({
           uiLanguage: data.uiLanguage,
           contextDigest: data.contextDigest,
+          learnerStage: data.learnerStage,
           learnerGoal: data.learnerGoal,
           scenarioPrompt: data.scenarioPrompt,
           stakeholderRoles: data.stakeholderRoles,

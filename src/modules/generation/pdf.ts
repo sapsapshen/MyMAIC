@@ -122,6 +122,9 @@ export async function analyzePdf(source: PdfSource, options?: {
       return {
         documentName: `${source.name} (${sizeLabel}, ${extraction.pageCount} pages)`,
         summary: llm.summary,
+        // The summary loses the facts a lesson needs (definitions, numbers,
+        // examples). Generation reads this text directly.
+        text: extraction.text.slice(0, 12000),
         warnings: [...warnings, ...llm.warnings],
       };
     } catch (error) {
@@ -132,6 +135,7 @@ export async function analyzePdf(source: PdfSource, options?: {
   return {
     documentName: `${source.name} (${sizeLabel}, ${extraction.pageCount} pages)`,
     summary: extractiveSummary(extraction.text),
+    text: extraction.text.slice(0, 12000),
     warnings,
   };
 }

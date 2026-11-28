@@ -49,11 +49,19 @@ export async function POST(request: NextRequest) {
     await attachSessionCookie(response, refreshedClaims);
     return response;
   } catch (error) {
+    // Provider configuration errors used to travel to the browser verbatim, so
+    // the pricing page printed "ALIPAY_APP_ID" to a teacher trying to pay. The
+    // details belong in the server log; the client gets one actionable code.
+    const detail = error instanceof Error ? error.message : 'Failed to create checkout.';
+    const unavailable = /ALIPAY_|WECHAT_PAY_|PAYPAL_|APP_URL|notify URL|private key/i.test(detail);
+    console.error('[billing-checkout]', requestId, detail);
     return jsonError(
       requestId,
-      error instanceof Error ? error.message : 'Failed to create checkout.',
-      500,
-      'BILLING_CHECKOUT_FAILED',
+      unavailable
+        ? 'The payment channel is not available right now. Please try again later.'
+        : 'Failed to create checkout.',
+      unavailable ? 503 : 500,
+      unavailable ? 'BILLING_PROVIDER_UNAVAILABLE' : 'BILLING_CHECKOUT_FAILED',
       undefined,
       logContext,
     );

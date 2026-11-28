@@ -187,7 +187,7 @@ a {
 .cr-review-page,
 .settings-page,
 .classroom-page--runtime {
-  width: min(1480px, calc(100vw - 28px));
+  width: min(1480px, calc(100% - 28px));
   margin: 0 auto;
 }
 
@@ -1169,7 +1169,7 @@ body.mymaic-redesign-body .app-shell.app-shell--home {
 
 body.mymaic-redesign-body {
   --global-header-sticky-offset: 18px;
-  --chrome-shell-width: min(1540px, calc(100vw - 40px));
+  --chrome-shell-width: min(1540px, calc(100% - 40px));
   --chrome-stack-gap: clamp(8px, 1vw, 12px);
   --page-panel-gap: clamp(18px, 2.4vw, 28px);
   --page-sticky-top: calc(92px + var(--page-panel-gap));
@@ -1536,7 +1536,7 @@ body.mymaic-redesign-body .app-shell > .hero.apple-hero-layout {
 
 @media (max-width: 760px) {
   body.mymaic-redesign-body {
-    --chrome-shell-width: min(1540px, calc(100vw - 24px));
+    --chrome-shell-width: min(1540px, calc(100% - 24px));
     --chrome-stack-gap: clamp(8px, 2vw, 12px);
     --page-sticky-top: calc(88px + var(--page-panel-gap));
   }body.mymaic-redesign-body :is(.app-shell, .preview-page, .cr-review-page, .classroom-page--runtime, .explore-shell, .settings-container, .page-frame){
@@ -1798,7 +1798,7 @@ body.mymaic-redesign-body .app-shell > .hero.apple-hero-layout {
 @media (max-width: 900px) {
   body.mymaic-redesign-body {
     --global-header-sticky-offset: 10px;
-    --chrome-shell-width: min(1540px, calc(100vw - 24px));
+    --chrome-shell-width: min(1540px, calc(100% - 24px));
   }
 
   body.mymaic-redesign-body::before {
@@ -1831,7 +1831,7 @@ body.mymaic-redesign-body .app-shell > .hero.apple-hero-layout {
 
 /* Impeccable pass: editorial workbench, less generated gloss. */
 body.mymaic-redesign-body {
-  --chrome-shell-width: min(1520px, calc(100vw - 44px));
+  --chrome-shell-width: min(1520px, calc(100% - 44px));
   --chrome-stack-gap: 10px;
   --craft-radius-card: 8px;
   --craft-radius-control: 8px;
@@ -2004,7 +2004,7 @@ body.mymaic-redesign-body :is(.app-shell, .preview-page, .cr-review-page, .class
 
 @media (max-width: 900px) {
   body.mymaic-redesign-body {
-    --chrome-shell-width: min(1520px, calc(100vw - 24px));
+    --chrome-shell-width: min(1520px, calc(100% - 24px));
   }
 
   body.mymaic-redesign-body :where(.page-topbar__title h1, .preview-shell-header h1, .preview-card h1, .settings-header-left h1) {

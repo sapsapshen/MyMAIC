@@ -3,6 +3,7 @@ import path from 'node:path';
 import { NextRequest } from 'next/server';
 import { createRequestId, jsonError, jsonSuccess } from '@/lib/server/api-utils';
 import { getRequestSession } from '@/modules/identity';
+import { extractPptxText } from '@/lib/server/pptx-text';
 
 // The standalone server chdirs into .next/standalone, so process.cwd() points into the
 // build output and a rebuild would wipe uploads. MYMAIC_VIDEO_TMP_DIR is the configured
@@ -88,11 +89,22 @@ export async function POST(request: NextRequest) {
   const bytes = Buffer.from(await file.arrayBuffer());
   await writeFile(filePath, bytes);
 
+  // Read the deck now, while the bytes are in hand. Generation happens in a
+  // separate request that only has the URL, and a URL cannot be taught from.
+  let textPreview = '';
+  if (ext === '.pptx') {
+    textPreview = await extractPptxText(bytes).catch((error) => {
+      console.warn('[ppt-upload] text extraction failed', error instanceof Error ? error.message : error);
+      return '';
+    });
+  }
+
   return jsonSuccess(
     requestId,
     {
       deckId,
       sourceName: file.name,
+      textPreview,
       outputUrl: `/api/video-generation/ppt/${deckId}`,
       mimeType: getMimeType(ext),
       sizeBytes: file.size,

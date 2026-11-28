@@ -44,7 +44,7 @@ const THEMES: Array<{
     altLabels: {
       'zh-CN': '宪章海军',
       'en-US': 'Charter Navy',
-      'es-ES': '宪章海军',
+      'es-ES': 'Azul Marino Institucional',
     },
     description: {
       'zh-CN': '海军蓝、学术宪章与克制黄铜。适合正式、研究导向的专业控制台与演示厅。',

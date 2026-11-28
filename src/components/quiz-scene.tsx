@@ -395,7 +395,7 @@ export function QuizScene({ questions, locale, onComplete, onExit }: QuizScenePr
                 ? (locale === 'zh-CN' ? '多选题' : locale === 'es-ES' ? 'Opcion Multiple' : 'Multiple Choice')
                 : (locale === 'zh-CN' ? '简答题' : locale === 'es-ES' ? 'Respuesta Corta' : 'Short Answer')}
             </span>
-            <span className="quiz-question-card__points">{currentQuestion.points} pts</span>
+            <span className="quiz-question-card__points">{locale === 'zh-CN' ? `${currentQuestion.points} 分` : locale === 'es-ES' ? `${currentQuestion.points} pts` : `${currentQuestion.points} pts`}</span>
           </div>
 
           <h3 className="quiz-question-card__question">{currentQuestion.question}</h3>

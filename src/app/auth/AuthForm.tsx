@@ -35,6 +35,8 @@ const AUTH_LABELS = {
     destinationClassroom: '课堂页',
     destinationHome: '首页',
     loginError: '邮箱或密码错误，请重试。',
+    emailTaken: '这个邮箱已经注册过，请直接登录。',
+    tooManyAttempts: '尝试次数太多，请稍后再试。',
     registerError: '创建账号失败，请检查输入后重试。',
   },
   'en-US': {
@@ -64,6 +66,8 @@ const AUTH_LABELS = {
     destinationClassroom: 'classroom',
     destinationHome: 'home',
     loginError: 'Incorrect email or password. Please try again.',
+    emailTaken: 'That email is already registered. Sign in instead.',
+    tooManyAttempts: 'Too many attempts. Please try again in a few minutes.',
     registerError: 'Could not create your account. Check your details and try again.',
   },
   'es-ES': {
@@ -93,6 +97,8 @@ const AUTH_LABELS = {
     destinationClassroom: 'aula',
     destinationHome: 'inicio',
     loginError: 'Correo o contrasena incorrectos. Intenta otra vez.',
+    emailTaken: 'Ese correo ya tiene cuenta. Inicia sesion.',
+    tooManyAttempts: 'Demasiados intentos. Intenta de nuevo en unos minutos.',
     registerError: 'No se pudo crear la cuenta. Revisa los datos e intenta de nuevo.',
   },
 };
@@ -168,7 +174,15 @@ export function AuthForm() {
           window.location.replace(redirectTarget);
         }, 360);
       } else {
-        setErrorMessage(payload?.error || (mode === 'signin' ? labels.loginError : labels.registerError));
+        // The server answers in English; the form used to print it verbatim.
+        // Status codes are a stable contract, the prose is not.
+        const fallback = mode === 'signin' ? labels.loginError : labels.registerError;
+        setErrorMessage(
+          res.status === 409 ? labels.emailTaken
+            : res.status === 429 ? labels.tooManyAttempts
+              : res.status === 401 ? labels.loginError
+                : fallback,
+        );
       }
     } catch {
       setErrorMessage(mode === 'signin' ? labels.loginError : labels.registerError);

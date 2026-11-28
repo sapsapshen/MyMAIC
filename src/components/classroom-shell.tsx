@@ -27,13 +27,13 @@ import {
   isSameHealingStatus,
   type ExploreFingerprintSummary,
 } from '@/lib/explore-fingerprint';
-import type { QuizQuestion, PBLSession } from '@/lib/types';
+import type { PBLMilestone, QuizQuestion, PBLSession } from '@/lib/types';
 import { useAudioRecorder } from '@/lib/hooks/use-audio-recorder';
 import { useBrowserASR } from '@/lib/hooks/use-browser-asr';
 import { useEdgeTTS } from '@/lib/hooks/use-edge-tts';
 import { hasPaidTeacherAccess, hasPaidWorkspaceAccess, type AuthSessionView } from '@/lib/account';
 import { AGENT_PROFILE_LIBRARY } from '@/lib/agent-profiles';
-import { loadClassroomSnapshot, loadProviderSettings, saveClassroomSnapshot } from '@/lib/storage';
+import { loadClassroomSnapshot, loadDiscussionLines, loadProviderSettings, saveClassroomSnapshot, saveDiscussionLines } from '@/lib/storage';
 import { sanitizeForUiLanguage, sanitizeListForUiLanguage } from '@/lib/ui-text-sanitizer';
 import type {
   AgentRun,
@@ -224,18 +224,17 @@ export function ClassroomShell({
   const displayScenes = useMemo(() => {
     if (language === 'zh-CN') return scenes;
 
-    return scenes.map((scene, index) => {
-      const beats = sanitizeListForUiLanguage(scene.beats, language);
-      const fallbackSceneTitle = language === 'es-ES' ? `Escena ${index + 1}` : `Scene ${index + 1}`;
-      const fallbackSceneSummary = language === 'es-ES' ? 'Contenido pendiente.' : 'Content pending.';
-      const fallbackSceneBeat = language === 'es-ES' ? 'Punto clave pendiente.' : 'Key point pending.';
-      return {
-        ...scene,
-        title: sanitizeForUiLanguage(scene.title, fallbackSceneTitle, language),
-        summary: sanitizeForUiLanguage(scene.summary, fallbackSceneSummary, language),
-        beats: beats.length > 0 ? beats : [fallbackSceneBeat],
-      };
-    });
+    // The classroom is generated in ONE language; the UI language does not
+    // translate its content. The old code ran the CJK sanitizer over every
+    // scene, so a Spanish reader saw "Escena 1 / Punto clave pendiente" for a
+    // perfectly good Chinese lesson. Showing the original beats beats showing
+    // nothing: keep them, and fall back only when a field is genuinely empty.
+    return scenes.map((scene, index) => ({
+      ...scene,
+      title: scene.title?.trim() || (language === 'es-ES' ? `Escena ${index + 1}` : `Scene ${index + 1}`),
+      summary: scene.summary?.trim() || '',
+      beats: (scene.beats ?? []).filter((beat) => Boolean(beat && beat.trim())),
+    }));
   }, [language, scenes]);
   const exploreBlindspotLabels = useMemo(() => (
     language === 'en-US'
@@ -260,75 +259,145 @@ export function ClassroomShell({
           }
   ), [language]);
 
-  const dynamicQuizQuestions = useMemo((): QuizQuestion[] => {
-    const sceneTopic = displayScenes[activeSceneIndex]?.title || title || subject || '本课';
-    const topicShort = sceneTopic.length > 20 ? sceneTopic.substring(0, 20) + '…' : sceneTopic;
-    return [
-      {
-        id: 'q1',
-        type: 'single-choice' as const,
-        question: `本课"${topicShort}"的核心概念是什么？`,
-        options: [
-          'A. 一种基础的计算机操作',
-          'B. 一种新的教学方法',
-          'C. 本课所讲述的主要原理与方法',
-          'D. 一个具体的实验步骤',
-        ],
-        correctAnswer: 'C. 本课所讲述的主要原理与方法',
-        explanation: `本课围绕"${topicShort}"展开，重点讲解其核心原理与应用方法。`,
-        points: 10,
-      },
-      {
-        id: 'q2',
-        type: 'single-choice' as const,
-        question: `关于"${topicShort}"，以下哪项描述最准确？`,
-        options: [
-          'A. 只适用于特定学科',
-          'B. 具有广泛的适用性和重要意义',
-          'C. 目前已被新技术完全取代',
-          'D. 主要用于娱乐活动',
-        ],
-        correctAnswer: 'B. 具有广泛的适用性和重要意义',
-        explanation: `"${topicShort}"是一门重要的知识，具有广泛的适用性和重要意义。`,
-        points: 10,
-      },
-      {
-        id: 'q3',
-        type: 'single-choice' as const,
-        question: `学习"${topicShort}"的主要收获是什么？`,
-        options: [
-          'A. 了解历史事件',
-          'B. 掌握相关概念并能应用于实践',
-          'C. 记住所有公式',
-          'D. 通过考试',
-        ],
-        correctAnswer: 'B. 掌握相关概念并能应用于实践',
-        explanation: '通过学习本课，应掌握核心概念并具备应用能力。',
-        points: 10,
-      },
-    ];
-  }, [title, subject, displayScenes, activeSceneIndex]);
+  // The quiz used to be three hard-coded questions whose options had nothing to
+  // do with the lesson ("了解历史事件 / 记住所有公式"). It is now generated from
+  // this classroom's own scenes, cached per classroom, and a failure surfaces
+  // as a failure instead of silently showing a template.
+  const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[] | null>(null);
+  const [quizLoading, setQuizLoading] = useState(false);
 
-  const dynamicPblSession = useMemo((): PBLSession => {
-    const sceneTitle = displayScenes[activeSceneIndex]?.title || title || subject || '本课主题';
-    const sceneSummary = displayScenes[activeSceneIndex]?.summary || '';
+  useEffect(() => {
+    if (!isQuizPanelOpen || quizQuestions || quizLoading) return;
+    let cancelled = false;
+    const topic = `${title || subject || ''}${subject ? `（${subject}）` : ''}`;
+    const context = displayScenes
+      .slice(0, 8)
+      .map((scene) => `${scene.title}：${scene.summary} ${(scene.beats ?? []).join('；')}`)
+      .join('\n')
+      .slice(0, 3200);
+    setQuizLoading(true);
+    fetch('/api/generate/quiz', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        topic,
+        context,
+        language,
+        questionCount: 5,
+        questionTypes: ['single-choice'],
+      }),
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('quiz failed');
+        const payload = await response.json();
+        const questions = Array.isArray(payload?.questions) ? payload.questions : [];
+        const usable = questions.filter((question: QuizQuestion) =>
+          question?.question && Array.isArray(question.options) && question.options.length >= 2);
+        if (!usable.length) throw new Error('quiz empty');
+        if (!cancelled) setQuizQuestions(usable);
+      })
+      .catch(() => { if (!cancelled) setQuizQuestions(null); })
+      .finally(() => { if (!cancelled) setQuizLoading(false); });
+    return () => { cancelled = true; };
+  }, [displayScenes, isQuizPanelOpen, language, quizLoading, quizQuestions, subject, title]);
+
+  // PBL used to be a fixed two-role, three-milestone card that no button could
+  // advance. The session is now generated from this classroom's own scenes and
+  // kept in state, so submitting a deliverable unlocks the next milestone.
+  const [pblSession, setPblSession] = useState<PBLSession | null>(null);
+  const [pblLoading, setPblLoading] = useState(false);
+
+  const pblFallback = useMemo((): PBLSession => {
+    const scene = displayScenes[activeSceneIndex];
+    const sceneTitle = scene?.title?.trim() || title || subject || '本课';
+    const beats = (scene?.beats ?? []).filter(Boolean).slice(0, 3);
+    const milestones = (beats.length ? beats : [scene?.summary || sceneTitle]).map((beat, index) => ({
+      id: `milestone_${index}`,
+      index,
+      title: beat.length > 26 ? `${beat.slice(0, 26)}…` : beat,
+      description: beat,
+      deliverableHint: language === 'en-US' ? 'Explain this point in your own words.' : language === 'es-ES' ? 'Explica este punto con tus palabras.' : '用自己的话解释这一点。',
+      status: (index === 0 ? 'active' : 'locked') as PBLMilestone['status'],
+    }));
     return {
-      id: `pbl-${classroomId || 'classroom'}-${activeSceneIndex}`,
+      id: `pbl-${classroomId || 'classroom'}`,
       classroomId: classroomId || 'classroom',
-      title: `${sceneTitle} 项目学习`,
+      title: `${sceneTitle} · PBL`,
       theme: 'ai-education',
       roles: [
-        { id: 'r1', name: '学习者', persona: '积极提问，理解概念', responsibilities: ['提出问题', '完成任务'], accentColor: '#6366f1' },
-        { id: 'r2', name: 'Mentor Pal', persona: '引导思路，提供反馈', responsibilities: ['引导学习', '评估进度'], accentColor: '#22c55e' },
+        { id: 'r1', name: language === 'en-US' ? 'Learner' : language === 'es-ES' ? 'Estudiante' : '学习者', persona: '', responsibilities: [], accentColor: '#6366f1' },
+        { id: 'r2', name: 'Mentor Pal', persona: '', responsibilities: [], accentColor: '#22c55e' },
       ],
-      milestones: [
-        { id: 'm1', index: 0, title: '理解核心概念', description: `掌握"${sceneTitle}"的基本概念与原理`, deliverableHint: '用自己的话解释核心概念', status: 'active' as const },
-        { id: 'm2', index: 1, title: '深入分析', description: `分析"${sceneTitle}"的应用场景${sceneSummary ? '：' + sceneSummary.substring(0, 30) : ''}`, deliverableHint: '举出至少一个实际应用例子', status: 'locked' as const },
-        { id: 'm3', index: 2, title: '综合应用', description: '将所学知识应用于解决实际问题', deliverableHint: '设计一个简单的应用方案', status: 'locked' as const },
-      ],
+      milestones,
       currentRoleId: null,
     };
-  }, [title, subject, displayScenes, activeSceneIndex, classroomId]);
+  }, [activeSceneIndex, classroomId, displayScenes, language, subject, title]);
+
+  useEffect(() => {
+    if (!isPblPanelOpen || pblSession || pblLoading) return;
+    let cancelled = false;
+    const topic = [
+      title || subject || '',
+      ...displayScenes.slice(0, 4).map((scene) => `${scene.title}: ${scene.summary}`),
+    ].filter(Boolean).join('\n').slice(0, 1600);
+    setPblLoading(true);
+    fetch('/api/generate/pbl', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        theme: 'ai-education',
+        topic,
+        language,
+        classroomId,
+        roleCount: 3,
+        milestoneCount: Math.min(Math.max(displayScenes.length, 3), 5),
+      }),
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('pbl failed');
+        const payload = await response.json();
+        const generated = payload?.session ?? payload;
+        if (!generated?.milestones?.length) throw new Error('pbl empty');
+        const milestones = generated.milestones.map((milestone: PBLMilestone, index: number) => ({
+          ...milestone,
+          status: index === 0 ? 'active' : 'locked',
+        }));
+        if (!cancelled) setPblSession({ ...generated, milestones, currentRoleId: null });
+      })
+      .catch(() => {
+        // A content-grounded fallback is honest; the old generic card was not.
+        if (!cancelled) setPblSession(pblFallback);
+      })
+      .finally(() => { if (!cancelled) setPblLoading(false); });
+    return () => { cancelled = true; };
+  }, [classroomId, displayScenes, isPblPanelOpen, language, pblFallback, pblLoading, pblSession, subject, title]);
+
+  const handlePblMilestoneUpdate = useCallback((updated: PBLMilestone) => {
+    setPblSession((prev) => {
+      if (!prev) return prev;
+      const submitted = updated.status === 'submitted';
+      const milestones = prev.milestones.map((milestone) => {
+        if (milestone.id !== updated.id) return milestone;
+        if (!submitted) return updated;
+        return {
+          ...updated,
+          status: 'approved' as const,
+          feedback: language === 'en-US'
+            ? 'Deliverable recorded. The next milestone is now open.'
+            : language === 'es-ES'
+              ? 'Entregable registrado. El siguiente hito esta abierto.'
+              : '交付物已记录，下一个里程碑已解锁。',
+        };
+      });
+      if (submitted) {
+        const nextIndex = milestones.findIndex((milestone) => milestone.status === 'locked');
+        if (nextIndex >= 0) milestones[nextIndex] = { ...milestones[nextIndex], status: 'active' };
+      }
+      return { ...prev, milestones };
+    });
+  }, [language]);
+
+  const dynamicPblSession = pblSession ?? pblFallback;
 
   const currentScene = displayScenes[activeSceneIndex] || displayScenes[0];
 
@@ -1195,12 +1264,15 @@ export function ClassroomShell({
 
     return {
       ...pptPreview,
+      // Same rule as displayScenes: the deck's own language is authoritative.
+      // Replacing its CJK text with placeholders made the Spanish UI look
+      // broken, which is exactly what the assessment report recorded.
       slides: pptPreview.slides.map((slide, index) => ({
         ...slide,
-        chapterTitle: slide.chapterTitle ? sanitizeForUiLanguage(slide.chapterTitle, '', language) : undefined,
-        title: sanitizeForUiLanguage(slide.title, language === 'es-ES' ? `Diapositiva ${index + 1}` : `Slide ${index + 1}`, language),
-        bullets: sanitizeListForUiLanguage(slide.bullets, language),
-        narration: sanitizeForUiLanguage(slide.narration, '', language),
+        chapterTitle: slide.chapterTitle || undefined,
+        title: slide.title?.trim() || (language === 'es-ES' ? `Diapositiva ${index + 1}` : `Slide ${index + 1}`),
+        bullets: (slide.bullets ?? []).filter((bullet) => Boolean(bullet && bullet.trim())),
+        narration: slide.narration || '',
       })),
     };
   }, [derivedPptPreview, language, pptPreview]);
@@ -1253,8 +1325,16 @@ export function ClassroomShell({
   ]), [studentAgent?.name, teacherAgent?.name, ui.aiTeacher, ui.curiousStudent, ui.seedStudentText, ui.seedTeacherText]);
   const [chatLines, setChatLines] = useState<ChatLine[]>(() => {
     const normalized = normalizeClassroomInteractionSession(initialInteraction);
-    return normalized.transcript.length > 0 ? normalized.transcript : seedChatLines;
+    if (normalized.transcript.length > 0) return normalized.transcript;
+    // A roundtable takes ~40 seconds and a Q&A answer ~5; losing both on a
+    // refresh was the most-complained state bug in the report.
+    const cached = loadDiscussionLines<ChatLine>(classroomId);
+    return cached && cached.length > 0 ? cached : seedChatLines;
   });
+
+  useEffect(() => {
+    if (chatLines.length > 0) saveDiscussionLines(classroomId, chatLines);
+  }, [chatLines, classroomId]);
 
   const chatLinesRef = useRef<ChatLine[]>([]);
   useEffect(() => {
@@ -1486,7 +1566,15 @@ export function ClassroomShell({
   }, [interactionSession.transcript.length, teacherAgent, studentAgent, ui.aiTeacher, ui.curiousStudent]);
 
   const asr = useBrowserASR(voiceLanguage);
-  const recorder = useAudioRecorder();
+  // Error copy belongs to the reader's language; the hook used to hardcode
+  // English, so a Chinese classroom showed "Unable to access microphone."
+  const recorder = useAudioRecorder(
+    language === 'zh-CN'
+      ? { unsupported: '当前浏览器不支持录音。', denied: '无法访问麦克风，请检查权限或改用文字输入。' }
+      : language === 'es-ES'
+        ? { unsupported: 'Este navegador no permite grabar audio.', denied: 'No se puede acceder al microfono. Revisa los permisos o escribe tu pregunta.' }
+        : undefined,
+  );
   const tts = useEdgeTTS();
   const resumeGeneratedVideo = useCallback(() => {
     const video = videoPlayerRef.current;
@@ -1848,14 +1936,28 @@ export function ClassroomShell({
   }, []);
 
   const handlePlaybackStep = (direction: 'next' | 'previous') => {
-    setActiveActionIndex((current) => {
-      if (direction === 'previous') {
-        return Math.max(current - 1, 0);
-      }
-
-      return Math.min(current + 1, Math.max(currentSceneActions.length - 1, 0));
-    });
     setIsScenePlaying(false);
+    if (direction === 'next') {
+      if (activeActionIndex < currentSceneActions.length - 1) {
+        setActiveActionIndex((current) => current + 1);
+        return;
+      }
+      // At the last step the button used to do nothing, so "下一步" looked
+      // broken at the end of every slide. It now turns the page instead.
+      if (activeSceneIndex < displayScenes.length - 1) {
+        setActiveSceneIndex((current) => current + 1);
+        setActiveActionIndex(0);
+      }
+      return;
+    }
+    if (activeActionIndex > 0) {
+      setActiveActionIndex((current) => current - 1);
+      return;
+    }
+    if (activeSceneIndex > 0) {
+      setActiveSceneIndex((current) => current - 1);
+      setActiveActionIndex(0);
+    }
   };
 
   const applySupportText = (text: string, needLabel?: string) => {
@@ -2211,7 +2313,7 @@ export function ClassroomShell({
         ? {
             id: `${payload.turnId || `turn-${Date.now()}`}-aggregated`,
             role: 'teacher',
-            speaker: 'AI Teacher',
+            speaker: ui.aiTeacher,
             text: aggregated.text,
             createdAt: Date.now(),
             scoreTier: aggregated.tier,
@@ -2411,6 +2513,19 @@ export function ClassroomShell({
   const handleServerASRAudio = async () => {
     if (!voiceEnabled) {
       setServerVoiceStatus(ui.voiceDisabled);
+      return;
+    }
+
+    // Over plain HTTP the browser does not expose getUserMedia at all. Saying so
+    // is better than a disabled button that looks broken.
+    if (typeof window !== 'undefined' && !window.isSecureContext) {
+      setServerVoiceStatus(
+        language === 'zh-CN'
+          ? '当前通过 HTTP 访问，浏览器不提供麦克风。请改用文字输入，或在 HTTPS 下使用语音。'
+          : language === 'es-ES'
+            ? 'Esta pagina usa HTTP, asi que el navegador no ofrece microfono. Escribe tu pregunta o usa HTTPS.'
+            : 'This page is served over HTTP, so the browser does not expose the microphone. Type instead, or use HTTPS.',
+      );
       return;
     }
 
@@ -2666,22 +2781,38 @@ export function ClassroomShell({
               </div>
               <div className="cr-mode-body">
                 {isQuizPanelOpen ? (
-                  <QuizScene
-                    questions={dynamicQuizQuestions}
-                    locale={language}
-                    onComplete={() => {
-                      setIsQuizPanelOpen(false);
-                    }}
-                    onExit={() => setIsQuizPanelOpen(false)}
-                  />
+                  quizLoading ? (
+                    <p className="cr-mode-loading">{language === 'en-US' ? 'Writing questions from this lesson…' : language === 'es-ES' ? 'Escribiendo preguntas de esta clase…' : '正在根据本课内容出题…'}</p>
+                  ) : quizQuestions && quizQuestions.length > 0 ? (
+                    <QuizScene
+                      questions={quizQuestions}
+                      locale={language}
+                      onComplete={() => {
+                        setIsQuizPanelOpen(false);
+                      }}
+                      onExit={() => setIsQuizPanelOpen(false)}
+                    />
+                  ) : (
+                    <div className="cr-mode-error" role="alert">
+                      <p>{language === 'en-US' ? 'The quiz could not be generated for this lesson. Please try again in a moment.' : language === 'es-ES' ? 'No se pudo generar el cuestionario de esta clase. Intentalo de nuevo en un momento.' : '这节课的测验暂时没能生成，请稍后重试。'}</p>
+                      <button type="button" onClick={() => { setQuizQuestions(null); }}>
+                        {language === 'en-US' ? 'Retry' : language === 'es-ES' ? 'Reintentar' : '重试'}
+                      </button>
+                    </div>
+                  )
                 ) : null}
                 {isPblPanelOpen ? (
-                  <PBLSessionPanel
-                    session={dynamicPblSession}
-                    visible={true}
-                    language={language}
-                    onClose={() => setIsPblPanelOpen(false)}
-                  />
+                  pblLoading ? (
+                    <p className="cr-mode-loading">{language === 'en-US' ? 'Building the project brief…' : language === 'es-ES' ? 'Preparando el proyecto…' : '正在根据本课内容生成项目…'}</p>
+                  ) : (
+                    <PBLSessionPanel
+                      session={dynamicPblSession}
+                      visible={true}
+                      language={language}
+                      onMilestoneUpdate={handlePblMilestoneUpdate}
+                      onClose={() => setIsPblPanelOpen(false)}
+                    />
+                  )
                 ) : null}
               </div>
             </>

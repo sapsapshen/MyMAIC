@@ -23,14 +23,15 @@ export async function GET(request: NextRequest, context: RouteContext) {
   const filePath = getOutputPath(params.id);
   const shouldDownload = request.nextUrl.searchParams.get('download') === '1';
 
-  if (shouldDownload) {
-    const session = await getRequestSession(request);
-    if (!session) {
-      return jsonError(requestId, 'Please sign in before downloading generated videos.', 401, 'AUTH_NOT_AUTHENTICATED', undefined, logContext);
-    }
-    if (!hasPaidTeacherAccess(session)) {
-      return jsonError(requestId, 'Paid teacher access is required to download generated videos.', 403, 'AUTH_TEACHER_REQUIRED', undefined, logContext);
-    }
+  // The file is classroom content, not a public asset: playing it inline was
+  // anonymous while the classroom itself required a session. Sign-in is now
+  // required for both paths, and downloads additionally require teacher access.
+  const session = await getRequestSession(request);
+  if (!session) {
+    return jsonError(requestId, 'Please sign in to view generated videos.', 401, 'AUTH_NOT_AUTHENTICATED', undefined, logContext);
+  }
+  if (shouldDownload && !hasPaidTeacherAccess(session)) {
+    return jsonError(requestId, 'Paid teacher access is required to download generated videos.', 403, 'AUTH_TEACHER_REQUIRED', undefined, logContext);
   }
 
   try {
@@ -64,7 +65,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
     headers: {
       'Content-Type': 'video/mp4',
       'Content-Length': String(size),
-      'Cache-Control': shouldDownload ? 'private, no-store' : 'public, max-age=86400',
+      'Cache-Control': 'private, no-store',
       'Content-Disposition': `${shouldDownload ? 'attachment' : 'inline'}; filename="${params.id}.mp4"`,
     },
   });

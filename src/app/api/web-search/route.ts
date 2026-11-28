@@ -33,11 +33,12 @@ export async function POST(request: NextRequest) {
     return jsonSuccess(requestId, result, 200, logContext);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Web search failed unexpectedly.';
+    const notConfigured = message.includes('WEB_SEARCH_NOT_CONFIGURED');
     return jsonError(
       requestId,
-      'Web search failed at provider.',
-      502,
-      'WEB_SEARCH_PROVIDER_FAILED',
+      notConfigured ? 'Web search is not configured on this deployment.' : 'Web search failed at provider.',
+      notConfigured ? 503 : 502,
+      notConfigured ? 'WEB_SEARCH_NOT_CONFIGURED' : 'WEB_SEARCH_PROVIDER_FAILED',
       { detail: message },
       logContext,
     );

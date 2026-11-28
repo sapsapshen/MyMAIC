@@ -13,6 +13,16 @@ import { LEGAL_DOCS, type LegalDoc } from '@/lib/legal/copy';
 import { SubscribeFooter } from '@/components/subscribe-footer';
 import styles from './legal-page.module.css';
 
+// The copy uses **bold** for the clauses that carry legal weight. Rendering it
+// as plain text left the asterisks on screen in every legal page.
+function renderInline(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) => (
+    part.startsWith('**') && part.endsWith('**') && part.length > 4
+      ? <strong key={index}>{part.slice(2, -2)}</strong>
+      : part
+  ));
+}
+
 export function LegalPage({ doc }: { doc: 'privacy' | 'terms' }) {
   const { isReady, language } = useUiPreferences();
 
@@ -48,7 +58,7 @@ export function LegalPage({ doc }: { doc: 'privacy' | 'terms' }) {
               <h2 className={styles.legalBlockTitle}>{section.heading}</h2>
               {section.body.map((paragraph) => (
                 <p key={paragraph} className={styles.legalText}>
-                  {paragraph}
+                  {renderInline(paragraph)}
                 </p>
               ))}
             </section>

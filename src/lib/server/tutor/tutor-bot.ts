@@ -205,6 +205,7 @@ export interface StudentNavigatorArtifacts {
 
 interface StudentNavigatorArtifactsInput {
   uiLanguage: 'zh-CN' | 'en-US' | 'es-ES';
+  learnerStage?: string;
   contextDigest: string;
   learnerGoal?: string;
   scenarioPrompt?: string;
@@ -714,12 +715,22 @@ export async function generateStudentNavigatorArtifacts(
   }
 
   const stakeholderRoles = (input.stakeholderRoles || []).map((role) => role.trim()).filter(Boolean);
+  // The prompt used to say "working-adult learners" unconditionally, so a
+  // fourth-grade math lesson came back with an operations-manager template.
+  // Infer the stage from the material instead of assuming an audience.
+  const stageMatch = `${input.contextDigest}\n${input.scenarioPrompt ?? ''}`.match(
+    /(小学[一二三四五六年级]?|初[一二三]|高[一二三]|[一二三四五六七八九]年级|初中|高中|大学|研究生|幼儿园|职业培训|企业内训)/,
+  );
+  const learnerStage = input.learnerStage?.trim() || stageMatch?.[1] || '';
   const response = await callDeepSeekChat(
     [
       {
         role: 'system',
         content: [
-          'You design student-centered learning artifacts for working-adult learners.',
+          'You design student-centered learning artifacts for the learner described in the request.',
+          learnerStage
+            ? `The learner stage is: ${learnerStage}. Match vocabulary, examples and role names to that stage.`
+            : 'Infer the learner stage from the context and match vocabulary, examples and roles to it. Do not default to adult workplace training.',
           'Return valid JSON only. Do not wrap the answer in markdown or code fences.',
           'The goal is to help the student navigate concepts, debate asynchronously in professional roles, and demonstrate mastery through judgment in context.',
           'Create two artifacts: (1) an asynchronous stakeholder debate plan and (2) a concept relationship map.',

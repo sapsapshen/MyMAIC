@@ -74,10 +74,16 @@ const DASH_COPY: Record<Lang, Record<string, string>> = {
     attemptsUnit: '次',
     loading: '正在加载…',
     unavailable: '数据库未配置，无法显示学习数据。请先运行 npm run db:migrate。',
+    anonymousTitle: '登录后查看你的学习数据',
+    anonymousBody: '学习次数、知识点掌握与复习路线都保存在账号里；登录即可继续。',
+    anonymousCta: '去登录 / 注册',
     dayAvg: '日均',
   },
   'en-US': {
     kicker: 'Learning dashboard',
+    anonymousTitle: 'Sign in to see your learning data',
+    anonymousBody: 'Practice counts, mastery and review paths live in your account. Sign in to continue.',
+    anonymousCta: 'Sign in / create account',
     welcome: 'Your learning progress',
     intro: 'Every figure below comes from your own practice records.',
     subjects: 'Subjects',
@@ -240,7 +246,7 @@ export default function DashboardPage() {
         <div className="ss-container">
           <span className="ss-kicker">{t.kicker}</span>
           <h1 className="ss-title">{t.welcome}</h1>
-          <p className="ss-lead">{loadState === 'ready' ? t.intro : t.loading}</p>
+          <p className="ss-lead">{loadState === 'ready' ? t.intro : loadState === 'anonymous' ? t.anonymousBody : t.loading}</p>
           <div className="ss-actions">
             <Link href="/practice" className="ss-btn ss-btn--primary">
               {t.createClassroom}
@@ -262,6 +268,16 @@ export default function DashboardPage() {
             <p className={styles.notice} role="status">
               {t.unavailable}
             </p>
+          ) : null}
+
+          {loadState === 'anonymous' ? (
+            <div className={styles.notice} role="status">
+              <strong>{t.anonymousTitle}</strong>
+              <p>{t.anonymousBody}</p>
+              <Link href="/auth?redirect=%2Fdashboard" className="ss-btn ss-btn--primary">
+                {t.anonymousCta}
+              </Link>
+            </div>
           ) : null}
 
           {loadState === 'ready' && stats ? (

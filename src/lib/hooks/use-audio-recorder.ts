@@ -10,7 +10,14 @@ interface RecorderState {
   stop: () => Promise<Blob | null>;
 }
 
-export function useAudioRecorder(): RecorderState {
+interface RecorderMessages {
+  unsupported?: string;
+  denied?: string;
+}
+
+export function useAudioRecorder(messages: RecorderMessages = {}): RecorderState {
+  const unsupportedMessage = messages.unsupported ?? 'MediaRecorder is not supported in this browser.';
+  const deniedMessage = messages.denied ?? 'Unable to access microphone.';
   const [isRecording, setIsRecording] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -38,7 +45,7 @@ export function useAudioRecorder(): RecorderState {
 
   const start = useCallback(async () => {
     if (!isSupported) {
-      setError('MediaRecorder is not supported in this browser.');
+      setError(unsupportedMessage);
       return;
     }
 
@@ -59,9 +66,9 @@ export function useAudioRecorder(): RecorderState {
       streamRef.current = stream;
       setIsRecording(true);
     } catch {
-      setError('Unable to access microphone.');
+      setError(deniedMessage);
     }
-  }, [isSupported]);
+  }, [deniedMessage, isSupported, unsupportedMessage]);
 
   const stop = useCallback(async () => {
     const recorder = recorderRef.current;

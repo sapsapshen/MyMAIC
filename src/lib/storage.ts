@@ -324,3 +324,25 @@ export function removeGeneratedClassroomVideo(classroomId: string) {
   delete current[classroomId];
   safeSetItem(window.localStorage, GENERATED_CLASSROOM_VIDEOS_KEY, JSON.stringify(current));
 }
+
+/** 圆桌讨论与课堂答疑的本地快照。
+ *
+ * 这两块以前只存在组件 state 里，刷新即丢；讨论记录是一次 40 秒的多智能体
+ * 产出，丢掉比慢一点更糟。按 classroomId 存，换课堂不会串。
+ */
+export function saveDiscussionLines(classroomId: string, lines: unknown[]) {
+  if (typeof window === 'undefined' || !classroomId) return;
+  safeSetItem(window.localStorage, `mymaic-discussion:${classroomId}`, JSON.stringify(lines.slice(-120)));
+}
+
+export function loadDiscussionLines<T>(classroomId: string): T[] | null {
+  if (typeof window === 'undefined' || !classroomId) return null;
+  const raw = window.localStorage.getItem(`mymaic-discussion:${classroomId}`);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as T[]) : null;
+  } catch {
+    return null;
+  }
+}

@@ -1,6 +1,8 @@
 .classroom-page--runtime {
   display: grid;
-  grid-template-rows: minmax(0, 1fr);
+  /* topbar + shell + footer are three children. A single 1fr row handed the
+     whole viewport to the topbar and left the classroom below the fold. */
+  grid-template-rows: auto minmax(0, 1fr) auto;
   align-items: stretch;
   justify-items: stretch;
   gap: 0;

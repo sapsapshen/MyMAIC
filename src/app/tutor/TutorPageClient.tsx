@@ -693,6 +693,15 @@ function TutorPageContent() {
   );
   const selectedCapabilityMeta = capabilityMetaMap[normalizedCapability];
   const hasDeskTarget = Boolean(activeDeskLearnerId || linkedClassroomId || standaloneMode || isStandaloneSession(session));
+
+  // Landing on /mentor with no learner and no classroom left the composer
+  // disabled and the send button inert, which reads as "the tutor is broken".
+  // Standalone is the documented anonymous mode; default to it instead.
+  useEffect(() => {
+    if (!resolvedLearnerId && !linkedClassroomId && !session) {
+      setStandaloneMode(true);
+    }
+  }, [resolvedLearnerId, linkedClassroomId, session]);
   const knowledgeSourcesPanelId = 'knowledge-sources-panel';
   const knowledgeScenesPanelId = 'knowledge-scenes-panel';
   const knowledgeTranscriptPanelId = 'knowledge-transcript-panel';
@@ -3274,7 +3283,10 @@ function TutorPageContent() {
   const selectRecentClassroom = useCallback((suggestion: RecentClassroomSuggestion) => {
     const nextLearnerId = suggestion.learnerId.trim();
     const nextClassroomId = suggestion.classroomId.trim();
-    setLearnerId(nextLearnerId || nextClassroomId);
+    // A classroom id is not a learner id. Copying it into learnerId made
+    // the tutor API answer TUTOR_LEARNER_MISMATCH (403) for every suggestion
+    // whose owner was unknown. Keep it where it belongs: linkedClassroomId.
+    setLearnerId(nextLearnerId);
     setShowRecentClassroomSuggestions(false);
 
     void (async () => {

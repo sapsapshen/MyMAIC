@@ -438,17 +438,36 @@ function buildStructuredDeckDocument(raw: LlmDeckDraft, language: 'zh-CN' | 'en-
     });
 
     chapter.slides.forEach((slide) => {
+      // An answer printed on the same slide as its question is useless for
+      // classwork: the learner reads it before thinking. Pull answer lines
+      // out into a following slide, deterministically, whatever the model did.
+      const isAnswer = (point: string) => /^(答案|参考答案|解析|answer|respuesta)\s*[:：]/i.test(point.trim());
+      const answerPoints = slide.keyPoints.filter(isAnswer);
+      const questionPoints = slide.keyPoints.filter((point) => !isAnswer(point));
       slides.push({
         kind: 'content',
         chapterTitle: chapter.title,
         title: slide.title,
-        bullets: [slide.objective, ...slide.keyPoints].slice(0, 6),
+        bullets: [slide.objective, ...questionPoints].slice(0, 6),
         narration: slide.speakerNotes,
         visualDirection: mergeVisualDirection(raw.designTone, slide.visualDirection),
         layoutHint: slide.layoutHint,
         highlightStat: slide.highlightStat,
-        visual: slide.visual || buildFallbackVisual(slide.keyPoints, language),
+        visual: slide.visual || buildFallbackVisual(questionPoints, language),
       });
+      if (answerPoints.length) {
+        slides.push({
+          kind: 'content',
+          chapterTitle: chapter.title,
+          title: language === 'zh-CN' ? `${slide.title} · 答案与解析` : language === 'es-ES' ? `${slide.title} · Respuestas` : `${slide.title} · Answers`,
+          bullets: answerPoints.slice(0, 4),
+          narration: language === 'zh-CN' ? '先让学生作答，再翻到这一页核对答案。' : language === 'es-ES' ? 'Primero responde el estudiante; despues revisa esta pagina.' : 'Let students answer first, then reveal this page.',
+          visualDirection: mergeVisualDirection(raw.designTone, slide.visualDirection),
+          layoutHint: slide.layoutHint,
+          highlightStat: slide.highlightStat,
+          visual: { type: 'none' },
+        });
+      }
     });
   });
 

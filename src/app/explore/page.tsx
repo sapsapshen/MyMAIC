@@ -67,6 +67,13 @@ const COPY: Record<UiLanguage, {
   choosePrediction: string;
   noPrediction: string;
   collisionLabel: string;
+  aiCheck: string;
+  aiChecking: string;
+  aiVerdict: string;
+  aiEvidence: string;
+  aiCaveats: string;
+  aiNext: string;
+  aiFailed: string;
   blindspotLabel: string;
   blindspotEmpty: string;
   mentorPromptLabel: string;
@@ -108,6 +115,13 @@ const COPY: Record<UiLanguage, {
     choosePrediction: '选择判断',
     noPrediction: '先选一个判断，生成盲区指纹。',
     collisionLabel: '证据碰撞',
+    aiCheck: '让 AI 检验这个预测',
+    aiChecking: 'AI 推演中…',
+    aiVerdict: '结论',
+    aiEvidence: '支持与反驳',
+    aiCaveats: '前提与边界',
+    aiNext: '下一步可以验证什么',
+    aiFailed: '推演失败，请稍后重试。',
     blindspotLabel: '盲区指纹',
     blindspotEmpty: '暂未形成盲区画像',
     mentorPromptLabel: '给 Mentor Pal 的提示',
@@ -149,6 +163,13 @@ const COPY: Record<UiLanguage, {
     choosePrediction: 'Choose one prediction',
     noPrediction: 'Pick an option first to generate the blindspot fingerprint.',
     collisionLabel: 'Evidence collision',
+    aiCheck: 'Ask AI to test this prediction',
+    aiChecking: 'Running the analysis…',
+    aiVerdict: 'Verdict',
+    aiEvidence: 'Support and counter-evidence',
+    aiCaveats: 'Conditions and limits',
+    aiNext: 'What to test next',
+    aiFailed: 'The analysis failed. Please try again.',
     blindspotLabel: 'Blindspot fingerprint',
     blindspotEmpty: 'No fingerprint yet',
     mentorPromptLabel: 'Prompt for Mentor Pal',
@@ -190,6 +211,13 @@ const COPY: Record<UiLanguage, {
     choosePrediction: 'Elige una prediccion',
     noPrediction: 'Primero elige una opcion para generar la huella de sesgos.',
     collisionLabel: 'Colision con evidencia',
+    aiCheck: 'Pedir a la IA que pruebe esta prediccion',
+    aiChecking: 'Analizando…',
+    aiVerdict: 'Conclusion',
+    aiEvidence: 'Apoyo y contraevidencia',
+    aiCaveats: 'Condiciones y limites',
+    aiNext: 'Que probar despues',
+    aiFailed: 'El analisis fallo. Intentalo de nuevo.',
     blindspotLabel: 'Huella de sesgos',
     blindspotEmpty: 'Aun sin huella',
     mentorPromptLabel: 'Prompt para Mentor Pal',
@@ -513,6 +541,11 @@ export default function ExplorePage() {
   const [healingStatus, setHealingStatus] = useState<StoredExploreFingerprint['healingStatus'] | null>(null);
   const [derivationStepIndex, setDerivationStepIndex] = useState(3);
   const [isDerivationAnimating, setIsDerivationAnimating] = useState(false);
+  // The page used to be fully pre-written. This is the one part that is an
+  // actual experiment: the model answers the learner's own prediction.
+  const [aiAnalysis, setAiAnalysis] = useState<{ verdict: string; evidence: string[]; caveats: string[]; nextStep: string } | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState(false);
   const derivationTimersRef = useRef<number[]>([]);
 
   useEffect(() => {
@@ -949,6 +982,66 @@ export default function ExplorePage() {
                     </div>
                     <div className="collision-result">
                       <strong>{selectedOption ? selectedOption.collision : copy.noPrediction}</strong>
+                    </div>
+
+                    <div style={{ marginTop: 12 }}>
+                      <button
+                        type="button"
+                        className="prediction-option"
+                        disabled={!selectedOption || aiLoading}
+                        onClick={() => {
+                          if (!selectedOption) return;
+                          setAiLoading(true);
+                          setAiError(false);
+                          fetch('/api/explore/analyze', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              scenario: `${activeScenario.topic}：${activeScenario.hook} ${activeScenario.context}`,
+                              prediction: selectedOption.prediction,
+                              counterHypothesis,
+                              language: resolvedLanguage,
+                            }),
+                          })
+                            .then(async (response) => {
+                              if (!response.ok) throw new Error('failed');
+                              const payload = await response.json();
+                              setAiAnalysis(payload?.verdict !== undefined ? payload : null);
+                            })
+                            .catch(() => { setAiError(true); setAiAnalysis(null); })
+                            .finally(() => setAiLoading(false));
+                        }}
+                      >
+                        <strong>{aiLoading ? copy.aiChecking : copy.aiCheck}</strong>
+                        <span>{copy.stepCollision}</span>
+                      </button>
+                      {aiError ? <p role="alert">{copy.aiFailed}</p> : null}
+                      {aiAnalysis ? (
+                        <div className="collision-stack" style={{ marginTop: 10 }}>
+                          <article className="collision-card">
+                            <strong>{copy.aiVerdict}</strong>
+                            <p>{aiAnalysis.verdict}</p>
+                          </article>
+                          {aiAnalysis.evidence?.length ? (
+                            <article className="collision-card">
+                              <strong>{copy.aiEvidence}</strong>
+                              {aiAnalysis.evidence.map((item, index) => <p key={index}>{item}</p>)}
+                            </article>
+                          ) : null}
+                          {aiAnalysis.caveats?.length ? (
+                            <article className="collision-card">
+                              <strong>{copy.aiCaveats}</strong>
+                              {aiAnalysis.caveats.map((item, index) => <p key={index}>{item}</p>)}
+                            </article>
+                          ) : null}
+                          {aiAnalysis.nextStep ? (
+                            <article className="collision-card">
+                              <strong>{copy.aiNext}</strong>
+                              <p>{aiAnalysis.nextStep}</p>
+                            </article>
+                          ) : null}
+                        </div>
+                      ) : null}
                     </div>
                   </section>
 

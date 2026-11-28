@@ -327,6 +327,23 @@ export async function registerAccount(args: {
       `,
       [userId],
     );
+
+    // A brand-new account used to hit 402 on its first classroom: the pricing
+    // page asked for money before the product had shown anything. One or two
+    // free generations are cheaper than losing the signup, and the grant is a
+    // normal credit_grants row, so the existing balance check and consumption
+    // path need no special case. Set TRIAL_CLASSROOM_CREDITS=0 to disable.
+    const trialCredits = Number.parseInt(process.env.TRIAL_CLASSROOM_CREDITS ?? '2', 10);
+    const trialDays = Number.parseInt(process.env.TRIAL_CLASSROOM_DAYS ?? '14', 10);
+    if (Number.isFinite(trialCredits) && trialCredits > 0) {
+      await client.query(
+        `
+          INSERT INTO credit_grants(id, user_id, order_id, pack_id, kind, granted, remaining, expires_at)
+          VALUES ($1, $2, NULL, NULL, 'classroom', $3, $3, NOW() + make_interval(days => $4))
+        `,
+        [`crg_${randomUUID()}`, userId, trialCredits, Number.isFinite(trialDays) && trialDays > 0 ? trialDays : 14],
+      );
+    }
   });
 
   return userId;

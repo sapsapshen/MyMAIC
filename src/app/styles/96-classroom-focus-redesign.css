@@ -310,6 +310,9 @@ body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide {
 
 body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide__bullets {
   overflow: hidden;
+  /* The teacher avatar is pinned bottom-right of the slide; without a safe
+     column the last bullet runs underneath it. */
+  padding-right: 128px;
 }
 
 body.mymaic-redesign-body .classroom-page--runtime .cr-ppt-slide--has-visual .cr-ppt-slide__content {

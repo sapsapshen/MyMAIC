@@ -101,6 +101,7 @@ function buildPrompt(input: ClassroomGenerationInput, sources: ResearchSource[])
     `Web research sources:\n${sourceLines}`,
     `Uploaded deck outline:\n${deckLines}`,
     'Create a teachable classroom plan with 4-6 scenes. Each scene needs a title, a concise summary, and 3-5 concrete teaching beats.',
+    'When uploaded material is present, every scene must use at least one specific fact from it; do not substitute generic textbook content.',
     'Also define 3-5 classroom agents: exactly one teacher, one assistant, and one to three students. Personas must be specific to this lesson.',
     'Return only JSON with this shape: {"subject": string, "scenes": [{"title": string, "summary": string, "beats": string[]}], "agents": [{"role": "teacher"|"assistant"|"student", "name": string, "persona": string}]}',
   ].join('\n\n');

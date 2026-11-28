@@ -27,8 +27,15 @@ export async function POST(request: NextRequest) {
   }
 
   const classroomTitle = String(body.classroomTitle || '').trim() || 'Generated Classroom Deck';
+  const sourceText = body.draft.uploadedPpt?.text?.trim();
+  const draft = sourceText
+    ? {
+        ...body.draft,
+        requirement: `${body.draft.requirement}\n\n上传材料原文（以此为准，不要替换成通用教材内容）：\n${sourceText.slice(0, 12000)}`,
+      }
+    : body.draft;
   const task = await submitPptGenerationTask({
-    draft: body.draft,
+    draft,
     classroomTitle,
     providerSettings: body.providerSettings,
     requestKey: body.requestKey,
