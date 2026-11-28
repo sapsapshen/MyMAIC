@@ -70,6 +70,7 @@ function CustomDomainAdder({
           width: 34,
           height: 34,
           flex: 'none',
+          alignSelf: 'center',
           display: 'grid',
           placeItems: 'center',
           padding: 0,
