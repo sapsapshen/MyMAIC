@@ -20,6 +20,11 @@ export async function POST(request: NextRequest) {
   if (!joinCode) {
     return jsonError(requestId, 'Enter the class code.', 400, 'CLASS_CODE_REQUIRED');
   }
+  // Codes are generated as six characters. Rejecting anything else here keeps
+  // "ABC" from turning into a confusing 404, and matches the input's maxlength.
+  if (!/^[A-Z0-9]{6}$/.test(joinCode)) {
+    return jsonError(requestId, 'A join code is 6 letters or digits.', 400, 'CLASS_CODE_INVALID');
+  }
 
   const found = await query<{ id: string; name: string; owner_user_id: string }>(
     `SELECT id, name, owner_user_id FROM classes WHERE join_code = $1 LIMIT 1`,

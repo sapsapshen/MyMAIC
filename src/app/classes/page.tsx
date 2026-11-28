@@ -58,6 +58,8 @@ const COPY: Record<UiLanguageKey, Record<string, string>> = {
     failed: '操作失败，请重试。',
     created: '班级已创建，把加入码发给学生。',
     joined: '已加入班级。',
+    codeNotFound: '没有找到这个加入码，请和老师确认。',
+    codeInvalid: '加入码应为 6 位字母或数字。',
   },
   'en-US': {
     title: 'Classes & assignments',
@@ -86,6 +88,8 @@ const COPY: Record<UiLanguageKey, Record<string, string>> = {
     failed: 'That did not work. Please retry.',
     created: 'Class created. Share the join code.',
     joined: 'Joined the class.',
+    codeNotFound: 'No class uses that code. Check with your teacher.',
+    codeInvalid: 'A join code is 6 letters or digits.',
   },
   'es-ES': {
     title: 'Clases y tareas',
@@ -114,6 +118,8 @@ const COPY: Record<UiLanguageKey, Record<string, string>> = {
     failed: 'No funciono. Intentalo de nuevo.',
     created: 'Clase creada. Comparte el codigo.',
     joined: 'Te has unido a la clase.',
+    codeNotFound: 'Ninguna clase usa ese codigo. Confirma con tu docente.',
+    codeInvalid: 'El codigo tiene 6 letras o numeros.',
   },
 };
 
@@ -178,7 +184,14 @@ export default function ClassesPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code: joinCode }),
     });
-    if (!response.ok) { setMessage(copy.failed); return; }
+    if (!response.ok) {
+      setMessage(
+        response.status === 404 ? copy.codeNotFound
+          : response.status === 400 ? copy.codeInvalid
+            : copy.failed,
+      );
+      return;
+    }
     setJoinCode('');
     setMessage(copy.joined);
     await load();
@@ -233,13 +246,13 @@ export default function ClassesPage() {
                 <h2 style={{ fontSize: 18 }}>{copy.joinLabel}</h2>
                 <input
                   value={joinCode}
-                  onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
+                  onChange={(event) => setJoinCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
                   placeholder={copy.joinPlaceholder}
                   aria-label={copy.joinLabel}
                   maxLength={6}
                   style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid rgba(0,0,0,.18)', letterSpacing: '.2em' }}
                 />
-                <button type="button" className="ss-btn ss-btn--quiet" style={{ marginTop: 10 }} disabled={joinCode.trim().length < 4} onClick={() => void joinClass()}>
+                <button type="button" className="ss-btn ss-btn--quiet" style={{ marginTop: 10 }} disabled={joinCode.length !== 6} onClick={() => void joinClass()}>
                   {copy.join}
                 </button>
               </div>
