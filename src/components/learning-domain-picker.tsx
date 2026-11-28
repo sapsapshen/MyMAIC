@@ -169,7 +169,7 @@ export function LearningDomainPicker({
                         padding: '6px 8px 6px 12px',
                         borderRadius: '999px 0 0 999px',
                         border: `1px ${active ? 'solid' : 'dashed'} ${active ? '#176b4d' : '#5f7a6e'}`,
-                        borderRight: 0,
+                        borderRightWidth: 0,
                         background: active ? '#176b4d' : 'transparent',
                         color: active ? '#ffffff' : '#1f2d24',
                         WebkitTextFillColor: active ? '#ffffff' : '#1f2d24',
