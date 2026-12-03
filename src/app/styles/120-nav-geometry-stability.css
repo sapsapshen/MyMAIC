@@ -26,6 +26,11 @@
       keeps its padding, so page layout is unchanged.  Negative margins
       cancel the wrapper padding for those viewport-level children only.
 
+   3) The inner's children were flex-start aligned inside an already-centered
+      inner, so the visible cluster sat ~99px left of the viewport center.
+      `justify-content:center` centers the visible contents on the viewport
+      at every route/width without changing any painted style.
+
    Imported after chrome.css so these geometric pins win the cascade.
    No color/font/padding/appearance of the rendered chrome is changed.
    ================================================================== */
@@ -35,7 +40,21 @@ body:has(.home-command-center) .plat-nav__brand {
   min-width: 120px !important;
 }
 
-/* 2) Viewport-level chrome escapes the content lane padding. */
+/* 2) Visually center the nav CONTENTS in the viewport.
+   Note: `.plat-nav__inner` was already geometrically centered (margin:0 auto
+   with a fixed width), but its children are laid out flex-start, so the
+   visible cluster (brand ... actions) sat ~99px left of the viewport centre
+   at 1440px (right gutter ~299px vs left gutter ~100px). Centering the flex
+   children makes the visible content centre coincide with the viewport
+   centre, at every route and width, without touching any painted style.
+   Viewport centring is used deliberately over "content-area" centring: on
+   /classes the content area is offset +96px by the progress lane, and the
+   requirement is centring relative to the browser viewport. */
+.plat-nav__inner {
+  justify-content: center !important;
+}
+
+/* 3) Viewport-level chrome escapes the content lane padding. */
 #main-content > div:has(> .plat-chrome) > .plat-chrome {
   margin-left: calc(-1 * var(--plat-progress-lane, 192px)) !important;
   width: calc(100% + var(--plat-progress-lane, 192px)) !important;
