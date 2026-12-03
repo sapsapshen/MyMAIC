@@ -60,8 +60,8 @@ node --env-file=.env.local scripts/db-migrate.mjs 2>&1 | tail -10 || {
   echo "FATAL: db:migrate failed"; exit 1;
 }
 
-echo "--- 6. build"
-npm run build 2>&1 | tail -6
+echo "--- 6. build (via deploy-build.sh data guard)"
+bash /data/mymaic/deploy-build.sh
 
 echo "--- 7. pm2 start"
 pm2 delete mymaic 2>/dev/null || true
