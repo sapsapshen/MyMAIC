@@ -1,0 +1,47 @@
+/* ==================================================================
+   120-nav-geometry-stability.css
+
+   Goal: the top navigation bar must keep exactly the same geometry
+   (position + width of every tab, of the brand, and of the actions
+   cluster) no matter which tab is active / which route is showing.
+
+   Two independent causes were measured in a real browser (Edge,
+   1440px viewport) and are fixed here:
+
+   1) Home-only brand override. 110-home-command-center.css sets
+      `body:has(.home-command-center) .plat-nav__brand { min-width: 132px }`
+      while every other page uses 120px. Because the brand is the first
+      flex item in `.plat-nav__inner`, that 12px difference shifted every
+      nav tab right by 12px on the home page.  Pin the brand to the same
+      120px everywhere (the inner logo is only ~98px wide, so nothing is
+      clipped and the visible logo/wordmark are unchanged).
+
+   2) Chrome nested inside the progress-lane wrapper. On routes that
+      render <ConditionalChrome/> inside #main-content (e.g. /classes),
+      the wrapper matches
+      `#main-content > :not(.plat-chrome) { padding-left: var(--plat-progress-lane) }`
+      (112-site-system.css:138).  That 192px content lane pushed the whole
+      nav right by 192px.  The chrome, rail and drawer are viewport-level
+      UI and must ignore that content padding; the page content (main)
+      keeps its padding, so page layout is unchanged.  Negative margins
+      cancel the wrapper padding for those viewport-level children only.
+
+   Imported after chrome.css so these geometric pins win the cascade.
+   No color/font/padding/appearance of the rendered chrome is changed.
+   ================================================================== */
+
+/* 1) Uniform brand width across every route. */
+body:has(.home-command-center) .plat-nav__brand {
+  min-width: 120px !important;
+}
+
+/* 2) Viewport-level chrome escapes the content lane padding. */
+#main-content > div:has(> .plat-chrome) > .plat-chrome {
+  margin-left: calc(-1 * var(--plat-progress-lane, 192px)) !important;
+  width: calc(100% + var(--plat-progress-lane, 192px)) !important;
+}
+#main-content > div:has(> .plat-chrome) > .plat-progress,
+#main-content > div:has(> .plat-chrome) > .plat-mobile-drawer__overlay,
+#main-content > div:has(> .plat-chrome) > .plat-mobile-drawer {
+  margin-left: calc(-1 * var(--plat-progress-lane, 192px)) !important;
+}
