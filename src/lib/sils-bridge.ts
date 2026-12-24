@@ -329,18 +329,29 @@ export function rewriteSilsHtml(html: string): string {
   if (/<head\b[^>]*>/i.test(out)) out = out.replace(/<head\b[^>]*>/i, (m) => `${m}${headScript}`);
   else out = headScript + out;
 
-  out = out.replace(/(<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>)|(<(?!script\b|style\b|!--)[^>]*>)/gi, (full, rawBlock: string, tag: string) => {
-    if (rawBlock) {
-      if (rawBlock.toLowerCase().startsWith('<style')) return rewriteSilsCss(rawBlock);
-      return rawBlock;
-    }
-    return tag.replace(/\b(href|src|poster)=("([^"]*)"|'([^']*)')/gi, (m, attr: string, _q: string, dq: string | undefined, sq: string | undefined) => {
+  const rewriteTagAttrs = (tag: string): string =>
+    tag.replace(/\b(href|src|poster)=("([^"]*)"|'([^']*)')/gi, (m, attr: string, _q: string, dq: string | undefined, sq: string | undefined) => {
       const value = (dq !== undefined ? dq : sq) as string;
       const mapped = mapSilsInternalHref(value);
       if (mapped === value) return m;
       const quote = dq !== undefined ? '"' : "'";
       return `${attr}=${quote}${mapped}${quote}`;
     });
+
+  out = out.replace(/(<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>)|(<(?!script\b|style\b|!--)[^>]*>)/gi, (full, rawBlock: string, tag: string) => {
+    if (rawBlock) {
+      if (rawBlock.toLowerCase().startsWith('<style')) {
+        const openMatch = rawBlock.match(/^<style\b[^>]*>/i);
+        const open = openMatch ? openMatch[0] : '';
+        const inner = rawBlock.slice(open.length).replace(/<\/style>$/i, '');
+        return `${rewriteTagAttrs(open)}${rewriteSilsCss(inner)}</style>`;
+      }
+      // Rewrite the opening <script src="..."> tag; leave JS source untouched.
+      const openMatch = rawBlock.match(/^<script\b[^>]*>/i);
+      if (!openMatch) return rawBlock;
+      return rewriteTagAttrs(openMatch[0]) + rawBlock.slice(openMatch[0].length);
+    }
+    return rewriteTagAttrs(tag);
   });
 
   const header = buildShellHeaderHtml();

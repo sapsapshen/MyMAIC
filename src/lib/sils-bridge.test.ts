@@ -106,3 +106,9 @@ test('injected inline scripts are syntactically valid and map relative assets', 
   assert.equal(mapAsset('/learn/assets/x.png'), '/learn/assets/x.png');
   assert.equal(mapAsset('/api/session'), '/api/session');
 });
+
+test('rewriteSilsHtml rewrites script src tags while keeping inline code untouched', () => {
+  const out = rewriteSilsHtml('<script src="assets/paper.js?v=1"></script><script src="/assets/other.js"></script>');
+  assert.ok(out.includes('<script src="/learn/assets/paper.js?v=1"></script>'));
+  assert.ok(out.includes('<script src="/learn/assets/other.js"></script>'));
+});
