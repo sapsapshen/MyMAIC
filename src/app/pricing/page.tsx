@@ -133,18 +133,18 @@ const UI_CHROME: Record<UiLanguage, {
 const PRICING_INTRO: Record<UiLanguage, { eyebrow: string; title: string; subtitle: string }> = {
   'zh-CN': {
     eyebrow: '教育交付订阅',
-    title: '订阅 MyMAIC',
-    subtitle: '统一接入课堂生成、视频与账号权益。',
+    title: '方案与价格',
+    subtitle: '按月订阅方案、课堂额度包与机构席位报价。',
   },
   'en-US': {
     eyebrow: 'Education Delivery Plans',
-    title: 'Choose a MyMAIC plan',
-    subtitle: 'Unify classroom generation, video output, and account access.',
+    title: 'Plans and pricing',
+    subtitle: 'Monthly plans, classroom credit packs, and institutional seat quotes.',
   },
   'es-ES': {
     eyebrow: 'Planes de entrega educativa',
-    title: 'Elige un plan MyMAIC',
-    subtitle: 'Unifica aulas, video y permisos de cuenta.',
+    title: 'Planes y precios',
+    subtitle: 'Suscripciones mensuales, paquetes de créditos y precios por puestos.',
   },
 };
 
