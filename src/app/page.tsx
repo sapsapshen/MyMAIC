@@ -238,9 +238,9 @@ export default function HomePage() {
 
   const silsCopy = {
     'zh-CN': { kicker: '超智空间 · 开源模型实战教材', title: '41 章三语实战教材，和课堂工具在同一个站点', text: '从模型选型、Ollama 本地推理、微调与评测，到 RAG、Agent 与 AIGC 场景：阅读教材、做浏览器练习，再把任意章节一键生成课堂。', primary: '进入超智空间', secondary: '浏览延伸课程', third: '企业内训方案' },
-    'en-US': { kicker: '超智空间 · Open-Model Field Guide', title: '41-chapter hands-on guide, now part of MyMAIC', text: 'Model selection, local Ollama inference, fine-tuning, evaluation, RAG, agents and AIGC workflows. Read chapters, run in-browser exercises, then turn any topic into a live classroom.', primary: 'Open 超智空间', secondary: 'Extended courses', third: 'Team training' },
-    'es-ES': { kicker: '超智空间 · Guía práctica de modelos abiertos', title: 'Guía práctica de 41 capítulos integrada en MyMAIC', text: 'Selección de modelos, inferencia local con Ollama, ajuste fino, evaluación, RAG, agentes y AIGC. Lee capítulos, practica en el navegador y convierte temas en clases.', primary: 'Abrir 超智空间', secondary: 'Cursos ampliados', third: 'Formación empresarial' },
-  }[language] ?? { kicker: '超智空间 · Open-Model Field Guide', title: '41-chapter hands-on guide, now part of MyMAIC', text: 'Model selection, local Ollama inference, fine-tuning, evaluation, RAG, agents and AIGC workflows.', primary: 'Open 超智空间', secondary: 'Extended courses', third: 'Team training' };
+    'en-US': { kicker: 'SILS · Open-Model Field Guide', title: '41-chapter hands-on guide, now part of MyMAIC', text: 'Model selection, local Ollama inference, fine-tuning, evaluation, RAG, agents and AIGC workflows. Read chapters, run in-browser exercises, then turn any topic into a live classroom.', primary: 'Open SILS', secondary: 'Extended courses', third: 'Team training' },
+    'es-ES': { kicker: 'SILS · Guía práctica de modelos abiertos', title: 'Guía práctica de 41 capítulos integrada en MyMAIC', text: 'Selección de modelos, inferencia local con Ollama, ajuste fino, evaluación, RAG, agentes y AIGC. Lee capítulos, practica en el navegador y convierte temas en clases.', primary: 'Abrir SILS', secondary: 'Cursos ampliados', third: 'Formación empresarial' },
+  }[language] ?? { kicker: 'SILS · Open-Model Field Guide', title: '41-chapter hands-on guide, now part of MyMAIC', text: 'Model selection, local Ollama inference, fine-tuning, evaluation, RAG, agents and AIGC workflows.', primary: 'Open SILS', secondary: 'Extended courses', third: 'Team training' };
 
 
   if (!isReady) {

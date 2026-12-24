@@ -55,8 +55,14 @@ export function SilsRuntime({ html, scripts, inlineScripts }: Props) {
       preloaded.push(link);
     }
 
+    // Never re-execute i18n.js once loaded: it recreates window.MSI18N at default 'zh',
+    // wiping the reader's active language on cross-page navigation.
+    const effectiveScripts = (window as unknown as { MSI18N?: unknown }).MSI18N
+      ? scripts.filter((src) => !/\/i18n\.js(\?|$)/.test(src))
+      : scripts;
+
     (async () => {
-      for (const src of scripts) {
+      for (const src of effectiveScripts) {
         if (!alive) break;
         await loadOne(src);
       }
@@ -67,6 +73,11 @@ export function SilsRuntime({ html, scripts, inlineScripts }: Props) {
         s.textContent = code;
         doc.body.appendChild(s);
         injectedNodes.push(s);
+      }
+      // Apply the active MSI18N language to this newly mounted page's data-i18n elements
+      const msi = (window as unknown as { MSI18N?: { apply?: (root?: Element) => void; lang: string } }).MSI18N;
+      if (msi && typeof msi.apply === 'function' && rootRef.current) {
+        try { msi.apply(rootRef.current); } catch { /* ignore */ }
       }
       window.dispatchEvent(new Event('load'));
     })();

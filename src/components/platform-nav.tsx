@@ -78,7 +78,7 @@ const NAV_COPY: Record<UiLanguage, {
     signOut: 'Sign Out',
     myLearning: 'My Learning',
     classes: 'Classes',
-    sils: '超智空间',
+    sils: 'SILS',
     menu: 'Menu',
     close: 'Close',
     language: 'Language',
@@ -96,7 +96,7 @@ const NAV_COPY: Record<UiLanguage, {
     signOut: 'Salir',
     myLearning: 'Mi Aprendizaje',
     classes: 'Clases',
-    sils: '超智空间',
+    sils: 'SILS',
     menu: 'Menu',
     close: 'Cerrar',
     language: 'Idioma',
@@ -208,6 +208,11 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
       window.removeEventListener('popstate', syncHash);
     };
   }, [isLearnRoute, pathname]);
+
+  useEffect(() => {
+    const skip = document.querySelector('.skip-link');
+    if (skip) skip.textContent = locale === 'en-US' ? 'Skip to main content' : locale === 'es-ES' ? 'Saltar al contenido principal' : '跳到主要内容';
+  }, [locale]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
