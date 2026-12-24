@@ -109,15 +109,17 @@ async function proxyToSils(request: NextRequest): Promise<Response> {
   }
 
   const method = request.method.toUpperCase();
+  // SILS registers most page routes as GET-only; serve HEAD by fetching GET upstream.
+  const upstreamMethod = method === 'HEAD' ? 'GET' : method;
   let body: ArrayBuffer | undefined;
-  if (method !== 'GET' && method !== 'HEAD') {
+  if (upstreamMethod !== 'GET' && upstreamMethod !== 'HEAD') {
     body = await request.arrayBuffer();
   }
 
   let upstream: Response;
   try {
     upstream = await fetch(targetUrl, {
-      method,
+      method: upstreamMethod,
       headers,
       body: body && body.byteLength > 0 ? body : undefined,
       redirect: 'manual',
@@ -140,7 +142,11 @@ async function proxyToSils(request: NextRequest): Promise<Response> {
       lower === 'transfer-encoding' ||
       lower === 'connection' ||
       lower === 'x-frame-options' ||
-      lower === 'set-cookie'
+      lower === 'set-cookie' ||
+      lower === 'content-encoding' ||
+      lower === 'etag' ||
+      lower === 'last-modified' ||
+      lower === 'content-md5'
     ) {
       return;
     }

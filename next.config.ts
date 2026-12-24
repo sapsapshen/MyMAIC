@@ -97,6 +97,32 @@ const nextConfig: NextConfig = {
 				headers: getSecurityHeaders(),
 			},
 			{
+				// /learn hosts the SILS reader (Pyodide WASM + inline bridge script),
+				// so its CSP must allow 'wasm-unsafe-eval' alongside 'unsafe-inline'.
+				source: '/learn/:path*',
+				headers: [
+					{
+						key: 'Content-Security-Policy',
+						value: [
+							"default-src 'self'",
+							"script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+							"style-src 'self' 'unsafe-inline'",
+							"img-src 'self' data: blob: https:",
+							"font-src 'self' data:",
+							"media-src 'self' blob: https:",
+							"connect-src 'self' https: wss:",
+							"worker-src 'self' blob:",
+							"child-src 'self' blob:",
+							"frame-src 'self' https:",
+							"frame-ancestors 'self'",
+							"form-action 'self'",
+							"base-uri 'self'",
+							"object-src 'none'",
+						].join('; '),
+					},
+				],
+			},
+			{
 				source: '/images/:path*',
 				headers: [
 					{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' },
