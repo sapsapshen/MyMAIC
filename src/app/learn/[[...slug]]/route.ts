@@ -7,6 +7,7 @@ import {
   mapSilsInternalHref,
   rewriteSilsCss,
   rewriteSilsDataAssetPaths,
+  rewriteSilsJsAssetRefs,
   rewriteSilsHtml,
 } from '@/lib/sils-bridge';
 
@@ -75,7 +76,7 @@ async function proxyToSils(request: NextRequest): Promise<Response> {
   const targetUrl = `${origin}${subPath === '/' ? '/' : subPath}${search}`;
 
   const headers = new Headers();
-  for (const key of ['accept', 'accept-language', 'content-type', 'x-csrf-token', 'x-requested-with', 'user-agent']) {
+  for (const key of ['accept', 'accept-language', 'origin', 'referer', 'content-type', 'x-csrf-token', 'x-requested-with', 'user-agent']) {
     const value = request.headers.get(key);
     if (value) headers.set(key, value);
   }
@@ -168,11 +169,12 @@ async function proxyToSils(request: NextRequest): Promise<Response> {
     const html = rewriteSilsHtml(await upstream.text());
     return new Response(html, { status: upstream.status, headers: responseHeaders });
   }
-  if (
-    contentType.includes('javascript') &&
-    (subPath === '/assets/content.js' || subPath.startsWith('/assets/content-i18n/'))
-  ) {
-    const js = rewriteSilsDataAssetPaths(await upstream.text());
+  if (contentType.includes('javascript')) {
+    let js = await upstream.text();
+    if (subPath === '/assets/content.js' || subPath.startsWith('/assets/content-i18n/')) {
+      js = rewriteSilsDataAssetPaths(js);
+    }
+    js = rewriteSilsJsAssetRefs(js);
     return new Response(js, { status: upstream.status, headers: responseHeaders });
   }
   if (contentType.includes('text/css')) {

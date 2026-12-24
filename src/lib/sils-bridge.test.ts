@@ -7,6 +7,7 @@ import {
   rewriteSilsCss,
   rewriteSilsDataAssetPaths,
   rewriteSilsHtml,
+  rewriteSilsJsAssetRefs,
 } from './sils-bridge.ts';
 
 test('createBridgeIdentityHeaders signs base64url payload with HMAC-SHA256', () => {
@@ -111,4 +112,13 @@ test('rewriteSilsHtml rewrites script src tags while keeping inline code untouch
   const out = rewriteSilsHtml('<script src="assets/paper.js?v=1"></script><script src="/assets/other.js"></script>');
   assert.ok(out.includes('<script src="/learn/assets/paper.js?v=1"></script>'));
   assert.ok(out.includes('<script src="/learn/assets/other.js"></script>'));
+});
+
+test('rewriteSilsJsAssetRefs rewrites template HTML and string asset refs', () => {
+  const code = `const a = '<img src="assets/home/arrow.svg">'; const b = 'assets/exercises.js'; const w = 'assets/exercise-worker.js';`;
+  const out = rewriteSilsJsAssetRefs(code);
+  assert.ok(out.includes('src="/learn/assets/home/arrow.svg"'));
+  assert.ok(out.includes("'/learn/assets/exercises.js'"));
+  assert.ok(out.includes("'/learn/assets/exercise-worker.js'"));
+  assert.equal(out.includes('src="assets/'), false);
 });

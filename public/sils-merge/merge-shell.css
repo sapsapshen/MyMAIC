@@ -232,8 +232,8 @@ body {
 
 /* ================= Secondary strip (original SILS .app-header) ================= */
 .app-header {
-  position: sticky !important;
-  top: 68px !important;
+  position: relative !important;
+  top: 0 !important;
   z-index: 390 !important;
   height: auto !important;
   min-height: 52px !important;
@@ -438,3 +438,54 @@ textarea:focus {
   color: var(--c-ink) !important;
   border-top: 1px solid var(--c-line) !important;
 }
+
+.mm-shell-drop { position: relative; }
+
+.mm-shell-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-line);
+  background: #ffffff;
+  color: var(--c-ink-2) !important;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--mm-font);
+  text-decoration: none !important;
+  cursor: pointer;
+}
+
+.mm-shell-select:hover { background: var(--c-surface-mute); }
+
+.mm-shell-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 140px;
+  background: #ffffff;
+  border: 1px solid var(--c-line);
+  border-radius: 14px;
+  box-shadow: var(--sh-2);
+  padding: 6px;
+  z-index: 500;
+}
+
+.mm-shell-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: var(--mm-font);
+  color: var(--c-ink);
+  cursor: pointer;
+}
+
+.mm-shell-menu button:hover { background: var(--c-surface-mute); }
+.mm-shell-menu button.is-active { background: rgba(23, 107, 77, 0.10); color: var(--c-primary); font-weight: 600; }

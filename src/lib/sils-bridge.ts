@@ -108,6 +108,16 @@ export function rewriteSilsDataAssetPaths(jsText: string): string {
     .replace(/href=\\"assets\//g, 'href=\\"/learn/assets/');
 }
 
+/** Rewrite `assets/...` string literals inside SILS JS bundles (template HTML strings included). */
+export function rewriteSilsJsAssetRefs(js: string): string {
+  return js
+    .replace(/src="assets\//g, 'src="/learn/assets/')
+    .replace(/src='assets\//g, "src='/learn/assets/")
+    .replace(/href="assets\//g, 'href="/learn/assets/')
+    .replace(/href='assets\//g, "href='/learn/assets/")
+    .replace(/(["'\`])assets\//g, '$1/learn/assets/');
+}
+
 export function rewriteSilsCss(css: string): string {
   return css.replace(/url\(\s*(['"]?)(\/assets\/[^)'"]+)\1\s*\)/gi, (_m, quote: string, p: string) => `url(${quote}${LEARN_PREFIX}${p}${quote})`);
 }
@@ -115,9 +125,9 @@ export function rewriteSilsCss(css: string): string {
 function buildShellHeaderHtml(): string {
   const items = [
     { href: '/', label: '首页' },
-    { href: '/practice', label: '课堂练习' },
+    { href: '/practice', label: '练习' },
     { href: '/mentor', label: '我的学习' },
-    { href: '/classes', label: '我的班级' },
+    { href: '/classes', label: '班级' },
     { href: '/explore', label: '探索' },
     { href: '/learn', label: '超智空间', active: true },
     { href: '/pricing', label: '定价' },
@@ -130,14 +140,16 @@ function buildShellHeaderHtml(): string {
     <a class="mm-shell-brand" href="/" aria-label="MyMAIC"><img src="/icon.png" alt="" width="28" height="28"><span>MyMAIC</span></a>
     <ul class="mm-shell-links" aria-label="全站主导航">${links}</ul>
     <div class="mm-shell-tools">
-      <label class="mm-shell-lang"><span class="sr-only">语言</span>
-        <select id="mmShellLangSelect" aria-label="语言">
-          <option value="zh">中文</option>
-          <option value="en">English</option>
-          <option value="es">Español</option>
-        </select>
-      </label>
-      <div class="mm-shell-account" id="mmShellAccount"><a class="mm-shell-btn" href="/auth?redirect=%2Flearn">登录</a></div>
+      <div class="mm-shell-drop" id="mmLangDrop">
+        <button type="button" class="mm-shell-select" id="mmLangBtn" aria-haspopup="menu" aria-expanded="false">中</button>
+        <div class="mm-shell-menu" role="menu" hidden>
+          <button type="button" data-lang="zh">简体中文</button>
+          <button type="button" data-lang="en">English</button>
+          <button type="button" data-lang="es">Español</button>
+        </div>
+      </div>
+      <a class="mm-shell-select" href="/settings" title="主题与外观">校园明亮</a>
+      <div class="mm-shell-account" id="mmShellAccount"><a class="mm-shell-btn" href="/auth?redirect=%2Flearn">登录</a><a class="mm-shell-btn mm-shell-btn--primary" href="/auth?mode=register&redirect=%2Flearn">注册</a></div>
     </div>
     <button type="button" class="mm-shell-menu-btn" id="mmShellMenuBtn" aria-label="展开导航" aria-expanded="false">菜单</button>
   </div>
@@ -233,15 +245,7 @@ function buildBridgeScript(): string {
     return origOpen.apply(this, arguments);
   };
 
-  // Logout inside SILS must also clear the MyMAIC session cookie.
-  document.addEventListener('click', function(ev){
-    var t = ev.target && ev.target.closest ? ev.target.closest('button') : null;
-    if (!t) return;
-    var txt = (t.textContent || '').trim();
-    if (txt === '退出' || txt === 'Sign out' || txt === 'Log out' || txt === 'Cerrar sesión') {
-      try { origFetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(function(){}); } catch (e) {}
-    }
-  }, true);
+  function curHash() { return location.hash || ''; }
 
   function renderAccount(user, csrf){
     var box = document.getElementById('mmShellAccount');
@@ -262,15 +266,20 @@ function buildBridgeScript(): string {
         Promise.allSettled([
           origFetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }),
           origFetch(PREFIX + '/api/logout', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': csrf || '' } })
-        ]).finally(function(){ location.href = '/'; });
+        ]).finally(function(){ location.reload(); });
       });
       box.appendChild(out);
     } else {
       var login = document.createElement('a');
-      login.className = 'mm-shell-btn mm-shell-btn--primary';
-      login.href = '/auth?redirect=' + encodeURIComponent(location.pathname + location.search + location.hash || '/learn');
-      login.textContent = '登录 / 注册';
+      login.className = 'mm-shell-btn';
+      login.href = '/auth?redirect=' + encodeURIComponent(location.pathname + location.search + (curHash() || ''));
+      login.textContent = '登录';
+      var reg = document.createElement('a');
+      reg.className = 'mm-shell-btn mm-shell-btn--primary';
+      reg.href = '/auth?mode=register&redirect=' + encodeURIComponent(location.pathname + location.search + (curHash() || ''));
+      reg.textContent = '注册';
       box.appendChild(login);
+      box.appendChild(reg);
     }
   }
 
@@ -282,21 +291,54 @@ function buildBridgeScript(): string {
   }
 
   function initLang(){
-    var sel = document.getElementById('mmShellLangSelect');
-    if (!sel) return;
+    var btn = document.getElementById('mmLangBtn');
+    var drop = document.getElementById('mmLangDrop');
+    if (!btn || !drop) return;
+    var menu = drop.querySelector('.mm-shell-menu');
+    var shortMap = { zh: '中', en: 'EN', es: 'ES' };
     function sync(){
       var cur = (window.MSI18N && window.MSI18N.lang) ? String(window.MSI18N.lang).toLowerCase().slice(0, 2) : 'zh';
-      if (sel.value !== cur) sel.value = cur;
+      btn.textContent = shortMap[cur] || '中';
+      Array.prototype.forEach.call(menu.querySelectorAll('button'), function(b){
+        b.classList.toggle('is-active', b.getAttribute('data-lang') === cur);
+      });
     }
-    sync();
-    sel.addEventListener('change', function(){
-      var v = sel.value;
-      try { localStorage.setItem('SILS.language', v); } catch (e) {}
-      if (window.MSI18N && window.MSI18N.set) window.MSI18N.set(v);
-      else location.reload();
+    btn.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      var open = menu.hasAttribute('hidden');
+      if (open) menu.removeAttribute('hidden'); else menu.setAttribute('hidden', '');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
+    document.addEventListener('click', function(){ menu.setAttribute('hidden', ''); btn.setAttribute('aria-expanded', 'false'); });
+    Array.prototype.forEach.call(menu.querySelectorAll('button'), function(b){
+      b.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        var v = b.getAttribute('data-lang');
+        menu.setAttribute('hidden', '');
+        btn.setAttribute('aria-expanded', 'false');
+        try { localStorage.setItem('SILS.language', v); } catch (e) {}
+        if (window.MSI18N && window.MSI18N.set) window.MSI18N.set(v);
+        else location.reload();
+      });
+    });
+    sync();
     if (window.MSI18N && window.MSI18N.on) window.MSI18N.on(sync);
-    setTimeout(sync, 600);
+    setTimeout(sync, 800);
+  }
+
+  // Align fixed book sidebar below the secondary strip (no overlap with our shell header).
+  function syncSidebar(){
+    var sb = document.querySelector('.book-sidebar');
+    if (!sb || window.getComputedStyle(sb).position !== 'fixed') return;
+    var sub = document.querySelector('header.app-header');
+    var top = 72;
+    if (sub) {
+      var r = sub.getBoundingClientRect();
+      if (r.bottom > 68) top = Math.max(72, Math.ceil(r.bottom) + 2);
+    }
+    sb.style.setProperty('top', top + 'px', 'important');
+    sb.style.setProperty('height', 'auto', 'important');
+    sb.style.setProperty('max-height', 'calc(100vh - ' + (top + 12) + 'px)', 'important');
   }
 
   var menuBtn = document.getElementById('mmShellMenuBtn');
@@ -311,12 +353,18 @@ function buildBridgeScript(): string {
     if (d.user !== undefined) renderAccount(d.user, d.csrf);
   });
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function(){ initLang(); loadSession(); });
-  } else {
+  window.addEventListener('scroll', syncSidebar, { passive: true });
+  window.addEventListener('resize', syncSidebar);
+
+  function start(){
     initLang();
     loadSession();
+    syncSidebar();
+    setTimeout(syncSidebar, 500);
+    setTimeout(syncSidebar, 1500);
   }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
 </script>`;
 }
