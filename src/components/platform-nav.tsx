@@ -20,7 +20,6 @@ import {
   X,
   Globe2,
   Search,
-  ListTree,
 } from 'lucide-react';
 import { SiteLogo } from '@/components/site-logo';
 import { useThemeStore, type ThemeId } from '@/lib/store/theme';
@@ -161,17 +160,17 @@ const SILS_PROGRESS_STEPS: Array<{
 }> = [
   { id: 'contents', href: '/learn#contents', labels: { 'zh-CN': '全书目录', 'en-US': 'Contents', 'es-ES': 'Índice' } },
   { id: 'paths', href: '/learn#paths', labels: { 'zh-CN': '阅读路径', 'en-US': 'Paths', 'es-ES': 'Rutas' } },
-  { id: 'practice', href: '/learn#practice', labels: { 'zh-CN': '真实任务库', 'en-US': 'Tasks', 'es-ES': 'Tareas' } },
+  { id: 'practice', href: '/learn#practice', labels: { 'zh-CN': '任务库', 'en-US': 'Tasks', 'es-ES': 'Tareas' } },
   { id: 'contribute', href: '/learn#contribute', labels: { 'zh-CN': '社区共建', 'en-US': 'Community', 'es-ES': 'Comunidad' } },
   { id: 'courses', href: '/learn/courses', labels: { 'zh-CN': '延伸课程', 'en-US': 'Courses', 'es-ES': 'Cursos' } },
   { id: 'cases', href: '/learn/cases', labels: { 'zh-CN': '场景方案', 'en-US': 'Scenarios', 'es-ES': 'Escenarios' } },
   { id: 'start', href: '/learn#chapter-1', labels: { 'zh-CN': '开始阅读', 'en-US': 'Start reading', 'es-ES': 'Empezar' } },
 ];
 
-const SILS_TOOL_COPY: Record<UiLanguage, { search: string; toc: string }> = {
-  'zh-CN': { search: '搜索全书', toc: '本章目录' },
-  'en-US': { search: 'Search book', toc: 'Chapter TOC' },
-  'es-ES': { search: 'Buscar', toc: 'Índice cap.' },
+const SILS_TOOL_COPY: Record<UiLanguage, { search: string }> = {
+  'zh-CN': { search: '搜索全书' },
+  'en-US': { search: 'Search book' },
+  'es-ES': { search: 'Buscar' },
 };
 
 export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavProps) {
@@ -603,10 +602,6 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
                 <button type="button" className="plat-progress__tool" onClick={() => triggerSilsTool('readerSearchButton')}>
                   <Search size={15} />
                   {SILS_TOOL_COPY[locale]?.search || SILS_TOOL_COPY['zh-CN'].search}
-                </button>
-                <button type="button" className="plat-progress__tool" onClick={() => triggerSilsTool('readerTocButton')}>
-                  <ListTree size={15} />
-                  {SILS_TOOL_COPY[locale]?.toc || SILS_TOOL_COPY['zh-CN'].toc}
                 </button>
 
               </div>
