@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestSession } from '@/modules/identity';
 import {
+  PROXY_PREFIX,
   createBridgeIdentityHeaders,
   getBridgeSecret,
   getSilsInternalOrigin,
-  mapSilsInternalHref,
+  mapSilsPageHref,
+  mapSilsResourcePath,
   rewriteSilsCss,
   rewriteSilsDataAssetPaths,
   rewriteSilsJsAssetRefs,
@@ -37,14 +39,15 @@ function rewriteLocation(location: string): string {
     try {
       const u = new URL(location);
       if (u.pathname.startsWith('/auth/login')) return '/auth?redirect=' + encodeURIComponent('/learn');
-      const mapped = mapSilsInternalHref(u.pathname + u.search + u.hash);
-      if (mapped !== u.pathname + u.search + u.hash) return mapped;
-      return location;
+      const pageHref = mapSilsPageHref(u.pathname + u.search + u.hash);
+      if (pageHref) return pageHref;
+      const resHref = mapSilsResourcePath(u.pathname + u.search);
+      return resHref !== u.pathname + u.search ? resHref : location;
     } catch {
       return location;
     }
   }
-  if (location.startsWith('/learn')) return location;
+  if (location.startsWith('/learn-proxy') || location.startsWith('/learn#') || location === '/learn') return location;
   if (location.startsWith('/auth/login') || location.startsWith('/auth/register')) {
     return '/auth?redirect=' + encodeURIComponent('/learn');
   }
@@ -52,17 +55,18 @@ function rewriteLocation(location: string): string {
     return location.replace(/^\/#/, '/learn#').replace(/^\/$/, '/learn');
   }
   if (location.startsWith('/')) {
-    const mapped = mapSilsInternalHref(location);
-    if (mapped !== location) return mapped;
-    // Remaining non-MyMAIC internal paths stay relative to the reading app root
-    if (/^\/(assets\/|api\/)/.test(location)) return '/learn' + location;
+    const pageHref = mapSilsPageHref(location);
+    if (pageHref) return pageHref;
+    const resHref = mapSilsResourcePath(location);
+    if (resHref !== location) return resHref;
+    return PROXY_PREFIX + location;
   }
   return location;
 }
 
 async function proxyToSils(request: NextRequest): Promise<Response> {
   const pathname = request.nextUrl.pathname;
-  const subPath = pathname === '/learn' ? '/' : (pathname.slice('/learn'.length) || '/');
+  const subPath = pathname === '/learn-proxy' ? '/' : (pathname.slice('/learn-proxy'.length) || '/');
   const search = request.nextUrl.search;
 
   // Unified sign-in: delegate to MyMAIC's own login page.

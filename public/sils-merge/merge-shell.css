@@ -586,3 +586,45 @@ article.scene,
 .cert-name { border-bottom: none !important; }
 
 .exercise-summary { border-top: none !important; border-bottom: none !important; }
+
+
+/* Embedded mode: MyMAIC native top bar & SubscribeFooter live outside this frame. */
+footer,
+.landing-footer,
+.quiet-footer {
+  display: none !important;
+}
+
+body,
+.paper-site,
+.landing-view,
+.reader {
+  background-color: #f4f7f2 !important;
+}
+
+.app-header {
+  position: relative !important;
+  top: 0 !important;
+  height: auto !important;
+  min-height: 52px !important;
+  padding: 8px 20px !important;
+  background: #ffffff !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  flex-wrap: wrap !important;
+}
+
+.app-header > .wordmark,
+.app-header .header-account-area {
+  display: none !important;
+}
+
+.app-header .desktop-nav {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+}

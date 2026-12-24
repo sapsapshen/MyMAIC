@@ -97,9 +97,8 @@ const nextConfig: NextConfig = {
 				headers: getSecurityHeaders(),
 			},
 			{
-				// /learn hosts the SILS reader (Pyodide WASM + inline bridge script),
-				// so its CSP must allow 'wasm-unsafe-eval' alongside 'unsafe-inline'.
-				source: '/learn/:path*',
+				// SILS reader runs inside an embedded frame under /learn-proxy (Pyodide WASM).
+				source: '/learn-proxy/:path*',
 				headers: [
 					{
 						key: 'Content-Security-Policy',
