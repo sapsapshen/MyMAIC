@@ -92,7 +92,7 @@
           return cardHtml(course, labels, lang);
         }).join('') + '</ul>' +
         '<div class="cc-foot"><span class="cc-note">' + esc(labels.chapterNote) + '</span>' +
-        '<a class="cc-all" href="courses.html">' +
+        '<a class="cc-all" href="/learn/courses">' +
         esc(formatCount(labels.viewAll, (DATA.courses || []).length)) + '</a></div>',
     };
   }

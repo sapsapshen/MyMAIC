@@ -35,10 +35,13 @@
   /* 语言状态由站点共享的 i18n.js 持有（同一存储键、同一套三语）：本页不再自己
      写存储、不再 reload、不再改 <html lang>（交给 i18n，en 统一成 en-US），只跟通知重绘。 */
   function renderHeader() {
-    document.getElementById('backLink').textContent = '← ' + ui().back;
+    setText('backLink', '← ' + ui().back);
+    var backEl = document.getElementById('backLink');
+    if (backEl) backEl.setAttribute('href', '/learn');
   }
 
   function renderFilters() {
+    if (!document.getElementById('filters')) return;
     var labels = ui();
     var options = [
       { key: 'all', label: labels.filterAll },
@@ -71,7 +74,7 @@
 
     document.getElementById('courseGrid').innerHTML = list.map(function (course) {
       var chapters = course.silsChapters.map(function (n) {
-        return '<a href="index.html#chapter-' + n + '">' + String(n).padStart(2, '0') + '</a>';
+        return '<a href="/learn#chapter-' + n + '">' + String(n).padStart(2, '0') + '</a>';
       }).join('');
       return '<article class="course-card">' +
         '<div class="course-top"><span class="course-repo">' + esc(course.repo) + '</span>' +
@@ -93,15 +96,20 @@
     }).join('');
   }
 
+  function setText(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = value;
+  }
+
   function render() {
+    if (!document.getElementById('courseGrid')) return;
     var labels = ui();
-    document.title = labels.pageTitle + ' · SILS';
-    document.getElementById('pageTitle').textContent = labels.pageTitle;
-    document.getElementById('pageSubtitle').textContent = labels.pageSubtitle;
-    document.getElementById('policy').textContent = labels.policy;
-    var sharedNoteEl = document.getElementById('sharedNote');
-    if (sharedNoteEl) sharedNoteEl.textContent = labels.sharedNote || '';
-    document.getElementById('verified').textContent = labels.verified + ': ' + DATA.verifiedOn;
+    document.title = labels.pageTitle + ' · MyMAIC';
+    setText('pageTitle', labels.pageTitle);
+    setText('pageSubtitle', labels.pageSubtitle);
+    setText('policy', labels.policy);
+    setText('sharedNote', labels.sharedNote || '');
+    setText('verified', labels.verified + ': ' + DATA.verifiedOn);
     renderHeader();
     renderFilters();
     renderCourses();
