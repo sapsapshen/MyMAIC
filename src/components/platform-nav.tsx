@@ -195,40 +195,8 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
   const [learnHash, setLearnHash] = useState('');
   const isLearnRoute = (pathname || '').startsWith('/learn');
 
-  const [silsLang, setSilsLang] = useState<'zh' | 'en' | 'es'>('zh');
   const silsSwitchIntentRef = useRef(0);
 
-  useEffect(() => {
-    if (!isLearnRoute) return;
-    const short = (l: string): 'zh' | 'en' | 'es' => (l.startsWith('en') ? 'en' : l.startsWith('es') ? 'es' : 'zh');
-    try {
-      const saved = localStorage.getItem('SILS.language');
-      if (saved) setSilsLang(short(saved));
-    } catch { /* ignore */ }
-    let unsub: (() => void) | undefined;
-    let attempts = 0;
-    const timer = window.setInterval(() => {
-      attempts += 1;
-      const w = window as unknown as { MSI18N?: { lang: string; on?: (fn: () => void) => () => void } };
-      if (w.MSI18N) {
-        setSilsLang(short(w.MSI18N.lang));
-        if (!unsub && typeof w.MSI18N.on === 'function') {
-          unsub = w.MSI18N.on(() => setSilsLang(short(w.MSI18N!.lang)));
-        }
-      }
-      if ((unsub || attempts >= 30) && timer) window.clearInterval(timer);
-    }, 250);
-    const onCustomLang = (ev: Event) => {
-      const d = (ev as CustomEvent).detail;
-      if (d === 'zh' || d === 'en' || d === 'es') setSilsLang(d);
-    };
-    window.addEventListener('sils:lang-changed', onCustomLang);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener('sils:lang-changed', onCustomLang);
-      if (unsub) unsub();
-    };
-  }, [isLearnRoute]);
 
   useEffect(() => {
     if (!isLearnRoute) return;
@@ -329,7 +297,6 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
       return;
     }
     const uiLang: UiLanguage = code === 'en' ? 'en-US' : code === 'es' ? 'es-ES' : 'zh-CN';
-    setSilsLang(code);
     try { localStorage.setItem('SILS.language', code); } catch { /* ignore */ }
     setPreferenceLanguage(uiLang);
     onLanguageChange?.(uiLang);
@@ -641,24 +608,7 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
                   <ListTree size={15} />
                   {SILS_TOOL_COPY[locale]?.toc || SILS_TOOL_COPY['zh-CN'].toc}
                 </button>
-                <div className="plat-progress__lang" role="group" aria-label="语言 Language Idioma">
-                  {(['zh', 'en', 'es'] as const).map((code) => (
-                    <button
-                      key={code}
-                      type="button"
-                      data-sils-lang={code}
-                      className={`plat-progress__lang-btn${silsLang === code ? ' is-active' : ''}`}
-                      aria-pressed={silsLang === code}
-                      onClick={(e) => {
-                        const w = window as unknown as { __silsLangHandledEvents?: WeakSet<Event> };
-                        if (w.__silsLangHandledEvents && w.__silsLangHandledEvents.has(e.nativeEvent)) return;
-                        switchSilsLanguage(code);
-                      }}
-                    >
-                      {code === 'zh' ? '中' : code === 'en' ? 'EN' : 'ES'}
-                    </button>
-                  ))}
-                </div>
+
               </div>
             ) : null}
           </div>
