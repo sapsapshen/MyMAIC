@@ -59,7 +59,7 @@ body:has(.home-command-center) .plat-nav__brand {
   margin-left: calc(-1 * var(--plat-progress-lane, 192px)) !important;
   width: calc(100% + var(--plat-progress-lane, 192px)) !important;
 }
-#main-content > div:has(> .plat-chrome) > .plat-progress,
+/* .plat-progress is position:fixed at viewport left:6px — never give it a negative lane offset */
 #main-content > div:has(> .plat-chrome) > .plat-mobile-drawer__overlay,
 #main-content > div:has(> .plat-chrome) > .plat-mobile-drawer {
   margin-left: calc(-1 * var(--plat-progress-lane, 192px)) !important;

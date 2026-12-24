@@ -227,3 +227,14 @@ html[data-theme] body [class*="subscribe-footer"] {
   background-color: var(--c-surface-mute) !important;
   color: var(--c-ink) !important;
 }
+
+
+/* Double guard: pin .plat-progress even under #main-content wrappers */
+@media (min-width: 1101px) {
+  html[data-theme] #main-content .plat-progress,
+  html[data-theme] body.mymaic-redesign-body #main-content > div .plat-progress {
+    left: 6px !important;
+    margin-left: 0 !important;
+    transform: none !important;
+  }
+}
