@@ -153,7 +153,7 @@ html { scroll-padding-top: 150px; }
 .sils-native-root .discussion-tabs, .sils-native-root .index-part,
 .sils-native-root .home-facts, .sils-native-root .home-biz,
 .sils-native-root .home-community, .sils-native-root .path-alternatives,
-.sils-native-root .price-row, .sils-native-root .exercise-summary,
+.sils-native-root .price-row, .sils-native-root .exercise-summary, .sils-native-root .landing-hero,
 .sils-native-root .cert-name {
   border-top: none !important;
   border-bottom: none !important;

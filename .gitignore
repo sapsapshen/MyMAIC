@@ -61,3 +61,27 @@ data/
 
 # runtime deploy log (lives on the server only)
 deploy.log
+
+# SILS merged non-code binaries (deployed as static media, excluded from Git)
+public/sils-assets/**/*.jpg
+public/sils-assets/**/*.mp4
+public/sils-assets/**/*.png
+public/sils-assets/**/*.ttf
+public/sils-assets/**/*.wasm
+public/sils-assets/**/*.wav
+public/sils-assets/**/*.webp
+public/sils-assets/**/*.woff
+public/sils-assets/**/*.woff2
+public/sils-assets/**/*.zip
+public/sils-assets/**/__pycache__/
+sils/**/*.jpg
+sils/**/*.mp4
+sils/**/*.png
+sils/**/*.ttf
+sils/**/*.wasm
+sils/**/*.wav
+sils/**/*.webp
+sils/**/*.woff
+sils/**/*.woff2
+sils/**/*.zip
+sils/**/__pycache__/
