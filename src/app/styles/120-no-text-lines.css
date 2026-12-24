@@ -136,3 +136,18 @@ div.price-row {
   border-bottom: none !important;
   box-shadow: none !important;
 }
+
+
+/* Last sweep: container top/bottom rules around text blocks */
+.system-note,
+[class*="explore-hero"],
+.lab-card__trace,
+[class*="lab-card__trace"],
+[class*="tutor_emptyState"],
+.plat-demo-banner,
+nav.cr-nav,
+.auth-card__context,
+.auth-tabs {
+  border-top: none !important;
+  border-bottom: none !important;
+}

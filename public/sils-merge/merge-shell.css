@@ -584,3 +584,5 @@ article.scene,
 }
 
 .cert-name { border-bottom: none !important; }
+
+.exercise-summary { border-top: none !important; border-bottom: none !important; }
