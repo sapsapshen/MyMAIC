@@ -44,6 +44,7 @@ import '@/styles/design-system/theme-charter-navy.css';
 /* chrome.css last: the shared chrome (nav, rail, drawer, brand, footer) has
    one presentation source, painted from the themed --c-* tokens. */
 import '@/styles/design-system/chrome.css';
+import './styles/120-no-text-lines.css';
 /* Nav geometry stability: pins the top nav's position/width across routes
    and active tabs without changing its painted appearance (see file). */
 import './styles/120-nav-geometry-stability.css';

@@ -489,3 +489,84 @@ textarea:focus {
 
 .mm-shell-menu button:hover { background: var(--c-surface-mute); }
 .mm-shell-menu button.is-active { background: rgba(23, 107, 77, 0.10); color: var(--c-primary); font-weight: 600; }
+
+
+/* ============ Remove rules above/below text on /learn pages ============ */
+.mm-shell-header,
+header.app-header,
+.cert-header,
+footer,
+.landing-footer,
+.subscribe-footer {
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+.mm-shell-header,
+header.app-header,
+.landing-footer {
+  box-shadow: none !important;
+}
+
+a,
+a:link,
+a:visited,
+a:hover,
+a:active,
+a:focus {
+  text-decoration: none !important;
+  text-decoration-line: none !important;
+}
+
+hr,
+.chapter-rule,
+.chapter-divider,
+.divider,
+.reading-tools::after,
+.chapter-header::after {
+  display: none !important;
+  border: 0 !important;
+  background: none !important;
+}
+
+.article-body h2::before,
+.article-body h3::before,
+.article-body h1::before,
+.chapter-kicker::before,
+.eyebrow::before,
+.section-label::before,
+.chapter-header::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+h1, h2, h3, h4, h5, h6, p, blockquote, dt, dd, li, .text-link, a.back-top {
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+.reading-tools,
+.chapter-header,
+.chapter-pager,
+.chapter-discussion,
+.discussion-tabs,
+.index-part,
+.home-facts,
+.home-biz,
+.home-community,
+.path-alternatives,
+.price-row,
+.article-block,
+.book-search-footer,
+.reader-community,
+.d-maic-note {
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+.discussion-tabs button,
+[role="tab"] {
+  border-bottom: none !important;
+  text-decoration: none !important;
+}

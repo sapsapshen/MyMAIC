@@ -1,0 +1,124 @@
+/*
+ * Remove decorative horizontal rules above/below text across the MyMAIC pages.
+ * Loaded LAST so it wins over earlier per-page stacks. Full box borders on
+ * inputs, buttons and cards are intentionally preserved.
+ */
+
+/* 1. Text links: never underline */
+a,
+a:link,
+a:visited,
+a:hover,
+a:active,
+a:focus {
+  text-decoration: none !important;
+  text-decoration-line: none !important;
+}
+
+/* 2. Standalone divider lines between text blocks */
+hr,
+.panel-divider,
+[class*="divider"],
+hr.rule,
+.composer-rule {
+  display: none !important;
+  border: 0 !important;
+  background: none !important;
+}
+
+/* 3. Chrome & footer hairlines */
+header.plat-chrome,
+.plat-chrome--scrolled,
+.subscribe-footer,
+.subscribe-footer__inner,
+.subscribe-footer__copy,
+.subscribe-footer__title,
+.subscribe-footer__text,
+.subscribe-footer__cta,
+.home-command-footer,
+footer {
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+.subscribe-footer__title,
+.subscribe-footer__text,
+.subscribe-footer__inner {
+  box-shadow: none !important;
+}
+
+/* 4. Text blocks / headings / inline text labels (top/bottom rules only) */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+blockquote,
+figcaption,
+dt,
+dd,
+summary,
+li,
+.text-link,
+a.text-link,
+a.back-top,
+.account-pending {
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+/* Heading decorative bars above text */
+h1::before,
+h2::before,
+h3::before,
+h4::before {
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+/* 5. Per-page scanned separators sitting directly above/below text */
+section.command-proof,
+div.media-frame__top,
+div.workflow-rail,
+div.capability__footer,
+section.command-final,
+div.explore-hero__copy,
+[class*="explore-hero__copy"],
+[class*="tutor_sidebarHeader"],
+[class*="tutor_transcriptHeader"],
+[class*="tutor_composerFooter"],
+div.cr-ctrl__section,
+section.chapter-discussion,
+div.discussion-tabs,
+nav.chapter-pager,
+header.chapter-header,
+div.reading-tools,
+section.index-part,
+section.home-facts,
+section.home-biz,
+section.home-community,
+footer.landing-footer,
+div.path-alternatives,
+div.price-row {
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+/* Tabs that underline text with a bottom border */
+.discussion-tabs button,
+[class*="discussion-tabs"] button,
+[role="tab"] {
+  border-bottom: none !important;
+  border-top: none !important;
+  text-decoration: none !important;
+}
+
+/* Top nav links never draw a bottom rule */
+.plat-nav__link,
+.plat-nav__brand,
+.plat-nav__links a {
+  border-bottom: none !important;
+  border-top: none !important;
+}
