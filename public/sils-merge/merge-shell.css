@@ -1,31 +1,8 @@
-/*
- * Shared MyMAIC visual shell for SILS pages mounted under /learn.
- * Maps SILS tokens onto MyMAIC Campus Light (--c-primary #176b4d, page #f4f7f2),
- * paints a matching top navigation bar, and demotes SILS's original header to a
- * clean secondary navigation strip (no links removed).
- */
+/* Unified MyMAIC Campus Light shell mapping for SILS content inside .sils-native-root.
+   All structural overrides are scoped to .sils-native-root so the native MyMAIC
+   PlatformNav and SubscribeFooter outside it are never affected. */
 
 :root {
-  --c-page: #f4f7f2;
-  --c-surface: #ffffff;
-  --c-surface-mute: #f0f5f1;
-  --c-ink: #10231b;
-  --c-ink-2: #2e3d36;
-  --c-muted: #55635c;
-  --c-primary: #176b4d;
-  --c-primary-strong: #0e5138;
-  --c-primary-press: #0a402e;
-  --c-danger: #b3261e;
-  --c-line: rgba(19, 49, 37, 0.12);
-  --c-line-strong: rgba(19, 49, 37, 0.22);
-  --r-pill: 9999px;
-  --r-card: 18px;
-  --r-tile: 12px;
-  --sh-1: 0 1px 2px rgba(16, 35, 27, 0.05), 0 6px 16px rgba(16, 35, 27, 0.05);
-  --sh-2: 0 2px 6px rgba(16, 35, 27, 0.06), 0 18px 44px rgba(16, 35, 27, 0.1);
-  --mm-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
-
-  /* SILS token overrides (win over inline <style> :root blocks) */
   --canvas: #f4f7f2 !important;
   --surface: #f0f5f1 !important;
   --paper: #ffffff !important;
@@ -53,578 +30,181 @@
   --hair-on-invert: rgba(255, 255, 255, 0.14) !important;
   --up: #1f7a3d !important;
   --down: #b3261e !important;
-
   --hdr-paper: #ffffff;
   --hdr-heading: #10231b;
   --hdr-text: #2e3d36;
   --hdr-ink: #176b4d;
 }
 
-html {
-  scroll-padding-top: 140px;
+/* Only on SILS pages: hide classroom left progress rail so chapter sidebar is clear */
+html[data-theme] body.mymaic-redesign-body:has(.sils-native-root) .plat-progress {
+  display: none !important;
 }
 
-body {
-  font-family: var(--mm-font) !important;
-  background-color: var(--c-page) !important;
-  color: var(--c-ink) !important;
-}
-
-/* Reader prose uses the unified product sans stack as well */
-.article-body,
-.article-body p,
-.article-body li,
-.article-body blockquote,
-.article-body td {
-  font-family: var(--mm-font) !important;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* ================= Primary shell header (matches MyMAIC) ================= */
-.mm-shell-header {
-  position: sticky;
-  top: 0;
-  z-index: 400;
-  background: #ffffff !important;
-  border-bottom: 1px solid var(--c-line);
-  font-family: var(--mm-font);
-}
-
-.mm-shell-inner {
-  max-width: 1240px;
-  margin: 0 auto;
-  height: 68px;
-  padding: 0 24px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.mm-shell-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 800;
-  font-size: 19px;
-  letter-spacing: -0.02em;
-  color: var(--c-ink) !important;
-  text-decoration: none;
-  flex-shrink: 0;
-}
-
-.mm-shell-brand img { border-radius: 7px; display: block; }
-
-.mm-shell-links {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  flex: 1;
-  flex-wrap: nowrap;
-}
-
-.mm-shell-link {
-  display: inline-flex;
-  align-items: center;
-  height: 36px;
-  padding: 0 13px;
-  border-radius: var(--r-pill);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--c-ink-2) !important;
+/* Remove frost blur overlay that sits above chapter titles with pointer-events:none */
+.island-frost-layer {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   background: transparent !important;
-  text-decoration: none !important;
-  white-space: nowrap;
-}
-
-.mm-shell-link:hover {
-  background: rgba(23, 107, 77, 0.07) !important;
-  color: var(--c-ink) !important;
-}
-
-.mm-shell-link.is-active,
-.mm-shell-link[aria-current="page"] {
-  color: var(--c-primary) !important;
-  background: rgba(23, 107, 77, 0.10) !important;
-  font-weight: 600;
-}
-
-.mm-shell-tools {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.mm-shell-lang select {
-  height: 32px;
-  padding: 0 10px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--c-line);
-  background: #ffffff;
-  color: var(--c-ink-2);
-  font-size: 13px;
-  font-family: var(--mm-font);
-}
-
-.mm-shell-account {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.mm-shell-user {
-  font-size: 13px;
-  color: var(--c-ink-2);
-  text-decoration: none;
-  max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mm-shell-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--c-line-strong);
-  background: #ffffff;
-  color: var(--c-ink-2);
-  font-size: 13px;
-  font-weight: 600;
-  font-family: var(--mm-font);
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.mm-shell-btn--primary {
-  background: var(--c-primary);
-  border-color: var(--c-primary);
-  color: #ffffff !important;
-}
-
-.mm-shell-menu-btn {
-  display: none;
-  height: 34px;
-  padding: 0 12px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--c-line-strong);
-  background: #fff;
-  color: var(--c-ink);
-  font-size: 13px;
-}
-
-/* ================= Secondary strip (original SILS .app-header) ================= */
-.app-header {
-  position: relative !important;
-  top: 0 !important;
-  z-index: 390 !important;
-  height: auto !important;
-  min-height: 52px !important;
-  padding: 6px max(24px, calc((100vw - 1240px) / 2 + 24px)) !important;
-  background: rgba(255, 255, 255, 0.96) !important;
-  border-bottom: 1px solid var(--c-line) !important;
-  box-shadow: none !important;
-  justify-content: flex-start !important;
-  gap: 18px !important;
-}
-
-/* Repeated brand & account chrome are consolidated into the primary bar */
-.app-header > .wordmark,
-.app-header .header-account-area {
-  display: none !important;
-}
-
-.app-header .reader-header-tools {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-right: 8px;
-}
-
-.app-header .reader-search-trigger,
-.app-header .reader-toc-trigger,
-.app-header .reader-overview {
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 12px;
-  border-radius: var(--r-pill) !important;
-  border: 1px solid var(--c-line) !important;
-  background: #ffffff !important;
-  color: var(--c-ink-2) !important;
-  font-family: var(--mm-font) !important;
-  font-size: 13px !important;
-  text-decoration: none !important;
-  cursor: pointer;
-}
-
-.app-header .reader-search-trigger kbd {
-  font-size: 11px;
-  color: var(--c-muted);
-}
-
-.app-header .desktop-nav {
-  display: flex;
-  align-items: center;
-  gap: 4px !important;
-  margin: 0 !important;
-}
-
-.app-header .desktop-nav > a {
-  height: 32px !important;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 12px !important;
-  border-radius: var(--r-pill) !important;
-  border: 1px solid transparent !important;
-  color: var(--c-ink-2) !important;
-  font-family: var(--mm-font) !important;
-  font-size: 13px !important;
-  font-weight: 500 !important;
-  text-decoration: none !important;
-}
-
-.app-header .desktop-nav > a::after { display: none !important; }
-
-.app-header .desktop-nav > a:hover {
-  color: var(--c-ink) !important;
-  background: rgba(23, 107, 77, 0.07) !important;
-}
-
-.app-header .desktop-nav > a[aria-current="page"] {
-  color: var(--c-primary) !important;
-  background: rgba(23, 107, 77, 0.10) !important;
-  font-weight: 600 !important;
-}
-
-.app-header .desktop-nav > a.outline-button {
-  margin-left: 6px !important;
-  border-color: var(--c-primary) !important;
-  color: var(--c-primary) !important;
-  background: #ffffff !important;
-}
-
-.app-header .mobile-menu {
-  margin-left: auto;
-  color: var(--c-ink) !important;
-  border: 1px solid var(--c-line) !important;
-  background: #ffffff !important;
-  border-radius: var(--r-pill) !important;
-}
-
-@media (max-width: 1100px) {
-  .app-header { position: relative !important; top: 0 !important; flex-wrap: wrap; }
-  .mm-shell-links { display: none; flex-basis: 100%; flex-wrap: wrap; padding-bottom: 8px; }
-  .mm-shell-links.is-open { display: flex; }
-  .mm-shell-menu-btn { display: inline-flex; align-items: center; margin-left: auto; }
-  .mm-shell-tools { margin-left: 0; }
-  .mm-shell-inner { height: auto; min-height: 60px; flex-wrap: wrap; padding: 8px 16px; }
-}
-
-/* ================= Unified buttons, cards, surfaces ================= */
-.primary-button,
-.outline-button,
-.text-link {
-  font-family: var(--mm-font) !important;
-}
-
-.primary-button {
-  background: var(--c-primary) !important;
-  color: #ffffff !important;
-  border: 1px solid var(--c-primary) !important;
-  border-radius: var(--r-pill) !important;
   box-shadow: none !important;
 }
 
-.primary-button:hover { background: var(--c-primary-strong) !important; }
+html { scroll-padding-top: 150px; }
 
-.outline-button {
-  background: #ffffff !important;
-  color: var(--c-primary) !important;
-  border: 1px solid rgba(23, 107, 77, 0.35) !important;
-  border-radius: var(--r-pill) !important;
+.sils-native-root {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif !important;
+  background: #f4f7f2;
+  color: #10231b;
 }
 
-.outline-button:hover {
-  background: rgba(23, 107, 77, 0.07) !important;
+.sils-native-root,
+.sils-native-root .article-body,
+.sils-native-root p,
+.sils-native-root li {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
 
-.text-link { color: var(--c-primary) !important; }
-
-.course-open,
-.cc-open,
-.course-open--mymaic,
-.cc-open--mymaic {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  margin: 4px 6px 0 0;
-  padding: 9px 16px !important;
-  border-radius: var(--r-pill) !important;
-  background: var(--c-primary) !important;
-  color: #ffffff !important;
-  font-family: var(--mm-font) !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  text-decoration: none !important;
-}
-
-.course-open--mymaic,
-.cc-open--mymaic {
-  background: #ffffff !important;
-  color: var(--c-primary) !important;
-  border: 1px solid rgba(23, 107, 77, 0.35) !important;
-}
-
-.course-card,
-.chapter-course,
-.community-card,
-.contribution-note,
-.scene-card,
-.path-card,
-.filter-pill {
-  font-family: var(--mm-font) !important;
-}
-
-.course-card,
-.chapter-course,
-.community-card,
-.scene-card {
-  border-radius: var(--r-card) !important;
-  border: 1px solid var(--c-line) !important;
-  background: #ffffff !important;
-  box-shadow: var(--sh-1) !important;
-}
-
-input[type="text"],
-input[type="email"],
-input[type="password"],
-input[type="search"],
-textarea,
-select {
-  font-family: var(--mm-font) !important;
-  border-color: var(--c-line-strong) !important;
-}
-
-input[type="text"]:focus,
-input[type="email"]:focus,
-input[type="password"]:focus,
-textarea:focus {
-  outline: 2px solid rgba(23, 107, 77, 0.25) !important;
-  border-color: var(--c-primary) !important;
-}
-
-/* Quiet footer bands on standalone pages use the shared page ground */
-.landing-footer {
-  background: var(--c-surface-mute) !important;
-  color: var(--c-ink) !important;
-  border-top: 1px solid var(--c-line) !important;
-}
-
-.mm-shell-drop { position: relative; }
-
-.mm-shell-select {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 32px;
-  padding: 0 13px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--c-line);
-  background: #ffffff;
-  color: var(--c-ink-2) !important;
-  font-size: 13px;
-  font-weight: 500;
-  font-family: var(--mm-font);
-  text-decoration: none !important;
-  cursor: pointer;
-}
-
-.mm-shell-select:hover { background: var(--c-surface-mute); }
-
-.mm-shell-menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
-  min-width: 140px;
-  background: #ffffff;
-  border: 1px solid var(--c-line);
-  border-radius: 14px;
-  box-shadow: var(--sh-2);
-  padding: 6px;
-  z-index: 500;
-}
-
-.mm-shell-menu button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 8px 12px;
-  border: 0;
-  background: transparent;
-  border-radius: 8px;
-  font-size: 13px;
-  font-family: var(--mm-font);
-  color: var(--c-ink);
-  cursor: pointer;
-}
-
-.mm-shell-menu button:hover { background: var(--c-surface-mute); }
-.mm-shell-menu button.is-active { background: rgba(23, 107, 77, 0.10); color: var(--c-primary); font-weight: 600; }
-
-
-/* ============ Remove rules above/below text on /learn pages ============ */
-.mm-shell-header,
-header.app-header,
-.cert-header,
-footer,
-.landing-footer,
-.subscribe-footer {
-  border-top: none !important;
-  border-bottom: none !important;
-}
-
-.mm-shell-header,
-header.app-header,
-.landing-footer {
-  box-shadow: none !important;
-}
-
-a,
-a:link,
-a:visited,
-a:hover,
-a:active,
-a:focus {
-  text-decoration: none !important;
-  text-decoration-line: none !important;
-}
-
-hr,
-.chapter-rule,
-.chapter-divider,
-.divider,
-[class*="divider" i],
-.reading-tools::after,
-.chapter-header::after {
-  display: none !important;
-  border: 0 !important;
-  background: none !important;
-}
-
-.article-body h2::before,
-.article-body h3::before,
-.article-body h1::before,
-.chapter-kicker::before,
-.eyebrow::before,
-.section-label::before,
-.chapter-header::before {
-  content: none !important;
-  display: none !important;
-  background: none !important;
-}
-
-h1, h2, h3, h4, h5, h6, p, blockquote, dt, dd, li, .text-link, a.back-top {
-  border-top: none !important;
-  border-bottom: none !important;
-}
-
-.reading-tools,
-.chapter-header,
-.chapter-pager,
-.chapter-discussion,
-.discussion-tabs,
-.index-part,
-.home-facts,
-.home-biz,
-.home-community,
-.path-alternatives,
-.price-row,
-.article-block,
-.book-search-footer,
-.reader-community,
-.d-maic-note {
-  border-top: none !important;
-  border-bottom: none !important;
-}
-
-.discussion-tabs button,
-[role="tab"] {
-  border-bottom: none !important;
-  text-decoration: none !important;
-}
-
-
-.landing-hero,
-article.scene,
-.landing-footer nav,
-.home-facts,
-.home-biz {
-  border-top: none !important;
-  border-bottom: none !important;
-  box-shadow: none !important;
-}
-
-.cert-name { border-bottom: none !important; }
-
-.exercise-summary { border-top: none !important; border-bottom: none !important; }
-
-
-/* Embedded mode: MyMAIC native top bar & SubscribeFooter live outside this frame. */
-footer,
-.landing-footer,
-.quiet-footer {
-  display: none !important;
-}
-
-body,
-.paper-site,
-.landing-view,
-.reader {
-  background-color: #f4f7f2 !important;
-}
-
-.app-header {
+/* Secondary reader nav strip (keeps all functional links, drops duplicate brand/account) */
+.sils-native-root .app-header {
   position: relative !important;
   top: 0 !important;
   height: auto !important;
   min-height: 52px !important;
-  padding: 8px 20px !important;
+  padding: 8px max(20px, calc((100vw - 1240px) / 2 + 20px)) !important;
   background: #ffffff !important;
   border: none !important;
   box-shadow: none !important;
   display: flex !important;
   align-items: center !important;
+  justify-content: flex-start !important;
   gap: 12px !important;
   flex-wrap: wrap !important;
+  font-family: inherit !important;
 }
 
-.app-header > .wordmark,
-.app-header .header-account-area {
+.sils-native-root .app-header > .wordmark,
+.sils-native-root .app-header .header-account-area {
   display: none !important;
 }
 
-.app-header .desktop-nav {
+.sils-native-root .app-header .desktop-nav {
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: center !important;
   gap: 4px !important;
+}
+
+.sils-native-root .app-header .desktop-nav > a,
+.sils-native-root .app-header .reader-search-trigger,
+.sils-native-root .app-header .reader-toc-trigger,
+.sils-native-root .app-header .reader-overview {
+  height: 32px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 0 12px !important;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(19, 49, 37, 0.12) !important;
+  background: #ffffff !important;
+  color: #2e3d36 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+}
+
+.sils-native-root .app-header .desktop-nav > a::after { display: none !important; }
+
+.sils-native-root .app-header .desktop-nav > a[aria-current="page"],
+.sils-native-root .app-header .desktop-nav > a:hover {
+  color: #176b4d !important;
+  background: rgba(23, 107, 77, 0.10) !important;
+}
+
+.sils-native-root .app-header .desktop-nav > a.outline-button {
+  border-color: rgba(23, 107, 77, 0.35) !important;
+  color: #176b4d !important;
+}
+
+/* Remove decorative rules above/below text inside SILS content (preserve outer SubscribeFooter) */
+.sils-native-root a,
+.sils-native-root a:hover,
+.sils-native-root a:visited {
+  text-decoration: none !important;
+}
+
+.sils-native-root hr,
+.sils-native-root .chapter-rule,
+.sils-native-root [class*="divider" i],
+.sils-native-root .article-body h2::before,
+.sils-native-root .article-body h3::before,
+.sils-native-root .chapter-kicker::before,
+.sils-native-root .eyebrow::before {
+  display: none !important;
+  content: none !important;
+  background: none !important;
+  border: 0 !important;
+}
+
+.sils-native-root h1, .sils-native-root h2, .sils-native-root h3,
+.sils-native-root p, .sils-native-root blockquote, .sils-native-root li,
+.sils-native-root .text-link, .sils-native-root a.back-top,
+.sils-native-root .reading-tools, .sils-native-root .chapter-header,
+.sils-native-root .chapter-pager, .sils-native-root .chapter-discussion,
+.sils-native-root .discussion-tabs, .sils-native-root .index-part,
+.sils-native-root .home-facts, .sils-native-root .home-biz,
+.sils-native-root .home-community, .sils-native-root .path-alternatives,
+.sils-native-root .price-row, .sils-native-root .exercise-summary,
+.sils-native-root .cert-name {
+  border-top: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+.sils-native-root .discussion-tabs button {
+  border-bottom: none !important;
+}
+
+/* Primary buttons and course cards in MyMAIC green */
+.sils-native-root .primary-button {
+  background: #176b4d !important;
+  color: #ffffff !important;
+  border-radius: 9999px !important;
+  border: none !important;
+}
+.sils-native-root .outline-button {
+  background: #ffffff !important;
+  color: #176b4d !important;
+  border: 1px solid rgba(23, 107, 77, 0.35) !important;
+  border-radius: 9999px !important;
+}
+
+.sils-native-root .course-open,
+.sils-native-root .cc-open {
+  display: inline-flex !important;
+  align-items: center;
+  margin: 4px 6px 0 0;
+  padding: 9px 16px !important;
+  border-radius: 9999px !important;
+  background: #176b4d !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+}
+
+.sils-native-root .course-open--mymaic,
+.sils-native-root .cc-open--mymaic {
+  background: #ffffff !important;
+  color: #176b4d !important;
+  border: 1px solid rgba(23, 107, 77, 0.35) !important;
+}
+
+.sils-native-root .course-card,
+.sils-native-root .chapter-course,
+.sils-native-root .community-card,
+.sils-native-root .scene-card {
+  border-radius: 18px !important;
+  border: 1px solid rgba(19, 49, 37, 0.12) !important;
+  background: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(16, 35, 27, 0.05), 0 6px 16px rgba(16, 35, 27, 0.05) !important;
 }

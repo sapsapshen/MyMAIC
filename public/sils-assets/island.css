@@ -1,0 +1,285 @@
+/* 灵动岛的内容排版。几何不在这里：形状由 assets/island.js 出 SVG path，
+   本文件只负责岛内文字、图标、环、条、按钮的样子。
+
+   这一层刻意不用 assets/motion.css 的三档时长——岛的动效时长是弹簧参数
+   （response / dampingFraction）决定的连续量，逐帧由 JS 积分到路径上，见
+   docs/reference/islandcn/motion-subset.ts 的标定注释。motion.css 要求的
+   "只动 transform/opacity"在这里同样成立：本文件不声明任何 transition。 */
+
+:root {
+  --island-z: 60;
+  --island-top: 13.91px;      /* 与 assets/island.js 的 METRICS.top 同一个数 */
+  --island-ink: #161616;
+  --island-ink-quiet: rgba(22, 22, 22, .70);
+  --island-accent: #3542d8;   /* 与 --brand/--purple 同一族，岛内唯一彩色 */
+  --island-raise: rgba(20, 20, 20, .08);
+  --island-raise-hover: rgba(20, 20, 20, .14);
+  /* 磨砂底与 .island-fill 的 .74 叠加后总不透明度约 .79：最坏情况（正文纯黑
+     压在岛后）仍是浅底深字，主文字对比约 10.6:1、次级约 5.1:1，都过 AA。 */
+  --island-frost: rgba(252, 252, 250, .18);
+}
+
+/* 整站只在阅读视图挂岛；容器本身不吃点击，胶囊自己吃。 */
+#islandRoot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  z-index: var(--island-z);
+  display: none;
+  pointer-events: none;
+}
+body[data-view="reader"] #islandRoot {
+  display: block;
+  /* Keep the island below the sticky reader header at every width: centred
+     over the header it covered the search trigger, which is horizontally
+     centred there on wide viewports and right-aligned on narrow ones. */
+  top: calc(var(--reader-header-height, 72px) + 8px);
+}
+
+/* 容器的左缘就是屏幕中线（宽度 0）：JS 每帧写的 left 是相对中线的偏移，与
+   path 的坐标同一个原点。若容器按 402px 宽居中，盒就会整体左移 201px，
+   点得到的地方画在别处。 */
+.island {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 300px;
+  pointer-events: none;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.island-shape {
+  position: absolute;
+  left: -201px;
+  top: 0;
+  width: 402px;
+  height: 300px;
+  overflow: visible;
+}
+/* 磨砂层：外层只负责按岛形裁剪，内层负责 backdrop-filter。Chrome 把
+   clip-path 与 backdrop-filter 放在同一个元素上时会吃掉滤镜（实测），
+   分两层才既有形状又有模糊。 */
+.island-frost {
+  position: absolute;
+  left: -201px;
+  top: 0;
+  width: 402px;
+  height: 300px;
+  pointer-events: none;
+}
+.island-frost-layer {
+  position: absolute;
+  inset: 0;
+  background: var(--island-frost);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+.island-fill { fill: rgba(252, 252, 250, .74); }
+/* 淡底压在白纸上没有边界就会整岛隐形：发丝边常显，不再按页面底色隐去。 */
+.island-keyline { fill: none; stroke: rgba(20, 20, 20, .18); stroke-width: 1.5; }
+.island-sensor {
+  position: absolute;
+  top: var(--island-top);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 94.85px;
+  height: 36.84px;
+  border-radius: 18.42px;
+  background: transparent;    /* 网页没有物理刘海：淡底岛上不再画黑色传感器 */
+  pointer-events: none;
+}
+
+/* 胶囊本体：可聚焦的按钮，盒由 JS 每帧写到 spring 算出的尺寸。 */
+.island-pill, .island-bubble {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 7.18px;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--island-ink);
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: left;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;             /* 触屏拖动不滚动页面 */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.island-bubble { padding: 0 6.42px; justify-content: flex-start; gap: 6.085px; cursor: grab; }
+.island-pill:focus-visible { outline: 3px solid var(--island-ink); outline-offset: 3px; border-radius: 20px; }
+.island.is-dragging .island-pill,
+.island.is-dragging .island-bubble,
+.island.is-dragging .island-expanded { cursor: grabbing; }
+
+/* 上面那条 display:flex 会顶掉 UA 的 [hidden]{display:none}。不补这一条，
+   收起的胶囊仍是页眉正中一个看不见、却可点可聚焦的幽灵按钮。 */
+.island-pill[hidden], .island-bubble[hidden], .island-expanded[hidden] { display: none; }
+
+/* 中间 94.85px 恒留给传感器：两侧内容只贴外缘，这是实测规则不是留白偏好。 */
+.island-slot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 72px;
+  overflow: hidden;
+  flex: none;
+}
+.island-slot.trailing { justify-content: flex-end; }
+
+.island-text, .island-time, .island-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.island-text, .island-time { color: var(--island-ink); }
+.island-label {
+  font-size: 15px;
+  color: var(--island-ink-quiet);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100px;           /* 18pt 图标之后约九个字 */
+}
+.island-value { font-size: 28px; font-weight: 600; letter-spacing: -.02em; }
+.island-center { display: block; min-width: 0; }
+.island-title {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--island-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.island-subtitle {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--island-ink-quiet);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.island-glyph { flex: none; color: var(--island-ink); }
+.island-ring { flex: none; }
+.island-ring circle { fill: none; stroke-linecap: round; }
+.island-ring-track { stroke: var(--island-raise); }
+.island-ring-arc { stroke: var(--island-accent); transform: rotate(-90deg); transform-origin: center; }
+.island-bar {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--island-raise);
+  overflow: hidden;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.island-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--island-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* 展开面：盒同样由 JS 写，内部按上游的 region 分配。 */
+.island-expanded {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18.18px 18.5px 18.35px;
+  color: var(--island-ink);
+  font-size: 15px;
+  line-height: 1.45;
+  pointer-events: auto;           /* 卡片可见时整卡可拖；外部点击仍交给 document 收合 */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.island-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
+.island-region { display: flex; align-items: flex-start; gap: 8px; min-width: 0; flex: 1 1 auto; }
+.island-region[data-slot="trailing"] { flex: none; justify-content: flex-end; }
+.island-region[data-slot="bottom"] { flex-direction: column; gap: 6px; }
+.island-buttons { display: flex; align-items: center; gap: 8px; }
+.island-btn {
+  min-width: 44px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--island-raise);
+  color: var(--island-ink);
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.island-btn:hover { background: var(--island-raise-hover); }
+.island-btn:focus-visible { outline: 2px solid var(--island-ink); outline-offset: 2px; }
+@media (pointer: coarse) { .island-btn { min-height: 44px; } }
+
+/* 悬停提示：跟着鼠标走的一句说明。fixed 到视口，不跟着整岛 transform 偏；
+   不接收指针，免得提示挡住鼠标→leave→再出现地闪。定位只写 transform，
+   尺寸由内容决定；长报错换行，不裁掉原因。 */
+.island-hint {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  max-width: 280px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(22, 22, 22, .92);
+  color: #fff;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+  overflow-wrap: break-word;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(20, 20, 20, .18);
+  will-change: transform;
+}
+.island-hint[hidden] { display: none; }
+
+/* 读屏播报：可视上不可见，但必须真的在 DOM 里。 */
+.island-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 展开面的投影：两层 drop-shadow，数值取自 metrics.expanded.shadow（blur 已是
+   CSS 口径的 2σ）。淡底岛在静止时也要一条轻影，否则白纸上的边界只剩发丝线；
+   展开时换成上游那两层，只把不透明度降下来适配浅色。 */
+.island-shape { filter: drop-shadow(0 1px 2px rgba(20, 20, 20, .12)); }
+.island.is-expanded .island-shape {
+  filter: drop-shadow(0 10.7px 30.76px rgba(0, 0, 0, .18))
+          drop-shadow(0 23.43px 81.03px rgba(0, 0, 0, .08));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* 弹簧已由 assets/island.js 换成临界阻尼；本层没有 transition，无需再关。 */
+  .island-btn:hover { background: var(--island-raise); }
+}
+
+@media print { #islandRoot { display: none; } }
+
+/* any open dialog hides the island */
+body:has(dialog[open]) #islandRoot { display: none; }

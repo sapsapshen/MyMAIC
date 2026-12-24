@@ -1,12 +1,23 @@
 import { SubscribeFooter } from '@/components/subscribe-footer';
-import { SilsEmbed } from './sils-embed';
+import { SilsRuntime } from './sils-runtime';
+import PAGES from '@/lib/sils-pages/pages.json';
 
-export function SilsPageView({ pagePath }: { pagePath: string }) {
+interface PageData {
+  html: string;
+  scripts: string[];
+  inlineScripts: string[];
+}
+
+const pages = PAGES as unknown as Record<string, PageData>;
+
+export function SilsPageView({ pageKey }: { pageKey: string }) {
+  const data = pages[pageKey] || pages.index;
   return (
-    <div className="sils-page-view" style={{ background: '#f4f7f2' }}>
-      {/* Suppress classroom step rail on reading pages; keep native header and footer untouched. */}
+    <div className="sils-next-page" style={{ background: '#f4f7f2', minHeight: '60vh' }}>
+      {/* eslint-disable-next-line @next/next/no-css-tags */}
+      <link rel="stylesheet" href="/sils-merge/merge-shell.css" />
       <style>{`.plat-progress { display: none !important; }`}</style>
-      <SilsEmbed pagePath={pagePath} />
+      <SilsRuntime html={data.html} scripts={data.scripts} inlineScripts={data.inlineScripts} />
       <SubscribeFooter />
     </div>
   );

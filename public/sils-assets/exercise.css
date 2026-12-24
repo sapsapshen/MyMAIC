@@ -1,0 +1,215 @@
+/* Exercise panel and learning map for the reading view. All selectors are
+   namespaced so nothing here can leak into the article typography.
+
+   COLOURS COME FROM THE SITE, NOT FROM HERE. Every value below is one of the
+   repository's own custom properties (--border, --muted, --text, --surface,
+   --selected, --paper, --brand), the same ones assets/reading.css and
+   assets/discussion.css use. The `--color-*` names this file used to spell were
+   defined nowhere in the repository -- not in assets/styles.css, not in
+   assets/reading.css -- so every one of them fell through to its hard-coded
+   fallback. The panel therefore could not follow the site: a change to the
+   reading surface would have moved the article under it and left the panel
+   painted in the old palette, and any dark surface would have put var(--heading) on
+   var(--paper) inside a box that was never meant to be either.
+
+   The monospace stack is written out rather than named: no `--font-mono`
+   property exists in this repository either, and the site's own way of asking
+   for a monospace face is the literal `ui-monospace, monospace` (see
+   .book-mark in assets/styles.css and #readingPercent in assets/reading.css). */
+.exercise-panel {
+  margin: 2.5rem auto 0;
+  max-width: 46rem;
+  padding: 0 1.25rem;
+}
+.exercise-panel:empty { display: none; }
+.exercise-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  padding-top: 1.25rem;
+}
+.exercise-summary h2 { font-size: 1.05rem; font-weight: 500; margin: 0; color: var(--text); }
+.exercise-count { font-size: .82rem; color: var(--muted); }
+/* Only rendered when a pull brought in a pass from another device, and only
+   once per panel. `flex-basis: 100%` drops it onto its own line under the
+   heading rather than squeezing the count off the row. */
+.exercise-synced { flex-basis: 100%; font-size: .8rem; color: var(--muted); margin: 0; }
+.exercise-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-top: .75rem;
+  overflow: hidden;
+}
+.exercise-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  width: 100%;
+  padding: .85rem 1rem;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.exercise-toggle:hover { background: var(--selected); }
+.exercise-toggle-title { font-size: .95rem; }
+.exercise-toggle-meta { font-size: .78rem; color: var(--muted); white-space: nowrap; }
+.exercise-state { font-size: .78rem; padding: .1rem .5rem; border-radius: 999px; border: 1px solid currentColor; }
+.exercise-state[data-state="passed"] { color: var(--up); }
+.exercise-state[data-state="self"] { color: var(--brand-ink); }
+/* The not-yet-done badge. This was `var(--muted)`, which is 2.85:1 against the white
+   the panel actually sits on -- below AA's 4.5:1 for text of this size, and the
+   state a reader sees most often, so it was the worst possible place to be
+   short. `var(--muted)` is the repository's own secondary-text colour and
+   measures 4.66:1 against var(--paper) (5.17:1 against the var(--muted) that
+   assets/styles.css defines for the same property). */
+.exercise-state[data-state="todo"] { color: var(--muted); }
+.exercise-body { padding: 0 1rem 1rem; }
+.exercise-prompt { font-size: .95rem; line-height: 1.6; margin: 0 0 .75rem; white-space: pre-wrap; color: var(--text); }
+.exercise-editor {
+  width: 100%;
+  min-height: 11rem;
+  font-family: ui-monospace, monospace;
+  font-size: .86rem;
+  line-height: 1.55;
+  padding: .7rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  resize: vertical;
+  background: var(--paper);
+  color: var(--text);
+}
+.exercise-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .6rem; }
+.exercise-actions button {
+  font: inherit;
+  font-size: .86rem;
+  padding: .45rem .9rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  color: var(--text);
+  cursor: pointer;
+}
+.exercise-actions button[data-role="run"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  /* var(--paper) on --brand is 5.33:1. The old var(--text) was darker and scored higher,
+     but it was a fourth purple the site has no token for; the site's own
+     primary is what the rest of the reading view uses for the same gesture. */
+  color: var(--on-brand);
+}
+.exercise-actions button[disabled] { opacity: .55; cursor: default; }
+.exercise-status { font-size: .84rem; margin: .6rem 0 0; min-height: 1.2em; color: var(--muted); }
+.exercise-status[data-tone="error"] { color: var(--down); }
+.exercise-status[data-tone="pass"] { color: var(--up); }
+.exercise-checks { list-style: none; margin: .6rem 0 0; padding: 0; font-size: .84rem; }
+.exercise-checks li { padding: .25rem 0; border-top: 1px solid var(--border); }
+.exercise-checks li[data-ok="false"] { color: var(--down); }
+.exercise-checks li[data-ok="true"] { color: var(--up); }
+.exercise-solution {
+  margin-top: .6rem;
+  font-size: .85rem;
+  line-height: 1.6;
+  background: var(--surface);
+  border-radius: 8px;
+  padding: .7rem .85rem;
+  color: var(--text);
+}
+.exercise-solution pre { margin: .3rem 0; overflow-x: auto; }
+.exercise-reference, .exercise-explanation { margin-top: .7rem; }
+.exercise-reference h4, .exercise-explanation h4 {
+  margin: 0 0 .3rem;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--text);
+}
+.exercise-reference { padding-bottom: .7rem; border-bottom: 1px solid var(--border); }
+.exercise-explanation p { margin: 0; white-space: pre-line; }
+/* A fieldset, not a div: four bare checkboxes reach a screen reader as four
+   unrelated controls with no statement of what they answer. The legend is what
+   carries that.
+
+   The fieldset is laid out as a plain block rather than a flex column on
+   purpose. `<legend>` inside a flex container is a flex item in some engines,
+   where it stops being the fieldset's caption and starts behaving like a
+   misaligned first row -- so the grouping semantics the fieldset exists to
+   provide would be the thing that breaks. The spacing is on the labels. */
+.exercise-choices { border: 0; margin: 0 0 .75rem; padding: 0; }
+.exercise-choices legend { padding: 0; font-size: .84rem; color: var(--muted); margin-bottom: .45rem; }
+.exercise-choices label { display: flex; gap: .5rem; align-items: flex-start; font-size: .92rem; margin-bottom: .4rem; }
+.exercise-editor-label { display: block; font-size: .84rem; color: var(--muted); margin-bottom: .35rem; }
+.exercise-fallback { font-size: .84rem; color: var(--muted); }
+/* The optional LLM opinion on a reflection. Styled as an aside, not a verdict:
+   it is advice, it never changes the badge, and the reader already has their
+   own self-assessment recorded by the time it can arrive. */
+.exercise-llm-advice {
+  font-size: .85rem;
+  line-height: 1.6;
+  margin-top: .6rem;
+  padding: .7rem .85rem;
+  border-left: 2px solid var(--brand);
+  border-radius: 0 8px 8px 0;
+  background: var(--surface);
+  color: var(--text);
+}
+/* The "why there is no opinion" line. Same slot as the advice, but muted so a
+   configuration gap never reads as a model verdict. */
+.exercise-llm-note {
+  font-size: .82rem;
+  line-height: 1.6;
+  margin-top: .6rem;
+  padding: .55rem .75rem;
+  border-left: 2px solid var(--hair, rgba(23, 20, 18, .2));
+  border-radius: 0 8px 8px 0;
+  color: var(--muted);
+}
+/* The slot a reflection's optional opinion lands in, outside the button row so
+   a late answer cannot shift the three self-assessment buttons under the
+   reader's cursor. It styles nothing of its own -- .exercise-llm-advice styles
+   the opinion -- but it must not open a gap between the buttons and the
+   solution while it is empty, which is the state of every exercise whose
+   rubric is switched off or whose opinion never arrives. */
+.exercise-advice:empty { display: none; }
+
+.exercise-map { padding: 2rem 0; }
+.exercise-map-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.exercise-map-head h2 { font-size: 1.05rem; font-weight: 500; margin: 0; color: var(--text); }
+.exercise-map-total { font-size: .85rem; color: var(--muted); }
+.exercise-map-part { margin-bottom: 1.25rem; }
+.exercise-map-part h3 { font-size: .92rem; font-weight: 500; margin: 0 0 .5rem; color: var(--text); }
+.exercise-map-part-meta { font-size: .78rem; color: var(--muted); margin-left: .5rem; font-weight: 400; }
+.exercise-map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .5rem; }
+.exercise-map-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .5rem .7rem;
+  font-size: .85rem;
+  text-decoration: none;
+  color: inherit;
+}
+.exercise-map-cell:hover { background: var(--selected); }
+/* A cell is a real <a href>, so a keyboard reader lands on it, and until this
+   rule existed the only thing that changed was the pointer's background:
+   `:focus-visible` (assets/reading.css:83) draws the outline, and this adds the
+   same fill `:hover` gives so focus and hover read as the same state instead of
+   two. It deliberately does NOT touch `outline`/`outline-offset`: the global rule
+   owns those, and restating them here at a higher specificity would be the one
+   way to break focus for every reader. */
+.exercise-map-cell:focus-visible { background: var(--selected); border-color: var(--brand); }
+.exercise-map-dots { letter-spacing: .12em; font-size: .9rem; }
+
+@media (max-width: 40rem) {
+  .exercise-editor { min-height: 9rem; font-size: .82rem; }
+  .exercise-map-grid { grid-template-columns: repeat(2, 1fr); }
+  .exercise-summary { flex-direction: column; gap: .25rem; }
+}

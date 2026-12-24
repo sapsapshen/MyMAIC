@@ -1,0 +1,124 @@
+[
+  {
+    "id": "ch33-ex01",
+    "chapter": "chapter-33",
+    "type": "build",
+    "difficulty": 3,
+    "minutes": 15,
+    "objective": "Write the pass/fail rule for a production-line defect check",
+    "prompt": "A line inspector must decide whether an image is acceptable. `defects` is the number of detected defect boxes (integer) and `area_ratio` is the defect area share (a decimal between 0 and 1). Write `judge(defects, area_ratio)`: zero defects returns `\"pass\"`; exactly one defect with an area share of at most 0.05 returns `\"warn\"`; anything else returns `\"fail\"`.",
+    "starter": "def judge(defects, area_ratio):\n    # 返回 \"pass\" / \"warn\" / \"fail\"\n    pass\n",
+    "checks": [
+      {
+        "kind": "assert_python",
+        "code": "assert judge(0, 0.0) == 'pass' and judge(0, 0.9) == 'pass'",
+        "weight": 6
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert judge(0, 0.4) == 'pass'",
+        "weight": 2
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert judge(1, 0.03) == 'warn'",
+        "weight": 4
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert judge(1, 0.05) == 'warn'",
+        "weight": 6
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert judge(1, 0.06) == 'fail' and judge(1, 0.5) == 'fail' and judge(2, 0.01) == 'fail' and judge(3, 0.4) == 'fail'",
+        "weight": 8
+      }
+    ],
+    "llm_rubric": {
+      "enabled": false,
+      "criteria": "Did the learner order the branches from strictest to loosest using early returns?"
+    },
+    "reference": "def judge(defects, area_ratio):\n    if defects == 0:\n        return 'pass'\n    if defects == 1 and area_ratio <= 0.05:\n        return 'warn'\n    return 'fail'",
+    "explanation": "Guard clauses read better than nesting and make new rules easy to add. The key point is not putting the area test inside the zero-defect branch -- with no defects, any area still passes, so `judge(0, 0.9)` has to keep returning \"pass\" too. That case is asserted on purpose. Grading feeds eight input points in: `judge(0, 0.0)`, `judge(0, 0.9)` and `judge(0, 0.4)` watch that zero defects ignores the area; `judge(1, 0.03)` and `judge(1, 0.05)` watch the inclusive \"at most 0.05\" condition, so writing `<` fails; `judge(1, 0.06)`, `judge(1, 0.5)`, `judge(2, 0.01)` and `judge(3, 0.4)` watch the everything-else branch, and the two multi-defect inputs keep \"the count outranks the area\" from being faked by memorising those few answers. Following the prompt passes all of them; ignoring `area_ratio`, or ignoring `defects`, drops below 0.7."
+  },
+  {
+    "id": "ch33-ex02",
+    "chapter": "chapter-33",
+    "type": "code",
+    "difficulty": 3,
+    "minutes": 12,
+    "objective": "Compute evaluation metrics for the inspection Agent",
+    "prompt": "An Agent ran over 20 production samples: 14 fully correct, 3 with minor flaws that do not change the verdict, 3 wrong. Write `metrics(correct, minor, wrong)` returning a dict with `accuracy` (correct / total, 3 decimals), `harm_rate` (wrong / total, 3 decimals) and `acceptable` ((correct + minor) / total, 3 decimals).",
+    "starter": "def metrics(correct, minor, wrong):\n    # 返回 {'accuracy': ..., 'harm_rate': ..., 'acceptable': ...}\n    pass\n\nprint(metrics(14, 3, 3))\n",
+    "checks": [
+      {
+        "kind": "assert_python",
+        "code": "m = metrics(14,3,3)\nassert m['accuracy'] == 0.7, m",
+        "weight": 2
+      },
+      {
+        "kind": "assert_python",
+        "code": "m = metrics(14,3,3)\nassert m['harm_rate'] == 0.15, m",
+        "weight": 2
+      },
+      {
+        "kind": "assert_python",
+        "code": "m = metrics(14,3,3)\nassert m['acceptable'] == 0.85, m",
+        "weight": 2
+      },
+      {
+        "kind": "assert_python",
+        "code": "m = metrics(1,0,0)\nassert m['accuracy'] == 1.0, m",
+        "weight": 1
+      },
+      {
+        "kind": "assert_python",
+        "code": "m = metrics(7,2,1)\nassert (m['accuracy'], m['harm_rate'], m['acceptable']) == (0.7, 0.1, 0.9), m",
+        "weight": 3
+      },
+      {
+        "kind": "assert_python",
+        "code": "m = metrics(1,2,6)\nassert (m['accuracy'], m['harm_rate'], m['acceptable']) == (0.111, 0.667, 0.333), m",
+        "weight": 3
+      },
+      {
+        "kind": "assert_python",
+        "code": "m = metrics(0,0,0)\nassert m == {'accuracy': 0.0, 'harm_rate': 0.0, 'acceptable': 0.0}, m",
+        "weight": 4
+      },
+      {
+        "kind": "assert_python",
+        "code": "for _n in range(0, 13):\n    for _k in range(0, _n + 1):\n        _c, _mi, _w = _k, _n - _k, _n - _k // 2\n        _t = _c + _mi + _w\n        _want = {'accuracy': 0.0, 'harm_rate': 0.0, 'acceptable': 0.0} if _t == 0 else {'accuracy': round(_c / _t, 3), 'harm_rate': round(_w / _t, 3), 'acceptable': round((_c + _mi) / _t, 3)}\n        assert metrics(_c, _mi, _w) == _want, (_c, _mi, _w)",
+        "weight": 6
+      }
+    ],
+    "llm_rubric": {
+      "enabled": false,
+      "criteria": "Did the learner guard against a zero total?"
+    },
+    "reference": "def metrics(correct, minor, wrong):\n    total = correct + minor + wrong\n    if total == 0:\n        return {'accuracy': 0.0, 'harm_rate': 0.0, 'acceptable': 0.0}\n    return {\n        'accuracy': round(correct / total, 3),\n        'harm_rate': round(wrong / total, 3),\n        'acceptable': round((correct + minor) / total, 3),\n    }",
+    "explanation": "The zero guard matters: passing zero samples should return zeros, not crash, so metrics(0, 0, 0) has to come back as three 0.0 values instead of raising ZeroDivisionError. That case is asserted on purpose. Each ratio is rounded to 3 decimals as the prompt asks. Grading compares exact values: on the 20-sample set metrics(14, 3, 3), 14/20 already equals 0.7 in binary floating point, so rounding and not rounding both pass those; but metrics(7, 2, 1) and metrics(1, 2, 6) force the difference out -- the latter divides by 9, where the raw quotient is 0.1111111111111111 and only rounding gives 0.111. A final check does not look at any single input: it walks 91 generated (correct, minor, wrong) combinations, recomputes all three ratios for each and compares them against the returned dict. That check exists to stop answer-lookup: hardcoded branches or a table cannot cover 91 inputs. Honest boundary: those 91 inputs ship in the public corpus too, so this raises the cost of copying, it does not prevent it."
+  },
+  {
+    "id": "ch33-ex03",
+    "chapter": "chapter-33",
+    "type": "reflect",
+    "difficulty": 3,
+    "minutes": 8,
+    "objective": "Design a controlled comparison for Agent evaluation",
+    "prompt": "You changed the inspector Agent prompt and accuracy went from 0.70 to 0.85. How would you tell a real improvement from noise? Write at least two concrete steps.",
+    "checks": [
+      {
+        "kind": "self_assessed",
+        "weight": 1
+      }
+    ],
+    "llm_rubric": {
+      "enabled": true,
+      "criteria": "Does the answer mention fixing the seed and model version, running several trials or a significance test, and validating on a holdout set that was never used for tuning?"
+    },
+    "reference": "1) Fix the seed and model version, rerun several times, check whether 0.85 is stable. 2) Validate on a holdout set that was never used for tuning, to rule out overfitting the eval set. 3) If feasible, run a paired t-test or bootstrap for significance.",
+    "explanation": "On 20 samples, 0.70 to 0.85 is only 3 samples -- very likely inside the noise band. The core move is to retest on data that never influenced the change; that is the fastest way to catch overfitting."
+  }
+]

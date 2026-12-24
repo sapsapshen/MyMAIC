@@ -1,0 +1,149 @@
+[
+  {
+    "id": "ch10-ex01",
+    "chapter": "chapter-10",
+    "type": "code",
+    "difficulty": 2,
+    "minutes": 10,
+    "objective": "Etiquetar una reseña como positiva o negativa",
+    "prompt": "Antes de usar un modelo para el sentimiento, deja la cadena funcionando con una versión por palabras clave en CPU. Escribe una función `sentiment(text)` que devuelva `\"positive\"` o `\"negative\"`: si el texto contiene alguna de las tres palabras positivas `\"\\u6ee1\\u610f\"` (satisfecho), `\"\\u63a8\\u8350\"` (recomendar) o `\"\\u5f88\\u597d\"` (muy bien), devuelve `\"positive\"`; si contiene alguna de las tres palabras negativas `\"\\u5931\\u671b\"` (decepcionado), `\"\\u6162\"` (lento) o `\"\\u5dee\"` (malo), devuelve `\"negative\"`. Si no aparece ninguna, devuelve también `\"negative\"` (conservador por defecto). Si aparecen ambas, manda `\"negative\"`.\n\nEscribe esas seis palabras como escapes `\\uXXXX` exactamente como arriba, para que el código fuente siga en ASCII y las cadenas sigan siendo el texto chino.",
+    "starter": "def sentiment(text):\n    # 返回 \"positive\" 或 \"negative\"\n    pass\n\nprint(sentiment('这家店服务很好，强烈推荐'))\n",
+    "checks": [
+      {
+        "kind": "assert_python",
+        "code": "assert sentiment('这家店服务很好') == 'positive'",
+        "weight": 6
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert sentiment('强烈推荐') == 'positive' and sentiment('很满意') == 'positive'",
+        "weight": 6
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert sentiment('有点失望') == 'negative' and sentiment('太慢了') == 'negative' and sentiment('质量太差') == 'negative'",
+        "weight": 8
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert sentiment('中规中矩吧') == 'negative', '默认保守，判 negative'",
+        "weight": 8
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert sentiment('很好，但是太慢了') == 'negative', '负面词优先'",
+        "weight": 10
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert sentiment('慢') == 'negative', '单独一个字也要能匹配到'",
+        "weight": 8
+      },
+      {
+        "kind": "assert_python",
+        "code": "for _t in ('很好', '满意', '推荐', '失望', '慢', '差', '中规中矩', '很好但是太慢', '推荐不推荐', ''):\n    _want = 'negative'\n    if any(_w in _t for _w in ('失望', '慢', '差')):\n        _want = 'negative'\n    elif any(_w in _t for _w in ('满意', '推荐', '很好')):\n        _want = 'positive'\n    assert sentiment(_t) == _want, (_t, sentiment(_t), _want)",
+        "weight": 26
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert sentiment('推荐度不高') == 'positive', '「推荐度不高」里有「推荐」但没有负面词，关键词法只能按正面处理——这正是它的局限'",
+        "weight": 10
+      }
+    ],
+    "llm_rubric": {
+      "enabled": false,
+      "criteria": "¿Entiende que el método por palabras clave solo deja la cadena funcionando y no es capacidad real del modelo?"
+    },
+    "reference": "POSITIVE = ('\\u6ee1\\u610f', '\\u63a8\\u8350', '\\u5f88\\u597d')\nNEGATIVE = ('\\u5931\\u671b', '\\u6162', '\\u5dee')\n\n\ndef sentiment(text):\n    if any(word in text for word in NEGATIVE):\n        return 'negative'\n    if any(word in text for word in POSITIVE):\n        return 'positive'\n    return 'negative'\n\nprint(sentiment('\\u8fd9\\u5bb6\\u5e97\\u670d\\u52a1\\u5f88\\u597d\\uff0c\\u5f3a\\u70c8\\u63a8\\u8350'))",
+    "explanation": "Este capítulo va de «primero decidir en CPU si una reseña es positiva o negativa, luego cambiar a GPU y pasar de texto a imagen», y lo importante es que la misma cadena funciona con cualquiera de los dos tipos de hardware. Esta versión por palabras clave es la parte de CPU.\n\nHay tres cosas que se invierten con facilidad, y las comprobaciones vigilan cada una:\n\n**Manda lo negativo.** una reseña que dice muy bien pero demasiado lento debe devolver `\"negative\"`: cuando hay palabras de los dos tipos, cuenta la negativa. Así que la rama negativa va primero: comprobar y devolver.\n\n**Conservador por defecto.** una reseña de ejemplo` (normal, sin más) no contiene ninguna palabra clave y devuelve `\"negative\"` según el enunciado. Así que hace falta un segundo `return \"negative\"` después de que las dos ramas fallen; un `return None` implícito fuera de un `else` explícito suspende aquí.\n\n**Un solo carácter también cuenta.** una entrada de un solo carácter, la palabra escapada para lento` (un solo carácter) es un único carácter y aun así debe salir negativo. Una implementación que solo cuenta una coincidencia para palabras de dos caracteres o más se delata aquí.\n\nEsta cadena sirve para comprobar que el código y el modelo se ejecutan, no para demostrar capacidad del modelo. El método por palabras clave no distingue estructuras negadas: una reseña que dice que la puntuación de recomendación no es alta contiene la palabra de recomendar pero ninguna negativa, así que solo se puede tratar como positivo; frases como esa necesitan un modelo para acertar, y la última comprobación principal deja fijada esa limitación, para que sepas dónde falla cuando la modifiques.\n\nLa última comprobación recorre los diez textos y recalcula el valor esperado en cada uno siguiendo el orden «primero lo negativo, luego lo positivo, y si no, negativo por defecto»: está ahí para impedir que te aprenses la respuesta, porque una tabla de búsqueda no cubre ninguna entrada más allá de esas diez. Límite honesto: esas diez entradas también están en el corpus público, así que esto eleva el coste de copiar la respuesta, no lo impide."
+  },
+  {
+    "id": "ch10-ex02",
+    "chapter": "chapter-10",
+    "type": "build",
+    "difficulty": 2,
+    "minutes": 10,
+    "objective": "Ensamblar el código de ejecución en dos partes",
+    "prompt": "El mismo código solo difiere en dos sitios entre CPU y GPU: el argumento `device` al cargar el modelo, y si el modelo se mueve a la tarjeta después de cargarlo. Escribe una función `runtime_lines(device)` que devuelva una lista con dos cadenas de código: cuando `device` es `\"cpu\"`, el primer elemento es la sentencia que carga el modelo y el segundo es la sentencia de movimiento comentada; cuando `device` es `\"cuda\"`, el primero es el mismo y el segundo es la sentencia de movimiento que se ejecuta de verdad (sin comentar). Las dos sentencias tienen que asignar el modelo a una variable llamada `model`.",
+    "starter": "def runtime_lines(device):\n    # 返回两行代码字符串\n    return []\n\nfor line in runtime_lines('cuda'):\n    print(line)\n",
+    "checks": [
+      {
+        "kind": "assert_python",
+        "code": "lines = runtime_lines('cuda')\nassert isinstance(lines, list) and len(lines) == 2, lines",
+        "weight": 6
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert runtime_lines('cpu')[0] == runtime_lines('cuda')[0], '加载模型那一行两种设备是一样的'",
+        "weight": 10
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert 'model' in runtime_lines('cpu')[0] and '=' in runtime_lines('cpu')[0], '第一行要把模型赋值给 model'",
+        "weight": 8
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert runtime_lines('cpu')[1].lstrip().startswith('#'), 'CPU 上移动语句应该被注释掉'",
+        "weight": 10
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert not runtime_lines('cuda')[1].lstrip().startswith('#'), 'GPU 上移动语句不能是注释'",
+        "weight": 10
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert 'model' in runtime_lines('cuda')[1] and 'model' in runtime_lines('cpu')[1], '第二行都涉及 model 变量'",
+        "weight": 10
+      },
+      {
+        "kind": "stdout_matches",
+        "pattern": "model\\s*=",
+        "weight": 8
+      },
+      {
+        "kind": "stdout_matches",
+        "pattern": "cuda",
+        "weight": 12
+      },
+      {
+        "kind": "assert_python",
+        "code": "for _d in ('cpu', 'cuda'):\n    _l = runtime_lines(_d)\n    assert len(_l) == 2, (_d, _l)\n    assert all(isinstance(x, str) and x.strip() for x in _l), (_d, _l)\n    assert '=' in _l[0] and 'model' in _l[0], (_d, _l)\n    assert 'model' in _l[1], (_d, _l)\n    assert _l[1].lstrip().startswith('#') == (_d == 'cpu'), (_d, _l)",
+        "weight": 26
+      }
+    ],
+    "llm_rubric": {
+      "enabled": false,
+      "criteria": "¿Entiende que un solo argumento `device` cambia el hardware sin reescribir el cuerpo del código?"
+    },
+    "reference": "def runtime_lines(device):\n    load = 'model = AutoModel.from_pretrained(model_id)'\n    if device == 'cuda':\n        move = 'model = model.to(\"cuda\")'\n    else:\n        move = '# model = model.to(\"cuda\")'\n    return [load, move]\n\nfor line in runtime_lines('cuda'):\n    print(line)",
+    "explanation": "El enfoque de este capítulo es que el mismo código cambia de hardware con un único argumento `device`: se pasa `device` al cargar y después se decide si mover el modelo a la tarjeta. Así que de las dos líneas solo la segunda varía con el dispositivo, y la primera tiene que ser **idéntica carácter a carácter**: las comprobaciones lo anclan con `runtime_lines('cpu')[0] == runtime_lines('cuda')[0]`.\n\nLa diferencia de la segunda línea es su **estado de comentario**: en CPU la llamada `.to(\"cuda\")` debe seguir ahí pero comentada con `#`, y en GPU se ejecuta de verdad. Esa forma es distinta de «borrar la línea», porque el punto de conmutación permanece en el código y no hay que reestructurar nada al cambiar de dispositivo. La comprobación usa `lstrip().startswith('#')`, y `lstrip` está para que también pase una versión con sangría.\n\nFíjate en que la línea de CPU **sigue conteniendo la palabra `cuda`**, solo que comentada, así que lo que identifica el dispositivo es el estado del comentario, no si la línea menciona cuda. El bucle principal de la comprobación lo verifica justamente con `lstrip().startswith('#') == (device == 'cpu')`.\n\nEso explica también la frase del capítulo sobre «decidir en CPU si una reseña es positiva o negativa, y al cambiar a GPU convertir una descripción de texto en una imagen»: las tareas de juicio son pequeñas y una CPU basta; el texto a imagen es trabajo pesado y sí justifica una GPU.\n\nLa comprobación principal recorre los casos cpu y cuda uno a uno verificando «dos líneas no vacías, la primera con asignación y `model`, la segunda con `model`, y el estado de comentario acorde al dispositivo»: está ahí para impedir una implementación que tenga esta respuesta escrita a fuego. Límite honesto: esos dos dispositivos también están en el corpus público, así que esto eleva el coste de copiar la respuesta, no lo impide."
+  },
+  {
+    "id": "ch10-ex03",
+    "chapter": "chapter-10",
+    "type": "predict",
+    "difficulty": 2,
+    "minutes": 5,
+    "objective": "Decidir cómo elegir una instancia de ejecución",
+    "prompt": "Tienes que ejecutar experimentos en un Notebook en la nube. ¿Cuáles de estas prácticas coinciden con este capítulo? (selección múltiple)\n\nA. Para una tarea pequeña como el sentimiento, dejar primero la cadena funcionando en una instancia de CPU\nB. Para convertir una descripción de texto en una imagen, una instancia de CPU vale y la GPU solo es un poco más rápida\nC. Mover el mismo modelo a otro dispositivo solo exige cambiar el argumento `device` y si se mueve tras cargar; el cuerpo del código no se reescribe\nD. Deberías pedir una instancia de GPU desde el principio, una instancia de CPU no sirve para nada\nE. Detener la instancia cuando termine el experimento; no dejar abierta una instancia que no se está usando",
+    "checks": [
+      {
+        "kind": "output_choice",
+        "correct": [
+          "A",
+          "C",
+          "E"
+        ],
+        "weight": 1
+      }
+    ],
+    "llm_rubric": {
+      "enabled": false,
+      "criteria": ""
+    },
+    "reference": "B falla porque presenta la GPU como algo solo un poco más rápido: el flujo de este capítulo es decidir primero el sentimiento en CPU y luego cambiar a GPU para el texto a imagen, y eso último es trabajo pesado que de verdad necesita GPU. D invierte el orden del capítulo, «primero en CPU y luego a GPU».",
+    "explanation": "El propio flujo del capítulo ya es una pregunta de criterio: usar una instancia de CPU para decidir si una reseña es positiva o negativa, cambiar a una GPU y convertir una descripción de texto en una imagen. Así que A y C son expresión directa de ese flujo: el mismo código corre sobre el otro tipo de hardware cambiando `device`.\n\nB y D fallan en lo mismo: tratar la GPU como «una CPU un poco más rápida». Este capítulo reparte a propósito dos trabajos distintos en dos hardwares distintos, y eso precisamente dice que no son la misma cosa a distinta velocidad: la clasificación de texto es un juicio, la generación de imágenes es otra clase de tarea.\n\nE viene de la misma lógica del capítulo anterior: los recursos tienen límite de tiempo, así que hay que liberarlos al terminar. Aquí el objeto pasa de la instancia de GPU a la instancia de ejecución en la nube, pero el razonamiento no cambia.\n\nAdemás, este capítulo recuerda que ejecutar en la nube también tiene su coste: hay que elegir bien la instancia de ejecución, y la especificación de la instancia decide directamente qué modelo puedes cargar. Esa elección se resuelve con el método de estimación del capítulo 8.\n\nLímite de la corrección: las letras elegidas deben coincidir exactamente con la respuesta de referencia; las razones tras las opciones no se corrigen."
+  }
+]

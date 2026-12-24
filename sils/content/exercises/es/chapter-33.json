@@ -1,0 +1,124 @@
+[
+  {
+    "id": "ch33-ex01",
+    "chapter": "chapter-33",
+    "type": "build",
+    "difficulty": 3,
+    "minutes": 15,
+    "objective": "Escribir la regla de aprobado o fallo de una inspección",
+    "prompt": "Un inspector de línea debe decidir si una imagen es aceptable. `defects` es el número de cajas de defectos detectadas (entero) y `area_ratio` es la proporción de área defectuosa (decimal entre 0 y 1). Escribe `judge(defects, area_ratio)`: cero defectos devuelve `\"pass\"`; exactamente un defecto con proporción de área de hasta 0,05 devuelve `\"warn\"`; cualquier otro caso devuelve `\"fail\"`.",
+    "starter": "def judge(defects, area_ratio):\n    # 返回 \"pass\" / \"warn\" / \"fail\"\n    pass\n",
+    "checks": [
+      {
+        "kind": "assert_python",
+        "code": "assert judge(0, 0.0) == 'pass' and judge(0, 0.9) == 'pass'",
+        "weight": 6
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert judge(0, 0.4) == 'pass'",
+        "weight": 2
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert judge(1, 0.03) == 'warn'",
+        "weight": 4
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert judge(1, 0.05) == 'warn'",
+        "weight": 6
+      },
+      {
+        "kind": "assert_python",
+        "code": "assert judge(1, 0.06) == 'fail' and judge(1, 0.5) == 'fail' and judge(2, 0.01) == 'fail' and judge(3, 0.4) == 'fail'",
+        "weight": 8
+      }
+    ],
+    "llm_rubric": {
+      "enabled": false,
+      "criteria": "¿Ordenó las ramas de la más estricta a la más flexible usando retornos tempranos?"
+    },
+    "reference": "def judge(defects, area_ratio):\n    if defects == 0:\n        return 'pass'\n    if defects == 1 and area_ratio <= 0.05:\n        return 'warn'\n    return 'fail'",
+    "explanation": "Las cláusulas de salida anticipada se leen mejor que el anidamiento y facilitan añadir reglas. Lo clave es no meter la comprobación de área dentro de la rama de cero defectos: sin defectos, cualquier área pasa, así que `judge(0, 0.9)` también debe devolver \"pass\". Ese caso se comprueba a propósito. La corrección alimenta ocho puntos de entrada: `judge(0, 0.0)`, `judge(0, 0.9)` y `judge(0, 0.4)` vigilan que cero defectos ignore el área; `judge(1, 0.03)` y `judge(1, 0.05)` vigilan la condición inclusiva «hasta 0,05», así que escribir `<` suspende; `judge(1, 0.06)`, `judge(1, 0.5)`, `judge(2, 0.01)` y `judge(3, 0.4)` vigilan el resto, que siempre es fail, y los dos puntos con varios defectos evitan que «el número manda sobre el área» se suplante memorizando esas pocas respuestas. Seguir el enunciado los pasa todos; ignorar `area_ratio`, o ignorar `defects`, baja de 0,7."
+  },
+  {
+    "id": "ch33-ex02",
+    "chapter": "chapter-33",
+    "type": "code",
+    "difficulty": 3,
+    "minutes": 12,
+    "objective": "Calcular métricas de evaluación del agente inspector",
+    "prompt": "Un agente se ejecutó sobre 20 muestras de producción: 14 totalmente correctas, 3 con fallos menores que no cambian el veredicto y 3 incorrectas. Escribe `metrics(correct, minor, wrong)` que devuelva un diccionario con `accuracy` (correct / total, 3 decimales), `harm_rate` (wrong / total, 3 decimales) y `acceptable` ((correct + minor) / total, 3 decimales).",
+    "starter": "def metrics(correct, minor, wrong):\n    # 返回 {'accuracy': ..., 'harm_rate': ..., 'acceptable': ...}\n    pass\n\nprint(metrics(14, 3, 3))\n",
+    "checks": [
+      {
+        "kind": "assert_python",
+        "code": "m = metrics(14,3,3)\nassert m['accuracy'] == 0.7, m",
+        "weight": 2
+      },
+      {
+        "kind": "assert_python",
+        "code": "m = metrics(14,3,3)\nassert m['harm_rate'] == 0.15, m",
+        "weight": 2
+      },
+      {
+        "kind": "assert_python",
+        "code": "m = metrics(14,3,3)\nassert m['acceptable'] == 0.85, m",
+        "weight": 2
+      },
+      {
+        "kind": "assert_python",
+        "code": "m = metrics(1,0,0)\nassert m['accuracy'] == 1.0, m",
+        "weight": 1
+      },
+      {
+        "kind": "assert_python",
+        "code": "m = metrics(7,2,1)\nassert (m['accuracy'], m['harm_rate'], m['acceptable']) == (0.7, 0.1, 0.9), m",
+        "weight": 3
+      },
+      {
+        "kind": "assert_python",
+        "code": "m = metrics(1,2,6)\nassert (m['accuracy'], m['harm_rate'], m['acceptable']) == (0.111, 0.667, 0.333), m",
+        "weight": 3
+      },
+      {
+        "kind": "assert_python",
+        "code": "m = metrics(0,0,0)\nassert m == {'accuracy': 0.0, 'harm_rate': 0.0, 'acceptable': 0.0}, m",
+        "weight": 4
+      },
+      {
+        "kind": "assert_python",
+        "code": "for _n in range(0, 13):\n    for _k in range(0, _n + 1):\n        _c, _mi, _w = _k, _n - _k, _n - _k // 2\n        _t = _c + _mi + _w\n        _want = {'accuracy': 0.0, 'harm_rate': 0.0, 'acceptable': 0.0} if _t == 0 else {'accuracy': round(_c / _t, 3), 'harm_rate': round(_w / _t, 3), 'acceptable': round((_c + _mi) / _t, 3)}\n        assert metrics(_c, _mi, _w) == _want, (_c, _mi, _w)",
+        "weight": 6
+      }
+    ],
+    "llm_rubric": {
+      "enabled": false,
+      "criteria": "¿Protejo el caso de un total igual a cero?"
+    },
+    "reference": "def metrics(correct, minor, wrong):\n    total = correct + minor + wrong\n    if total == 0:\n        return {'accuracy': 0.0, 'harm_rate': 0.0, 'acceptable': 0.0}\n    return {\n        'accuracy': round(correct / total, 3),\n        'harm_rate': round(wrong / total, 3),\n        'acceptable': round((correct + minor) / total, 3),\n    }",
+    "explanation": "La protección contra cero importa: pasar cero muestras debe devolver ceros, no romperse, así que metrics(0, 0, 0) tiene que devolver tres 0.0 en lugar de lanzar ZeroDivisionError. Ese caso se comprueba a propósito. Cada proporción se redondea a 3 decimales como pide el enunciado. La corrección compara valores exactos: en el conjunto de 20 muestras metrics(14, 3, 3), 14/20 ya es igual a 0,7 en coma flotante binaria, así que redondear o no redondear pasa igual; pero metrics(7, 2, 1) y metrics(1, 2, 6) obligan a que la diferencia aparezca: esta última divide entre 9, donde el cociente sin redondear es 0,1111111111111111 y solo al redondear sale 0,111. Una última comprobación no mira ninguna entrada suelta: recorre 91 combinaciones generadas de (correctas, menores, incorrectas), recalcula las tres proporciones de cada una y las compara con el diccionario devuelto. Esa comprobación existe para impedir la consulta de una tabla: unas ramas fijas o una tabla no cubren 91 entradas. Límite honesto: esas 91 entradas también forman parte del corpus público, así que esto aumenta el coste de copiar, no lo impide."
+  },
+  {
+    "id": "ch33-ex03",
+    "chapter": "chapter-33",
+    "type": "reflect",
+    "difficulty": 3,
+    "minutes": 8,
+    "objective": "Diseñar una comparación controlada para evaluar agentes",
+    "prompt": "Cambiaste el prompt del agente inspector y la precisión pasó de 0,70 a 0,85. ¿Cómo sabrías si es una mejora real o ruido? Escribe al menos dos pasos concretos.",
+    "checks": [
+      {
+        "kind": "self_assessed",
+        "weight": 1
+      }
+    ],
+    "llm_rubric": {
+      "enabled": true,
+      "criteria": "¿La respuesta menciona fijar la semilla y la versión del modelo, hacer varias ejecuciones o una prueba de significación, y validar en un conjunto de reserva que nunca se usó para ajustar?"
+    },
+    "reference": "1) Fija la semilla y la versión del modelo, repite varias veces y comprueba si 0,85 es estable. 2) Valida en un conjunto de reserva que nunca se usó para ajustar, para descartar sobreajuste al conjunto de evaluación. 3) Si es posible, haz una prueba t pareada o bootstrap.",
+    "explanation": "Con 20 muestras, pasar de 0,70 a 0,85 son solo 3 muestras y probablemente cae dentro del ruido. El movimiento clave es volver a medir sobre datos que no influyeron en el cambio: es la forma más rápida de detectar sobreajuste."
+  }
+]

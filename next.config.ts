@@ -98,7 +98,7 @@ const nextConfig: NextConfig = {
 			},
 			{
 				// SILS reader runs inside an embedded frame under /learn-proxy (Pyodide WASM).
-				source: '/learn-proxy/:path*',
+				source: '/learn/:path*',
 				headers: [
 					{
 						key: 'Content-Security-Policy',

@@ -6,5 +6,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <SilsPageView pagePath="teams" />;
+  return <SilsPageView pageKey="teams" />;
 }

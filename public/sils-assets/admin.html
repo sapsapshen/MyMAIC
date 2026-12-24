@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN" data-i18n-title="admin.pageTitle">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7c13b">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="/assets/brand/book-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/i18n.css?v=fb1a351970a2">
+  <link rel="stylesheet" href="/assets/admin.css?v=1c066fbb1370">
+  <title>学习管理后台｜超智空间</title>
+</head>
+<body>
+  <div class="admin-shell">
+    <header class="admin-header">
+      <a class="admin-brand" href="/"><img src="/assets/brand/book-mark.svg" alt="" width="30" height="30"><span>SILS</span></a>
+      <div class="admin-header-actions"><span class="language-switcher" data-language-switcher></span><a class="admin-back" href="/" data-i18n="admin.back">← 返回阅读站</a></div>
+    </header>
+    <main class="admin-main">
+      <h1 data-i18n="admin.title">学习管理后台</h1>
+      <p class="admin-intro" data-i18n="admin.intro">仅管理员可见：注册用户、练习完成情况与笔记统计。</p>
+      <p class="admin-status" id="adminStatus" role="status" aria-live="polite" data-i18n="admin.loading">正在加载…</p>
+      <section class="admin-metrics" aria-label="学习概况">
+        <article><span data-i18n="admin.statLearners">注册用户</span><strong id="adminLearners">—</strong></article>
+        <article><span data-i18n="admin.statExercises">练习总数</span><strong id="adminExercises">—</strong></article>
+        <article><span data-i18n="admin.statPassed">累计通过</span><strong id="adminPassed">—</strong></article>
+        <article><span data-i18n="admin.statHighlights">划线总数</span><strong id="adminHighlights">—</strong></article>
+        <article><span data-i18n="admin.statLeads">咨询线索</span><strong id="adminLeads">—</strong></article>
+      </section>
+      <section class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr>
+            <th scope="col" data-i18n="admin.colName">用户</th>
+            <th scope="col" data-i18n="admin.colEmail">邮箱</th>
+            <th scope="col" data-i18n="admin.colProgress">练习完成</th>
+            <th scope="col" data-i18n="admin.colHighlights">划线</th>
+            <th scope="col" data-i18n="admin.colComments">评论</th>
+            <th scope="col" data-i18n="admin.colLastLogin">最近登录</th>
+          </tr></thead>
+          <tbody id="adminLearnersBody"></tbody>
+        </table>
+        <p class="admin-empty" id="adminEmpty" hidden data-i18n="admin.empty">还没有注册用户。</p>
+      </section>
+      <section class="admin-leads">
+        <h2 data-i18n="admin.leadsTitle">咨询线索</h2>
+        <p class="admin-intro" data-i18n="admin.leadsIntro">来自 /teams 与 /cases 的咨询，按提交时间倒序，仅管理员可见。</p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr>
+              <th scope="col" data-i18n="admin.colReceived">提交时间</th>
+              <th scope="col" data-i18n="admin.colLeadName">称呼</th>
+              <th scope="col" data-i18n="admin.colLeadEmail">邮箱</th>
+              <th scope="col" data-i18n="admin.colOrg">机构</th>
+              <th scope="col" data-i18n="admin.colSize">规模</th>
+              <th scope="col" data-i18n="admin.colInterest">意向</th>
+              <th scope="col" data-i18n="admin.colNote">需求</th>
+              <th scope="col" data-i18n="admin.colLeadStatus">状态</th>
+            </tr></thead>
+            <tbody id="adminLeadsBody"></tbody>
+          </table>
+          <p class="admin-empty" id="adminLeadsEmpty" hidden data-i18n="admin.leadsEmpty">还没有收到咨询。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/assets/i18n.js?v=5369744a2a7e"></script>
+  <script src="/assets/locale/zh.js?v=5a56ba4de02c"></script>
+  <script src="/assets/locale/en.js?v=3d9ba39ebfcf"></script>
+  <script src="/assets/locale/es.js?v=28d3cde408c0"></script>
+  <script src="/assets/language-switcher.js?v=d4550b90d72b"></script>
+  <script src="/assets/admin-dashboard.js?v=5d50e5e900e4"></script>
+</body>
+</html>

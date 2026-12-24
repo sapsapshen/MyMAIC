@@ -43,6 +43,7 @@
     ".tmp",
     "outputs",
     "tmp",
-    "src/components/hyperframes"
+    "src/components/hyperframes",
+    "sils"
   ]
 }

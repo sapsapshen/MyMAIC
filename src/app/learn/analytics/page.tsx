@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <SilsPageView pagePath="analytics" />;
+  return <SilsPageView pageKey="analytics" />;
 }
