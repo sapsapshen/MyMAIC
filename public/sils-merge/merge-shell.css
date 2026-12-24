@@ -2,39 +2,7 @@
    All structural overrides are scoped to .sils-native-root so the native MyMAIC
    PlatformNav and SubscribeFooter outside it are never affected. */
 
-:root {
-  --canvas: #f4f7f2 !important;
-  --surface: #f0f5f1 !important;
-  --paper: #ffffff !important;
-  --invert: #10231b !important;
-  --hair: rgba(19, 49, 37, 0.12) !important;
-  --hair-lit: rgba(19, 49, 37, 0.22) !important;
-  --border: rgba(19, 49, 37, 0.12) !important;
-  --rule: rgba(19, 49, 37, 0.12) !important;
-  --ink: #10231b !important;
-  --heading: #10231b !important;
-  --text: #2e3d36 !important;
-  --muted: #55635c !important;
-  --brand: #176b4d !important;
-  --brand-hover: #0e5138 !important;
-  --on-brand: #ffffff !important;
-  --brand-ink: #176b4d !important;
-  --brand-ink-hover: #0e5138 !important;
-  --selected: #e4f2eb !important;
-  --paper-veil: rgba(255, 255, 255, 0.94) !important;
-  --scrim: rgba(16, 35, 27, 0.42) !important;
-  --muted-on-invert: #c4d4cb !important;
-  --quiet-on-invert: #a8bfb2 !important;
-  --code-ink: #e6f0ea !important;
-  --ghost: #dce9e1 !important;
-  --hair-on-invert: rgba(255, 255, 255, 0.14) !important;
-  --up: #1f7a3d !important;
-  --down: #b3261e !important;
-  --hdr-paper: #ffffff;
-  --hdr-heading: #10231b;
-  --hdr-text: #2e3d36;
-  --hdr-ink: #176b4d;
-}
+/* Theme variables inherited from html[data-theme=...] */
 
 /* Left rail is now the primary navigation for SILS pages.
    Hide the old secondary strip; chapter TOC sits right of the global left rail. */
@@ -48,7 +16,7 @@
 }
 
 .sils-native-root {
-  background: #f4f7f2;
+  background: var(--c-page);
 }
 
 /* Global left rail tuning on SILS pages so longer labels fit cleanly */
@@ -81,10 +49,10 @@ html[data-theme] body.mymaic-redesign-body:has(.sils-native-root) .plat-progress
   width: 100%;
   min-height: 38px;
   padding: 6px 12px 6px 14px;
-  border: 1px solid rgba(19, 49, 37, 0.14);
+  border: 1px solid var(--c-line);
   border-radius: 12px;
-  background: #ffffff;
-  color: #176b4d;
+  background: var(--c-surface-solid);
+  color: var(--c-primary);
   font-size: 13px;
   font-weight: 600;
   font-family: inherit;
@@ -92,7 +60,7 @@ html[data-theme] body.mymaic-redesign-body:has(.sils-native-root) .plat-progress
 }
 
 .plat-progress__tool:hover {
-  background: #e4f2eb;
+  background: var(--color-brand-soft);
 }
 
 /* Chapter list sidebar: sits immediately right of the 176px global left rail */
@@ -107,7 +75,7 @@ html[data-theme] body.mymaic-redesign-body:has(.sils-native-root) .plat-progress
   max-height: none !important;
   transform: none !important;
   z-index: 20 !important;
-  background: #f8faf8 !important;
+  background: var(--c-surface-mute) !important;
   border: 0 !important;
   border-radius: 0 !important;
   overflow-y: auto !important;
@@ -190,15 +158,15 @@ html[data-theme] body.mymaic-redesign-body:has(.sils-native-root) .plat-progress
 
 /* Primary buttons and course cards in MyMAIC green */
 .sils-native-root .primary-button {
-  background: #176b4d !important;
-  color: #ffffff !important;
+  background: var(--c-primary) !important;
+  color: var(--c-surface-solid) !important;
   border-radius: 9999px !important;
   border: none !important;
 }
 .sils-native-root .outline-button {
-  background: #ffffff !important;
-  color: #176b4d !important;
-  border: 1px solid rgba(23, 107, 77, 0.35) !important;
+  background: var(--c-surface-solid) !important;
+  color: var(--c-primary) !important;
+  border: 1px solid var(--c-line-strong) !important;
   border-radius: 9999px !important;
 }
 
@@ -209,8 +177,8 @@ html[data-theme] body.mymaic-redesign-body:has(.sils-native-root) .plat-progress
   margin: 4px 6px 0 0;
   padding: 9px 16px !important;
   border-radius: 9999px !important;
-  background: #176b4d !important;
-  color: #ffffff !important;
+  background: var(--c-primary) !important;
+  color: var(--c-surface-solid) !important;
   font-size: 13px !important;
   font-weight: 600 !important;
   text-decoration: none !important;
@@ -218,9 +186,9 @@ html[data-theme] body.mymaic-redesign-body:has(.sils-native-root) .plat-progress
 
 .sils-native-root .course-open--mymaic,
 .sils-native-root .cc-open--mymaic {
-  background: #ffffff !important;
-  color: #176b4d !important;
-  border: 1px solid rgba(23, 107, 77, 0.35) !important;
+  background: var(--c-surface-solid) !important;
+  color: var(--c-primary) !important;
+  border: 1px solid var(--c-line-strong) !important;
 }
 
 .sils-native-root .course-card,
@@ -228,8 +196,8 @@ html[data-theme] body.mymaic-redesign-body:has(.sils-native-root) .plat-progress
 .sils-native-root .community-card,
 .sils-native-root .scene-card {
   border-radius: 18px !important;
-  border: 1px solid rgba(19, 49, 37, 0.12) !important;
-  background: #ffffff !important;
+  border: 1px solid var(--c-line) !important;
+  background: var(--c-surface-solid) !important;
   box-shadow: 0 1px 2px rgba(16, 35, 27, 0.05), 0 6px 16px rgba(16, 35, 27, 0.05) !important;
 }
 
@@ -274,4 +242,42 @@ html[data-theme] body.mymaic-redesign-body .sils-native-root .wrap.hero .hero-ac
   flex-wrap: wrap !important;
   gap: 10px !important;
   margin: 18px 0 0 !important;
+}
+
+
+/* Theme-aware button pairings for /learn */
+html[data-theme] .sils-native-root .primary-button,
+html[data-theme] .sils-native-root .course-open,
+html[data-theme] .sils-native-root .cc-open {
+  background: var(--gradient-primary-btn) !important;
+  background-image: var(--gradient-primary-btn) !important;
+  color: var(--c-on-primary) !important;
+  -webkit-text-fill-color: var(--c-on-primary) !important;
+}
+html[data-theme="campus-light"] .sils-native-root .primary-button,
+html[data-theme="campus-light"] .sils-native-root .course-open,
+html[data-theme="campus-light"] .sils-native-root .cc-open {
+  color: #231a02 !important;
+  -webkit-text-fill-color: #231a02 !important;
+}
+html[data-theme] .sils-native-root .course-open--mymaic,
+html[data-theme] .sils-native-root .cc-open--mymaic,
+html[data-theme] .sils-native-root .outline-button {
+  background: var(--c-surface-solid) !important;
+  color: var(--c-primary) !important;
+  -webkit-text-fill-color: var(--c-primary) !important;
+}
+html[data-theme="campus-light"] .sils-native-root .primary-button *,
+html[data-theme="campus-light"] .sils-native-root .course-open * {
+  color: inherit !important;
+}
+html[data-theme] .sils-native-root .app-header .desktop-nav > a.outline-button,
+html[data-theme] .sils-native-root .app-header .desktop-nav > a[aria-current="page"] {
+  color: var(--c-primary) !important;
+  background: var(--color-brand-soft) !important;
+}
+html[data-theme] .sils-native-root .book-sidebar [aria-current="page"],
+html[data-theme] .sils-native-root .book-sidebar .is-active {
+  background: var(--color-brand-soft) !important;
+  color: var(--c-primary) !important;
 }

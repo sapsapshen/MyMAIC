@@ -49,6 +49,7 @@ import './styles/121-left-rail-all-tabs.css';
 /* Nav geometry stability: pins the top nav's position/width across routes
    and active tabs without changing its painted appearance (see file). */
 import './styles/120-nav-geometry-stability.css';
+import './styles/123-apple-theme-overhaul.css';
 import { ConditionalChrome } from '@/components/conditional-chrome';
 import { UiLanguageProvider } from '@/components/ui-language-provider';
 import { GuideFocusManager } from '@/components/guide-focus-manager';
@@ -155,6 +156,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const skipLink = SITE_COPY[language].skipLink;
   return (
     <html lang={language} data-theme="campus-light" suppressHydrationWarning>
+      <head>
+        <link rel="stylesheet" href="/fonts/misans/misans.css" />
+      </head>
       <body className="mymaic-redesign-body" suppressHydrationWarning>
         {/*
           主题必须在首次绘制前落到 <html>：整套 chrome 规则都以 html[data-theme]

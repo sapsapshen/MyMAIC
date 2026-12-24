@@ -1,0 +1,229 @@
+/* ==========================================================================
+   123-apple-theme-overhaul.css — Apple-inspired visual system & theme unifier
+   Loaded AFTER all legacy stylesheets (including 120-nav-geometry-stability.css).
+   - Fixes left rail being pushed off-screen on /classes and /dashboard
+   - Applies self-hosted MiSans font files across all UI text (incl. /learn)
+   - Unifies frosted glass, rounded cards, capsule buttons, soft elevation
+   - Ensures campus-light = pale yellow, charter-navy = pale blue on every page
+   ========================================================================== */
+
+/* ---------- 1. Left rail on EVERY tab page, pinned inside viewport ---------- */
+@media (min-width: 1101px) {
+  html[data-theme] body.mymaic-redesign-body .plat-progress,
+  html[data-theme] .plat-progress {
+    display: block !important;
+    position: fixed !important;
+    left: 6px !important;
+    right: auto !important;
+    top: 84px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    margin-top: 0 !important;
+    width: 176px !important;
+    max-width: 176px !important;
+    transform: none !important;
+    z-index: 90 !important;
+  }
+}
+
+html[data-theme] body.mymaic-redesign-body .plat-progress__rail {
+  background: var(--glass-tint-strong) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border: 1px solid var(--c-line) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--sh-1) !important;
+  padding: 10px !important;
+}
+
+html[data-theme] body.mymaic-redesign-body .plat-progress__step,
+html[data-theme] body.mymaic-redesign-body a.plat-progress__step {
+  border-radius: 13px !important;
+  transition: background-color 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.2s ease, transform 0.18s ease !important;
+}
+
+html[data-theme] body.mymaic-redesign-body .plat-progress__step:hover {
+  transform: translateX(2px);
+}
+
+html[data-theme] body.mymaic-redesign-body .plat-progress__tool {
+  background: var(--c-surface-solid) !important;
+  color: var(--c-primary) !important;
+  -webkit-text-fill-color: var(--c-primary) !important;
+  border-color: var(--c-line) !important;
+  border-radius: 13px !important;
+}
+
+/* Reserve left rail lane on /classes and /dashboard which previously had it off-screen */
+html[data-theme] body.mymaic-redesign-body:has(.plat-progress) #main-content > .dashboard-page,
+html[data-theme] body.mymaic-redesign-body:has(.plat-progress) #main-content > div:has(> .dashboard-page) {
+  box-sizing: border-box;
+}
+
+/* ---------- 2. Self-hosted MiSans font applied everywhere ---------- */
+html[data-theme] body,
+html[data-theme] button,
+html[data-theme] input,
+html[data-theme] select,
+html[data-theme] textarea,
+html[data-theme] body .sils-native-root,
+html[data-theme] body .sils-native-root * {
+  font-family: var(--font-ui) !important;
+}
+
+html[data-theme] body code,
+html[data-theme] body pre,
+html[data-theme] body kbd,
+html[data-theme] body samp,
+html[data-theme] body .sils-native-root code,
+html[data-theme] body .sils-native-root pre,
+html[data-theme] body .sils-native-root kbd {
+  font-family: var(--font-mono) !important;
+}
+
+html[data-theme] body {
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  text-rendering: optimizeLegibility !important;
+}
+
+html[data-theme] h1,
+html[data-theme] h2,
+html[data-theme] h3,
+html[data-theme] .ss-title {
+  letter-spacing: -0.022em;
+}
+
+/* ---------- 3. Apple frosted-glass top bar ---------- */
+html[data-theme] body.mymaic-redesign-body header.plat-chrome,
+html[data-theme] body header.plat-chrome {
+  background: var(--glass-tint) !important;
+  background-image: var(--glass-tint) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.035) !important;
+}
+
+html[data-theme] body header.plat-chrome .plat-nav__inner {
+  background: transparent !important;
+}
+
+html[data-theme] body header.plat-chrome .plat-nav__link {
+  border-radius: var(--r-pill) !important;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.18s ease !important;
+}
+
+html[data-theme] body header.plat-chrome .plat-nav__link:hover {
+  background: var(--color-brand-soft) !important;
+}
+
+html[data-theme] body header.plat-chrome .plat-nav__select-trigger,
+html[data-theme] body header.plat-chrome .plat-nav__theme-btn {
+  border-radius: var(--r-pill) !important;
+  background: var(--c-surface-solid) !important;
+  border: 1px solid var(--c-line) !important;
+  color: var(--c-ink-2) !important;
+}
+
+/* ---------- 4. Apple card language: soft corners + subtle depth ---------- */
+html[data-theme] body :is(
+  .ss-card, .cr-card, .explore-card, .pricing-card, .mentor-card, .dashboard-card,
+  .command-sils .command-container, [class*="ss-card"], [class*="planCard"],
+  [class*="PlanCard"], [class*="card__inner"]
+):not(svg *) {
+  border-radius: var(--r-card) !important;
+  box-shadow: var(--sh-1) !important;
+}
+
+html[data-theme] body .sils-native-root :is(.course-card, .community-card, .scene-card, .path-card, .home-fact) {
+  border-radius: var(--r-card) !important;
+  border: 1px solid var(--c-line) !important;
+  background: var(--c-surface-solid) !important;
+  box-shadow: var(--sh-1) !important;
+}
+
+/* ---------- 5. Capsule buttons with tactile Apple feedback ---------- */
+html[data-theme] body :is(
+  .command-button, .ss-btn, .cr-btn, .explore-btn, .outline-button, .plat-btn,
+  .plat-progress__tool
+):not(.unstyled) {
+  border-radius: var(--r-pill) !important;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease, background-color 0.2s ease !important;
+}
+
+@media (hover: hover) {
+  html[data-theme] body :is(
+    .command-button, .ss-btn, .cr-btn, .explore-btn, .outline-button, .plat-btn
+  ):hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--sh-1) !important;
+  }
+}
+
+html[data-theme] body :is(
+  .command-button, .ss-btn, .cr-btn, .explore-btn, .outline-button, .plat-btn,
+  .primary-button
+):active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* ---------- 6. Clean rounded inputs with soft focus ring ---------- */
+html[data-theme] body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+html[data-theme] body select,
+html[data-theme] body textarea {
+  border-radius: 14px !important;
+  border: 1px solid var(--input-border) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme] body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):focus,
+html[data-theme] body select:focus,
+html[data-theme] body textarea:focus {
+  outline: none !important;
+  border-color: var(--input-border-focus) !important;
+  box-shadow: var(--input-shadow-focus) !important;
+}
+
+/* ---------- 7. Theme surface lockdown for /learn and hardcoded wrappers ---------- */
+html[data-theme] body .sils-next-page,
+html[data-theme] body .sils-native-root {
+  background: var(--c-page) !important;
+  background-color: var(--c-page) !important;
+  color: var(--c-ink) !important;
+}
+
+html[data-theme] body .sils-native-root main.reader,
+html[data-theme] body .sils-native-root .reader {
+  background: transparent !important;
+}
+
+html[data-theme] body .sils-native-root article.article,
+html[data-theme] body .sils-native-root .article,
+html[data-theme] body .sils-native-root .paper-sheet,
+html[data-theme] body .sils-native-root .article-body {
+  background-color: transparent !important;
+}
+
+/* Charter Navy: make main section canvases unmistakably pale blue, not plain white */
+html[data-theme="charter-navy"] body.mymaic-redesign-body,
+html[data-theme="charter-navy"] body.mymaic-redesign-body #main-content,
+html[data-theme="charter-navy"] body.mymaic-redesign-body:has(.tutor-page) #main-content {
+  background-color: #e7f1fc !important;
+  background-image: none !important;
+}
+
+html[data-theme="campus-light"] body.mymaic-redesign-body,
+html[data-theme="campus-light"] body.mymaic-redesign-body #main-content,
+html[data-theme="campus-light"] body.mymaic-redesign-body:has(.tutor-page) #main-content {
+  background-color: #fbf7ea !important;
+  background-image: linear-gradient(180deg, #fdf9ec 0%, #fbf7ea 40%, #f6f0dd 100%) !important;
+}
+
+/* Theme-aware footer & header text contrast */
+html[data-theme] body footer.subscribe-footer,
+html[data-theme] body [class*="subscribe-footer"] {
+  background-color: var(--c-surface-mute) !important;
+  color: var(--c-ink) !important;
+}

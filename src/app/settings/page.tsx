@@ -29,11 +29,11 @@ const THEMES: Array<{
       'es-ES': '校园明亮',
     },
     description: {
-      'zh-CN': '日光、开放校园与自然通透的呼吸感。适合以创作和学习成长为中心的明亮场景。',
-      'en-US': 'Daylight, an open campus, and a natural sense of breathing room. Built for bright, learning-first classrooms.',
-      'es-ES': 'Luz diurna, campus abierto y una sensacion natural de aire. Pensado para aulas luminosas centradas en el aprendizaje.',
+      'zh-CN': '暖阳淡黄与奶白玻璃的柔和通透感，搭配苹果式大圆角与轻盈留白。',
+      'en-US': 'Warm pale-yellow daylight, frosted glass and generous Apple-like breathing room.',
+      'es-ES': 'Luz amarilla suave, cristal esmerilado y amplios espacios luminosos.',
     },
-    swatches: ['#F4F7F2', '#FFFFFF', '#176B4D', '#C58A2B', '#10231B'],
+    swatches: ['#FBF7EA', '#FFFDF8', '#F5C626', '#9E6604', '#26200F'],
   },
   {
     id: 'charter-navy',
@@ -48,11 +48,11 @@ const THEMES: Array<{
       'es-ES': 'Azul Marino Institucional',
     },
     description: {
-      'zh-CN': '海军蓝、学术宪章与克制黄铜。适合正式、研究导向的专业控制台与演示厅。',
-      'en-US': 'Navy ground, academic charter, and restrained brass. Built for formal, research-grade consoles and briefings.',
-      'es-ES': 'Fondo azul marino, carta academica y laton mesurado. Para consolas profesionales y sesiones formales.',
+      'zh-CN': '每一页都以清透淡蓝为基调，配沉稳海军蓝点缀与玻璃质感。',
+      'en-US': 'A pale-blue ground on every page, navy accents and frosted glass surfaces.',
+      'es-ES': 'Un fondo azul claro en cada página, con acentos azul marino y cristal.',
     },
-    swatches: ['#071525', '#0E233A', '#A9C7F5', '#C6A66A', '#F6F2E8'],
+    swatches: ['#E7F1FC', '#F8FCFF', '#1B5EA8', '#3B82F6', '#102A4C'],
   },
 ];
 

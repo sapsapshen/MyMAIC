@@ -85,3 +85,6 @@ sils/**/*.woff
 sils/**/*.woff2
 sils/**/*.zip
 sils/**/__pycache__/
+
+# Self-hosted MiSans font binaries deployed alongside site (not stored in Git)
+public/fonts/**/*.woff2

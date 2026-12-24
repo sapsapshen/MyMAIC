@@ -19,9 +19,9 @@
 @layer tokens {
   /* ---- Fonts: legal Apple-like system stack, no downloaded fonts ---- */
   :root {
-    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    --font-ui: "MiSans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
       "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
-    --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    --font-display: "MiSans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
       "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
     --font-mono: "SF Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 

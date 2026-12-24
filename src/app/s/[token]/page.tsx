@@ -57,7 +57,7 @@ export default async function SharedClassroomPage({ params }: PageProps) {
       </div>
 
       <div style={{ marginTop: 32, borderTop: '1px solid rgba(0,0,0,.12)', paddingTop: 20, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-        <Link href="/auth" style={{ background: '#176b4d', color: '#fff', padding: '10px 18px', borderRadius: 999, textDecoration: 'none' }}>
+        <Link href="/auth" style={{ background: 'var(--c-primary)', color: 'var(--c-on-primary)', padding: '10px 18px', borderRadius: 999, textDecoration: 'none' }}>
           在 MyMAIC 中打开
         </Link>
         <span style={{ opacity: .62, fontSize: 14 }}>这是只读分享页；登录后可使用课堂答疑与学习助手。</span>
