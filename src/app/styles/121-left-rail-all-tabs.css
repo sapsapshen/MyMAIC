@@ -1,0 +1,23 @@
+/* Show the left numbered rail on all top-level tab pages (including Home). */
+html[data-theme] body.mymaic-redesign-body:has(.home-command-center) .plat-progress,
+html[data-theme] body:has(.home-command-center) .plat-progress {
+  display: block !important;
+}
+
+html[data-theme] body.mymaic-redesign-body:has(.plat-progress:not([hidden])) #main-content > main.home-command-center {
+  padding-left: var(--plat-progress-lane, 192px);
+  box-sizing: border-box;
+}
+
+/* Ensure /learn pages reserve the rail lane cleanly (overrides generic main rules if needed) */
+html[data-theme] body.mymaic-redesign-body:has(.sils-native-root) #main-content > .sils-next-page {
+  padding-left: var(--plat-progress-lane, 192px);
+  box-sizing: border-box;
+}
+
+@media (max-width: 1100px) {
+  html[data-theme] body.mymaic-redesign-body #main-content > main.home-command-center,
+  html[data-theme] body.mymaic-redesign-body:has(.sils-native-root) #main-content > .sils-next-page {
+    padding-left: 0;
+  }
+}

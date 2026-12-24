@@ -19,6 +19,8 @@ import {
   Settings,
   X,
   Globe2,
+  Search,
+  ListTree,
 } from 'lucide-react';
 import { SiteLogo } from '@/components/site-logo';
 import { useThemeStore, type ThemeId } from '@/lib/store/theme';
@@ -152,6 +154,26 @@ const PROGRESS_STEPS: Array<{
   },
 ];
 
+const SILS_PROGRESS_STEPS: Array<{
+  id: string;
+  href: string;
+  labels: Record<UiLanguage, string>;
+}> = [
+  { id: 'contents', href: '/learn#contents', labels: { 'zh-CN': '全书目录', 'en-US': 'Contents', 'es-ES': 'Índice' } },
+  { id: 'paths', href: '/learn#paths', labels: { 'zh-CN': '阅读路径', 'en-US': 'Paths', 'es-ES': 'Rutas' } },
+  { id: 'practice', href: '/learn#practice', labels: { 'zh-CN': '真实任务库', 'en-US': 'Tasks', 'es-ES': 'Tareas' } },
+  { id: 'contribute', href: '/learn#contribute', labels: { 'zh-CN': '社区共建', 'en-US': 'Community', 'es-ES': 'Comunidad' } },
+  { id: 'courses', href: '/learn/courses', labels: { 'zh-CN': '延伸课程', 'en-US': 'Courses', 'es-ES': 'Cursos' } },
+  { id: 'cases', href: '/learn/cases', labels: { 'zh-CN': '场景方案', 'en-US': 'Scenarios', 'es-ES': 'Escenarios' } },
+  { id: 'start', href: '/learn#chapter-1', labels: { 'zh-CN': '开始阅读', 'en-US': 'Start reading', 'es-ES': 'Empezar' } },
+];
+
+const SILS_TOOL_COPY: Record<UiLanguage, { search: string; toc: string }> = {
+  'zh-CN': { search: '搜索全书', toc: '本章目录' },
+  'en-US': { search: 'Search book', toc: 'Chapter TOC' },
+  'es-ES': { search: 'Buscar', toc: 'Índice cap.' },
+};
+
 export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -169,6 +191,21 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
   const langMenuRef = useRef<HTMLDivElement | null>(null);
   const themeMenuRef = useRef<HTMLDivElement | null>(null);
   const avatarMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const [learnHash, setLearnHash] = useState('');
+  const isLearnRoute = (pathname || '').startsWith('/learn');
+
+  useEffect(() => {
+    if (!isLearnRoute) return;
+    const syncHash = () => setLearnHash(window.location.hash || '');
+    syncHash();
+    window.addEventListener('hashchange', syncHash);
+    window.addEventListener('popstate', syncHash);
+    return () => {
+      window.removeEventListener('hashchange', syncHash);
+      window.removeEventListener('popstate', syncHash);
+    };
+  }, [isLearnRoute, pathname]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -278,6 +315,47 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
 
   const activeThemeLabel = THEME_OPTIONS.find((option) => option.value === themeId)?.labels[locale] ?? THEME_OPTIONS[0].labels[locale];
   const activeProgressId = PROGRESS_STEPS.find((step) => step.match(pathname || '/'))?.id;
+
+  const silsActiveProgressId = (() => {
+    const p = pathname || '/learn';
+    if (p.startsWith('/learn/courses')) return 'courses';
+    if (p.startsWith('/learn/cases')) return 'cases';
+    if (p !== '/learn' && p !== '/learn/') return '';
+    const h = (learnHash || '').replace(/^#/, '').toLowerCase();
+    if (h === 'contents') return 'contents';
+    if (h.startsWith('paths')) return 'paths';
+    if (h === 'practice') return 'practice';
+    if (h === 'contribute' || h === 'community') return 'contribute';
+    if (h.startsWith('chapter-')) return 'contents';
+    return '';
+  })();
+
+  const handleSilsStepClick = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    closeOverlays();
+    if (!href.includes('#')) return;
+    const targetHash = href.slice(href.indexOf('#'));
+    if (pathname === '/learn' || pathname === '/learn/') {
+      event.preventDefault();
+      const fullTarget = '/learn' + targetHash;
+      setLearnHash(targetHash);
+      if (window.location.hash === targetHash) {
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      } else {
+        window.history.pushState(null, '', fullTarget);
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      }
+    }
+    // On /learn/* subpages a normal navigation to /learn#... lets paper.js boot into the hash view.
+  };
+
+  const triggerSilsTool = (buttonId: string) => {
+    const btn = document.getElementById(buttonId) as HTMLButtonElement | null;
+    if (btn) {
+      btn.click();
+    } else {
+      window.location.href = '/learn';
+    }
+  };
 
   return (
     <>
@@ -451,24 +529,52 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
       </nav>
       </header>
 
-      <div className="plat-progress" aria-label="Workflow progress">
+      <div className="plat-progress" aria-label={isLearnRoute ? '超智空间目录' : 'Workflow progress'}>
         <div className="plat-progress__rail">
           <div className="plat-progress__rail-inner">
-            {PROGRESS_STEPS.map((step, index) => {
-              const active = step.id === activeProgressId;
-              return (
-                <Link
-                  key={step.id}
-                  href={step.href}
-                  className={`plat-progress__step${active ? ' plat-progress__step--active' : ''}`}
-                  aria-current={active ? 'step' : undefined}
-                  onClick={closeOverlays}
-                >
-                  <span>{String(index + 1).padStart(2, '0')}</span>
-                  {step.labels[locale]}
-                </Link>
-              );
-            })}
+            {isLearnRoute
+              ? SILS_PROGRESS_STEPS.map((step, index) => {
+                  const active = step.id === silsActiveProgressId;
+                  return (
+                    <Link
+                      key={step.id}
+                      href={step.href}
+                      className={`plat-progress__step${active ? ' plat-progress__step--active' : ''}`}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={(event) => handleSilsStepClick(event, step.href)}
+                    >
+                      <span>{String(index + 1).padStart(2, '0')}</span>
+                      {step.labels[locale]}
+                    </Link>
+                  );
+                })
+              : PROGRESS_STEPS.map((step, index) => {
+                  const active = step.id === activeProgressId;
+                  return (
+                    <Link
+                      key={step.id}
+                      href={step.href}
+                      className={`plat-progress__step${active ? ' plat-progress__step--active' : ''}`}
+                      aria-current={active ? 'step' : undefined}
+                      onClick={closeOverlays}
+                    >
+                      <span>{String(index + 1).padStart(2, '0')}</span>
+                      {step.labels[locale]}
+                    </Link>
+                  );
+                })}
+            {isLearnRoute ? (
+              <div className="plat-progress__tools">
+                <button type="button" className="plat-progress__tool" onClick={() => triggerSilsTool('readerSearchButton')}>
+                  <Search size={15} />
+                  {SILS_TOOL_COPY[locale]?.search || SILS_TOOL_COPY['zh-CN'].search}
+                </button>
+                <button type="button" className="plat-progress__tool" onClick={() => triggerSilsTool('readerTocButton')}>
+                  <ListTree size={15} />
+                  {SILS_TOOL_COPY[locale]?.toc || SILS_TOOL_COPY['zh-CN'].toc}
+                </button>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

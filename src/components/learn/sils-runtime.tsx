@@ -58,41 +58,13 @@ export function SilsRuntime({ html, scripts, inlineScripts }: Props) {
         injectedNodes.push(s);
       }
       window.dispatchEvent(new Event('load'));
-      alignSidebar();
     })();
 
-    // Keep fixed chapter sidebar below native header + secondary strip.
-    function alignSidebar() {
-      if (!alive) return;
-      const sb = doc.querySelector('.book-sidebar') as HTMLElement | null;
-      if (!sb || getComputedStyle(sb).position !== 'fixed') return;
-      const sub = doc.querySelector('header.app-header') as HTMLElement | null;
-      const chrome = doc.querySelector('header.plat-chrome') as HTMLElement | null;
-      const chromeBottom = chrome ? chrome.getBoundingClientRect().bottom : 68;
-      const subH = sub ? sub.getBoundingClientRect().height : 0;
-      const initialTop = chromeBottom + subH + 8;
-      // Current natural document position:
-      const docTop = sb.getBoundingClientRect().top + window.scrollY;
-      sb.style.setProperty('position', 'fixed', 'important');
-      sb.style.setProperty('top', `${chromeBottom + 8}px`, 'important');
-      sb.style.setProperty('max-height', `calc(100vh - ${chromeBottom + 24}px)`, 'important');
-      // Before scrolling past the secondary strip, keep sidebar below it via transform.
-      const offset = Math.max(0, initialTop - window.scrollY - (chromeBottom + 8));
-      sb.style.setProperty('transform', offset > 0 ? `translateY(${offset}px)` : 'none', 'important');
-      void docTop;
-    }
-
-    const onScroll = () => alignSidebar();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    const timer = window.setInterval(alignSidebar, 700);
-    setTimeout(alignSidebar, 300);
+    // Fixed chapter sidebar position is handled in merge-shell.css
+    // (below native header, right of global left rail) without inline transforms.
 
     return () => {
       alive = false;
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      window.clearInterval(timer);
       window.addEventListener = origAdd;
       for (const t of tracked) window.removeEventListener(t.type, t.wrapped);
       for (const n of injectedNodes) {
