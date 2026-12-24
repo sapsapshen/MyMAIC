@@ -232,3 +232,46 @@ html[data-theme] body.mymaic-redesign-body:has(.sils-native-root) .plat-progress
   background: #ffffff !important;
   box-shadow: 0 1px 2px rgba(16, 35, 27, 0.05), 0 6px 16px rgba(16, 35, 27, 0.05) !important;
 }
+
+/* === Fix host CSS collisions & frost layer === */
+/* Remove SILS island backdrop blur layer (visual backdrop only; pill button stays usable) */
+.sils-native-root .island-frost,
+.sils-native-root .island-frost-layer,
+.island-frost,
+.island-frost-layer {
+  display: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: none !important;
+  background-color: transparent !important;
+}
+
+/* Restore SILS inner page heroes: host global `.hero` sets 100vh 2-col grid */
+html[data-theme] body.mymaic-redesign-body .sils-native-root .wrap.hero {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  max-width: 1080px !important;
+  margin: 0 auto !important;
+  padding: 40px 20px 20px !important;
+  grid-template-columns: none !important;
+  grid-template-rows: none !important;
+  gap: 0 !important;
+  align-items: initial !important;
+}
+
+html[data-theme] body.mymaic-redesign-body .sils-native-root .wrap.hero > h1,
+html[data-theme] body.mymaic-redesign-body .sils-native-root .wrap.hero > .kicker,
+html[data-theme] body.mymaic-redesign-body .sils-native-root .wrap.hero > .lead {
+  display: block !important;
+  width: auto !important;
+  max-width: 760px !important;
+}
+
+html[data-theme] body.mymaic-redesign-body .sils-native-root .wrap.hero .hero-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  margin: 18px 0 0 !important;
+}
