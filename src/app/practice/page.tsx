@@ -12,6 +12,8 @@ import { islandLightAccent } from '@/components/island/island-palette';
 import { SubscribeFooter } from '@/components/subscribe-footer';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
 import { getMessages } from '@/lib/i18n';
+import { getSilsChapterUrl } from '@/lib/site';
+import { OPEN_COURSE_PRESETS } from '@/lib/courses/practice-presets';
 import { LEARNING_DOMAINS, LEARNING_DOMAIN_GROUPS, filterPresetsByDomains, getDomainGroupLabel, type CustomLearningDomain, type LearningDomain } from '@/lib/learning-domains';
 import { AGENT_PROFILE_LIBRARY, DEFAULT_SELECTED_AGENT_IDS } from '@/lib/agent-profiles';
 import { deriveClassroomTitle } from '@/lib/ppt-preview';
@@ -127,6 +129,12 @@ const appleInspirationFrames = [
   { id: 'round5', titleZh: '成品交付', titleEn: 'Output Ready', titleEs: 'Entrega Lista', captionZh: '课堂、PPT 与视频链路在同一套交付节奏里收口。', captionEn: 'Classroom, deck, and video outputs converge into one delivery flow.', captionEs: 'Aula, deck y video convergen en un mismo flujo de entrega.', image: '/images/ux-round5/candidate-1.jpg' },
 ];
 
+const SILS_LINK_COPY: Record<CourseDraft['language'], string> = {
+  'zh-CN': '配套教材 · 超智空间',
+  'en-US': 'Companion book · SILS',
+  'es-ES': 'Libro complementario · SILS',
+};
+
 export default function PracticePage() {
   const router = useRouter();
   const { isReady, language: uiLanguage, setLanguage } = useUiPreferences();
@@ -169,7 +177,8 @@ export default function PracticePage() {
       },
       presetIds: [`domain:${entry.id}`],
     }));
-    return [...LEARNING_DOMAINS, ...customAsDomains].map(buildDomainPreset);
+    const domainPresets = [...LEARNING_DOMAINS, ...customAsDomains].map(buildDomainPreset);
+    return [...domainPresets, ...OPEN_COURSE_PRESETS];
   }, [customDomains]);
 
   useEffect(() => {
@@ -253,6 +262,28 @@ export default function PracticePage() {
     });
   }, [uiLanguage]);
 
+  // Deep link from the companion SILS book: /practice?course=<courseId>&from=sils
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const courseId = new URLSearchParams(window.location.search).get('course');
+    if (!courseId) return;
+    const preset = OPEN_COURSE_PRESETS.find((item) => item.courseId === courseId);
+    if (!preset) return;
+    setDraft((current) => ({
+      ...current,
+      requirement: preset.requirement[current.language],
+      webSearch: preset.defaults.webSearch,
+      includeVoice: preset.defaults.includeVoice,
+      includeVideoSearch: preset.defaults.includeVideoSearch,
+      includeVideoGeneration: preset.defaults.includeVideoGeneration,
+      promptHints: {
+        presetId: preset.id,
+        classroomPrompt: preset.classroomPrompt[current.language],
+        videoPrompt: preset.videoPrompt[current.language],
+      },
+    }));
+  }, []);
+
   const canGenerate = useMemo(() => draft.requirement.trim().length > 10, [draft.requirement]);
   const hasRequirementContent = draft.requirement.trim().length > 0;
   const text = getMessages(draft.language, 'practice');
@@ -267,6 +298,11 @@ export default function PracticePage() {
   const hasVisiblePresets = visiblePresetOptions.length > 0;
   const selectedPresetByRequirement = requirementPresets.find((preset) => preset.requirement[draft.language] === draft.requirement);
   const selectedPresetId = draft.promptHints?.presetId || selectedPresetByRequirement?.id || '';
+  const openCoursePresetOptions = localizedPresets.filter((preset) => preset.group === 'open-course');
+  const selectedCoursePreset = OPEN_COURSE_PRESETS.find((preset) => preset.id === selectedPresetId);
+  const silsChapterUrl = selectedCoursePreset?.silsChapters[0]
+    ? getSilsChapterUrl(selectedCoursePreset.silsChapters[0])
+    : '';
   const selectedAgentIds = draft.agentConfig?.selectedIds || DEFAULT_SELECTED_AGENT_IDS;
   const featuredFrame = appleInspirationFrames[0];
   const timelineFrames = appleInspirationFrames.slice(1);
@@ -517,7 +553,19 @@ export default function PracticePage() {
                     </optgroup>
                   );
                 })}
+                {openCoursePresetOptions.length > 0 ? (
+                  <optgroup label={text.presetGroupOpenCourse}>
+                    {openCoursePresetOptions.map((preset) => (<option key={preset.id} value={preset.id}>{preset.label}</option>))}
+                  </optgroup>
+                ) : null}
               </select>
+              {silsChapterUrl ? (
+                <p className="composer-hint" style={{ marginTop: 6 }}>
+                  <a href={silsChapterUrl} target="_blank" rel="noopener noreferrer">
+                    {SILS_LINK_COPY[draft.language]} · #{String(selectedCoursePreset?.silsChapters[0]).padStart(2, '0')} ↗
+                  </a>
+                </p>
+              ) : null}
               {preferredDomains.length > 0 && !hasVisiblePresets ? (
                 <p className="composer-hint" role="status">{text.noMatchingPreset}</p>
               ) : null}

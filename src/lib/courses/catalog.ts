@@ -39,7 +39,7 @@ export interface OpenCourse {
   languages: string;
   relevance: { sils: number; mymaic: number };
   audience: 'shared' | 'sils' | 'mymaic';
-  /** Chapter numbers in SILS (ms-cookbook) this course extends. */
+  /** Chapter numbers in SILS this course extends. */
   silsChapters: number[];
   topics: CourseTopic[];
 }

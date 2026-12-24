@@ -14,7 +14,7 @@
  * Localisation: the catalogue keeps ASCII English titles so the API stays
  * locale-neutral. The practice page is fully trilingual, so course names and the
  * 34 topic titles are translated here. Course-name zh/es mirror the SILS
- * catalogue (`ms-cookbook/assets/external-courses-data.js`) minus its lesson
+ * catalogue (SILS `assets/external-courses-data.js`) minus its lesson
  * count, so the two sites never show a different name for the same course.
  */
 
@@ -34,6 +34,8 @@ export interface CoursePracticePreset {
   id: string;
   group: 'open-course';
   courseId: string;
+  /** Matching chapter numbers in the companion SILS open book. */
+  silsChapters: number[];
   /** Short dropdown label; the requirement sentence is too long for a menu. */
   label: Record<PracticeLocale, string>;
   requirement: Record<PracticeLocale, string>;
@@ -197,6 +199,7 @@ function buildPreset(course: OpenCourse): CoursePracticePreset {
     id: `${COURSE_PRESET_ID_PREFIX}${course.id}`,
     group: 'open-course',
     courseId: course.id,
+    silsChapters: course.silsChapters,
     label,
     requirement,
     classroomPrompt,

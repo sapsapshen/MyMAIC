@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useUiPreferences } from '@/lib/hooks/use-ui-preferences';
+import { SILS_SITE_URL } from '@/lib/site';
 
 interface SubscribeFooterProps {
   locale?: 'zh-CN' | 'en-US' | 'es-ES';
@@ -14,6 +15,7 @@ const FOOTER_COPY: Record<string, {
   rights: string;
   privacy: string;
   terms: string;
+  companion: string;
 }> = {
   'zh-CN': {
     title: '订阅 MyMAIC',
@@ -22,6 +24,7 @@ const FOOTER_COPY: Record<string, {
     rights: '保留所有权利。',
     privacy: '隐私政策',
     terms: '服务协议',
+    companion: '配套教材 · 超智空间 SILS',
   },
   'en-US': {
     title: 'Subscribe to MyMAIC',
@@ -30,6 +33,7 @@ const FOOTER_COPY: Record<string, {
     rights: 'All rights reserved.',
     privacy: 'Privacy Policy',
     terms: 'Terms of Service',
+    companion: 'Companion book · SILS',
   },
   'es-ES': {
     title: 'Suscríbete a MyMAIC',
@@ -38,6 +42,7 @@ const FOOTER_COPY: Record<string, {
     rights: 'Todos los derechos reservados.',
     privacy: 'Privacidad',
     terms: 'Términos',
+    companion: 'Libro complementario · SILS',
   },
 };
 
@@ -64,6 +69,8 @@ export function SubscribeFooter({ locale: localeProp }: SubscribeFooterProps) {
           <Link href="/privacy">{copy.privacy}</Link>
           <span aria-hidden="true">·</span>
           <Link href="/terms">{copy.terms}</Link>
+          <span aria-hidden="true">·</span>
+          <a href={SILS_SITE_URL} target="_blank" rel="noopener noreferrer">{copy.companion}</a>
         </span>
       </p>
     </footer>

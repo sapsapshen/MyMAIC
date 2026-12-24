@@ -31,6 +31,14 @@ export function getSitePath(path = '/'): string {
 export const SUPPORT_EMAIL =
   process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || DEFAULT_SUPPORT_EMAIL;
 
+/** Companion open-book site (SILS). Override via NEXT_PUBLIC_SILS_URL in production. */
+export const SILS_SITE_URL =
+  process.env.NEXT_PUBLIC_SILS_URL?.trim().replace(/\/+$/, '') || 'http://120.53.222.178:8899';
+
+export function getSilsChapterUrl(chapterNumber: number): string {
+  return `${SILS_SITE_URL}/#chapter-${chapterNumber}`;
+}
+
 export const PUBLIC_PAGES = [
   { path: '/', priority: 1, changeFrequency: 'weekly' as const },
   { path: '/guide', priority: 0.9, changeFrequency: 'monthly' as const },
