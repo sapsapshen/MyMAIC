@@ -44,6 +44,17 @@ export function SilsRuntime({ html, scripts, inlineScripts }: Props) {
       doc.body.appendChild(s);
     });
 
+    // Warm the browser cache in parallel first so serial execution does not wait on network.
+    const preloaded: HTMLLinkElement[] = [];
+    for (const src of scripts) {
+      const link = doc.createElement('link');
+      link.rel = 'preload';
+      link.as = 'script';
+      link.href = src;
+      doc.head.appendChild(link);
+      preloaded.push(link);
+    }
+
     (async () => {
       for (const src of scripts) {
         if (!alive) break;
@@ -67,6 +78,7 @@ export function SilsRuntime({ html, scripts, inlineScripts }: Props) {
       alive = false;
       window.addEventListener = origAdd;
       for (const t of tracked) window.removeEventListener(t.type, t.wrapped);
+      for (const l of preloaded) { if (l.parentNode) l.parentNode.removeChild(l); }
       for (const n of injectedNodes) {
         if (n.parentNode) n.parentNode.removeChild(n);
       }

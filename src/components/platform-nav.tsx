@@ -196,6 +196,7 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
   const isLearnRoute = (pathname || '').startsWith('/learn');
 
   const [silsLang, setSilsLang] = useState<'zh' | 'en' | 'es'>('zh');
+  const silsSwitchIntentRef = useRef(0);
 
   useEffect(() => {
     if (!isLearnRoute) return;
@@ -321,18 +322,28 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
     try { localStorage.setItem('SILS.language', code); } catch { /* ignore */ }
     setPreferenceLanguage(uiLang);
     onLanguageChange?.(uiLang);
-    const callMsi18n = () => {
-      const w = window as unknown as { MSI18N?: { set: (c: string) => unknown; lang: string } };
-      if (w.MSI18N && typeof w.MSI18N.set === 'function') {
-        w.MSI18N.set(code);
-        return true;
+
+    const intentId = ++silsSwitchIntentRef.current;
+    const deadline = Date.now() + 60000;
+    const attempt = async () => {
+      if (intentId !== silsSwitchIntentRef.current || Date.now() > deadline) return;
+      const w = window as unknown as {
+        MSI18N?: { set: (c: string) => Promise<unknown>; lang: string };
+        AssetLoader?: unknown;
+      };
+      // Non-zh packs are loaded through AssetLoader; wait for it to exist first.
+      if (w.MSI18N && (code === 'zh' || w.AssetLoader)) {
+        try {
+          await w.MSI18N.set(code);
+          if (w.MSI18N.lang === code || intentId !== silsSwitchIntentRef.current) return;
+        } catch {
+          // Pack still downloading or loader not ready yet — retry below.
+        }
       }
-      return false;
+      if (intentId !== silsSwitchIntentRef.current) return;
+      window.setTimeout(attempt, 400);
     };
-    if (!callMsi18n()) {
-      let n = 0;
-      const t = window.setInterval(() => { n += 1; if (callMsi18n() || n > 40) window.clearInterval(t); }, 200);
-    }
+    void attempt();
   }, [setPreferenceLanguage, onLanguageChange]);
 
   const handleLangSelect = (lang: UiLanguage) => {
