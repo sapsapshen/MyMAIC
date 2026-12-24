@@ -320,3 +320,11 @@ html[data-theme] body .plat-progress__lang-btn.is-active {
 html[data-theme="campus-light"] body .plat-progress__lang-btn.is-active {
   color: #231a02 !important;
 }
+
+/* Community mascot transparent WebP: natural square-ish ratio, no white box */
+html[data-theme] body .sils-native-root .home-community > img {
+  width: 156px !important;
+  height: auto !important;
+  aspect-ratio: auto !important;
+  object-fit: contain !important;
+}
