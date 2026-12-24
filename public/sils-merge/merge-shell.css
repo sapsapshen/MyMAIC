@@ -582,3 +582,5 @@ article.scene,
   border-bottom: none !important;
   box-shadow: none !important;
 }
+
+.cert-name { border-bottom: none !important; }
