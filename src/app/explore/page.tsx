@@ -104,9 +104,9 @@ const COPY: Record<UiLanguage, {
   linkedResultLabel: string;
 }> = {
   'zh-CN': {
-    eyebrow: 'MyMAIC Explore Lab',
-    title: '认知冲突实验场',
-    subtitle: '先让判断撞上证据，再决定去课堂、PBL 或 Mentor Pal。',
+    eyebrow: 'MyMAIC 学习工具',
+    title: '判断与证据对照',
+    subtitle: '对比观点与参考证据，再选择课堂、PBL 或导师辅导功能。',
     labLabel: '实验主台',
     scenarioRail: '冲突议题',
     stepPredict: '步骤 1 · 选判断',
@@ -152,9 +152,9 @@ const COPY: Record<UiLanguage, {
     linkedResultLabel: '由该议题推演',
   },
   'en-US': {
-    eyebrow: 'MyMAIC Explore Lab',
-    title: 'Cognitive Conflict Lab',
-    subtitle: 'Let predictions clash with evidence, then choose Classroom, PBL, or Mentor Pal.',
+    eyebrow: 'MyMAIC Learning Tool',
+    title: 'Judgment & Evidence Comparison',
+    subtitle: 'Compare viewpoints with reference evidence, then continue with Classroom, PBL, or Mentor.',
     labLabel: 'Lab stage',
     scenarioRail: 'Conflict scenarios',
     stepPredict: 'Step 1 · Pick a prediction',
@@ -200,9 +200,9 @@ const COPY: Record<UiLanguage, {
     linkedResultLabel: 'Derived from this topic',
   },
   'es-ES': {
-    eyebrow: 'MyMAIC Explore Lab',
-    title: 'Laboratorio de Conflicto Cognitivo',
-    subtitle: 'Haz chocar predicciones con evidencia y luego elige Aula, PBL o Mentor Pal.',
+    eyebrow: 'Herramienta de aprendizaje',
+    title: 'Comparación de ideas y evidencia',
+    subtitle: 'Contrasta opiniones con evidencia de referencia y continúa en Aula, PBL o Mentor.',
     labLabel: 'Escenario del laboratorio',
     scenarioRail: 'Escenarios de conflicto',
     stepPredict: 'Paso 1 · Elige una prediccion',

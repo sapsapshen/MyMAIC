@@ -96,15 +96,15 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
   'zh-CN': {
     navLabel: '付费',
     heroKicker: '教师轻量版 / 完整版与学生月付',
-    heroTitle: '把教师增效与学生进步，拆成一目了然的月付订阅路径。',
+    heroTitle: '月付订阅方案与价格',
     heroSubtitle:
       '教师 ¥99/月为非定制轻量版，¥199/月含定制支持；学生 ¥49/月。单节课与额度包可按需购买，学校与培训机构按教师席位年费 + 实施培训费询价。PayPal 直接跳转，支付宝与微信支付支持扫码支付。',
     heroHighlights: ['按月付费', '教师两档 / 学生分开购买', 'PayPal / 支付宝 / 微信支付'],
     planSectionLabel: 'Monthly plans',
-    planSectionTitle: '教师两档、学生一档，一眼就能选对。',
-    comparisonTitle: '统一视觉，不打断决策',
+    planSectionTitle: '按用户身份选择方案',
+    comparisonTitle: '方案差异说明',
     comparisonBody:
-      '页面延续当前站点的玻璃感面板、品牌高亮与分层排版，只保留语种切换，不在付费流程中暴露主题切换，减少分心。',
+      '各方案适用对象与包含功能见上方卡片说明；未列明的定制实施与席位采购需求可联系学校与机构方案咨询。',
     plans: [
       {
         id: 'teacher-lite',
@@ -148,14 +148,14 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
     ],
     studentMinorNote: '学生方案面向个人学习者；未成年人请在监护人同意与陪同下使用，勿在对话中提交个人敏感信息。',
     paymentSectionLabel: 'Payment methods',
-    paymentSectionTitle: '先选月付身份，再选最顺手的支付方式。',
+    paymentSectionTitle: '选择支付方式',
     paymentSectionBody: 'PayPal 走跳转式收银台；支付宝与微信支付走扫码支付。若商户参数或公网回调域名未配置，系统会直接提示缺失项。',
     paymentMethods: [
       {
         id: 'alipay',
         label: '支付宝',
         mark: '支',
-        note: '国内采购首选，网页扫码即可开通月付。',
+        note: '通过网页扫码支付开通月付。',
         detail: '生成支付宝二维码，支付回调确认后权益自动开通；若缺少 AppID、私钥或回调地址，会返回明确配置提示。',
       },
       {
@@ -229,15 +229,15 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
   'en-US': {
     navLabel: 'Pricing',
     heroKicker: 'Teacher Lite, Teacher Pro, and student monthly plans',
-    heroTitle: 'Turn teaching operations and learner growth into clear monthly subscription paths.',
+    heroTitle: 'Monthly subscription plans and pricing',
     heroSubtitle:
       'Teacher Lite is ¥99/mo without customization, Teacher Pro is ¥199/mo with custom support, and Student is ¥49/mo. Single lessons and credit packs are available on demand; schools and training providers are quoted by annual teacher seat fee plus implementation training. PayPal redirect, Alipay and WeChat QR checkout are supported.',
     heroHighlights: ['Monthly billing', 'Teacher and student plans', 'PayPal / Alipay / WeChat Pay'],
     planSectionLabel: 'Monthly plans',
-    planSectionTitle: 'Two teacher tiers, one student tier, one fast decision surface.',
-    comparisonTitle: 'Consistent visual language, less decision friction',
+    planSectionTitle: 'Plans by user role',
+    comparisonTitle: 'Plan differences',
     comparisonBody:
-      'The page keeps the current product atmosphere with layered glass panels, brand highlights, and structured typography. Language switching stays available, while theme switching is intentionally removed from the billing flow.',
+      'Target users and included features are listed in the plan cards above. For custom implementation or school seat licensing, see the institution plan.',
     plans: [
       {
         id: 'teacher-lite',
@@ -281,7 +281,7 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
     ],
     studentMinorNote: 'The student plan is for individual learners. Minors should use it with guardian consent and supervision, and should not share sensitive personal information in chat.',
     paymentSectionLabel: 'Payment methods',
-    paymentSectionTitle: 'Select the monthly plan first, then use the payment rail that fits best.',
+    paymentSectionTitle: 'Payment methods',
     paymentSectionBody:
       'PayPal uses a redirect checkout. Alipay and WeChat Pay generate scannable QR checkout when merchant credentials and a public callback URL are configured; otherwise the page returns an explicit setup blocker.',
     paymentMethods: [
@@ -289,7 +289,7 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
         id: 'alipay',
         label: 'Alipay',
         mark: 'A',
-        note: 'Fast for domestic procurement and QR payment from web.',
+        note: 'Pay by Alipay QR code for monthly plans.',
         detail: 'Generates an Alipay QR code; entitlements activate automatically once the callback confirms. Returns an explicit setup blocker if AppID, private key, or callback URL are missing.',
       },
       {
@@ -363,15 +363,15 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
   'es-ES': {
     navLabel: 'Planes',
     heroKicker: 'Docente Ligero, Docente Pro y mensualidad de estudiante',
-    heroTitle: 'Convierte la operacion docente y el progreso del alumno en rutas claras de suscripcion mensual.',
+    heroTitle: 'Planes de suscripción mensual y precios',
     heroSubtitle:
       'Docente Ligero cuesta ¥99/mes sin personalizacion; Docente Pro ¥199/mes con soporte a medida; Estudiante ¥49/mes. Las clases sueltas y los paquetes de creditos se compran bajo demanda. Escuelas y centros se presupuestan con cuota anual por puesto docente mas formacion. PayPal por redireccion y QR de Alipay / WeChat Pay.',
     heroHighlights: ['Pago mensual', 'Planes separados por rol', 'PayPal / Alipay / WeChat Pay'],
     planSectionLabel: 'Planes mensuales',
-    planSectionTitle: 'Dos planes docentes, uno de estudiante, una decision mas clara.',
-    comparisonTitle: 'Lenguaje visual consistente, menos friccion',
+    planSectionTitle: 'Planes por tipo de usuario',
+    comparisonTitle: 'Diferencias entre planes',
     comparisonBody:
-      'La pagina conserva el ambiente actual del producto con paneles en capas, acentos de marca y tipografia jerarquica. El cambio de idioma sigue disponible y el cambio de tema se elimina dentro del flujo de pago.',
+      'Los usuarios y las funciones incluidas se detallan en las tarjetas superiores. Para implantación a medida o licencias por puestos, consulta el plan para instituciones.',
     plans: [
       {
         id: 'teacher-lite',
@@ -415,7 +415,7 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
     ],
     studentMinorNote: 'El plan de estudiante es para aprendizaje individual. Los menores deben usarlo con consentimiento y supervision de un tutor, y no compartir informacion personal sensible en el chat.',
     paymentSectionLabel: 'Metodos de pago',
-    paymentSectionTitle: 'Primero elige el plan mensual y luego el canal de pago mas comodo.',
+    paymentSectionTitle: 'Métodos de pago',
     paymentSectionBody:
       'PayPal usa checkout con redireccion. Alipay y WeChat Pay generan QR escaneable cuando existen credenciales de comercio y una URL publica de callback; si falta algo, la interfaz muestra el bloqueo exacto.',
     paymentMethods: [
@@ -423,7 +423,7 @@ const PRICING_CONTENT: Record<UiLanguage, PricingContent> = {
         id: 'alipay',
         label: 'Alipay',
         mark: 'A',
-        note: 'Rapido para compras nacionales y QR desde web.',
+        note: 'Pago con código QR de Alipay para planes mensuales.',
         detail: 'Genera QR de Alipay; los permisos se activan automaticamente cuando el callback confirma. Muestra el bloqueo exacto si faltan AppID, clave privada o URL de callback.',
       },
       {

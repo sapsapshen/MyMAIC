@@ -61,10 +61,28 @@ export function SilsRuntime({ html, scripts, inlineScripts }: Props) {
       ? scripts.filter((src) => !/\/i18n\.js(\?|$)/.test(src))
       : scripts;
 
+    // Preload all three language packs ahead of user clicks so switching never translates/loads on demand.
+    const wPacks = window as unknown as {
+      MSI18N?: { extraPaths?: Record<string, string[]> };
+      AssetLoader?: { loadSequence: (urls: string[]) => Promise<string[]> };
+      __silsPacksPromise?: Promise<unknown>;
+    };
+    let packsStarted = false;
+    const maybeStartPacksPreload = () => {
+      if (packsStarted || !wPacks.AssetLoader || !wPacks.MSI18N || !wPacks.MSI18N.extraPaths) return;
+      packsStarted = true;
+      const ep = wPacks.MSI18N.extraPaths;
+      wPacks.__silsPacksPromise = Promise.all([
+        wPacks.AssetLoader.loadSequence(ep.en || []),
+        wPacks.AssetLoader.loadSequence(ep.es || []),
+      ]).catch(() => {});
+    };
+
     (async () => {
       for (const src of effectiveScripts) {
         if (!alive) break;
         await loadOne(src);
+        maybeStartPacksPreload();
       }
       if (!alive) return;
       for (const code of inlineScripts) {

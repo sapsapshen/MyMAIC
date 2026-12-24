@@ -328,3 +328,19 @@ html[data-theme] body .sils-native-root .home-community > img {
   aspect-ratio: auto !important;
   object-fit: contain !important;
 }
+
+
+/* Guarantee path cards & reveal blocks are always fully visible (no stuck opacity:0) */
+html[data-theme] body .sils-native-root [data-reveal],
+html[data-theme] body .sils-native-root .landing-paths,
+html[data-theme] body .sils-native-root .landing-paths .path-cards,
+html[data-theme] body .sils-native-root .landing-paths article,
+html[data-theme] body .sils-native-root .is-revealed {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  filter: none !important;
+}
+html[data-theme] body .sils-native-root .landing-paths {
+  min-height: 240px;
+}

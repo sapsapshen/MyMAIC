@@ -19,7 +19,6 @@ import {
   Settings,
   X,
   Globe2,
-  Search,
 } from 'lucide-react';
 import { SiteLogo } from '@/components/site-logo';
 import { useThemeStore, type ThemeId } from '@/lib/store/theme';
@@ -167,11 +166,6 @@ const SILS_PROGRESS_STEPS: Array<{
   { id: 'start', href: '/learn#chapter-1', labels: { 'zh-CN': '开始阅读', 'en-US': 'Start reading', 'es-ES': 'Empezar' } },
 ];
 
-const SILS_TOOL_COPY: Record<UiLanguage, { search: string }> = {
-  'zh-CN': { search: '搜索全书' },
-  'en-US': { search: 'Search book' },
-  'es-ES': { search: 'Buscar' },
-};
 
 export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavProps) {
   const pathname = usePathname();
@@ -387,14 +381,6 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
     // On /learn/* subpages a normal navigation to /learn#... lets paper.js boot into the hash view.
   };
 
-  const triggerSilsTool = (buttonId: string) => {
-    const btn = document.getElementById(buttonId) as HTMLButtonElement | null;
-    if (btn) {
-      btn.click();
-    } else {
-      window.location.href = '/learn';
-    }
-  };
 
   return (
     <>
@@ -602,15 +588,7 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
                     </Link>
                   );
                 })}
-            {isLearnRoute ? (
-              <div className="plat-progress__tools">
-                <button type="button" className="plat-progress__tool" onClick={() => triggerSilsTool('readerSearchButton')}>
-                  <Search size={15} />
-                  {SILS_TOOL_COPY[locale]?.search || SILS_TOOL_COPY['zh-CN'].search}
-                </button>
 
-              </div>
-            ) : null}
           </div>
         </div>
       </div>

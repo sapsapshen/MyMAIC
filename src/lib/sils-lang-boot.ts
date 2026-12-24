@@ -46,23 +46,39 @@ export function buildSilsLangBootScript(): string {
     paintButtons(code);
     try { window.dispatchEvent(new CustomEvent('sils:lang-changed', { detail: code })); } catch (e) {}
 
-    // 3. Drive the book's MSI18N once available and AssetLoader is ready for non-zh packs.
+    // 3. Switch ONLY after preloaded language packs are in memory (no on-demand translation or half-painted page).
     var deadline = Date.now() + 60000;
+    function doSet(m) {
+      try {
+        Promise.resolve(m.set(code)).then(function(){
+          if (intent === window.__silsLangIntent && m.lang !== code && Date.now() <= deadline) setTimeout(applyMsi, 300);
+        }).catch(function(){
+          if (intent === window.__silsLangIntent && Date.now() <= deadline) setTimeout(applyMsi, 300);
+        });
+      } catch (e) {
+        if (intent === window.__silsLangIntent && Date.now() <= deadline) setTimeout(applyMsi, 300);
+      }
+    }
     function applyMsi() {
       if (intent !== window.__silsLangIntent || Date.now() > deadline) return;
       var m = window.MSI18N;
       var loader = window.AssetLoader;
-      if (m && (code === 'zh' || loader)) {
-        try {
-          Promise.resolve(m.set(code)).then(function(){
-            if (intent === window.__silsLangIntent && m.lang !== code && Date.now() <= deadline) setTimeout(applyMsi, 350);
-          }).catch(function(){
-            if (intent === window.__silsLangIntent && Date.now() <= deadline) setTimeout(applyMsi, 350);
-          });
-          return;
-        } catch (e) {}
+      if (!m || (code !== 'zh' && !loader)) {
+        setTimeout(applyMsi, 300);
+        return;
       }
-      setTimeout(applyMsi, 350);
+      // If packs are already preloading, await that promise so texts are ready in memory before painting.
+      if (window.__silsPacksPromise) {
+        window.__silsPacksPromise.then(function(){
+          if (intent !== window.__silsLangIntent) return;
+          doSet(m);
+        }, function(){
+          if (intent !== window.__silsLangIntent) return;
+          doSet(m);
+        });
+        return;
+      }
+      doSet(m);
     }
     applyMsi();
   };
