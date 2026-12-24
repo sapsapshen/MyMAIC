@@ -33,10 +33,10 @@ export const SUPPORT_EMAIL =
 
 /** Companion open-book site (SILS). Override via NEXT_PUBLIC_SILS_URL in production. */
 export const SILS_SITE_URL =
-  process.env.NEXT_PUBLIC_SILS_URL?.trim().replace(/\/+$/, '') || 'http://120.53.222.178:8899';
+  process.env.NEXT_PUBLIC_SILS_URL?.trim().replace(/\/+$/, '') || '/learn';
 
 export function getSilsChapterUrl(chapterNumber: number): string {
-  return `${SILS_SITE_URL}/#chapter-${chapterNumber}`;
+  return `${SILS_SITE_URL}#chapter-${chapterNumber}`;
 }
 
 export const PUBLIC_PAGES = [

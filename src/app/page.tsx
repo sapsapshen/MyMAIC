@@ -236,6 +236,13 @@ export default function HomePage() {
   const { isReady, language, setLanguage } = useUiPreferences();
   const copy = COPY[language] ?? COPY['zh-CN'];
 
+  const silsCopy = {
+    'zh-CN': { kicker: '超智空间 · 开源模型实战教材', title: '41 章三语实战教材，和课堂工具在同一个站点', text: '从模型选型、Ollama 本地推理、微调与评测，到 RAG、Agent 与 AIGC 场景：阅读教材、做浏览器练习，再把任意章节一键生成课堂。', primary: '进入超智空间', secondary: '浏览延伸课程', third: '企业内训方案' },
+    'en-US': { kicker: '超智空间 · Open-Model Field Guide', title: '41-chapter hands-on guide, now part of MyMAIC', text: 'Model selection, local Ollama inference, fine-tuning, evaluation, RAG, agents and AIGC workflows. Read chapters, run in-browser exercises, then turn any topic into a live classroom.', primary: 'Open 超智空间', secondary: 'Extended courses', third: 'Team training' },
+    'es-ES': { kicker: '超智空间 · Guía práctica de modelos abiertos', title: 'Guía práctica de 41 capítulos integrada en MyMAIC', text: 'Selección de modelos, inferencia local con Ollama, ajuste fino, evaluación, RAG, agentes y AIGC. Lee capítulos, practica en el navegador y convierte temas en clases.', primary: 'Abrir 超智空间', secondary: 'Cursos ampliados', third: 'Formación empresarial' },
+  }[language] ?? { kicker: '超智空间 · Open-Model Field Guide', title: '41-chapter hands-on guide, now part of MyMAIC', text: 'Model selection, local Ollama inference, fine-tuning, evaluation, RAG, agents and AIGC workflows.', primary: 'Open 超智空间', secondary: 'Extended courses', third: 'Team training' };
+
+
   if (!isReady) {
     return <main className="home-command-center home-command-center--loading" aria-busy="true" aria-label="Loading" />;
   }
@@ -326,6 +333,19 @@ export default function HomePage() {
               <article className="capability capability--wide"><div className="capability__visual capability__visual--agents"><UsersRound size={38} /><span /><span /><span /></div><div><h3>{copy.capability1Title}</h3><p>{copy.capability1Text}</p></div><ArrowUpRight className="capability__arrow" size={18} /></article>
               <article className="capability"><div className="capability__visual capability__visual--media"><img src="/images/home-slides/presentation-workspace.jpg" alt="" loading="lazy" /><span>{copy.mediaOutput}</span></div><h3>{copy.capability2Title}</h3><p>{copy.capability2Text}</p></article>
               <article className="capability capability--dark"><div className="capability__trace"><span /><span /><span /><span /><span /></div><h3>{copy.capability3Title}</h3><p>{copy.capability3Text}</p><div className="capability__footer"><span>{copy.traceLabel}</span><Check size={15} /></div></article>
+            </div>
+          </div>
+        </section>
+
+        <section className="command-sils" aria-labelledby="sils-home-title" style={{ padding: '64px 0', background: 'var(--c-page)' }}>
+          <div className="command-container" data-gsap-reveal style={{ background: 'var(--c-surface-solid)', border: '1px solid var(--c-line)', borderRadius: 28, padding: '40px 36px', boxShadow: 'var(--sh-1)' }}>
+            <span className="command-section-label">{silsCopy.kicker}</span>
+            <h2 id="sils-home-title" style={{ marginTop: 12, color: 'var(--c-ink)' }}>{silsCopy.title}</h2>
+            <p style={{ marginTop: 12, maxWidth: 760, color: 'var(--c-muted)', lineHeight: 1.75 }}>{silsCopy.text}</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 24 }}>
+              <Link href="/learn" className="command-button command-button--primary">{silsCopy.primary}<ArrowRight size={17} /></Link>
+              <Link href="/learn/courses" className="command-button">{silsCopy.secondary}</Link>
+              <Link href="/learn/teams" className="command-button">{silsCopy.third}</Link>
             </div>
           </div>
         </section>

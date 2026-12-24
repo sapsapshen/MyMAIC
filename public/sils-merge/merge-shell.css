@@ -1,0 +1,440 @@
+/*
+ * Shared MyMAIC visual shell for SILS pages mounted under /learn.
+ * Maps SILS tokens onto MyMAIC Campus Light (--c-primary #176b4d, page #f4f7f2),
+ * paints a matching top navigation bar, and demotes SILS's original header to a
+ * clean secondary navigation strip (no links removed).
+ */
+
+:root {
+  --c-page: #f4f7f2;
+  --c-surface: #ffffff;
+  --c-surface-mute: #f0f5f1;
+  --c-ink: #10231b;
+  --c-ink-2: #2e3d36;
+  --c-muted: #55635c;
+  --c-primary: #176b4d;
+  --c-primary-strong: #0e5138;
+  --c-primary-press: #0a402e;
+  --c-danger: #b3261e;
+  --c-line: rgba(19, 49, 37, 0.12);
+  --c-line-strong: rgba(19, 49, 37, 0.22);
+  --r-pill: 9999px;
+  --r-card: 18px;
+  --r-tile: 12px;
+  --sh-1: 0 1px 2px rgba(16, 35, 27, 0.05), 0 6px 16px rgba(16, 35, 27, 0.05);
+  --sh-2: 0 2px 6px rgba(16, 35, 27, 0.06), 0 18px 44px rgba(16, 35, 27, 0.1);
+  --mm-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+
+  /* SILS token overrides (win over inline <style> :root blocks) */
+  --canvas: #f4f7f2 !important;
+  --surface: #f0f5f1 !important;
+  --paper: #ffffff !important;
+  --invert: #10231b !important;
+  --hair: rgba(19, 49, 37, 0.12) !important;
+  --hair-lit: rgba(19, 49, 37, 0.22) !important;
+  --border: rgba(19, 49, 37, 0.12) !important;
+  --rule: rgba(19, 49, 37, 0.12) !important;
+  --ink: #10231b !important;
+  --heading: #10231b !important;
+  --text: #2e3d36 !important;
+  --muted: #55635c !important;
+  --brand: #176b4d !important;
+  --brand-hover: #0e5138 !important;
+  --on-brand: #ffffff !important;
+  --brand-ink: #176b4d !important;
+  --brand-ink-hover: #0e5138 !important;
+  --selected: #e4f2eb !important;
+  --paper-veil: rgba(255, 255, 255, 0.94) !important;
+  --scrim: rgba(16, 35, 27, 0.42) !important;
+  --muted-on-invert: #c4d4cb !important;
+  --quiet-on-invert: #a8bfb2 !important;
+  --code-ink: #e6f0ea !important;
+  --ghost: #dce9e1 !important;
+  --hair-on-invert: rgba(255, 255, 255, 0.14) !important;
+  --up: #1f7a3d !important;
+  --down: #b3261e !important;
+
+  --hdr-paper: #ffffff;
+  --hdr-heading: #10231b;
+  --hdr-text: #2e3d36;
+  --hdr-ink: #176b4d;
+}
+
+html {
+  scroll-padding-top: 140px;
+}
+
+body {
+  font-family: var(--mm-font) !important;
+  background-color: var(--c-page) !important;
+  color: var(--c-ink) !important;
+}
+
+/* Reader prose uses the unified product sans stack as well */
+.article-body,
+.article-body p,
+.article-body li,
+.article-body blockquote,
+.article-body td {
+  font-family: var(--mm-font) !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ================= Primary shell header (matches MyMAIC) ================= */
+.mm-shell-header {
+  position: sticky;
+  top: 0;
+  z-index: 400;
+  background: #ffffff !important;
+  border-bottom: 1px solid var(--c-line);
+  font-family: var(--mm-font);
+}
+
+.mm-shell-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  height: 68px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.mm-shell-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  color: var(--c-ink) !important;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.mm-shell-brand img { border-radius: 7px; display: block; }
+
+.mm-shell-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  flex-wrap: nowrap;
+}
+
+.mm-shell-link {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--c-ink-2) !important;
+  background: transparent !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+.mm-shell-link:hover {
+  background: rgba(23, 107, 77, 0.07) !important;
+  color: var(--c-ink) !important;
+}
+
+.mm-shell-link.is-active,
+.mm-shell-link[aria-current="page"] {
+  color: var(--c-primary) !important;
+  background: rgba(23, 107, 77, 0.10) !important;
+  font-weight: 600;
+}
+
+.mm-shell-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.mm-shell-lang select {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-line);
+  background: #ffffff;
+  color: var(--c-ink-2);
+  font-size: 13px;
+  font-family: var(--mm-font);
+}
+
+.mm-shell-account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mm-shell-user {
+  font-size: 13px;
+  color: var(--c-ink-2);
+  text-decoration: none;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mm-shell-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-line-strong);
+  background: #ffffff;
+  color: var(--c-ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--mm-font);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.mm-shell-btn--primary {
+  background: var(--c-primary);
+  border-color: var(--c-primary);
+  color: #ffffff !important;
+}
+
+.mm-shell-menu-btn {
+  display: none;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-line-strong);
+  background: #fff;
+  color: var(--c-ink);
+  font-size: 13px;
+}
+
+/* ================= Secondary strip (original SILS .app-header) ================= */
+.app-header {
+  position: sticky !important;
+  top: 68px !important;
+  z-index: 390 !important;
+  height: auto !important;
+  min-height: 52px !important;
+  padding: 6px max(24px, calc((100vw - 1240px) / 2 + 24px)) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 1px solid var(--c-line) !important;
+  box-shadow: none !important;
+  justify-content: flex-start !important;
+  gap: 18px !important;
+}
+
+/* Repeated brand & account chrome are consolidated into the primary bar */
+.app-header > .wordmark,
+.app-header .header-account-area {
+  display: none !important;
+}
+
+.app-header .reader-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 8px;
+}
+
+.app-header .reader-search-trigger,
+.app-header .reader-toc-trigger,
+.app-header .reader-overview {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: var(--r-pill) !important;
+  border: 1px solid var(--c-line) !important;
+  background: #ffffff !important;
+  color: var(--c-ink-2) !important;
+  font-family: var(--mm-font) !important;
+  font-size: 13px !important;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+
+.app-header .reader-search-trigger kbd {
+  font-size: 11px;
+  color: var(--c-muted);
+}
+
+.app-header .desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px !important;
+  margin: 0 !important;
+}
+
+.app-header .desktop-nav > a {
+  height: 32px !important;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px !important;
+  border-radius: var(--r-pill) !important;
+  border: 1px solid transparent !important;
+  color: var(--c-ink-2) !important;
+  font-family: var(--mm-font) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+}
+
+.app-header .desktop-nav > a::after { display: none !important; }
+
+.app-header .desktop-nav > a:hover {
+  color: var(--c-ink) !important;
+  background: rgba(23, 107, 77, 0.07) !important;
+}
+
+.app-header .desktop-nav > a[aria-current="page"] {
+  color: var(--c-primary) !important;
+  background: rgba(23, 107, 77, 0.10) !important;
+  font-weight: 600 !important;
+}
+
+.app-header .desktop-nav > a.outline-button {
+  margin-left: 6px !important;
+  border-color: var(--c-primary) !important;
+  color: var(--c-primary) !important;
+  background: #ffffff !important;
+}
+
+.app-header .mobile-menu {
+  margin-left: auto;
+  color: var(--c-ink) !important;
+  border: 1px solid var(--c-line) !important;
+  background: #ffffff !important;
+  border-radius: var(--r-pill) !important;
+}
+
+@media (max-width: 1100px) {
+  .app-header { position: relative !important; top: 0 !important; flex-wrap: wrap; }
+  .mm-shell-links { display: none; flex-basis: 100%; flex-wrap: wrap; padding-bottom: 8px; }
+  .mm-shell-links.is-open { display: flex; }
+  .mm-shell-menu-btn { display: inline-flex; align-items: center; margin-left: auto; }
+  .mm-shell-tools { margin-left: 0; }
+  .mm-shell-inner { height: auto; min-height: 60px; flex-wrap: wrap; padding: 8px 16px; }
+}
+
+/* ================= Unified buttons, cards, surfaces ================= */
+.primary-button,
+.outline-button,
+.text-link {
+  font-family: var(--mm-font) !important;
+}
+
+.primary-button {
+  background: var(--c-primary) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--c-primary) !important;
+  border-radius: var(--r-pill) !important;
+  box-shadow: none !important;
+}
+
+.primary-button:hover { background: var(--c-primary-strong) !important; }
+
+.outline-button {
+  background: #ffffff !important;
+  color: var(--c-primary) !important;
+  border: 1px solid rgba(23, 107, 77, 0.35) !important;
+  border-radius: var(--r-pill) !important;
+}
+
+.outline-button:hover {
+  background: rgba(23, 107, 77, 0.07) !important;
+}
+
+.text-link { color: var(--c-primary) !important; }
+
+.course-open,
+.cc-open,
+.course-open--mymaic,
+.cc-open--mymaic {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 6px 0 0;
+  padding: 9px 16px !important;
+  border-radius: var(--r-pill) !important;
+  background: var(--c-primary) !important;
+  color: #ffffff !important;
+  font-family: var(--mm-font) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+}
+
+.course-open--mymaic,
+.cc-open--mymaic {
+  background: #ffffff !important;
+  color: var(--c-primary) !important;
+  border: 1px solid rgba(23, 107, 77, 0.35) !important;
+}
+
+.course-card,
+.chapter-course,
+.community-card,
+.contribution-note,
+.scene-card,
+.path-card,
+.filter-pill {
+  font-family: var(--mm-font) !important;
+}
+
+.course-card,
+.chapter-course,
+.community-card,
+.scene-card {
+  border-radius: var(--r-card) !important;
+  border: 1px solid var(--c-line) !important;
+  background: #ffffff !important;
+  box-shadow: var(--sh-1) !important;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+textarea,
+select {
+  font-family: var(--mm-font) !important;
+  border-color: var(--c-line-strong) !important;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+textarea:focus {
+  outline: 2px solid rgba(23, 107, 77, 0.25) !important;
+  border-color: var(--c-primary) !important;
+}
+
+/* Quiet footer bands on standalone pages use the shared page ground */
+.landing-footer {
+  background: var(--c-surface-mute) !important;
+  color: var(--c-ink) !important;
+  border-top: 1px solid var(--c-line) !important;
+}
