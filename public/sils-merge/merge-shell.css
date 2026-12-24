@@ -522,6 +522,7 @@ hr,
 .chapter-rule,
 .chapter-divider,
 .divider,
+[class*="divider" i],
 .reading-tools::after,
 .chapter-header::after {
   display: none !important;
@@ -569,4 +570,15 @@ h1, h2, h3, h4, h5, h6, p, blockquote, dt, dd, li, .text-link, a.back-top {
 [role="tab"] {
   border-bottom: none !important;
   text-decoration: none !important;
+}
+
+
+.landing-hero,
+article.scene,
+.landing-footer nav,
+.home-facts,
+.home-biz {
+  border-top: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
 }

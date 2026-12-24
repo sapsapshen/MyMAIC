@@ -18,7 +18,7 @@ a:focus {
 /* 2. Standalone divider lines between text blocks */
 hr,
 .panel-divider,
-[class*="divider"],
+[class*="divider" i],
 hr.rule,
 .composer-rule {
   display: none !important;
@@ -121,4 +121,18 @@ div.price-row {
 .plat-nav__links a {
   border-bottom: none !important;
   border-top: none !important;
+}
+
+
+/* Final sweep for remaining text-adjacent rules */
+.ss-container > div:has(> p:only-child):only-child,
+.ss-container > div:last-child {
+  border-top: none !important;
+}
+
+.subscribe-footer__legal,
+[class*="summaryDivider" i] {
+  border-top: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
 }
