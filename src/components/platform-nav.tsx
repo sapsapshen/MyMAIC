@@ -218,8 +218,14 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
       }
       if ((unsub || attempts >= 30) && timer) window.clearInterval(timer);
     }, 250);
+    const onCustomLang = (ev: Event) => {
+      const d = (ev as CustomEvent).detail;
+      if (d === 'zh' || d === 'en' || d === 'es') setSilsLang(d);
+    };
+    window.addEventListener('sils:lang-changed', onCustomLang);
     return () => {
       window.clearInterval(timer);
+      window.removeEventListener('sils:lang-changed', onCustomLang);
       if (unsub) unsub();
     };
   }, [isLearnRoute]);
@@ -317,28 +323,26 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
   ];
 
   const switchSilsLanguage = useCallback((code: 'zh' | 'en' | 'es') => {
+    const w = window as unknown as { __silsLang?: (c: string) => void };
+    if (w.__silsLang) {
+      w.__silsLang(code);
+      return;
+    }
     const uiLang: UiLanguage = code === 'en' ? 'en-US' : code === 'es' ? 'es-ES' : 'zh-CN';
     setSilsLang(code);
     try { localStorage.setItem('SILS.language', code); } catch { /* ignore */ }
     setPreferenceLanguage(uiLang);
     onLanguageChange?.(uiLang);
-
     const intentId = ++silsSwitchIntentRef.current;
     const deadline = Date.now() + 60000;
     const attempt = async () => {
       if (intentId !== silsSwitchIntentRef.current || Date.now() > deadline) return;
-      const w = window as unknown as {
-        MSI18N?: { set: (c: string) => Promise<unknown>; lang: string };
-        AssetLoader?: unknown;
-      };
-      // Non-zh packs are loaded through AssetLoader; wait for it to exist first.
-      if (w.MSI18N && (code === 'zh' || w.AssetLoader)) {
+      const ww = window as unknown as { MSI18N?: { set: (c: string) => Promise<unknown>; lang: string }; AssetLoader?: unknown };
+      if (ww.MSI18N && (code === 'zh' || ww.AssetLoader)) {
         try {
-          await w.MSI18N.set(code);
-          if (w.MSI18N.lang === code || intentId !== silsSwitchIntentRef.current) return;
-        } catch {
-          // Pack still downloading or loader not ready yet — retry below.
-        }
+          await ww.MSI18N.set(code);
+          if (ww.MSI18N.lang === code || intentId !== silsSwitchIntentRef.current) return;
+        } catch { /* retry */ }
       }
       if (intentId !== silsSwitchIntentRef.current) return;
       window.setTimeout(attempt, 400);
@@ -642,9 +646,14 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
                     <button
                       key={code}
                       type="button"
+                      data-sils-lang={code}
                       className={`plat-progress__lang-btn${silsLang === code ? ' is-active' : ''}`}
                       aria-pressed={silsLang === code}
-                      onClick={() => switchSilsLanguage(code)}
+                      onClick={(e) => {
+                        const w = window as unknown as { __silsLangHandledEvents?: WeakSet<Event> };
+                        if (w.__silsLangHandledEvents && w.__silsLangHandledEvents.has(e.nativeEvent)) return;
+                        switchSilsLanguage(code);
+                      }}
                     >
                       {code === 'zh' ? '中' : code === 'en' ? 'EN' : 'ES'}
                     </button>
