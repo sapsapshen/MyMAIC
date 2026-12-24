@@ -195,6 +195,34 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
   const [learnHash, setLearnHash] = useState('');
   const isLearnRoute = (pathname || '').startsWith('/learn');
 
+  const [silsLang, setSilsLang] = useState<'zh' | 'en' | 'es'>('zh');
+
+  useEffect(() => {
+    if (!isLearnRoute) return;
+    const short = (l: string): 'zh' | 'en' | 'es' => (l.startsWith('en') ? 'en' : l.startsWith('es') ? 'es' : 'zh');
+    try {
+      const saved = localStorage.getItem('SILS.language');
+      if (saved) setSilsLang(short(saved));
+    } catch { /* ignore */ }
+    let unsub: (() => void) | undefined;
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      attempts += 1;
+      const w = window as unknown as { MSI18N?: { lang: string; on?: (fn: () => void) => () => void } };
+      if (w.MSI18N) {
+        setSilsLang(short(w.MSI18N.lang));
+        if (!unsub && typeof w.MSI18N.on === 'function') {
+          unsub = w.MSI18N.on(() => setSilsLang(short(w.MSI18N!.lang)));
+        }
+      }
+      if ((unsub || attempts >= 30) && timer) window.clearInterval(timer);
+    }, 250);
+    return () => {
+      window.clearInterval(timer);
+      if (unsub) unsub();
+    };
+  }, [isLearnRoute]);
+
   useEffect(() => {
     if (!isLearnRoute) return;
     const syncHash = () => setLearnHash(window.location.hash || '');
@@ -287,8 +315,33 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
     { href: '/pricing', label: copy.pricing, icon: <CreditCard size={17} />, active: pathname.startsWith('/pricing') },
   ];
 
+  const switchSilsLanguage = useCallback((code: 'zh' | 'en' | 'es') => {
+    const uiLang: UiLanguage = code === 'en' ? 'en-US' : code === 'es' ? 'es-ES' : 'zh-CN';
+    setSilsLang(code);
+    try { localStorage.setItem('SILS.language', code); } catch { /* ignore */ }
+    setPreferenceLanguage(uiLang);
+    onLanguageChange?.(uiLang);
+    const callMsi18n = () => {
+      const w = window as unknown as { MSI18N?: { set: (c: string) => unknown; lang: string } };
+      if (w.MSI18N && typeof w.MSI18N.set === 'function') {
+        w.MSI18N.set(code);
+        return true;
+      }
+      return false;
+    };
+    if (!callMsi18n()) {
+      let n = 0;
+      const t = window.setInterval(() => { n += 1; if (callMsi18n() || n > 40) window.clearInterval(t); }, 200);
+    }
+  }, [setPreferenceLanguage, onLanguageChange]);
+
   const handleLangSelect = (lang: UiLanguage) => {
     setLangOpen(false);
+    if (isLearnRoute) {
+      const code = lang === 'en-US' ? 'en' : lang === 'es-ES' ? 'es' : 'zh';
+      switchSilsLanguage(code);
+      return;
+    }
     setPreferenceLanguage(lang);
     onLanguageChange?.(lang);
   };
@@ -573,6 +626,19 @@ export function PlatformNav({ locale = 'zh-CN', onLanguageChange }: PlatformNavP
                   <ListTree size={15} />
                   {SILS_TOOL_COPY[locale]?.toc || SILS_TOOL_COPY['zh-CN'].toc}
                 </button>
+                <div className="plat-progress__lang" role="group" aria-label="语言 Language Idioma">
+                  {(['zh', 'en', 'es'] as const).map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      className={`plat-progress__lang-btn${silsLang === code ? ' is-active' : ''}`}
+                      aria-pressed={silsLang === code}
+                      onClick={() => switchSilsLanguage(code)}
+                    >
+                      {code === 'zh' ? '中' : code === 'en' ? 'EN' : 'ES'}
+                    </button>
+                  ))}
+                </div>
               </div>
             ) : null}
           </div>
